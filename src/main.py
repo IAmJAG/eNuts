@@ -2,7 +2,7 @@
 from importlib import import_module
 from logging import DEBUG, ERROR, INFO, WARNING, getLogger
 from os import environ
-from sys import argv
+from sys import argv, exit
 
 # ==================================================================================================
 import __monkeyPatch
@@ -33,8 +33,8 @@ def _program(module: str, app: str, clean: bool = False, *args, **kwargs):
         lExitCode = lModule.program(lArguments)
         return lExitCode
 
-    except Exception as ex:
-        raise ex
+    except Exception as ex:  # noqa: TRY203
+        raise
 
     finally:
         if clean:
