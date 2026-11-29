@@ -17,6 +17,7 @@ from jAGFx.logging import (
     removeFileHandler,
     setNamespaceLevel,
     setupLogging,
+    stopLogging,
     trace,
     verbose,
     warning,
@@ -83,6 +84,7 @@ setattr(builtins, "isNoOpMethod", isNoOpMethod)
 setattr(builtins, "setNamespaceLevel", setNamespaceLevel)
 setattr(builtins, "setupLogging", setupLogging)
 setattr(builtins, "addFileHandler", addFileHandler)
+setattr(builtins, "stopLogging", stopLogging)
 setattr(builtins, "removeFileHandler", removeFileHandler)
 
 # ==================================================================================================
@@ -101,10 +103,10 @@ setattr(builtins, "managedCall", managedCall)
 # ==================================================================================================
 setattr(builtins, "StripAnsi", StripAnsi)
 
-# ==================================================================================
-# GLOBAL functions - asychronous(asyncio)
-# ==================================================================================
+# ==================================================================================================
+# GLOBAL functions - asyncio
+# ==================================================================================================
 setattr(builtins, "createTask", createTask)
-setattr(builtins, "getRunningLoop", getRunningLoop)
 setattr(builtins, "getEventLoop", getEventLoop)
+setattr(builtins, "getRunningLoop", getRunningLoop)
 setattr(builtins, "logTaskException", logTaskException)

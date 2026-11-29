@@ -13,7 +13,7 @@ from threading import current_thread
 from typing import Any
 
 # ==================================================================================
-from jAGFx.logging import suppressedLogger
+from jAGFx.logging import suppressedLogger, setupLogging, addFileHandler, stopLogging
 from jAGFx.names import getRandomName
 from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 
@@ -37,9 +37,15 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
         suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
         addFileHandler(_logName, LOG_LEVEL)
 
-        await work(*_args, **_kwargs)
+        try:
+            await work(*_args, **_kwargs)
+        finally:
+            stopLogging()
 
-    asyncioRun(_runner(logName, *args, **kwargs))
+    try:
+        asyncioRun(_runner(logName, *args, **kwargs))
+    finally:
+        stopLogging()
 
 async def _noop(*args, **kwargs): ...
 
@@ -105,22 +111,7 @@ class AsyncProcess(Subscription, iService):
 
         process.close()
         self._process = None
-        self._shutdownEvent = None   
-
-    async def asyncStop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
-        self._assertStopReady()
-
-        def asyncStop(timeout: float, forced: bool): ...
-        asyncStop: Callable[..., Awaitable] = self._asyncStop
-
-        self.raiseEvent("ON_STOPPING")
-        try:
-            await asyncStop(timeout=timeout, forced=forced)
-
-        finally:
-            self._process = None
-            self._shutdownEvent = None
-            self.raiseEvent("ON_STOPPED")
+        self._shutdownEvent = None
 
     def _syncStop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
         try:
@@ -178,7 +169,8 @@ class AsyncProcess(Subscription, iService):
         work: Callable[..., Awaitable] = self._work
 
         process = Process(
-            target=processEntry, args=(work, shutdownEvent, args, kwargs),
+            target=processEntry,
+            args=(work, (shutdownEvent,) + args, kwargs, name),
             daemon=True, name=name,
         )
         process.start()

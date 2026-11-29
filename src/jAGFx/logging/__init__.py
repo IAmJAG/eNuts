@@ -17,6 +17,7 @@ from .__utilities import (
     removeFileHandler,
     setNamespaceLevel,
     setupLogging,
+    stopLogging,
     suppressedLogger,
     unsuppressedLogger,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "setNamespaceLevel",
     "setupLogging",
     "addFileHandler",
+    "stopLogging",
     "managedCall",
     "VERBOSE",
     "verbose",
