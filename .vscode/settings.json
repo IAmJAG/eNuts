@@ -5,7 +5,7 @@
         "**/*.egg-info": false,
         "**/setup.py": false,
         "**/.stubs": false,
-        "**/logs": true,
+        "**/logs": false,
         "**/_tests": true,
         "**/.ruff_cache": true,
         "**/github": true,

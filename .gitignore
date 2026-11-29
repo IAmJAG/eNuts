@@ -14,10 +14,9 @@
 **/recordings
 
 # Logs
-*/logs*
-logs/*
-poc
-*.log
+# */logs*
+# logs/*
+#*.log
 
 # Folder view configuration files
 .DS_Store
