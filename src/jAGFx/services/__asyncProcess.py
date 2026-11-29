@@ -25,6 +25,11 @@ from .__subscription import Subscription
 
 # ==================================================================================
 def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | None = None) -> None:
+    # Child processes (spawn) do not re-execute main.py, so the monkey-patch
+    # that installs trace/verbose/etc. as builtins never runs. Apply it here
+    # before any worker code can call those names.
+    import __monkeyPatch  # noqa: F401
+
     async def _runner(_logName: str | None = None, *_args, **_kwargs) -> None:
         # Intentionally left as a stub for IntelliSense / type-checker signature
         def work(*a, **k):...
@@ -34,7 +39,13 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
         _logName = _logName or f"service_{current_thread().ident!s}"
 
         setupLogging("", LOG_LEVEL)
-        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
+        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
+
+        # Parent-exported shared log (optional)
+        shared = environ.get("ENUTS_LOG_NAME")
+        if shared:
+            addFileHandler(shared, LOG_LEVEL)
+
         addFileHandler(_logName, LOG_LEVEL)
 
         try:
