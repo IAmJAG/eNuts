@@ -2,10 +2,6 @@
 from __future__ import annotations
 
 # ==================================================================================
-from multiprocessing.synchronize import Event as syncEvent
-from typing import Optional
-
-# ==================================================================================
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
 

@@ -20,7 +20,6 @@ from jAGFx.logging import (
     stopLogging,
     suppressedLogger,
 )
-from jAGFx.logging import verbose as _verbose
 from jAGFx.names import getRandomName
 from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 
@@ -45,18 +44,18 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
         # Configure logging (console + shared file if parent exported the name)
         _logName = _logName or f"service_{current_thread().ident!s}"
 
-        setupLogging("", 0)
+        setupLogging("", LOG_LEVEL)
         suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
 
         # Parent-exported shared log (optional)
         shared = environ.get("ENUTS_LOG_NAME")
         if shared:
-            addFileHandler(shared, 0)
+            addFileHandler(shared, LOG_LEVEL)
 
-        addFileHandler(_logName, 0)
+        addFileHandler(_logName, LOG_LEVEL)
 
         # Probe: proves the child logger + file handler are live
-        _verbose(f"processEntry logging ready name={_logName}")
+        verbose(f"processEntry logging ready name={_logName}")
 
         try:
             await work(*_args, **_kwargs)
