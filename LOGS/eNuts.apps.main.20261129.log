@@ -83,3 +83,71 @@
 [20261129 103821][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
 [20261129 103823][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
 [20261129 103823][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113135][TRACE   ] [ProcessHost] [start] Created shutdown event
+[20261129 113135][TRACE   ] [ProcessHost] [start] Created shared queue
+[20261129 113135][TRACE   ] [ProcessHost] [start] Created client queue
+[20261129 113135][TRACE   ] [ProcessHost] [_startReceiver] Receiver task already started
+[20261129 113135][TRACE   ] [ProcessHost] [start] Created client queue
+[20261129 113135][TRACE   ] [WorkSpace] [__init__] ENTER
+[20261129 113135][TRACE   ] [WorkSpace] [__init__] EXIT
+[20261129 113135][TRACE   ] [WorkSpace] [_wInitializeUI] ENTER
+[20261129 113135][TRACE   ] [WorkSpace] [_buildSideBar] ENTER
+[20261129 113135][TRACE   ] [WorkSpace] [_buildSideBar] EXIT
+[20261129 113135][TRACE   ] [WorkSpace] [_wInitializeUI] EXIT
+[20261129 113135][TRACE   ] [WorkSpace] [_wRegisterPages] ENTER
+[20261129 113138][TRACE   ] [WorkSpace] [_wRegisterPages] EXIT
+[20261129 113138][TRACE   ] [WorkSpace] [_wBuildMenu] ENTER
+[20261129 113138][TRACE   ] [WorkSpace] [_wBuildMenu] EXIT
+[20261129 113139][TRACE   ] [ProcessHost] [_handleMessage] Handshake message recieved from [11492]; type: [Handshake]
+[20261129 113139][TRACE   ] [Streamer] [clientState] State changed from PENDING to ACTIVE
+[20261129 113139][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Handshake: ACKNOWLEDGED
+[20261129 113139][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113139][TRACE   ] [ProcessHost] [_handleMessage] Handshake message recieved from [10220]; type: [Handshake]
+[20261129 113139][TRACE   ] [DeviceManager] [clientState] State changed from PENDING to ACTIVE
+[20261129 113139][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Handshake: ACKNOWLEDGED
+[20261129 113140][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... DeviceDiscoveryStarted: None
+[20261129 113140][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113140][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... DeviceListInitialized: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000002623F5F56A0>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000002623F5F59D0>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000002623F5F5400>, 'emulator-5560': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000002623F5F5C10>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000002623F5F4E90>}
+[20261129 113141][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113141][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113143][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113143][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113145][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113145][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113147][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113147][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113148][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113149][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113150][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113150][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113152][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113152][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113240][TRACE   ] [ProcessHost] [start] Created shutdown event
+[20261129 113240][TRACE   ] [ProcessHost] [start] Created shared queue
+[20261129 113240][TRACE   ] [ProcessHost] [start] Created client queue
+[20261129 113240][TRACE   ] [ProcessHost] [_startReceiver] Receiver task already started
+[20261129 113240][TRACE   ] [ProcessHost] [start] Created client queue
+[20261129 113240][TRACE   ] [WorkSpace] [__init__] ENTER
+[20261129 113240][TRACE   ] [WorkSpace] [__init__] EXIT
+[20261129 113240][TRACE   ] [WorkSpace] [_wInitializeUI] ENTER
+[20261129 113240][TRACE   ] [WorkSpace] [_buildSideBar] ENTER
+[20261129 113240][TRACE   ] [WorkSpace] [_buildSideBar] EXIT
+[20261129 113240][TRACE   ] [WorkSpace] [_wInitializeUI] EXIT
+[20261129 113240][TRACE   ] [WorkSpace] [_wRegisterPages] ENTER
+[20261129 113240][TRACE   ] [WorkSpace] [_wRegisterPages] EXIT
+[20261129 113240][TRACE   ] [WorkSpace] [_wBuildMenu] ENTER
+[20261129 113240][TRACE   ] [WorkSpace] [_wBuildMenu] EXIT
+[20261129 113243][TRACE   ] [ProcessHost] [_handleMessage] Handshake message recieved from [29176]; type: [Handshake]
+[20261129 113243][TRACE   ] [Streamer] [clientState] State changed from PENDING to ACTIVE
+[20261129 113243][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Handshake: ACKNOWLEDGED
+[20261129 113243][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113244][TRACE   ] [ProcessHost] [_handleMessage] Handshake message recieved from [6268]; type: [Handshake]
+[20261129 113244][TRACE   ] [DeviceManager] [clientState] State changed from PENDING to ACTIVE
+[20261129 113244][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Handshake: ACKNOWLEDGED
+[20261129 113244][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... DeviceDiscoveryStarted: None
+[20261129 113244][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113244][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... DeviceListInitialized: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000026FAAEC5490>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000026FAAEC5A60>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000026FAAEC5910>, 'emulator-5560': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000026FAAEC58E0>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000026FAAEC5A00>}
+[20261129 113245][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113245][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113247][TRACE   ] [Streamer] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
+[20261129 113247][TRACE   ] [DeviceManager] [_messageProc] Client MESSAGE RECEIVED... Heartbeat: 2.0
