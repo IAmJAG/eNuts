@@ -38,15 +38,15 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
         # Configure logging (console + shared file if parent exported the name)
         _logName = _logName or f"service_{current_thread().ident!s}"
 
-        setupLogging("", LOG_LEVEL)
+        setupLogging("", VERBOSE)
         suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
 
         # Parent-exported shared log (optional)
         shared = environ.get("ENUTS_LOG_NAME")
         if shared:
-            addFileHandler(shared, LOG_LEVEL)
+            addFileHandler(shared, VERBOSE)
 
-        addFileHandler(_logName, LOG_LEVEL)
+        addFileHandler(_logName, VERBOSE)
 
         try:
             await work(*_args, **_kwargs)
