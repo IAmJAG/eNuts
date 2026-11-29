@@ -13,7 +13,7 @@ from threading import current_thread
 from typing import Any
 
 # ==================================================================================
-from jAGFx.logging import suppressedLogger, setupLogging, addFileHandler, stopLogging
+from jAGFx.logging import addFileHandler, setupLogging, stopLogging, suppressedLogger
 from jAGFx.names import getRandomName
 from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 
@@ -28,7 +28,7 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
     # Child processes (spawn) do not re-execute main.py, so the monkey-patch
     # that installs trace/verbose/etc. as builtins never runs. Apply it here
     # before any worker code can call those names.
-    import __monkeyPatch  # noqa: F401
+    import __monkeyPatch
 
     async def _runner(_logName: str | None = None, *_args, **_kwargs) -> None:
         # Intentionally left as a stub for IntelliSense / type-checker signature
