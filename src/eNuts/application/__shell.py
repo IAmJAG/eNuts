@@ -11,7 +11,6 @@ from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
 from jAGFx.IPC import ProcessHost
-from jAGFx.IPC.client import watcher
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
@@ -39,11 +38,13 @@ class Shell(iShell, ApplicationInformation):
                 handler=deviceMessageHandler,
             )
 
+            clientId: str = "emulator-5564"
+            streamStarter.__name__ = f"streamer_{clientId}"
             processHost.start(
                 worker=streamStarter,
                 clientType=Streamer,                
                 handler=streamerMessageHandler,
-                clientId="emulator-5564",
+                clientId=clientId,
             )
 
             central: WorkSpace = WorkSpace(title=self.title, parent=self)

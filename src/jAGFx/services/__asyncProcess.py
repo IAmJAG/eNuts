@@ -9,6 +9,7 @@ from inspect import iscoroutinefunction
 from multiprocessing import Event, Process
 from multiprocessing.synchronize import Event as SyncEvent
 from os import environ
+from threading import current_thread
 from typing import Any
 
 # ==================================================================================
@@ -23,21 +24,22 @@ from .__subscription import Subscription
 
 
 # ==================================================================================
-def processEntry(func: Callable[..., Awaitable], args, kwargs) -> None:
-    async def _runner(*_args, **_kwargs) -> None:
+def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | None = None) -> None:
+    async def _runner(_logName: str | None = None, *_args, **_kwargs) -> None:
         # Intentionally left as a stub for IntelliSense / type-checker signature
         def work(*a, **k):...
         work: Callable[..., Awaitable] = func
 
         # Configure logging (console + shared file if parent exported the name)
-        setupLogging("", LOG_LEVEL)
-        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
+        _logName = _logName or f"service_{current_thread().ident!s}"
 
-        logName = environ.get("ENUTS_LOG_NAME")
-        if logName:addFileHandler(logName, LOG_LEVEL)        
+        setupLogging("", LOG_LEVEL)
+        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
+        addFileHandler(_logName, LOG_LEVEL)
+
         await work(*_args, **_kwargs)
 
-    asyncioRun(_runner(*args, **kwargs))
+    asyncioRun(_runner(logName, *args, **kwargs))
 
 async def _noop(*args, **kwargs): ...
 

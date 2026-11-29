@@ -15,7 +15,7 @@ from logging import (
     getLogger,
 )
 from logging.handlers import QueueHandler, QueueListener
-from typing import Any, Dict, List
+from typing import Any
 
 # ==================================================================================
 import colorlog
@@ -41,7 +41,7 @@ DEF_FILE_HANDLER = {
     "errors": "replace",
 }
 
-DEF_FILE_FORMATTER: Dict[str, Any] = (
+DEF_FILE_FORMATTER: dict[str, Any] = (
     {
         "class": FileFormatter,
         "kwargs": {
@@ -85,8 +85,8 @@ C_SECONDARY_COLORS = {
 
 G_LOG_QUEUE: queue.Queue | None = None
 G_LOG_LISTENER: QueueListener | None = None
-G_ACTIVE_HANDLERS: List[colorlog.StreamHandler] = []
-G_NAMESPACE_LEVELS: Dict[str, int] = {}
+G_ACTIVE_HANDLERS: list[colorlog.StreamHandler] = []
+G_NAMESPACE_LEVELS: dict[str, int] = {}
 G_DEFAULT_LEVEL = 5
 # ==================================================================================
 # endregion
@@ -97,8 +97,6 @@ EXITONERROR: bool = True
 
 # ==================================================================================
 def _getConsoleLogger(name: str) -> colorlog.StreamHandler:
-    global G_ACTIVE_HANDLERS
-
     for handler in G_ACTIVE_HANDLERS:
         if isinstance(handler, colorlog.StreamHandler):
             # there could only be one console handler
@@ -117,7 +115,7 @@ def _getConsoleLogger(name: str) -> colorlog.StreamHandler:
 
 # ==================================================================================
 def _refreshQueueListener() -> None:
-    global G_LOG_LISTENER, G_LOG_QUEUE, G_ACTIVE_HANDLERS
+    global G_LOG_LISTENER
 
     if G_LOG_LISTENER is not None:
         G_LOG_LISTENER.stop()
@@ -130,7 +128,7 @@ def _refreshQueueListener() -> None:
 
 # ==================================================================================
 def setupLogging(root: str, defaultLevel: int = G_DEFAULT_LEVEL) -> None:
-    global G_LOG_QUEUE, G_DEFAULT_LEVEL, G_ACTIVE_HANDLERS
+    global G_LOG_QUEUE, G_DEFAULT_LEVEL
     G_DEFAULT_LEVEL = defaultLevel
 
     if G_LOG_QUEUE is None:
@@ -151,16 +149,16 @@ def setupLogging(root: str, defaultLevel: int = G_DEFAULT_LEVEL) -> None:
 # ==================================================================================
 def addFileHandler(
     name: str, defaultLevel: int = G_DEFAULT_LEVEL,
-    formatter: Formatter = DEF_FILE_FORMATTER, filter: Filter = None,
+    formatter: Formatter = DEF_FILE_FORMATTER, filter: Filter | None = None,
 ) -> None:
-    global G_ACTIVE_HANDLERS, G_DEFAULT_LEVEL
+    global G_DEFAULT_LEVEL
     G_DEFAULT_LEVEL = defaultLevel
 
     if name in G_ACTIVE_HANDLERS:
         warning(f"File handler {name} already exists")
         return
 
-    lHandlerArgs: Dict = DEF_FILE_HANDLER.copy()
+    lHandlerArgs: dict = DEF_FILE_HANDLER.copy()
     lHandlerArgs["filenameTemplate"] = f"{name}.{{timestamp}}"
 
     lHandler: DateRotatingFileHandler = DateRotatingFileHandler(**lHandlerArgs)
@@ -182,7 +180,6 @@ def addFileHandler(
 
 # ==================================================================================
 def removeFileHandler(name: str) -> None:
-    global G_ACTIVE_HANDLERS
     if name in G_ACTIVE_HANDLERS:
         G_ACTIVE_HANDLERS.remove(name)
         _refreshQueueListener()
@@ -192,16 +189,16 @@ def setNamespaceLevel(namespace: str, level: int) -> None:
     NamespaceFilter.setNSLogLevel(namespace, level)
 
 # ==================================================================================
-def suppressedLogger(name: str | List[str], level: int = WARNING) -> None:
-    names: List[str] = name
+def suppressedLogger(name: str | list[str], level: int = WARNING) -> None:
+    names: list[str] = name
     if isinstance(names, str):
         names = [name]
     for _name in names:
         NamespaceFilter.addNameFilter(_name, level)
 
 # ==================================================================================
-def unsuppressedLogger(name: str | List[str]) -> None:    
-    names: List[str] = name
+def unsuppressedLogger(name: str | list[str]) -> None:    
+    names: list[str] = name
     if isinstance(names, str):
         names = [name]
     for _name in names:
@@ -209,7 +206,6 @@ def unsuppressedLogger(name: str | List[str]) -> None:
 
 # ==================================================================================
 def stopLogging():
-    global G_LOG_LISTENER
     if G_LOG_LISTENER is not None: G_LOG_LISTENER.stop()
 
 def managedCall(func):
@@ -221,7 +217,7 @@ def managedCall(func):
             
             except Exception as ex:
                 error("FAIL", err=ex)
-                raise ex
+                raise
 
             finally:
                 verbose("DONE")                
@@ -233,7 +229,7 @@ def managedCall(func):
         try:
             return func(*args, **kwargs)
         
-        except Exception as ex:
-            raise ex
+        except Exception:  # noqa: TRY203
+            raise
 
     return _syncWrapper

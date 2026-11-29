@@ -3,11 +3,9 @@ from asyncio import CancelledError, set_event_loop
 from asyncio import Event as asyncEvent
 from ctypes import windll
 from sys import platform
-from traceback import format_exc
 
 # ==================================================================================================
 from qasync import QEventLoop
-from rich import inspect, print
 
 # ==================================================================================================
 from jAGFx.dependencyInjection import Provider
