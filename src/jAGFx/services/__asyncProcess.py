@@ -59,6 +59,7 @@ def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | No
 
         try:
             await work(*_args, **_kwargs)
+            
         finally:
             stopLogging()
 
