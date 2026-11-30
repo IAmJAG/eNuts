@@ -19,3 +19,8 @@ The static method `_isCalledFromAllowedFactory` returns true only when:
 - Heartbeat refreshes expiry; missed beat → `DORMANT`.
 - Inbound messages are queued and processed only while `ACTIVE`.
 - `Terminated` moves the client to `TERMINATED`.
+
+## Identity
+
+- **FR-Client-Id:** `Client.identity` is the logical `clientId: str` supplied to `ProcessHost.start`.
+- **FR-Client-Process:** The OS process is available only as `Client.process` (`process.ident` is not a routing key).
