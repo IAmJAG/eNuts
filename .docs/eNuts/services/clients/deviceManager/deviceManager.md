@@ -1,35 +1,35 @@
 ## Overview & Design Context
-Out-of-process device discovery worker. Polls ADB, emits Handshake, Heartbeat, DeviceDiscoveryStarted/Ended, InitializeDeviceList, DeviceAdded, DeviceRemoved messages to the parent ProcessHost.
+Out-of-process device discovery client and parent-side `DeviceManager` proxy under `ProcessHost`.
 
-* **Design Decision / Deviation Notes:** Replaces the old in-process DeviceManager. Runs as a module-level coroutine (`deviceWatcher`) under ProcessHost. Uses fixed-margin heartbeat (BEAT - 0.2s). POLL_INTERVAL = 0.1s.
+**Locations:**
+- Worker: `src/eNuts/services/clients/deviceManager/__deviceDiscovery.py`
+- Client: `src/eNuts/services/clients/deviceManager/__deviceManager.py`
+
+* **Design Decision:** Logical `clientId` (typically `"deviceManager"`) is the ProcessHost map key and message `ownerId`. `deviceDiscovery` accepts `clientId` and passes it to `watcher`.
 
 ---
 
+## Classes
+
+### `DeviceManager`
+- **Purpose:** Parent-side `Client` subclass holding the discovered device map.
+- **Constructor:** `DeviceManager(clientId: str, process: Process)` — must be created only via `ProcessHost.start`.
+
 ## Functions
 
-### `deviceWatcher(shutdownEvent, inQueue, outQueue)`
-- **Arguments:** shutdownEvent (syncEvent), inQueue (Queue), outQueue (Queue)
-- **Returns:** None (async)
-- **Behavior:** Starts watcher task, sends Handshake, waits. On exit sends Terminated. Entry point for the client process.
+### `deviceDiscovery(shutdownEvent, inQueue, outQueue, messageHandler, clientId=None)`
+- **Behavior:** Forwards to `watcher(..., clientId=clientId)` so Handshake/Heartbeat carry the logical name.
 
-### `_messageHandler(msg, shutdownEvent, inQueue, outQueue)`
-- **Behavior:** On Handshake, starts `_discovery` and `_beat` tasks.
-
-### `_beat(shutdownEvent, queue)`
-- **Behavior:** Sends Heartbeat(BEAT=2.0) every INTERVAL = max(0.05, BEAT - 0.2) until shutdown.
-
-### `_discovery(shutdownEvent, queue)`
-- **Behavior:** Sends DeviceDiscoveryStarted, queries ADBDevices, sends InitializeDeviceList, then polls for added/removed devices (DeviceAdded/DeviceRemoved), finally DeviceDiscoveryEnded.
-
-## Constants & Globals
-
-### `POLL_INTERVAL`
-- **Type:** `float`
-- **Value / Description:** 0.1 seconds between discovery polls.
+### `deviceMessageHandler(msg, shutdownEvent, outQueue)`
+- On Handshake: starts discovery + beat tasks.
 
 ## Sample Usage
 
 ```python
-# Started by ProcessHost with worker=deviceWatcher
-# Parent receives Handshake, then discovery messages and periodic Heartbeats.
+processHost.start(
+    worker=deviceDiscovery,
+    clientType=DeviceManager,
+    clientId="deviceManager",
+    handler=deviceMessageHandler,
+)
 ```

@@ -1,13 +1,20 @@
-# Implementation Details
+# Implementation — deviceManager client
 
-## 1. Architecture Overview
-Module-level `deviceWatcher` is the ProcessHost worker. It owns discovery and heartbeat tasks, dispatches messages via `ownDispatch`. Devices are SCRCPYDevice instances.
+## Flow
 
-## 2. Directory & Module Mapping
-| Source Path | Documentation Path | Primary Responsibility |
-| :--- | :--- | :--- |
-| `src/eNuts/services/clients/deviceManager/__deviceManager.py` | `.docs/eNuts/services/clients/deviceManager/deviceManager.md` | Discovery + heartbeat worker |
-| `src/eNuts/services/clients/deviceManager/message/*.py` | (see message files) | Device* message types |
+```text
+ProcessHost.start(..., clientId="deviceManager", worker=deviceDiscovery, ...)
+  → child args include clientId
+  → deviceDiscovery(..., clientId="deviceManager")
+  → watcher(..., clientId="deviceManager")
+  → CLIENT_ID = "deviceManager"
+  → Handshake.ownerId = "deviceManager" (via own)
+  → parent _clients["deviceManager"] hit
+```
 
-## 3. Core Workflows & Data Flow
-ProcessHost.start("deviceManager") → child runs deviceWatcher → Handshake → parent acks → _discovery + _beat → periodic Device* and Heartbeat messages on shared inbound → parent UI/recorder consume.
+## Files
+
+| Source | Role |
+|--------|------|
+| `__deviceDiscovery.py` | Worker + message handler |
+| `__deviceManager.py` | Parent Client subclass |
