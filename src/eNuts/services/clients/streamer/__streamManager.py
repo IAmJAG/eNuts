@@ -18,10 +18,10 @@ STREAMER_ID: str | None = None
 # ==================================================================================
 
 # ==================================================================================
-async def streamStarter(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler, clientId: str| None = None):
+async def streamStarter(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler, clientId: str | None = None):
     global STREAMER_ID
     STREAMER_ID = clientId
-    await watcher(shutdownEvent, inQueue, outQueue, messageHandler)
+    await watcher(shutdownEvent, inQueue, outQueue, messageHandler, clientId=clientId)
 
 # ==================================================================================
 async def streamerMessageHandler(msg: iMessage, shutdownEvent: syncEvent, outQueue: Queue):
@@ -30,4 +30,3 @@ async def streamerMessageHandler(msg: iMessage, shutdownEvent: syncEvent, outQue
         createTask(beat, shutdownEvent, outQueue)
 
         
-
