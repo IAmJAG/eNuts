@@ -5,12 +5,11 @@ from __future__ import annotations
 from asyncio import AbstractEventLoop, CancelledError, Task, get_running_loop, to_thread
 from collections.abc import Awaitable, Callable
 from inspect import iscoroutinefunction
-from multiprocessing import Event, Process, Queue, active_children
+from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
 from threading import RLock
 from typing import Any
-from uuid import uuid4
 
 # ==================================================================================
 from jAGFx.services import C_DEFAULT_STOP_TIMEOUT, AsyncProcess, processEntry
@@ -111,7 +110,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
 
         self._receiverTask = None
 
-    async def _dispatch(self, clientId: int, msg: Any) -> None:
+    async def _dispatch(self, clientId: str, msg: Any) -> None:
         queue = self._outQueues.get(clientId)
         if queue is None:
             warning("Client queues not found")
@@ -149,7 +148,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
                 return 
 
             process: Process = self._startProcess(
-                worker, shutdownEvent, clientQueue, sharedQueue, handler, *args, **kwargs
+                worker, clientId, shutdownEvent, clientQueue, sharedQueue, handler, *args, **kwargs
             )
             client: iClient = clientType(clientId=clientId, process=process)            
             self.clients[clientId] = client
@@ -159,9 +158,10 @@ class ProcessHost(AsyncProcess, iProcessHost):
             self._resourceCleanup(client.identity if client else clientId, sharedQueue, clientQueue)
             raise
 
-    def running(self, clientId: int | None = None) -> bool:
+    def running(self, clientId: str | None = None) -> bool:
         if clientId is not None:
-            process = self._getProcessById(clientId)
+            client = self.clients.get(clientId)
+            process = client.process if client is not None else None
             return process is not None and process.is_alive()
 
         return (
@@ -185,7 +185,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
         )
         self._stopTask.add_done_callback(self._onStopTaskDone)
 
-    def _resourceCleanup(self, clientId: int, sharedQueue: Queue, clientQueue: Queue) -> None:
+    def _resourceCleanup(self, clientId: str, sharedQueue: Queue, clientQueue: Queue) -> None:
         try:
             drainQueue(clientQueue)            
             closeQueue(clientQueue)
@@ -193,9 +193,10 @@ class ProcessHost(AsyncProcess, iProcessHost):
         except Exception:  # noqa: BLE001, S110
             pass
 
+        self._outQueues.pop(clientId, None)
         client: iClient = self.clients.pop(clientId, None)        
         if client is not None:            
-            process: Process | None = self._getProcessById(clientId)
+            process: Process | None = client.process
 
             if process is not None:
                 if process.is_alive():
@@ -224,7 +225,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
             self._shutdownEvent = None
 
     async def _handleMessage(self, message: iMessage) -> None:
-        clientId: int = message.ownerId
+        clientId: str = message.ownerId
         if clientId not in self.clients:
             raise ClientNotFoundException(clientId, f"Client not found: {type(message).__name__}")
 
@@ -238,20 +239,22 @@ class ProcessHost(AsyncProcess, iProcessHost):
         await client.push(message)
 
     def _startProcess(
-        self, _worker: Callable[..., Awaitable], shutdownEvent: syncEvent,
+        self, _worker: Callable[..., Awaitable], clientId: str, shutdownEvent: syncEvent,
         clientQueue: Queue, sharedQueue: Queue, handler: Handler, *args, **kwargs
     ) -> Process:
         async def worker(self, shutdownEvent, *args, **kwargs): ...
         worker: Callable[..., Awaitable] = _worker
         
+        # clientId is passed positionally so workers (streamStarter, deviceDiscovery)
+        # receive the logical name and forward it to watcher(..., clientId=...).
         process = Process(
             target=processEntry,
-            args=(worker, (shutdownEvent, clientQueue, sharedQueue, handler) + args, kwargs),
+            args=(worker, (shutdownEvent, clientQueue, sharedQueue, handler, clientId) + args, kwargs),
             daemon=True,
-            name=f"PROC_{uuid4().hex}",
+            name=clientId,
         )
         process.start()
-        self._outQueues[process.ident] = clientQueue
+        self._outQueues[clientId] = clientQueue
         return process     
 
     def _startReceiver(self, shutdownEvent: syncEvent, queue: Queue) -> None:
@@ -327,15 +330,15 @@ class ProcessHost(AsyncProcess, iProcessHost):
             self._shutdownEvent = None
             self.raiseEvent("ON_STOPPED")
 
-    def _getProcessById(self, pid: int) -> Process | None:
-        return next(
-            (process for process in active_children() if process.ident == pid),
-            None
-        )
+    def _getProcessByClientId(self, clientId: str) -> Process | None:
+        client = self.clients.get(clientId)
+        if client is None:
+            return None
+        return client.process
 
     def _stopProcesses(self, timeout: float, forced: bool) -> None:
         for clientId in list(self._clients.keys()):
-            process = self._getProcessById(clientId)
+            process = self._getProcessByClientId(clientId)
             if process is None:
                 continue
 
