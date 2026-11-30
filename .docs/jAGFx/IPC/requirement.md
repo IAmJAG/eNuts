@@ -33,3 +33,10 @@ Single source of truth in `_bridges`.
 
 ### Overload as option
 Recording paths keep UNBOUNDED; other paths may set capacity + policy.
+
+
+## ProcessHost identity (logical clientId)
+
+- **FR-PH-1:** `start(worker, clientType, clientId, handler)` registers the client under the string `clientId`.
+- **FR-PH-2:** All routing (`_outQueues`, `_handleMessage`, stop/running) uses that same string.
+- **FR-PH-3:** Child messages stamp `ownerId` via `own()` from logical `CLIENT_ID`, not OS PID.
