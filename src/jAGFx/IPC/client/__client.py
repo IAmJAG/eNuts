@@ -9,9 +9,9 @@ from asyncio import Queue as asyncQueue
 from asyncio import Task
 from asyncio import sleep as asyncSleep
 from asyncio.queues import QueueEmpty
-from threading import Lock, RLock
+from multiprocessing import Process
+from threading import Lock
 from time import monotonic_ns
-from typing import Optional, Union
 
 # ==================================================================================
 from ...services import Subscription
@@ -29,23 +29,44 @@ ENDSIGNAL: object = object()
 # ==================================================================================
 
 # ==================================================================================
-# iClient is a runtime_checkable Protocol; its metaclass must be a base of ours
-# to avoid "metaclass conflict" when Client inherits iClient + Subscription.
 class _ClientMeta(type(iClient)):
     def __call__(cls, *args, **kwargs):
-        if not Client._isCalledFromAllowedFactory():
+        if not cls._isCalledFromAllowedFactory():
             raise RuntimeError(
                 "Client and all subclasses MUST be created inside ProcessHost.start."
             )
         return super().__call__(*args, **kwargs)
 
+    @staticmethod
+    def _isCalledFromAllowedFactory() -> bool:
+        frame = inspect.currentframe()
+        try:
+            # Walk until we find the caller of the constructor
+            # Frame 0: _isCalledFromAllowedFactory
+            # Frame 1: _ClientMeta.__call__
+            # Frame 2: actual caller of Client(...) / subclass(...)
+            callerFrame = frame.f_back.f_back if frame and frame.f_back else None
+            if callerFrame is None:
+                return False
 
+            functionName = callerFrame.f_code.co_name
+            me = callerFrame.f_locals.get("self")
+            if me is None:
+                return False
+
+            return functionName == "start" and isinstance(me, iProcessHost)
+
+        finally:
+            del frame
+
+# ==================================================================================
 class Client(iClient, Subscription, metaclass=_ClientMeta):
-    def __init__(self, clientId: int):
+    def __init__(self, clientId: int, process: Process):
         super().__init__()
 
         self._expiry: int = int(DEFAULT_EXPIRY * 1e9) + monotonic_ns()
         self._identity: int = clientId
+        self._process: Process = process
 
         self._clientState: eClientState = eClientState.PENDING
         self._expiryTask: Task | None = None
@@ -98,7 +119,10 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
         if shouldQueue:
             if queue.full():
                 dropped: iMessage | object = await queue.get()
-                verbose(f"Client queue full; discarded oldest={type(dropped).__name__} before enqueueing={messageType}")
+                verbose(
+                    f"Client queue full; discarded oldest={type(dropped).__name__} "
+                    f"before enqueueing={messageType}"
+                )
         
             await queue.put(message)
             verbose(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}")
@@ -109,11 +133,11 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
     async def processMessage(self, message: iMessage, handled: bool = False):        
         if handled: return
         if isinstance(message, Heartbeat):
-            verbose(f"Heartbeat received {self.clientState.name}")
-            self.beat(float(message.payload))
+            verbose(f"Heartbeat received [{self.clientState.name}]")
+            self.beat(float(message.payload))            
 
         if isinstance(message, Terminate):
-            verbose(f"process termination recieved [{self.identity}]")
+            verbose(f"Process termination recieved [{self.identity}]")
             self.clientState = eClientState.TERMINATED
 
     async def _messageProc(self):
@@ -123,8 +147,11 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
             if msg is ENDSIGNAL: break
             trace(f"Client MESSAGE RECEIVED... {type(msg).__name__}: {msg.payload}", color="yellow")
             await self.processMessage(msg, False)
-            
 
+    @property
+    def process(self) -> Process: 
+        return self._process
+    
     @property
     def clientState(self) -> eClientState:
         return self._clientState
@@ -171,25 +198,3 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
     @property
     def expiry(self) -> int:
         return self._expiry
-
-    @staticmethod
-    def _isCalledFromAllowedFactory() -> bool:
-        frame = inspect.currentframe()
-        try:
-            # Walk until we find the caller of the constructor
-            # Frame 0: _isCalledFromAllowedFactory
-            # Frame 1: _ClientMeta.__call__
-            # Frame 2: actual caller of Client(...) / subclass(...)
-            callerFrame = frame.f_back.f_back if frame and frame.f_back else None
-            if callerFrame is None:
-                return False
-
-            functionName = callerFrame.f_code.co_name
-            me = callerFrame.f_locals.get("self")
-            if me is None:
-                return False
-
-            return functionName == "start" and isinstance(me, iProcessHost)
-
-        finally:
-            del frame

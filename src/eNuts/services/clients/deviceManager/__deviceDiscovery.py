@@ -19,7 +19,7 @@ from jAGFx.types.interface.communication import iMessage
 from utilities.asyncADB import ADBDevices
 
 # ==================================================================================
-from .message import (
+from .messages import (
     DeviceAdded,
     DeviceDiscoveryEnded,
     DeviceDiscoveryStarted,

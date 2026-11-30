@@ -2,19 +2,22 @@
 from __future__ import annotations
 
 # ==================================================================================
+from multiprocessing import Process
+
+# ==================================================================================
 from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.client import Client
 from jAGFx.types.interface.communication.messages import iMessage
 
 # ==================================================================================
 from ....types.interface.services import iDeviceManager
-from .message import DeviceAdded, DeviceListInitialized, DeviceRemoved
+from .messages import DeviceAdded, DeviceListInitialized, DeviceRemoved
 
 
 # ==================================================================================
 class DeviceManager(iDeviceManager, Client):
-    def __init__(self, clientId: int):
-        Client.__init__(self, clientId=clientId)
+    def __init__(self, clientId: int, process: Process):
+        Client.__init__(self, clientId=clientId, process=process)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
 
     @property

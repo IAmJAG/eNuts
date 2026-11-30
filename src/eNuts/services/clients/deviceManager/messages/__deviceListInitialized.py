@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 # ==================================================================================
-from typing import Dict, Optional, Union
 from uuid import UUID
 
 # ==================================================================================
@@ -11,21 +10,18 @@ from jAGFx.IPC.message import Message
 
 
 # ==================================================================================
-class DeviceDiscoveryEnded(Message):
+class DeviceListInitialized(Message):
     def __init__(
-        self,
-        ownerId: Optional[Union[UUID, str]] = None,
-        correlationId: Optional[UUID] = None,
-        messageId: UUID = None,
+        self, ownerId: UUID | str | None = None,
+        devices: dict[str, iDevice] | None = None, correlationId: UUID | None = None,
+        messageId: UUID | None = None, isTerminal: bool | None = True,
     ) -> None:
         super().__init__(
-            ownerId=ownerId,
-            payload=None,
-            correlationId=correlationId,
-            messageId=messageId,
-            isTerminal=True,
+            ownerId=ownerId, payload=devices,
+            correlationId=correlationId, messageId=messageId,
+            isTerminal=isTerminal
         )
 
     @property
-    def devices(self) -> Union[Dict[str, iDevice], iDevice]:
+    def devices(self) -> dict[str, iDevice]: 
         return self.payload

@@ -17,6 +17,7 @@ from jAGFx.types.interface.communication.messages import iMessage
 
 # ==================================================================================
 Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
+CLIENT_ID: str | None = None
 # ==================================================================================
 
 # ==================================================================================
@@ -40,15 +41,18 @@ async def _watcher(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, me
 # ==================================================================================
 async def watcher(
     shutdownEvent: syncEvent,inQueue: Queue, outQueue: Queue, messageHandler: Handler,
-    theWatch: Callable[[...], Awaitable]| None = None,
+    theWatch: Callable[[...], Awaitable]| None = None, clientId: str | None = None
 ):
+    global CLIENT_ID
     err: Exception | BaseException | None = None
 
     try:
+        CLIENT_ID = clientId or str(current_process().ident)
         theWatch = theWatch or _watcher
         watcherTask: Task = createTask(theWatch, shutdownEvent, inQueue, outQueue, messageHandler)
 
         handShake: Handshake = Handshake()
+        print(f"=================================={CLIENT_ID}=============================")
         await ownDispatch(outQueue, handShake)
         await watcherTask
 
@@ -75,10 +79,9 @@ async def beat(shutdownEvent: syncEvent, queue: Queue):
         await asyncSleep(INTERVAL)
 
 # ==================================================================================
-async def own(msg: iMessage) -> iMessage:
-    identity: int = current_process().ident
+async def own(msg: iMessage) -> iMessage:    
     msg.messageId = uuid4()
-    msg.ownerId = identity
+    msg.ownerId = CLIENT_ID
     return msg
 
 # ==================================================================================

@@ -6,10 +6,9 @@ from asyncio import AbstractEventLoop, Task, get_running_loop, to_thread
 from asyncio import run as asyncioRun
 from collections.abc import Awaitable, Callable
 from inspect import iscoroutinefunction
-from multiprocessing import Event, Process
+from multiprocessing import Event, Process, current_process
 from multiprocessing.synchronize import Event as SyncEvent
 from os import environ
-from threading import current_thread
 from typing import Any
 
 # ==================================================================================
@@ -30,41 +29,42 @@ from .__subscription import Subscription
 
 
 # ==================================================================================
-def processEntry(func: Callable[..., Awaitable], args, kwargs, logName: str | None = None) -> None:
-    # Child processes (spawn) do not re-execute main.py, so the monkey-patch
-    # that installs trace/verbose/etc. as builtins never runs. Apply it here
-    # before any worker code can call those names.
+def processEntry(
+    func: Callable[..., Awaitable], args, kwargs
+) -> None:
+    
     import __monkeyPatch
 
-    async def _runner(_logName: str | None = None, *_args, **_kwargs) -> None:
+    async def _runner(_processName: str | None = None, *_args, **_kwargs) -> None:
         # Intentionally left as a stub for IntelliSense / type-checker signature
         def work(*a, **k):...
         work: Callable[..., Awaitable] = func
 
         # Configure logging (console + shared file if parent exported the name)
-        _logName = _logName or f"service_{current_thread().ident!s}"
+        _processName = _processName or f"service_{current_process().ident!s}"
 
         setupLogging("", LOG_LEVEL)
-        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
+        suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
 
         # Parent-exported shared log (optional)
         shared = environ.get("ENUTS_LOG_NAME")
         if shared:
             addFileHandler(shared, LOG_LEVEL)
 
-        addFileHandler(_logName, LOG_LEVEL)
+        addFileHandler(_processName, LOG_LEVEL)
 
         # Probe: proves the child logger + file handler are live
-        verbose(f"processEntry logging ready name={_logName}")
+        verbose(f"processEntry logging ready name={_processName}")
 
         try:
             await work(*_args, **_kwargs)
-            
+
         finally:
             stopLogging()
 
     try:
-        asyncioRun(_runner(logName, *args, **kwargs))
+        asyncioRun(_runner(func.__name__, *args, **kwargs))
+
     finally:
         stopLogging()
 
@@ -74,7 +74,7 @@ async def _noop(*args, **kwargs): ...
 class AsyncProcess(Subscription, iService):
     def __init__(self, work: Callable[..., Awaitable], name: str | None = None) -> None:
         super().__init__()
-        if work is None or not iscoroutinefunction(work):            
+        if work is None or not iscoroutinefunction(work):
             work: Callable[..., Awaitable] = _noop     
 
         self._work: Callable[..., Awaitable] = work

@@ -7,8 +7,8 @@ from .__deviceMessage import DeviceAdded, DeviceRemoved
 # ==================================================================================
 __all__ = [
     "DeviceAdded",
-    "DeviceRemoved",
-    "DeviceListInitialized",
-    "DeviceDiscoveryStarted",
     "DeviceDiscoveryEnded",
+    "DeviceDiscoveryStarted",
+    "DeviceListInitialized",
+    "DeviceRemoved",
 ]

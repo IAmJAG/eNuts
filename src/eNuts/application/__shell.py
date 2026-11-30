@@ -31,16 +31,17 @@ class Shell(iShell, ApplicationInformation):
             self._deviceManager = processHost.start(
                 worker=deviceDiscovery,
                 clientType=DeviceManager,
+                clientId="deviceManager",
                 handler=deviceMessageHandler,
             )
 
             clientId: str = "emulator-5564"
-            streamStarter.__name__ = f"streamer_{clientId}"
+            streamStarter.__name__ = f"{clientId}"
             processHost.start(
                 worker=streamStarter,
-                clientType=Streamer,                
-                handler=streamerMessageHandler,
+                clientType=Streamer,
                 clientId=clientId,
+                handler=streamerMessageHandler,
             )
 
             central: WorkSpace = WorkSpace(title=self.title, parent=self)

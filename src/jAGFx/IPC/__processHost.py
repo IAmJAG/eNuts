@@ -44,12 +44,12 @@ class ProcessHost(AsyncProcess, iProcessHost):
         self._stopTask: Task | None = None
 
         self._lock: RLock = RLock()
-        self._clients: dict[int, iClient] = dict[int, Client]()
+        self._clients: dict[str, iClient] = dict[str, Client]()
 
         self._loop: AbstractEventLoop | None = None
 
     @property
-    def clients(self) -> dict[int, iClient]: 
+    def clients(self) -> dict[str, iClient]: 
         with self._lock:
             return self._clients
 
@@ -119,7 +119,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
         
         queue.put(msg)
     
-    def start(self, worker: Callable[..., Awaitable],clientType: iClient, handler: Handler, *args, **kwargs) -> iClient:
+    def start(self, worker: Callable[..., Awaitable], clientType: iClient, clientId: str, handler: Handler, *args, **kwargs) -> iClient:
         if not iscoroutinefunction(worker): 
             raise ValueError("worker must be a coroutine")
         
@@ -135,7 +135,6 @@ class ProcessHost(AsyncProcess, iProcessHost):
             sharedQueue = Queue()
             self._inQueue = sharedQueue
             trace("Created shared queue")
-
         
         # creates main receiver task, returns immedieately if already started
         self._startReceiver(shutdownEvent, sharedQueue)
@@ -144,18 +143,20 @@ class ProcessHost(AsyncProcess, iProcessHost):
         trace("Created client queue")
 
         client: iClient | None = None
-        try:            
+        try:
+            if clientId in self.clients:
+                warning(f"Client with id {clientId} already running...")
+                return 
+
             process: Process = self._startProcess(
                 worker, shutdownEvent, clientQueue, sharedQueue, handler, *args, **kwargs
             )
-            identity: int = process.ident
-
-            client: iClient = clientType(clientId=identity)
-            self.clients[identity] = client
+            client: iClient = clientType(clientId=clientId, process=process)            
+            self.clients[clientId] = client
             return client
 
         except Exception as ex:
-            self._resourceCleanup(client.identity if client else identity, sharedQueue, clientQueue)
+            self._resourceCleanup(client.identity if client else clientId, sharedQueue, clientQueue)
             raise
 
     def running(self, clientId: int | None = None) -> bool:
@@ -225,7 +226,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
     async def _handleMessage(self, message: iMessage) -> None:
         clientId: int = message.ownerId
         if clientId not in self.clients:
-            raise ClientNotFoundException(clientId, f"Client not found: [{clientId}]")
+            raise ClientNotFoundException(clientId, f"Client not found: {type(message).__name__}")
 
         client: iClient = self.clients[clientId]
         if isinstance(message, Handshake):
@@ -245,7 +246,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
         
         process = Process(
             target=processEntry,
-            args=(worker, (shutdownEvent, clientQueue, sharedQueue, handler) + args, kwargs, worker.__name__),
+            args=(worker, (shutdownEvent, clientQueue, sharedQueue, handler) + args, kwargs),
             daemon=True,
             name=f"PROC_{uuid4().hex}",
         )

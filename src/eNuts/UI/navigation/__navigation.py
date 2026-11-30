@@ -20,7 +20,7 @@ from .__pageKeys import (
 # ==================================================================================
 C_DEFAULT_PAGE_TYPE: str = "jAGQt.widgets.page.Page"
 
-PAGE_AND_MENU: Dict[str, Dict[str, Any]] = {
+PAGE_AND_MENU: dict[str, dict[str, Any]] = {
     "CONTENT": {
         PAGE_DASHBOARD: {
             "title": "Dashboard",
@@ -60,7 +60,7 @@ PAGE_AND_MENU: Dict[str, Dict[str, Any]] = {
     },
 }
 
-def resolvePageClass(typePath: str) -> Type[Page]:
+def resolvePageClass(typePath: str) -> type[Page]:
     path = (typePath or "").strip() or C_DEFAULT_PAGE_TYPE
     if "." not in path:
         raise ValueError(
@@ -86,8 +86,8 @@ def buildBlankPage(key: str, title: str, description: str = "") -> Page:
     return page
 
 # ==================================================================================
-def _flattenEntries(section: Dict[str, Any]) -> list[tuple[str, Dict[str, Any]]]:
-    out: list[tuple[str, Dict[str, Any]]] = []
+def _flattenEntries(section: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    out: list[tuple[str, dict[str, Any]]] = []
     for pageId, entry in section.items():
         if not isinstance(entry, dict): continue
         out.append((pageId, entry))
@@ -98,7 +98,7 @@ def _flattenEntries(section: Dict[str, Any]) -> list[tuple[str, Dict[str, Any]]]
 
 
 # ==================================================================================
-def instantiatePage(pageId: str, entry: Dict[str, Any], parent = None) -> Page:
+def instantiatePage(pageId: str, entry: dict[str, Any], parent = None) -> Page:
     page: Page = None
     try:
         title = str(entry.get("title") or pageId)
