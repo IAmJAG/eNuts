@@ -20,6 +20,7 @@ Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
 CLIENT_ID: str | None = None
 # ==================================================================================
 
+
 # ==================================================================================
 async def _watcher(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler):
     def isShuttingdown() -> bool: ...
@@ -40,14 +41,16 @@ async def _watcher(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, me
 
 # ==================================================================================
 async def watcher(
-    shutdownEvent: syncEvent,inQueue: Queue, outQueue: Queue, messageHandler: Handler,
-    theWatch: Callable[[...], Awaitable]| None = None, clientId: str | None = None
+    shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler,
+    theWatch: Callable[..., Awaitable] | None = None, clientId: str | None = None
 ):
     global CLIENT_ID
     err: Exception | BaseException | None = None
 
     try:
-        CLIENT_ID = clientId or str(current_process().ident)
+        # Logical client key used as message.ownerId and ProcessHost.clients key.
+        # Prefer explicit clientId from ProcessHost; PID fallback is last resort only.
+        CLIENT_ID = clientId if clientId is not None else str(current_process().ident)
         theWatch = theWatch or _watcher
         watcherTask: Task = createTask(theWatch, shutdownEvent, inQueue, outQueue, messageHandler)
 
@@ -68,7 +71,7 @@ async def watcher(
 async def beat(shutdownEvent: syncEvent, queue: Queue):
     def isShuttingDown() -> bool: ...
     isShuttingDown = shutdownEvent.is_set
-    
+
     BEAT: float = 2.0
     MARGIN: float = 0.2
     INTERVAL: float = max(0.05, BEAT - MARGIN)
@@ -79,7 +82,7 @@ async def beat(shutdownEvent: syncEvent, queue: Queue):
         await asyncSleep(INTERVAL)
 
 # ==================================================================================
-async def own(msg: iMessage) -> iMessage:    
+async def own(msg: iMessage) -> iMessage:
     msg.messageId = uuid4()
     msg.ownerId = CLIENT_ID
     return msg
