@@ -61,11 +61,11 @@ class _ClientMeta(type(iClient)):
 
 # ==================================================================================
 class Client(iClient, Subscription, metaclass=_ClientMeta):
-    def __init__(self, clientId: int, process: Process):
+    def __init__(self, clientId: str, process: Process):
         super().__init__()
 
         self._expiry: int = int(DEFAULT_EXPIRY * 1e9) + monotonic_ns()
-        self._identity: int = clientId
+        self._identity: str = clientId
         self._process: Process = process
 
         self._clientState: eClientState = eClientState.PENDING
@@ -192,7 +192,7 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
         self._queueTask = queueTask
 
     @property
-    def identity(self) -> int:
+    def identity(self) -> str:
         return self._identity
 
     @property
