@@ -16,7 +16,7 @@ from ....types.interface.services import iServiceManager
 # ==================================================================================
 class Streamer(iServiceManager, Client):
     STREAMER_CLIENTS: dict[str, iClient]
-    def __init__(self, clientId: int, process: Process):
+    def __init__(self, clientId: str, process: Process):
             Client.__init__(self, clientId=clientId, process=process)
 
     async def processMessage(self, msg: iMessage, handled: bool = False):        

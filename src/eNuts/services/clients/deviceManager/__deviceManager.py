@@ -16,7 +16,7 @@ from .messages import DeviceAdded, DeviceListInitialized, DeviceRemoved
 
 # ==================================================================================
 class DeviceManager(iDeviceManager, Client):
-    def __init__(self, clientId: int, process: Process):
+    def __init__(self, clientId: str, process: Process):
         Client.__init__(self, clientId=clientId, process=process)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
 
