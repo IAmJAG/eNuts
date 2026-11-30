@@ -33,8 +33,11 @@ Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
 # ==================================================================================
 
 # ==================================================================================
-async def deviceDiscovery(shutdownEvent: syncEvent,inQueue: Queue, outQueue: Queue,messageHandler: Handler): 
-    await watcher(shutdownEvent, inQueue, outQueue, messageHandler)
+async def deviceDiscovery(
+    shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler,
+    clientId: str | None = None,
+):
+    await watcher(shutdownEvent, inQueue, outQueue, messageHandler, clientId=clientId)
 
 # ==================================================================================
 async def _discovery(shutdownEvent: syncEvent, queue: Queue) -> None:
