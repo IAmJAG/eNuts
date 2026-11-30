@@ -24,10 +24,15 @@ Move heavy work off the main process. Give the parent a way to talk to those pro
 |------|------|
 | Base | `AsyncProcess` (subscription events + name) |
 | Constructor | `ProcessHost(name=None)` |
-| Start | `start(worker, clientType, handler) -> iClient` |
-| Client identity | `process.ident` (int) used as clientId |
-| Clients map | `_clients: dict[int, iClient]` |
+| Start | `start(worker, clientType, clientId, handler) -> iClient` |
+| Client identity | Logical `clientId: str` passed to `start` (e.g. `"deviceManager"`, `"emulator-5564"`) |
+| Clients map | `_clients: dict[str, iClient]` keyed by logical `clientId` |
+| Out queues | `_outQueues: dict[str, Queue]` keyed by the **same** logical `clientId` |
+| Message `ownerId` | Logical `clientId` (stamped in the child via `watcher` / `own`) — **not** OS PID |
+| OS PID | `client.process.ident` only; never used as a map key or routing id |
+| Process.name | Set to `clientId` for OS visibility |
 | Worker rule | Must be a **module-level** coroutine (spawn-safe). Not a method, not nested. |
+| Worker args | `(shutdownEvent, inQueue, outQueue, handler, clientId, *args)` so workers forward `clientId` to `watcher` |
 
 ---
 
@@ -43,7 +48,7 @@ Move heavy work off the main process. Give the parent a way to talk to those pro
 | Client → parent | One shared inbound queue for all clients | `_inQueue` |
 | Shutdown | One shared event observed by every child and the parent receiver | `_shutdownEvent` |
 | Parent receive | One asyncio task on the shared inbound | `_receiverTask` |
-| Children | One daemon process per client, named `PROC_{uuid}` | looked up via `active_children()` by `process.ident` |
+| Children | One daemon process per client, `Process.name = clientId` | resolved via `_clients[clientId].process` |
 
 From the **parent** view:
 
@@ -74,7 +79,7 @@ Addressed parent→client; shared client→parent. No broadcast to every client.
 ### Ownership
 
 - Parent creates and closes every queue.
-- Parent creates and joins/kills every process (via `active_children()` lookup).
+- Parent creates and joins/kills every process via `_clients[clientId].process`.
 - Worker closes **only** its dedicated inbound on exit.
 - Worker must **not** close the shared outbound (`_inQueue`); that would cut off other clients.
 - Parent receiver is one task for the whole host; first successful path that needs it starts it; stop finishes it.
@@ -82,13 +87,13 @@ Addressed parent→client; shared client→parent. No broadcast to every client.
 ### Lifecycle sketch
 
 ```text
-start(worker, clientType, handler)
+start(worker, clientType, clientId, handler)
   ensure shared shutdown event + shared inbound exist
   create dedicated outbound
-  spawn daemon process (name PROC_{uuid}) with (shutdownEvent, clientQueue, sharedQueue, handler)
-  identity = process.ident
-  client = clientType(clientId=identity)
-  store in _clients[identity]
+  spawn daemon process (name=clientId) with (shutdownEvent, clientQueue, sharedQueue, handler, clientId)
+  identity = logical clientId (str)
+  client = clientType(clientId=clientId, process=process)
+  store in _clients[clientId] and _outQueues[clientId]
   ensure parent receiver task is running on shared inbound
   return client
 
@@ -96,7 +101,7 @@ stop / stopAsync
   ON_STOPPING
   set shared event
   finish parent receiver
-  for each clientId: lookup process via active_children() by ident, join/kill
+  for each clientId: process = _clients[clientId].process, join/kill
   clear _clients
   close all queues, clear state
   ON_STOPPED
@@ -108,10 +113,10 @@ stop / stopAsync
 
 ### 4.1 Startup
 
-- `start(worker, clientType, handler)` requires a running asyncio event loop for the receiver.
+- `start(worker, clientType, clientId, handler)` requires a running asyncio event loop for the receiver.
 - Shared inbound and shared shutdown event are created once and reused for later clients.
-- Each start creates one dedicated outbound queue and one daemon process named `PROC_{uuid}`.
-- Client identity is `process.ident`. The returned client is stored in `_clients[ident]`.
+- Each start creates one dedicated outbound queue and one daemon process named `clientId`.
+- Client identity is the logical `clientId` string. The returned client is stored in `_clients[clientId]` and `_outQueues[clientId]`.
 - The parent has a single receiver on `_inQueue`, shared by all clients.
 - The child target is the module-level worker passed to `start`.
 - A failed start must not leave an orphaned process or an open queue for that client. If no clients remain, shared inbound and shutdown event are released.
@@ -136,7 +141,7 @@ stop / stopAsync
 ### 4.4 Liveness
 
 - `running()` — true only when the shutdown event exists, is not set, and client count > 0.
-- `running(clientId)` — true only when that client’s process (looked up by ident) exists and is alive.
+- `running(clientId)` — true only when `_clients[clientId].process` exists and is alive.
 
 Liveness is process + shutdown state, not “receiver healthy” or “queue open.”
 
@@ -160,7 +165,7 @@ Raised exactly once per stop cycle:
 Rules:
 
 - Workers are module-level coroutines in `__workers.py`.
-- Signature: `(shutdownEvent, inQueue, outQueue, handler, *args, **kwargs)`.
+- Signature: `(shutdownEvent, inQueue, outQueue, handler, clientId, *args, **kwargs)`. Domain workers must pass `clientId` into `watcher(..., clientId=clientId)`.
 - Spawn imports the worker by name through `processEntry`. The host imports the worker; the worker does not import the host.
 - On exit the worker closes only its dedicated inbound.
 
@@ -173,3 +178,22 @@ py .\src\main.py --module TEST --app smoke.ipc.processHost
 ```
 
 Checks: no-loop start creates nothing; addressed round-trips; duplicate client rejected; stop coalesces; `ON_STOPPING` then `ON_STOPPED`; queues cleared.
+
+
+---
+
+## Identity fix (logical clientId)
+
+**Problem:** `_clients` was keyed by the logical `clientId` string, while `_outQueues`, message `ownerId`, and stop/running lookups used OS `process.ident`. Handshake/Heartbeat/Terminate defaulted `ownerId` to PID. Workers did not forward `clientId` into `watcher`, so `CLIENT_ID` fell back to PID. Routing and stop could not find the client by name.
+
+**Rule:** One key for the client lifetime — the `clientId` passed to `ProcessHost.start`.
+
+| Map / field | Key |
+|-------------|-----|
+| `_clients` | logical `clientId` |
+| `_outQueues` | logical `clientId` |
+| `message.ownerId` | logical `clientId` (via `CLIENT_ID` in `own`) |
+| `Client.identity` | logical `clientId` (`str`) |
+| stop / running | `_clients[clientId].process` |
+
+PID remains an implementation detail of `multiprocessing.Process` only.
