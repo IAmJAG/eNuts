@@ -14,7 +14,7 @@ class _ClientMeta(type):
         return super().__call__(*args, **kwargs)
 
 class Client(..., metaclass=_ClientMeta):
-    def __init__(self, clientId: int):
+    def __init__(self, clientId: str, process: Process):
         super().__init__()
         # ... remainder unchanged; no guard here ...
 ```
@@ -28,7 +28,7 @@ functionName == "start" and isinstance(me, iProcessHost)
 This matches the call site in `ProcessHost.start`:
 
 ```python
-client: iClient = clientType(clientId=identity)
+client: iClient = clientType(clientId=clientId, process=process)
 ```
 
 ## Why metaclass
@@ -57,3 +57,8 @@ A done-callback on the processor task restarts it if the task exits while the st
 ## Unchanged
 
 `processMessage` behavior.
+
+
+## Logical clientId
+
+`Client.identity` is `str` — the same key used in `ProcessHost.clients` and `message.ownerId`. Do not use `process.ident` as the client map key. Resolve the OS process only via `client.process`.
