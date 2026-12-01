@@ -34,7 +34,7 @@ A `Client` is the parent’s view of one child. `ProcessHost.start` constructs i
 
 State transitions and the inbound message queue live on the instance. Heartbeats refresh the expiry window; a missed beat marks the client `DORMANT`.
 
-`outQueue` is the parent→child queue owned by `ProcessHost`. `push` forwards domain messages (everything except `Heartbeat` / `Terminate`) onto it so they reach the child worker.
+`outQueue` is the parent→child queue owned by `ProcessHost`. `push` is parent-local only (used by `_handleMessage` for messages that arrived from the child). `send(message)` writes to `outQueue` for an explicit parent→child delivery. Do not forward inside `push` — that echoes child→parent messages back and restarts handlers.
 
 ---
 

@@ -130,17 +130,18 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
             
             await queue.put(message)
             verbose(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}")
-
-        # Forward domain messages to the child process (parent → client).
-        # Heartbeat / Terminate are parent-side control only.
-        if self._outQueue is not None and not isinstance(message, (Heartbeat, Terminate)):
-            self._outQueue.put(message)
-            trace(f"Client forwarded message={messageType} to child", color="cyan")
-
-        if shouldQueue:
             return
 
         trace(f"Client dropped message={messageType} state={state.name}", color="red")
+
+
+    def send(self, message: iMessage) -> None:
+        """Parent → child. Puts the message on the dedicated outbound queue."""
+        if self._outQueue is None:
+            warning(f"Client has no outbound queue; cannot send {type(message).__name__}")
+            return
+        self._outQueue.put(message)
+        trace(f"Client sent message={type(message).__name__} to child", color="cyan")
 
     async def processMessage(self, message: iMessage, handled: bool = False):        
         if handled: return

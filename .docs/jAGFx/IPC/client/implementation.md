@@ -65,4 +65,4 @@ A done-callback on the processor task restarts it if the task exits while the st
 
 ## Outbound queue
 
-`ProcessHost.start` passes the per-client outbound `Queue` as `outQueue`. `Client.push` forwards domain messages (not Heartbeat/Terminate) onto it so they reach the child worker.
+`ProcessHost.start` passes the per-client outbound `Queue` as `outQueue`. Explicit parent→child delivery uses `Client.send(message)`, which puts on `_outQueue`. `push` remains parent-local only so messages that arrived from the child (via `_handleMessage`) are not echoed back.

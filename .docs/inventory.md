@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-01 05:26:28 UTC*
+*Auto-generated on: 2026-12-01 06:07:20 UTC*
 
 ## Current Directory Structure
 
@@ -1937,6 +1937,17 @@ src/eNuts/application/workspace:
 ## Change Summary
 
 ```text
+a1bca75:
+	fix(IPC): pass client outbound queue into Client
+		.docs/inventory.md
+		.docs/jAGFx/IPC/client/client.md
+		.docs/jAGFx/IPC/client/implementation.md
+		.docs/jAGFx/IPC/processHost.md
+		src/eNuts/services/clients/deviceManager/__deviceManager.py
+		src/eNuts/services/clients/streamer/__streamer.py
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/IPC/client/__client.py
+
 23aa813:
 	feat(services): implement eNutsServices for device management and streaming refactor(services): update iDeviceManager and iStreamer interfaces refactor(UI): enhance KGRecorder device handling and UI integration fix(Canvas): streamline GLCanvas initialization and image handling chore: remove unused startDeviceStream message class
 		src/eNuts/UI/pages/__kgRecorder.py
@@ -1997,9 +2008,5 @@ b8c2e89:
 cf946ea:
 	fix(IPC): deviceDiscovery forwards clientId to watcher
 		src/eNuts/services/clients/deviceManager/__deviceDiscovery.py
-
-fdf05cc:
-	fix(IPC): watcher prefers explicit logical clientId for CLIENT_ID
-		src/jAGFx/IPC/client/__manager.py
 
 ```

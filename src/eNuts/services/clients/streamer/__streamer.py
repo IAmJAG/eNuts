@@ -38,5 +38,5 @@ class Streamer(iStreamer, Client):
     def start(self) -> None:
         trace(f"Starting device stream for device [{self.deviceId}]", color="red")
         startStream: startDeviceStream = startDeviceStream(ownerId=self.deviceId)
-        createTask(self.push, startStream)
+        self.send(startStream)
     
