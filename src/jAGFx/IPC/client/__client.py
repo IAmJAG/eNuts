@@ -111,6 +111,9 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
         messageType: str = type(message).__name__
         state: eClientState = self.clientState
 
+        if type(message).__name__ == "startDeviceStream":
+            trace(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}",color="red")    
+
         # DORMANT is recoverable: its message processor remains alive. Do not
         # discard device/domain messages merely because the heartbeat deadline
         # expired; the next Heartbeat will restore ACTIVE independently.
@@ -123,22 +126,27 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
                     f"Client queue full; discarded oldest={type(dropped).__name__} "
                     f"before enqueueing={messageType}"
                 )
-        
+            
             await queue.put(message)
             verbose(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}")
             return
 
-        verbose(f"Client dropped message={messageType} state={state.name}")
+        trace(f"Client dropped message={messageType} state={state.name}", color="red")
 
     async def processMessage(self, message: iMessage, handled: bool = False):        
         if handled: return
         if isinstance(message, Heartbeat):
             verbose(f"Heartbeat received [{self.clientState.name}]")
-            self.beat(float(message.payload))            
+            self.beat(float(message.payload))
+            handled = True
 
         if isinstance(message, Terminate):
             verbose(f"Process termination recieved [{self.identity}]")
             self.clientState = eClientState.TERMINATED
+            handled = True
+
+        if not handled:
+            verbose(f"Client received unhandled message={type(message).__name__} payload={message.payload}")        
 
     async def _messageProc(self):
         queue: asyncQueue = self._messageQueue

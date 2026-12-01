@@ -2,9 +2,6 @@
 from __future__ import annotations
 
 # ==================================================================================
-from typing import Optional, Union
-
-# ==================================================================================
 from PySide6.QtCore import QRect, QSize, Qt, Signal, SignalInstance
 from PySide6.QtGui import (
     QColor,
@@ -44,16 +41,16 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
     mouseReleased: SignalInstance = Signal(object)
 
     def __init__(
-        self, bg: Union[str, QColor] = BACKGROUND_COLOR,
+        self, bg: str | QColor = BACKGROUND_COLOR,
         fitMode: eCanvasFitMode = eCanvasFitMode.Scale,
         *args, **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self._backgroundColor = QColor(bg) if isinstance(bg, str) else bg
         self._fitMode: eCanvasFitMode = fitMode
-        self._drawImage: Optional[QImage] = None
+        self._drawImage: QImage | None = None
         self._glIntialized: bool = False
-        self._liveImage: Optional[QImage] = None
+        self._liveImage: QImage | None = None
 
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(True)
@@ -99,7 +96,7 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
         super().clear()
 
     @staticmethod
-    def _tensorToQImage(frame: Tensor) -> Optional[QImage]:
+    def _tensorToQImage(frame: Tensor) -> QImage | None:
         try:
             t = frame.detach()
             if t.is_cuda: t = t.cpu()
@@ -113,7 +110,7 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
             warning(f"[GLCanvas] Tensor→QImage failed: {ex}")
         return None
 
-    def _sourceImage(self) -> Optional[QImage]:
+    def _sourceImage(self) -> QImage | None:
         if self._liveImage is not None and not self._liveImage.isNull():
             return self._liveImage
         return super()._sourceImage()

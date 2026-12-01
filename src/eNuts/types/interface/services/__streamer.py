@@ -5,10 +5,14 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
-from jAGFx.types.interface.communication.messages import iMessage
+from jAGFx.types.interface.communication.client import iClient
 
 
 # ==================================================================================
 @runtime_checkable
-class iServiceManager(Protocol):
-    async def processMessage(self, message: iMessage, handled: bool = False): ...
+class iStreamer(iClient, Protocol): 
+    @property
+    def isRunning(self) -> bool: ...
+
+    def start(self) -> None: ...
+    

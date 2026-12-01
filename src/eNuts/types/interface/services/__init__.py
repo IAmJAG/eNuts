@@ -1,6 +1,6 @@
 # ==================================================================================
 from .__deviceManager import iDeviceManager
-from .__serviceManager import iServiceManager
+from .__streamer import iStreamer
 
 # ==================================================================================
-__all__ = ["iDeviceManager", "iServiceManager"]
+__all__ = ["iDeviceManager", "iStreamer"]

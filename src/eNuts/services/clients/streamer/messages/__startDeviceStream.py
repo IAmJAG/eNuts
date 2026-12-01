@@ -21,7 +21,3 @@ class startDeviceStream(Message):
             ownerId=ownerId, payload=None, correlationId=correlationId,
             messageId=messageId, isTerminal=True,
         )
-
-    @property
-    def deviceId(self) -> str:
-        return self.payload

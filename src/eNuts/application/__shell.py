@@ -16,9 +16,9 @@ from ..services.clients.deviceManager import (
     deviceMessageHandler,
 )
 from ..services.clients.streamer import Streamer, streamerMessageHandler, streamStarter
-from ..types.interface.application import iShell
-from ..types.interface.services import iDeviceManager
+from ..types.interface.application import iENUTSServices, iShell
 from .__applicationInformation import ApplicationInformation
+from .__ENUTSServices import eNutsServices
 from .workspace import WorkSpace
 
 
@@ -27,38 +27,14 @@ class Shell(iShell, ApplicationInformation):
     def _wInitializeUI(self: iMainWindowBase | QMainWindow) -> None:
         verbose("ENTER")
         try:
-            processHost: ProcessHost = ProcessHost(name="ProcessHost")
-            self._deviceManager = processHost.start(
-                worker=deviceDiscovery,
-                clientType=DeviceManager,
-                clientId="deviceManager",
-                handler=deviceMessageHandler,
-            )
-
-            clientId: str = "emulator-5564"
-            streamStarter.__name__ = f"{clientId}"
-            processHost.start(
-                worker=streamStarter,
-                clientType=Streamer,
-                clientId=clientId,
-                handler=streamerMessageHandler,
-            )
+            processHost: iENUTSServices = eNutsServices(name="ProcessHost")
+            self._processHost: ProcessHost = processHost
 
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
-            self._processHost: ProcessHost = processHost
-
         finally:
             verbose("EXIT")
-
-    @property
-    def host(self) -> ProcessHost:
-        return self._processHost
-
-    @property
-    def deviceManager(self):
-        return self._deviceManager
 
     def _wInitializeSettings(self) -> None:
         company = self.company or "jAGQt"
@@ -101,10 +77,10 @@ class Shell(iShell, ApplicationInformation):
     @settings.setter
     def settings(self, value: QSettings) -> None:
         self._qsettings = value
-
+    
     @property
-    def deviceManager(self) -> iDeviceManager | None:
-        return self._deviceManager
+    def services(self) -> iENUTSServices: 
+        return self._processHost
 
     def closeEvent(self, event) -> None:
         self.saveWindowState()

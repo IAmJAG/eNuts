@@ -7,7 +7,6 @@ from multiprocessing import Queue
 from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
-from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.client import beat, watcher
 from jAGFx.IPC.message import Handshake
 from jAGFx.types.interface.communication import iMessage
@@ -18,6 +17,10 @@ STREAMER_ID: str | None = None
 # ==================================================================================
 
 # ==================================================================================
+from .messages import startDeviceStream
+
+
+# ==================================================================================
 async def streamStarter(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler, clientId: str | None = None):
     global STREAMER_ID
     STREAMER_ID = clientId
@@ -26,7 +29,10 @@ async def streamStarter(shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queu
 # ==================================================================================
 async def streamerMessageHandler(msg: iMessage, shutdownEvent: syncEvent, outQueue: Queue):
     if isinstance(msg, Handshake):
-        trace(f"Acknowleged [{msg.ownerId}]")
+        verbose(f"Acknowleged [{msg.ownerId}]")
         createTask(beat, shutdownEvent, outQueue)
 
+    if isinstance(msg, startDeviceStream):
+        trace(f"STARTING DEVICE STREAM for device [{msg.ownerId}]", color="red")
+        
         

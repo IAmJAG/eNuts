@@ -21,8 +21,8 @@ class DeviceManager(iDeviceManager, Client):
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
 
     @property
-    def devices(self) -> list[iDevice]:
-        return list(self._devices.values())
+    def devices(self) -> dict[str, iDevice]:
+        return self._devices.copy()
 
     def addDevice(self, device: iDevice):
         self._devices[device.id] = device

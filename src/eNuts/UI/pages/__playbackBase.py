@@ -33,9 +33,7 @@ class PlaybackBase(Page):
 
         streamView: QWidget = view(bg="##1a1a1a")
         streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")
-        streamView.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
-        )        
+        streamView.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.addWidget(streamView, stretch=1)
         streamView.setMinimumSize(320, 240)
 
