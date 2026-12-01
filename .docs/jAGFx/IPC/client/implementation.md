@@ -14,7 +14,7 @@ class _ClientMeta(type):
         return super().__call__(*args, **kwargs)
 
 class Client(..., metaclass=_ClientMeta):
-    def __init__(self, clientId: str, process: Process):
+    def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
         super().__init__()
         # ... remainder unchanged; no guard here ...
 ```
@@ -62,3 +62,7 @@ A done-callback on the processor task restarts it if the task exits while the st
 ## Logical clientId
 
 `Client.identity` is `str` — the same key used in `ProcessHost.clients` and `message.ownerId`. Do not use `process.ident` as the client map key. Resolve the OS process only via `client.process`.
+
+## Outbound queue
+
+`ProcessHost.start` passes the per-client outbound `Queue` as `outQueue`. `Client.push` forwards domain messages (not Heartbeat/Terminate) onto it so they reach the child worker.

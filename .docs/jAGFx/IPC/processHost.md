@@ -92,7 +92,7 @@ start(worker, clientType, clientId, handler)
   create dedicated outbound
   spawn daemon process (name=clientId) with (shutdownEvent, clientQueue, sharedQueue, handler, clientId)
   identity = logical clientId (str)
-  client = clientType(clientId=clientId, process=process)
+  client = clientType(clientId=clientId, process=process, outQueue=clientQueue)
   store in _clients[clientId] and _outQueues[clientId]
   ensure parent receiver task is running on shared inbound
   return client

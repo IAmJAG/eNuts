@@ -9,7 +9,7 @@ from asyncio import Queue as asyncQueue
 from asyncio import Task
 from asyncio import sleep as asyncSleep
 from asyncio.queues import QueueEmpty
-from multiprocessing import Process
+from multiprocessing import Process, Queue
 from threading import Lock
 from time import monotonic_ns
 
@@ -61,12 +61,13 @@ class _ClientMeta(type(iClient)):
 
 # ==================================================================================
 class Client(iClient, Subscription, metaclass=_ClientMeta):
-    def __init__(self, clientId: str, process: Process):
+    def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
         super().__init__()
 
         self._expiry: int = int(DEFAULT_EXPIRY * 1e9) + monotonic_ns()
         self._identity: str = clientId
         self._process: Process = process
+        self._outQueue: Queue | None = outQueue
 
         self._clientState: eClientState = eClientState.PENDING
         self._expiryTask: Task | None = None
@@ -129,6 +130,14 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
             
             await queue.put(message)
             verbose(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}")
+
+        # Forward domain messages to the child process (parent → client).
+        # Heartbeat / Terminate are parent-side control only.
+        if self._outQueue is not None and not isinstance(message, (Heartbeat, Terminate)):
+            self._outQueue.put(message)
+            trace(f"Client forwarded message={messageType} to child", color="cyan")
+
+        if shouldQueue:
             return
 
         trace(f"Client dropped message={messageType} state={state.name}", color="red")

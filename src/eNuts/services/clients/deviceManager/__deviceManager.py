@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
-from multiprocessing import Process
+from multiprocessing import Process, Queue
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
@@ -16,8 +16,8 @@ from .messages import DeviceAdded, DeviceListInitialized, DeviceRemoved
 
 # ==================================================================================
 class DeviceManager(iDeviceManager, Client):
-    def __init__(self, clientId: str, process: Process):
-        Client.__init__(self, clientId=clientId, process=process)
+    def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
+        Client.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
 
     @property

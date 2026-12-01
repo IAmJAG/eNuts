@@ -150,7 +150,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
             process: Process = self._startProcess(
                 worker, clientId, shutdownEvent, clientQueue, sharedQueue, handler, *args, **kwargs
             )
-            client: iClient = clientType(clientId=clientId, process=process)            
+            client: iClient = clientType(clientId=clientId, process=process, outQueue=clientQueue)            
             self.clients[clientId] = client
             return client
 

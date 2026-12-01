@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
-from multiprocessing import Process
+from multiprocessing import Process, Queue
 
 # ==================================================================================
 from jAGFx.IPC.client import Client
@@ -18,8 +18,8 @@ from .messages import startDeviceStream
 # ==================================================================================
 class Streamer(iStreamer, Client):
     STREAMER_CLIENTS: dict[str, iClient]
-    def __init__(self, clientId: str, process: Process):
-        Client.__init__(self, clientId=clientId, process=process)
+    def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
+        Client.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
         self._running: bool = False
         self._deviceId: str = clientId
 

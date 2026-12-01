@@ -20,7 +20,7 @@ Represent one child process on the parent side. Own the per-client message queue
 |------|------|
 | Bases | `iClient`, `Subscription` |
 | Metaclass | `_ClientMeta` (intercepts every construction) |
-| Constructor | `Client(clientId: str, process: Process)` |
+| Constructor | `Client(clientId: str, process: Process, outQueue: Queue \| None = None)` |
 | `identity` | `str` — the logical name passed to `ProcessHost.start` |
 | Creation site | **MUST** be inside `ProcessHost.start`. Any other call raises `RuntimeError`. |
 | Subclassing | Class definition is unrestricted. Instantiation of any subclass is still gated by the metaclass. |
@@ -33,6 +33,8 @@ Represent one child process on the parent side. Own the per-client message queue
 A `Client` is the parent’s view of one child. `ProcessHost.start` constructs it after the process is spawned and keys it by the **logical `clientId` string** (same key as `_outQueues` and message `ownerId`).
 
 State transitions and the inbound message queue live on the instance. Heartbeats refresh the expiry window; a missed beat marks the client `DORMANT`.
+
+`outQueue` is the parent→child queue owned by `ProcessHost`. `push` forwards domain messages (everything except `Heartbeat` / `Terminate`) onto it so they reach the child worker.
 
 ---
 
