@@ -114,11 +114,18 @@ def _getConsoleLogger(name: str) -> colorlog.StreamHandler:
     return lConsoleHandler
 
 # ==================================================================================
-def _refreshQueueListener() -> None:
+def _stopCurrentListener() -> None:
     global G_LOG_LISTENER
 
-    if G_LOG_LISTENER is not None:
-        G_LOG_LISTENER.stop()
+    listener = G_LOG_LISTENER
+    G_LOG_LISTENER = None
+
+    if listener is not None:
+        listener.stop()
+
+def _refreshQueueListener() -> None:
+    global G_LOG_LISTENER
+    _stopCurrentListener()
 
     if G_LOG_QUEUE is not None and G_ACTIVE_HANDLERS:
         G_LOG_LISTENER = QueueListener(
@@ -205,8 +212,8 @@ def unsuppressedLogger(name: str | list[str]) -> None:
         NamespaceFilter.removeNameFilter(_name)
 
 # ==================================================================================
-def stopLogging():
-    if G_LOG_LISTENER is not None: G_LOG_LISTENER.stop()
+def stopLogging() -> None:
+    _stopCurrentListener()
 
 def managedCall(func):
     if inspect.iscoroutinefunction(func):

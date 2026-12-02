@@ -30,7 +30,7 @@ from .__subscription import Subscription
 
 # ==================================================================================
 def processEntry(
-    func: Callable[..., Awaitable], args, kwargs
+    func: Callable[..., Awaitable], args, kwargs, name: str | None = None
 ) -> None:
     
     import __monkeyPatch
@@ -56,14 +56,10 @@ def processEntry(
         # Probe: proves the child logger + file handler are live
         verbose(f"processEntry logging ready name={_processName}")
 
-        try:
-            await work(*_args, **_kwargs)
-
-        finally:
-            stopLogging()
+        await work(*_args, **_kwargs)
 
     try:
-        asyncioRun(_runner(func.__name__, *args, **kwargs))
+        asyncioRun(_runner(name or func.__name__, *args, **kwargs))
 
     finally:
         stopLogging()

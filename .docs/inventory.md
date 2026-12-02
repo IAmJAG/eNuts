@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-02 00:48:11 UTC*
+*Auto-generated on: 2026-12-02 01:34:52 UTC*
 
 ## Current Directory Structure
 
@@ -177,6 +177,8 @@ eNuts/
 │   │   │   ├── __circle.py
 │   │   │   ├── __point.py
 │   │   │   └── __rectangle.py
+│   │   ├── globals/
+│   │   │   └── scrcpy.py
 │   │   ├── packets/
 │   │   │   ├── __SCRCPYPacket.py
 │   │   │   ├── __packet.py
@@ -217,6 +219,9 @@ eNuts/
 │   │   │       ├── action/
 │   │   │       │   ├── __actionMetadata.py
 │   │   │       │   └── __androidAction.py
+│   │   │       ├── configuration/
+│   │   │       │   └── scrcpy/
+│   │   │       │       └── __SCRCPYConfig.py
 │   │   │       ├── device/
 │   │   │       │   └── __device.py
 │   │   │       ├── devices/
@@ -931,6 +936,10 @@ src/fluxCore/stream/frameRing/slot:
 
 src/fluxCore/types:
 	__eDecodeFormat.py - 
+		CLASSE(S):
+			eDecodeFormat -> : edecodeformat
+		CONSTANTS(S)/GLOBAL(S)
+			DECODEFORMAT -> : decodeformat
 	__eSlotFlag.py - 
 		CLASSE(S):
 			eSlotFlag -> : eslotflag
@@ -963,6 +972,11 @@ src/fluxCore/types/interface/stream/frameRing/slot:
 	__ringSlot.py - 
 		CLASSE(S):
 			iRingSlot -> : iringslot
+
+src/fluxCore/types/interface/configuration/scrcpy:
+	__SCRCPYConfig.py - 
+		CLASSE(S):
+			iSCRCPYConfig -> : iscrcpyconfig
 
 src/fluxCore/types/interface/action:
 	__actionMetadata.py - 
@@ -1088,6 +1102,16 @@ src/fluxCore/action/android/injectKey:
 		CLASSE(S):
 			InjectKeyRelease -> : injectkeyrelease
 
+src/fluxCore/globals:
+	scrcpy.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			G_SCRCPY_JAR_NAME -> : g_scrcpy_jar_name
+			G_SCRCPY_SERVER_PATH -> : g_scrcpy_server_path
+			G_SCRCPY_ANDROID_PATH -> : g_scrcpy_android_path
+			G_SCRCPY_MAX_SIZE -> : g_scrcpy_max_size
+			G_SCRCPY_MAX_FPS -> : g_scrcpy_max_fps
+			G_SCRCPY_BITRATEMAP -> : g_scrcpy_bitratemap
+
 src/fluxCore/geometry:
 	__circle.py - 
 		CLASSE(S):
@@ -1192,13 +1216,6 @@ src/fluxCore/configurations/scrcpy:
 	__SCRCPYConfig.py - 
 		CLASSE(S):
 			SCRCPYConfig -> : scrcpyconfig
-		CONSTANTS(S)/GLOBAL(S)
-			G_SCRCPY_JAR_NAME -> : g_scrcpy_jar_name
-			G_SCRCPY_SERVER_PATH -> : g_scrcpy_server_path
-			G_SCRCPY_ANDROID_PATH -> : g_scrcpy_android_path
-			G_SCRCPY_MAX_SIZE -> : g_scrcpy_max_size
-			G_SCRCPY_MAX_FPS -> : g_scrcpy_max_fps
-			G_SCRCPY_BITRATEMAP -> : g_scrcpy_bitratemap
 
 src/fluxCore/configurations/frameRing:
 	__decodeCapacity.py - 
@@ -1285,6 +1302,7 @@ src/utilities:
 src/utilities/asyncADB:
 	__asyncADB.py - 
 		FUNCTION(S):
+			ADBDevice -> : adbdevice
 			ADBDevices -> : adbdevices
 			ADBShell -> : adbshell
 			Devices -> : devices
@@ -1633,6 +1651,7 @@ src/jAGFx/logging:
 	__utilities.py - 
 		FUNCTION(S):
 			_getConsoleLogger -> : _getconsolelogger
+			_stopCurrentListener -> : _stopcurrentlistener
 			_refreshQueueListener -> : _refreshqueuelistener
 			setupLogging -> : setuplogging
 			addFileHandler -> : addfilehandler
@@ -1939,6 +1958,82 @@ src/eNuts/application/workspace:
 ## Change Summary
 
 ```text
+42551f3:
+	fix(AsyncService): replace asyncRaiseEvent calls with raiseEvent for consistency
+		src/jAGFx/services/__asyncService.py
+
+9715ee6:
+	fix(SCRCPYEmitter): update superclass initialization to use direct calls
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+
+9709db7:
+	fix(streamer): update import path for iSCRCPYConfig to correct module
+		src/eNuts/types/interface/services/__streamer.py
+
+f719f44:
+	feat(scrcpy): implement iSCRCPYConfig interface and update SCRCPYEmitter initialization
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/proxies/streamer/__streamManager.py
+		src/eNuts/services/proxies/streamer/__streamer.py
+		src/eNuts/types/interface/services/__streamer.py
+		src/fluxCore/configurations/scrcpy/__SCRCPYConfig.py
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+		src/fluxCore/globals/scrcpy.py
+		src/fluxCore/types/interface/configuration/scrcpy/__SCRCPYConfig.py
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/services/__asyncService.py
+
+76193d2:
+	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
+
+4f4cc1f:
+	feat(streamer): add error handling for uninitialized device stream and improve SCRCPYEmitter initialization refactor(asyncADB): introduce ADBDevice function for device retrieval chore: remove unused Client class and related IPC client files
+		src/eNuts/services/clients/streamer/__streamManager.py
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+		src/jAGFx/IPC/client/__manager.py
+		src/jAGFx/IPC/client/__client.py -> src/jAGFx/IPC/client/__proxy.py
+		src/utilities/asyncADB/__asyncADB.py
+
+5e72389:
+	refactor(IPC): rename Client to Proxy
+		.docs/eNuts/services/clients/deviceManager/deviceManager.md -> .docs/eNuts/services/proxies/deviceManager/deviceManager.md
+		.docs/eNuts/services/clients/deviceManager/implementation.md -> .docs/eNuts/services/proxies/deviceManager/implementation.md
+		.docs/eNuts/services/clients/deviceManager/requirement.md -> .docs/eNuts/services/proxies/deviceManager/requirement.md
+		.docs/eNuts/services/clients/streamer/implementation.md -> .docs/eNuts/services/proxies/streamer/implementation.md
+		.docs/eNuts/services/clients/streamer/requirement.md -> .docs/eNuts/services/proxies/streamer/requirement.md
+		.docs/eNuts/services/clients/streamer/streamer.md -> .docs/eNuts/services/proxies/streamer/streamer.md
+		.docs/inventory.md
+		.docs/jAGFx/IPC/client/requirement.md
+		.docs/jAGFx/IPC/message/handshake.md
+		.docs/jAGFx/IPC/message/heartBeat.md
+		.docs/jAGFx/IPC/processHost.md
+		.docs/jAGFx/IPC/client/implementation.md -> .docs/jAGFx/IPC/proxy/implementation.md
+		.docs/jAGFx/IPC/client/manager.md -> .docs/jAGFx/IPC/proxy/manager.md
+		.docs/jAGFx/IPC/client/client.md -> .docs/jAGFx/IPC/proxy/proxy.md
+		.docs/jAGFx/IPC/proxy/requirement.md
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/application/__shell.py
+		src/eNuts/services/clients/deviceManager/__deviceDiscovery.py -> src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
+		src/eNuts/services/clients/deviceManager/__deviceManager.py -> src/eNuts/services/proxies/deviceManager/__deviceManager.py
+		src/eNuts/services/clients/deviceManager/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryEnded.py
+		src/eNuts/services/clients/deviceManager/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryStarted.py
+		src/eNuts/services/clients/deviceManager/messages/__deviceListInitialized.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceListInitialized.py
+		src/eNuts/services/clients/deviceManager/messages/__deviceMessage.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceMessage.py
+		src/eNuts/services/clients/streamer/__streamManager.py -> src/eNuts/services/proxies/streamer/__streamManager.py
+		src/eNuts/services/clients/streamer/__streamer.py -> src/eNuts/services/proxies/streamer/__streamer.py
+		src/eNuts/services/clients/streamer/messages/__startDeviceStream.py -> src/eNuts/services/proxies/streamer/messages/__startDeviceStream.py
+		src/eNuts/types/interface/application/__ENUTSServices.py
+		src/eNuts/types/interface/services/__deviceManager.py
+		src/eNuts/types/interface/services/__streamer.py
+		src/jAGFx/IPC/__exceptions.py
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/IPC/client/__manager.py -> src/jAGFx/IPC/proxy/__manager.py
+		src/jAGFx/IPC/client/__client.py -> src/jAGFx/IPC/proxy/__proxy.py
+		src/jAGFx/types/__eClientState.py -> src/jAGFx/types/__eProxyState.py
+		src/jAGFx/types/interface/communication/__processHost.py
+		src/jAGFx/types/interface/communication/client/__client.py -> src/jAGFx/types/interface/communication/proxy/__proxy.py
+
 f737565:
 	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
 
@@ -1953,69 +2048,5 @@ f737565:
 		.docs/fluxCore/emitters/scrcpy/scrcpyEmitter.md
 		.docs/inventory.md
 		src/fluxCore/emitters/__SCRCPYEmitter.py
-
-8fd3ee7:
-	feat(scrcpy): enhance SCRCPY integration with configuration options and improve device stream handling
-		src/__monkeyPatch.py
-		src/eNuts/services/clients/streamer/__streamManager.py
-		src/eNuts/services/clients/streamer/__streamer.py
-		src/eNuts/services/clients/streamer/messages/__startDeviceStream.py
-		src/fluxCore/configurations/scrcpy/__SCRCPYConfig.py
-		src/fluxCore/device/__SCRCPYDevice.py
-		src/fluxCore/device/__device.py
-		src/fluxCore/emitters/__SCRCPYEmitter.py
-		src/fluxCore/sockets/__videoSocket.py
-		src/fluxCore/utilities/scrcpy/__scrcpy.py
-		src/jAGFx/IPC/client/__client.py
-
-a69f17b:
-	fix(IPC): do not echo child messages in Client.push
-		.docs/inventory.md
-		.docs/jAGFx/IPC/client/client.md
-		.docs/jAGFx/IPC/client/implementation.md
-		src/eNuts/services/clients/streamer/__streamer.py
-		src/jAGFx/IPC/client/__client.py
-
-a1bca75:
-	fix(IPC): pass client outbound queue into Client
-		.docs/inventory.md
-		.docs/jAGFx/IPC/client/client.md
-		.docs/jAGFx/IPC/client/implementation.md
-		.docs/jAGFx/IPC/processHost.md
-		src/eNuts/services/clients/deviceManager/__deviceManager.py
-		src/eNuts/services/clients/streamer/__streamer.py
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/client/__client.py
-
-23aa813:
-	feat(services): implement eNutsServices for device management and streaming refactor(services): update iDeviceManager and iStreamer interfaces refactor(UI): enhance KGRecorder device handling and UI integration fix(Canvas): streamline GLCanvas initialization and image handling chore: remove unused startDeviceStream message class
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/application/__shell.py
-		src/eNuts/services/clients/deviceManager/__deviceManager.py
-		src/eNuts/services/clients/streamer/__streamManager.py
-		src/eNuts/services/clients/streamer/__streamer.py
-		src/eNuts/services/clients/streamer/messages/_startDeviceStream.py -> src/eNuts/services/clients/streamer/messages/__startDeviceStream.py
-		src/eNuts/types/interface/application/__ENUTSServices.py
-		src/eNuts/types/interface/application/__shell.py
-		src/eNuts/types/interface/services/__deviceManager.py
-		src/eNuts/types/interface/services/__serviceManager.py -> src/eNuts/types/interface/services/__streamer.py
-		src/jAGFx/IPC/client/__client.py
-		src/jAGFx/types/__ANSIColors.py
-		src/jAGQt/widgets/Canvas/__glCanvas.py
-
-1efa6c9:
-	docs(IPC): Client implementation notes logical clientId
-		.docs/jAGFx/IPC/client/implementation.md
-
-cfb90ea:
-	docs(IPC): FR-PH logical clientId; package implementation note
-		.docs/jAGFx/IPC/implementation.md
-		.docs/jAGFx/IPC/requirement.md
-
-b68a49e:
-	docs(IPC): ProcessHost logical clientId identity contract
-		.docs/jAGFx/IPC/processHost.md
 
 ```
