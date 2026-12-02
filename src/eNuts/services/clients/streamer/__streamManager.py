@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 # ==================================================================================
+from asyncio import Task
 from collections.abc import Awaitable, Callable
 from multiprocessing import Queue
 from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
+from fluxCore.emitters import SCRCPYEmitter
 from jAGFx.IPC.client import beat, watcher
 from jAGFx.IPC.message import Handshake
 from jAGFx.types.interface.communication import iMessage
@@ -15,6 +17,7 @@ from jAGFx.types.interface.communication import iMessage
 # ==================================================================================
 Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
 STREAMER_ID: str | None = None
+scrcpy: SCRCPYEmitter | None = None
 # ==================================================================================
 
 # ==================================================================================
@@ -35,6 +38,7 @@ async def streamerMessageHandler(msg: iMessage, shutdownEvent: syncEvent, outQue
 
     if isinstance(msg, startDeviceStream):
         trace(f"Starting device stream for device [{msg.ownerId}]", color="red")
+        task: Task = createTask(_initializeDevice, msg.payload)
 
 async def _initializeDevice(option: SCRCPYConfig): ...
     
