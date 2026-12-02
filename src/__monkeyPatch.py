@@ -39,74 +39,74 @@ from utilities import (
 # ==================================================================================================
 # types
 # ==================================================================================================
-setattr(builtins, "Color", Color)
+builtins.Color = Color
 
 # ==================================================================================================
 # GLOBAL default value
 # ==================================================================================================
-setattr(builtins, "EMPTY", "")
-setattr(builtins, "EMPTYLIST", [])
-setattr(builtins, "EMPTYDICT", {})
-setattr(builtins, "EMPTYSET", set())
-setattr(builtins, "TAB", "\t")
-setattr(builtins, "LF", "\n")
+builtins.EMPTY = ""
+builtins.EMPTYLIST = []
+builtins.EMPTYDICT = {}
+builtins.EMPTYSET = set()
+builtins.TAB = "\t"
+builtins.LF = "\n"
 
 # ==================================================================================================
 # GLOBAL functions - directory/cache management
 # ==================================================================================================
-setattr(builtins, "PyCacheClean", PyCacheClean)
+builtins.PyCacheClean = PyCacheClean
 
 # ==================================================================================================
 # GLOBAL functions - argument management
 # ==================================================================================================
-setattr(builtins, "ProcessArguments", ProcessArguments)
-setattr(builtins, "RebuildArguments", RebuildArguments)
+builtins.ProcessArguments = ProcessArguments
+builtins.RebuildArguments = RebuildArguments
 
 # ==================================================================================================
 # GLOBAL functions - time extensions
 # ==================================================================================================
-setattr(builtins, "wait", sleep)
-setattr(builtins, "asyncWait", asyncSleep)
+builtins.wait = sleep
+builtins.asyncWait = asyncSleep
 
 # ==================================================================================================
 # GLOBAL functions - type check
 # ==================================================================================================
-setattr(builtins, "isUnion", isUnion)
-setattr(builtins, "isAny", isAny)
-setattr(builtins, "isNone", isNone)
-setattr(builtins, "isListOfT", isListOfT)
-setattr(builtins, "Is", Is)
-setattr(builtins, "isNoOpMethod", isNoOpMethod)
+builtins.isUnion = isUnion
+builtins.isAny = isAny
+builtins.isNone = isNone
+builtins.isListOfT = isListOfT
+builtins.Is = Is
+builtins.isNoOpMethod = isNoOpMethod
 
 # ==================================================================================================
 # GLOBAL functions - logging
 # ==================================================================================================
-setattr(builtins, "setNamespaceLevel", setNamespaceLevel)
-setattr(builtins, "setupLogging", setupLogging)
-setattr(builtins, "addFileHandler", addFileHandler)
-setattr(builtins, "stopLogging", stopLogging)
-setattr(builtins, "removeFileHandler", removeFileHandler)
+builtins.setNamespaceLevel = setNamespaceLevel
+builtins.setupLogging = setupLogging
+builtins.addFileHandler = addFileHandler
+builtins.stopLogging = stopLogging
+builtins.removeFileHandler = removeFileHandler
 
 # ==================================================================================================
-setattr(builtins, "verbose", verbose)
-setattr(builtins, "trace", trace)
-setattr(builtins, "debug", debug)
-setattr(builtins, "error", error)
-setattr(builtins, "info", info)
-setattr(builtins, "warning", warning)
-setattr(builtins, "critical", critical)
-setattr(builtins, "fatal", fatal)
-setattr(builtins, "managedCall", managedCall)
+builtins.verbose = verbose
+builtins.trace = trace
+builtins.debug = debug
+builtins.error = error
+builtins.info = info
+builtins.warning = warning
+builtins.critical = critical
+builtins.fatal = fatal
+builtins.managedCall = managedCall
 
 # ==================================================================================================
 # GLOBAL functions - string
 # ==================================================================================================
-setattr(builtins, "StripAnsi", StripAnsi)
+builtins.StripAnsi = StripAnsi
 
 # ==================================================================================================
 # GLOBAL functions - asyncio
 # ==================================================================================================
-setattr(builtins, "createTask", createTask)
-setattr(builtins, "getEventLoop", getEventLoop)
-setattr(builtins, "getRunningLoop", getRunningLoop)
-setattr(builtins, "logTaskException", logTaskException)
+builtins.createTask = createTask
+builtins.getEventLoop = getEventLoop
+builtins.getRunningLoop = getRunningLoop
+builtins.logTaskException = logTaskException

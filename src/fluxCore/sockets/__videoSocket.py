@@ -4,7 +4,6 @@ from __future__ import annotations
 # ==================================================================================
 from asyncio import AbstractEventLoop
 from socket import socket
-from typing import Type
 
 # ==================================================================================
 from ..packets import TensorPacket
@@ -24,15 +23,14 @@ class VideoSocket(SocketBase, iVideoSocket):
         self,
         sckt: socket,
         loop: AbstractEventLoop | None = None,
-        packetType: Type[iImagePacket] = TensorPacket,
+        packetType: type[iImagePacket] = TensorPacket,
     ) -> None:
         super().__init__(sckt, loop)
-        self._packetType: Type[iImagePacket] = packetType
+        self._packetType: type[iImagePacket] = packetType
 
     async def asyncReceiveSingleFrame(self) -> iImagePacket:
         lResult = await AsyncReadSingleFrame(self._socket, self._loop)
-        if lResult is None:
-            raise ConnectionError("Video stream closed or broken")
+        if lResult is None: raise ConnectionError("Video stream closed or broken")
         pts, isConfig, isKeyFrame, payload = lResult
         return self._packetType(payload, pts, isConfig, isKeyFrame)
 

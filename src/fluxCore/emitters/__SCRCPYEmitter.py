@@ -51,29 +51,27 @@ C_METADATA_TIMEOUT_S: float = 15.0
 
 # ==================================================================================
 class SCRCPYEmitter(AsyncService, SCRCPY):
-    def __init__(
-            self, serial: str, name: Optional[str] = None, options: Optional[SCRCPYConfig] = None
-        ) -> None:
+    def __init__(self, serial: str, name: str | None = None, options: SCRCPYConfig | None = None) -> None:
 
         AsyncService.__init__(self, work=self.work, name=name)
         SCRCPY.__init__(self, serial=serial, name=name)
 
         self._options: SCRCPYConfig = options or SCRCPYConfig()
 
-        self._vSocket: Optional[iVideoSocket] = None
-        self._cSocket: Optional[iControlSocket] = None
-        self._streamServer: Optional[AdbConnection] = None
-        self._codecContext: Optional[VideoCodecContext] = None
-        self._serverLogThread: Optional[Thread] = None
+        self._vSocket: iVideoSocket | None = None
+        self._cSocket: iControlSocket | None = None
+        self._streamServer: AdbConnection | None = None
+        self._codecContext: VideoCodecContext | None = None
+        self._serverLogThread: Thread | None = None
         self._serverLogStop: ThreadEvent = ThreadEvent()
-        self._adbDevice: Optional[AdbDevice] = None
+        self._adbDevice: AdbDevice | None = None
 
     @classmethod
     def toSCRCPY(cls, emitter: SCRCPYEmitter) -> SCRCPY:
         return cls.toDevice(emitter)
 
     @classmethod
-    def toDevice(self, device: iDevice) -> Optional[iDevice]:
+    def toDevice(self, device: iDevice) -> iDevice | None:
         scrcpy: SCRCPY = SCRCPY(serial=str(device.id), name=device.name)
         scrcpy.update(
             codecId=device.codecId,
@@ -89,10 +87,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
         return self._cSocket
 
     async def _raiseError(self, phase: str, message: str) -> None:
-        self.raiseEvent(
-            "ON_ERROR",
-            RuntimeError(f"[SCRCPY] {phase}: {message}"),
-        )
+        self.raiseEvent("ON_ERROR",RuntimeError(f"[SCRCPY] {phase}: {message}"))
 
     def _startServerLogDrain(self, streamServer: AdbConnection) -> None:
         def _drain() -> None:
@@ -100,7 +95,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
                 while not self._serverLogStop.is_set():
                     try:
                         lChunk = streamServer.read(4096)
-                    except Exception as ex:
+                    except Exception as ex:  # noqa: BLE001
                         trace(f"server log read failed id={self.id!r} err={ex!r}")
                         break
                     if not lChunk:
@@ -135,17 +130,18 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
         def _shell(cmd: str) -> str:
             try:
                 return (device.shell(cmd) or "").strip()
-            except Exception as ex:
+            
+            except Exception as ex:  # noqa: BLE001
                 return f"<shell failed {ex!r}>"
 
         try:
-            ps = await to_thread(
-                _shell,
+            ps = await to_thread(_shell,
                 "ps -A 2>/dev/null | grep -E 'app_process|scrcpy' || ps | grep -E 'app_process|scrcpy' || true",
             )
             for line in (ps or "(no matching process)").splitlines()[:20]:
                 trace(f"ps[{tag}] id={self.id!r} {line}")
-        except Exception as ex:
+                
+        except Exception as ex:  # noqa: BLE001
             trace(f"ps[{tag}] id={self.id!r} failed err={ex!r}")
 
         try:
@@ -165,7 +161,8 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
                     trace(f"logcat[{tag}] id={self.id!r} {line}")
             else:
                 trace(f"logcat[{tag}] id={self.id!r} (empty)")
-        except Exception as ex:
+                
+        except Exception as ex:  # noqa: BLE001
             trace(f"logcat[{tag}] id={self.id!r} failed err={ex!r}")
 
     async def work(self, *args, **kwargs):
@@ -206,7 +203,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
     ) -> bytes:
         try:
             return await wait_for(sckt.receive(numBytes), timeout=timeout)
-        except AsyncTimeoutError as ex:
+        except TimeoutError as ex:
             raise ConnectionError(
                 f"metadata {phase}: timed out after {timeout:.1f}s "
                 f"waiting for {numBytes}B id={self.id!r}"
@@ -227,15 +224,12 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
                 f"metadata probe id={self.id!r} partial={len(chunk)}B "
                 f"head={chunk[:16]!r}"
             )
-        except Exception as ex:
+
+        except Exception as ex:  # noqa: BLE001
             trace(f"metadata probe id={self.id!r} none err={type(ex).__name__}")
 
     async def _updateMetadata(
-        self,
-        sckt: iVideoSocket,
-        timeout: float = C_METADATA_TIMEOUT_S,
-        *,
-        tunnelForward: bool = True,
+        self, sckt: iVideoSocket, timeout: float = C_METADATA_TIMEOUT_S, *, tunnelForward: bool = True,
     ) -> None:
         trace(
             f"metadata begin id={self.id!r} timeout={timeout:.1f}s "
@@ -288,12 +282,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
             device: AdbDevice = await to_thread(adb.device, serial=self.id)
             self._adbDevice = device
             cfg: SCRCPYConfig = self._options
-            cfg.logLevel = "info"
-            # Diagnostic path for Android 9 AVD: no control, no cleanup child,
-            # modest max_size so encoder setup is lighter if it runs before meta.
-            cfg.control = False
-            cfg.cleanup = False
-            cfg.audio = False
+            
             if not cfg.maxSize:cfg.maxSize = 1024
             tunnelForward = bool(cfg.tunnelForward)
             wantControl = bool(cfg.control)
@@ -389,6 +378,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
                 return
             try:
                 super(SCRCPYEmitter, self).start(*args, **kwargs)
+
             except Exception as ex:
                 warning(f"start after init failed id={self.id!r}: {ex}")
 

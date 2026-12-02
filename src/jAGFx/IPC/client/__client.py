@@ -134,7 +134,6 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
 
         trace(f"Client dropped message={messageType} state={state.name}", color="red")
 
-
     def send(self, message: iMessage) -> None:
         """Parent → child. Puts the message on the dedicated outbound queue."""
         if self._outQueue is None:
@@ -202,8 +201,6 @@ class Client(iClient, Subscription, metaclass=_ClientMeta):
             queueTask.add_done_callback(_restartIfActive)
 
         else:
-            # Only TERMINATED stops the processor. DORMANT must keep it alive so the
-            # next Heartbeat can be processed and call beat() to recover.        
             if value == eClientState.TERMINATED:
                 createTask(self._messageQueue.put, ENDSIGNAL)
 

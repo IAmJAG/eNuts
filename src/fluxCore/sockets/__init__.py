@@ -6,4 +6,4 @@ from .__socket import SocketBase
 from .__videoSocket import VideoSocket
 
 # ==================================================================================
-__all__ = ["VideoSocket", "ControlSocket", "SocketBase"]
+__all__ = ["ControlSocket", "SocketBase", "VideoSocket"]

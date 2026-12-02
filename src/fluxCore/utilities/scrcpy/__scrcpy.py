@@ -1,5 +1,4 @@
 # ==================================================================================
-from os import getcwd, path
 from socket import socket
 from time import sleep
 
@@ -70,10 +69,7 @@ def pushSCRCPYServer(
 
 
 def deployServer(
-    device: AdbDevice,
-    cfg: SCRCPYConfig,
-    serverPath: str = G_SCRCPY_SERVER_PATH,
-    timeout: int = 3000,
+    device: AdbDevice, cfg: SCRCPYConfig, serverPath: str = G_SCRCPY_SERVER_PATH,timeout: int = 3000,
 ) -> AdbConnection:
     try:
         androidPath: str = cfg.androidPath

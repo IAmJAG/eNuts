@@ -32,7 +32,7 @@ G_SCRCPY_BITRATEMAP: dict[int, int] = {
 
 # ==================================================================================
 class SCRCPYConfig(Serializable):
-    _scidSet: set[int] = set[int]()
+    _scidSet: set[int] = set[int]()  # noqa: RUF012
     def __init__(
         self, serverPath: str = G_SCRCPY_SERVER_PATH, androidPath: str = G_SCRCPY_ANDROID_PATH, 
         maxSize: int = G_SCRCPY_MAX_SIZE, maxFps: int = G_SCRCPY_MAX_FPS
@@ -44,11 +44,9 @@ class SCRCPYConfig(Serializable):
         self._maxFps: int = maxFps        
         self._jarName: str = G_SCRCPY_JAR_NAME
 
-        self._bitrate: int = G_SCRCPY_BITRATEMAP[maxSize] if maxSize in G_SCRCPY_BITRATEMAP.keys() else 0
+        self._bitrate: int = G_SCRCPY_BITRATEMAP.get(maxSize, 0)
         
-        self.Properties.extend(
-            ["serverPath", "androidPath", "maxSize", "maxFps", "bitrate"]
-        )
+        self.Properties.extend(["serverPath", "androidPath", "maxSize", "maxFps", "bitrate"])
 
         self._version: str = "2.4"
         self._logLevel: str = "info"
@@ -64,7 +62,7 @@ class SCRCPYConfig(Serializable):
         self._displayId: int = 0
         self._cleanup: bool = False
 
-        self._scid: Optional[int] = None
+        self._scid: int | None = None
 
     # -------------------------------------------------------------------------
     def buildCommands(self) -> list[str]:
@@ -72,13 +70,9 @@ class SCRCPYConfig(Serializable):
         scid = self.scid
 
         cmds = [
-            f"CLASSPATH={androidPath}",
-            "app_process",
-            "/",
-            "com.genymobile.scrcpy.Server",
-            self._version,
-            f"log_level={self._logLevel}",
-            f"scid={scid}",
+            f"CLASSPATH={androidPath}", "app_process", "/",
+            "com.genymobile.scrcpy.Server", self._version,
+            f"log_level={self._logLevel}", f"scid={scid}",
         ]
 
         if self._maxSize > 0: cmds.append(f"max_size={self._maxSize}")
@@ -261,8 +255,7 @@ class SCRCPYConfig(Serializable):
     def scid(self) -> int:
         if not self._scid:
             self._scid = 1
-            while self._scid in self._scidSet:
-                self._scid += 1
+            while self._scid in self._scidSet: self._scid += 1
             self._scidSet.add(self._scid)
 
         return self._scid

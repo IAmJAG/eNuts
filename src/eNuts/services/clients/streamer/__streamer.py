@@ -5,6 +5,7 @@ from __future__ import annotations
 from multiprocessing import Process, Queue
 
 # ==================================================================================
+from fluxCore.configurations.scrcpy import SCRCPYConfig
 from jAGFx.IPC.client import Client
 from jAGFx.types import eClientState
 from jAGFx.types.interface.communication.client import iClient
@@ -35,8 +36,9 @@ class Streamer(iStreamer, Client):
     def deviceId(self) -> str:
         return self._deviceId
 
-    def start(self) -> None:
+    def start(self, option: SCRCPYConfig) -> None:
         trace(f"Starting device stream for device [{self.deviceId}]", color="red")
-        startStream: startDeviceStream = startDeviceStream(ownerId=self.deviceId)
+        option = option or SCRCPYConfig()
+        startStream: startDeviceStream = startDeviceStream(ownerId=self.deviceId, option=option)
         self.send(startStream)
     

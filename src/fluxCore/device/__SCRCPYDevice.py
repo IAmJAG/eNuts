@@ -12,9 +12,9 @@ from .__device import Device
 # ==================================================================================
 class SCRCPYDevice(Device):
     def __init__(
-        self, ident: Optional[Union[str, UUID]] = None, 
-        name: Optional[str] = None,
-        width: Optional[int] = None, height: Optional[int] = None
+        self, ident: str | UUID | None = None, 
+        name: str | None = None,
+        width: int | None = None, height: int | None = None
     ) -> None:
         super().__init__(ident=ident, name=name, width=width, height=height)
 
