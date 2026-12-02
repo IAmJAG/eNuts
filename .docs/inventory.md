@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-01 06:07:20 UTC*
+*Auto-generated on: 2026-12-02 00:21:08 UTC*
 
 ## Current Directory Structure
 
@@ -1937,6 +1937,14 @@ src/eNuts/application/workspace:
 ## Change Summary
 
 ```text
+a69f17b:
+	fix(IPC): do not echo child messages in Client.push
+		.docs/inventory.md
+		.docs/jAGFx/IPC/client/client.md
+		.docs/jAGFx/IPC/client/implementation.md
+		src/eNuts/services/clients/streamer/__streamer.py
+		src/jAGFx/IPC/client/__client.py
+
 a1bca75:
 	fix(IPC): pass client outbound queue into Client
 		.docs/inventory.md
@@ -2004,9 +2012,5 @@ abea09b:
 b8c2e89:
 	fix(IPC): Client.identity is str (logical clientId)
 		src/jAGFx/IPC/client/__client.py
-
-cf946ea:
-	fix(IPC): deviceDiscovery forwards clientId to watcher
-		src/eNuts/services/clients/deviceManager/__deviceDiscovery.py
 
 ```
