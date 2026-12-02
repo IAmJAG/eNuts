@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
+from fluxCore.types.interface.emitters import iSCRCPYConfig
 from jAGFx.types.interface.communication.proxy import iProxy
 
 
@@ -14,5 +15,5 @@ class iStreamer(iProxy, Protocol):
     @property
     def isRunning(self) -> bool: ...
 
-    def start(self) -> None: ...
+    def start(self, option: iSCRCPYConfig) -> None: ...
     

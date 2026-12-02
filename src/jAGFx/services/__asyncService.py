@@ -44,7 +44,8 @@ class AsyncService(Subscription, iService):
         self, work: Callable[..., Awaitable] | None = None,
         name: str | None = None, throttle: float = 0.0,
     ) -> None:
-        super().__init__()
+        super(iService, self).__init__()
+        super(Subscription, self).__init__()        
         if throttle < 0.0:
             raise ValueError("throttle must be greater than or equal to zero")
 

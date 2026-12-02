@@ -17,12 +17,12 @@ from utilities import createTask
 
 # ==================================================================================
 from ..types.interface.communication import iProcessHost
-from ..types.interface.communication.proxy import iProxy
 from ..types.interface.communication.messages import iMessage
+from ..types.interface.communication.proxy import iProxy
 from .__exceptions import ProxyNotFoundException
 from .__helper import asyncCloseQueue, asyncDrainQueue, closeQueue, drainQueue
-from .proxy import Proxy
 from .message import Handshake
+from .proxy import Proxy
 
 # ==================================================================================
 Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
@@ -234,9 +234,9 @@ class ProcessHost(AsyncProcess, iProcessHost):
             trace(f"Handshake message recieved from [{clientId}]; type: [{type(message).__name__}]", color="cyan")
             message.payload = "ACKNOWLEDGED"
             await self._dispatch(clientId, message)
-            client.beat(2.0)
+            proxy.beat(2.0)
 
-        await client.push(message)
+        await proxy.push(message)
 
     def _startProcess(
         self, _worker: Callable[..., Awaitable], clientId: str, shutdownEvent: syncEvent,

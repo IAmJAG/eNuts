@@ -1,6 +1,6 @@
 # ==================================================================================
 from .__manager import beat, dispatch, own, ownDispatch, watcher
-from .__proxy import ENDSIGNAL, Client, Proxy
+from .__proxy import ENDSIGNAL, Proxy
 
 # ==================================================================================
 __all__ = [

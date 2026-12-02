@@ -8,8 +8,8 @@ from multiprocessing import Process, Queue
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from jAGFx.IPC.proxy import Proxy
 from jAGFx.types import eProxyState
-from jAGFx.types.interface.communication.proxy import iProxy
 from jAGFx.types.interface.communication.messages import iMessage
+from jAGFx.types.interface.communication.proxy import iProxy
 
 # ==================================================================================
 from ....types.interface.services import iStreamer
@@ -36,9 +36,11 @@ class Streamer(iStreamer, Proxy):
     def deviceId(self) -> str:
         return self._deviceId
 
-    def start(self, option: SCRCPYConfig) -> None:
+    def start(self, options: SCRCPYConfig) -> None:
         trace(f"Starting device stream for device [{self.deviceId}]", color="red")
-        option = option or SCRCPYConfig()
-        startStream: startDeviceStream = startDeviceStream(ownerId=self.deviceId, option=option)
+        options = options or SCRCPYConfig()
+        startStream: startDeviceStream = startDeviceStream(
+            ownerId=self.deviceId, options=options
+        )
         self.send(startStream)
     
