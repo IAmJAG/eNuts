@@ -1,7 +1,7 @@
 ## Overview & Design Context
 Child-side watcher and ownership helpers for ProcessHost workers.
 
-**Location:** `src/jAGFx/IPC/client/__manager.py`
+**Location:** `src/jAGFx/IPC/proxy/__manager.py`
 
 * **Design Decision:** `CLIENT_ID` is the logical client key used as `message.ownerId`. Prefer the explicit `clientId` argument from `ProcessHost` (forwarded by domain workers). PID string fallback is last resort only.
 

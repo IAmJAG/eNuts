@@ -13,7 +13,7 @@ from adbutils import AdbDevice
 # ==================================================================================
 from fluxCore.device import SCRCPYDevice
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.client import beat, ownDispatch, watcher
+from jAGFx.IPC.proxy import beat, ownDispatch, watcher
 from jAGFx.IPC.message import Handshake
 from jAGFx.types.interface.communication import iMessage
 from utilities.asyncADB import ADBDevices

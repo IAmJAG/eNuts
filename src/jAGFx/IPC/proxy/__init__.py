@@ -1,10 +1,10 @@
 # ==================================================================================
 from .__manager import beat, dispatch, own, ownDispatch, watcher
-from .__proxy import ENDSIGNAL, Client
+from .__proxy import ENDSIGNAL, Client, Proxy
 
 # ==================================================================================
 __all__ = [
     "ENDSIGNAL",
-    "Client", "beat", "dispatch",
+    "Proxy", "beat", "dispatch",
     "own", "ownDispatch", "watcher",
 ]

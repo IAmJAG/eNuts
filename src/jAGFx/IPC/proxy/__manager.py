@@ -48,7 +48,7 @@ async def watcher(
     err: Exception | BaseException | None = None
 
     try:
-        # Logical client key used as message.ownerId and ProcessHost.clients key.
+        # Logical client key used as message.ownerId and ProcessHost.proxies key.
         # Prefer explicit clientId from ProcessHost; PID fallback is last resort only.
         CLIENT_ID = clientId if clientId is not None else str(current_process().ident)
         theWatch = theWatch or _watcher

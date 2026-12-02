@@ -6,7 +6,7 @@ from multiprocessing import Process, Queue
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.client import Client
+from jAGFx.IPC.proxy import Proxy
 from jAGFx.types.interface.communication.messages import iMessage
 
 # ==================================================================================
@@ -15,9 +15,9 @@ from .messages import DeviceAdded, DeviceListInitialized, DeviceRemoved
 
 
 # ==================================================================================
-class DeviceManager(iDeviceManager, Client):
+class DeviceManager(iDeviceManager, Proxy):
     def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
-        Client.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
+        Proxy.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
 
     @property
@@ -55,4 +55,4 @@ class DeviceManager(iDeviceManager, Client):
             self.raiseEvent("DEVICE_REMOVED", newDevice)
             handled = True
 
-        await Client.processMessage(self, message=msg, handled=handled)
+        await Proxy.processMessage(self, message=msg, handled=handled)

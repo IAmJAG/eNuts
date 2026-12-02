@@ -10,12 +10,12 @@ from jAGFx.IPC import ProcessHost
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
-from ..services.clients.deviceManager import (
+from ..services.proxies.deviceManager import (
     DeviceManager,
     deviceDiscovery,
     deviceMessageHandler,
 )
-from ..services.clients.streamer import Streamer, streamerMessageHandler, streamStarter
+from ..services.proxies.streamer import Streamer, streamerMessageHandler, streamStarter
 from ..types.interface.application import iENUTSServices, iShell
 from .__applicationInformation import ApplicationInformation
 from .__ENUTSServices import eNutsServices

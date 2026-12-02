@@ -24,12 +24,12 @@ Move heavy work off the main process. Give the parent a way to talk to those pro
 |------|------|
 | Base | `AsyncProcess` (subscription events + name) |
 | Constructor | `ProcessHost(name=None)` |
-| Start | `start(worker, clientType, clientId, handler) -> iClient` |
-| Client identity | Logical `clientId: str` passed to `start` (e.g. `"deviceManager"`, `"emulator-5564"`) |
-| Clients map | `_clients: dict[str, iClient]` keyed by logical `clientId` |
+| Start | `start(worker, proxyType, clientId, handler) -> iProxy` |
+| Proxy identity | Logical `clientId: str` passed to `start` (e.g. `"deviceManager"`, `"emulator-5564"`) |
+| Proxies map | `_proxies: dict[str, iProxy]` keyed by logical `clientId` |
 | Out queues | `_outQueues: dict[str, Queue]` keyed by the **same** logical `clientId` |
 | Message `ownerId` | Logical `clientId` (stamped in the child via `watcher` / `own`) — **not** OS PID |
-| OS PID | `client.process.ident` only; never used as a map key or routing id |
+| OS PID | `proxy.process.ident` only; never used as a map key or routing id |
 | Process.name | Set to `clientId` for OS visibility |
 | Worker rule | Must be a **module-level** coroutine (spawn-safe). Not a method, not nested. |
 | Worker args | `(shutdownEvent, inQueue, outQueue, handler, clientId, *args)` so workers forward `clientId` to `watcher` |
@@ -45,10 +45,10 @@ Move heavy work off the main process. Give the parent a way to talk to those pro
 | Direction | Structure | Attribute |
 |-----------|-----------|-----------|
 | Parent → client | One dedicated outbound queue per `clientId` | `_outQueues[clientId]` |
-| Client → parent | One shared inbound queue for all clients | `_inQueue` |
+| Proxy → parent | One shared inbound queue for all clients | `_inQueue` |
 | Shutdown | One shared event observed by every child and the parent receiver | `_shutdownEvent` |
 | Parent receive | One asyncio task on the shared inbound | `_receiverTask` |
-| Children | One daemon process per client, `Process.name = clientId` | resolved via `_clients[clientId].process` |
+| Children | One daemon process per client, `Process.name = clientId` | resolved via `_proxies[clientId].process` |
 
 From the **parent** view:
 
@@ -79,7 +79,7 @@ Addressed parent→client; shared client→parent. No broadcast to every client.
 ### Ownership
 
 - Parent creates and closes every queue.
-- Parent creates and joins/kills every process via `_clients[clientId].process`.
+- Parent creates and joins/kills every process via `_proxies[clientId].process`.
 - Worker closes **only** its dedicated inbound on exit.
 - Worker must **not** close the shared outbound (`_inQueue`); that would cut off other clients.
 - Parent receiver is one task for the whole host; first successful path that needs it starts it; stop finishes it.
@@ -87,13 +87,13 @@ Addressed parent→client; shared client→parent. No broadcast to every client.
 ### Lifecycle sketch
 
 ```text
-start(worker, clientType, clientId, handler)
+start(worker, proxyType, clientId, handler)
   ensure shared shutdown event + shared inbound exist
   create dedicated outbound
   spawn daemon process (name=clientId) with (shutdownEvent, clientQueue, sharedQueue, handler, clientId)
   identity = logical clientId (str)
-  client = clientType(clientId=clientId, process=process, outQueue=clientQueue)
-  store in _clients[clientId] and _outQueues[clientId]
+  client = proxyType(clientId=clientId, process=process, outQueue=clientQueue)
+  store in _proxies[clientId] and _outQueues[clientId]
   ensure parent receiver task is running on shared inbound
   return client
 
@@ -101,8 +101,8 @@ stop / stopAsync
   ON_STOPPING
   set shared event
   finish parent receiver
-  for each clientId: process = _clients[clientId].process, join/kill
-  clear _clients
+  for each clientId: process = _proxies[clientId].process, join/kill
+  clear _proxies
   close all queues, clear state
   ON_STOPPED
 ```
@@ -113,10 +113,10 @@ stop / stopAsync
 
 ### 4.1 Startup
 
-- `start(worker, clientType, clientId, handler)` requires a running asyncio event loop for the receiver.
+- `start(worker, proxyType, clientId, handler)` requires a running asyncio event loop for the receiver.
 - Shared inbound and shared shutdown event are created once and reused for later clients.
 - Each start creates one dedicated outbound queue and one daemon process named `clientId`.
-- Client identity is the logical `clientId` string. The returned client is stored in `_clients[clientId]` and `_outQueues[clientId]`.
+- Proxy identity is the logical `clientId` string. The returned client is stored in `_proxies[clientId]` and `_outQueues[clientId]`.
 - The parent has a single receiver on `_inQueue`, shared by all clients.
 - The child target is the module-level worker passed to `start`.
 - A failed start must not leave an orphaned process or an open queue for that client. If no clients remain, shared inbound and shutdown event are released.
@@ -141,7 +141,7 @@ stop / stopAsync
 ### 4.4 Liveness
 
 - `running()` — true only when the shutdown event exists, is not set, and client count > 0.
-- `running(clientId)` — true only when `_clients[clientId].process` exists and is alive.
+- `running(clientId)` — true only when `_proxies[clientId].process` exists and is alive.
 
 Liveness is process + shutdown state, not “receiver healthy” or “queue open.”
 
@@ -184,16 +184,16 @@ Checks: no-loop start creates nothing; addressed round-trips; duplicate client r
 
 ## Identity fix (logical clientId)
 
-**Problem:** `_clients` was keyed by the logical `clientId` string, while `_outQueues`, message `ownerId`, and stop/running lookups used OS `process.ident`. Handshake/Heartbeat/Terminate defaulted `ownerId` to PID. Workers did not forward `clientId` into `watcher`, so `CLIENT_ID` fell back to PID. Routing and stop could not find the client by name.
+**Problem:** `_proxies` was keyed by the logical `clientId` string, while `_outQueues`, message `ownerId`, and stop/running lookups used OS `process.ident`. Handshake/Heartbeat/Terminate defaulted `ownerId` to PID. Workers did not forward `clientId` into `watcher`, so `CLIENT_ID` fell back to PID. Routing and stop could not find the proxy by name.
 
-**Rule:** One key for the client lifetime — the `clientId` passed to `ProcessHost.start`.
+**Rule:** One key for the proxy lifetime — the `clientId` passed to `ProcessHost.start`.
 
 | Map / field | Key |
 |-------------|-----|
-| `_clients` | logical `clientId` |
+| `_proxies` | logical `clientId` |
 | `_outQueues` | logical `clientId` |
 | `message.ownerId` | logical `clientId` (via `CLIENT_ID` in `own`) |
-| `Client.identity` | logical `clientId` (`str`) |
-| stop / running | `_clients[clientId].process` |
+| `Proxy.identity` | logical `clientId` (`str`) |
+| stop / running | `_proxies[clientId].process` |
 
 PID remains an implementation detail of `multiprocessing.Process` only.

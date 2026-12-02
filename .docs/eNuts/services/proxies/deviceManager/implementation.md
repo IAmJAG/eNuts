@@ -17,4 +17,4 @@ ProcessHost.start(..., clientId="deviceManager", worker=deviceDiscovery, ...)
 | Source | Role |
 |--------|------|
 | `__deviceDiscovery.py` | Worker + message handler |
-| `__deviceManager.py` | Parent Client subclass |
+| `__deviceManager.py` | Parent Proxy subclass |

@@ -2,8 +2,8 @@
 Out-of-process streamer client under `ProcessHost`.
 
 **Locations:**
-- Worker: `src/eNuts/services/clients/streamer/__streamManager.py`
-- Client: `src/eNuts/services/clients/streamer/__streamer.py`
+- Worker: `src/eNuts/services/proxies/streamer/__streamManager.py`
+- Proxy: `src/eNuts/services/proxies/streamer/__streamer.py`
 
 * **Design Decision:** Logical `clientId` (e.g. device serial `"emulator-5564"`) is the ProcessHost map key. `streamStarter` sets `STREAMER_ID` and passes `clientId` into `watcher`.
 

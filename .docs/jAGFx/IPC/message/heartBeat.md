@@ -16,6 +16,6 @@ Heartbeat message used by out-of-process clients to report their liveness window
 
 ```python
 from jAGFx.IPC.message import Heartbeat
-from jAGFx.IPC.client import ownDispatch
+from jAGFx.IPC.proxy import ownDispatch
 await ownDispatch(outQueue, Heartbeat(beat=2.0))
 ```

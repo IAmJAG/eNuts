@@ -6,9 +6,9 @@ from multiprocessing import Process, Queue
 
 # ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
-from jAGFx.IPC.client import Client
-from jAGFx.types import eClientState
-from jAGFx.types.interface.communication.client import iClient
+from jAGFx.IPC.proxy import Proxy
+from jAGFx.types import eProxyState
+from jAGFx.types.interface.communication.proxy import iProxy
 from jAGFx.types.interface.communication.messages import iMessage
 
 # ==================================================================================
@@ -17,20 +17,20 @@ from .messages import startDeviceStream
 
 
 # ==================================================================================
-class Streamer(iStreamer, Client):
-    STREAMER_CLIENTS: dict[str, iClient]
+class Streamer(iStreamer, Proxy):
+    STREAMER_PROXIES: dict[str, iProxy]
     def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
-        Client.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
+        Proxy.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
         self._running: bool = False
         self._deviceId: str = clientId
 
     async def processMessage(self, msg: iMessage, handled: bool = False):        
         if handled: return        
-        await Client.processMessage(self, message=msg, handled=handled)
+        await Proxy.processMessage(self, message=msg, handled=handled)
     
     @property
     def isRunning(self) -> bool: 
-        return self.clientState in [eClientState.ACTIVE, eClientState.DORMANT]
+        return self.proxyState in [eProxyState.ACTIVE, eProxyState.DORMANT]
     
     @property
     def deviceId(self) -> str:

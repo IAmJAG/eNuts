@@ -1,19 +1,19 @@
-# Client — Implementation
+# Proxy — Implementation
 
 ## Creation guard (MUST)
 
-Enforced by metaclass `_ClientMeta.__call__` so every instantiation of `Client` or any subclass is intercepted before `__init__` runs.
+Enforced by metaclass `_ProxyMeta.__call__` so every instantiation of `Proxy` or any subclass is intercepted before `__init__` runs.
 
 ```python
-class _ClientMeta(type):
+class _ProxyMeta(type):
     def __call__(cls, *args, **kwargs):
-        if not Client._isCalledFromAllowedFactory():
+        if not Proxy._isCalledFromAllowedFactory():
             raise RuntimeError(
-                "Client and all subclasses MUST be created inside ProcessHost.start."
+                "Proxy and all subclasses MUST be created inside ProcessHost.start."
             )
         return super().__call__(*args, **kwargs)
 
-class Client(..., metaclass=_ClientMeta):
+class Proxy(..., metaclass=_ProxyMeta):
     def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
         super().__init__()
         # ... remainder unchanged; no guard here ...
@@ -28,7 +28,7 @@ functionName == "start" and isinstance(me, iProcessHost)
 This matches the call site in `ProcessHost.start`:
 
 ```python
-client: iClient = clientType(clientId=clientId, process=process)
+proxy: iProxy = proxyType(clientId=clientId, process=process)
 ```
 
 ## Why metaclass
@@ -49,8 +49,8 @@ The done-callback `_expire` ignores the callback when:
 
 ## Recovery from DORMANT
 
-`push` always enqueues `Heartbeat` and `Terminated`, even when the client is not `ACTIVE`.  
-The `clientState` setter injects `ENDSIGNAL` only on `TERMINATED`. A `DORMANT` transition leaves the message processor running so the next Heartbeat can be processed, call `beat()`, and return the client to `ACTIVE`.
+`push` always enqueues `Heartbeat` and `Terminated`, even when the proxy is not `ACTIVE`.  
+The `clientState` setter injects `ENDSIGNAL` only on `TERMINATED`. A `DORMANT` transition leaves the message processor running so the next Heartbeat can be processed, call `beat()`, and return the proxy to `ACTIVE`.
 
 A done-callback on the processor task restarts it if the task exits while the state is still `ACTIVE`.
 
@@ -61,8 +61,8 @@ A done-callback on the processor task restarts it if the task exits while the st
 
 ## Logical clientId
 
-`Client.identity` is `str` — the same key used in `ProcessHost.clients` and `message.ownerId`. Do not use `process.ident` as the client map key. Resolve the OS process only via `client.process`.
+`Proxy.identity` is `str` — the same key used in `ProcessHost.proxies` and `message.ownerId`. Do not use `process.ident` as the proxy map key. Resolve the OS process only via `proxy.process`.
 
 ## Outbound queue
 
-`ProcessHost.start` passes the per-client outbound `Queue` as `outQueue`. Explicit parent→child delivery uses `Client.send(message)`, which puts on `_outQueue`. `push` remains parent-local only so messages that arrived from the child (via `_handleMessage`) are not echoed back.
+`ProcessHost.start` passes the per-proxy outbound `Queue` as `outQueue`. Explicit parent→child delivery uses `Proxy.send(message)`, which puts on `_outQueue`. `push` remains parent-local only so messages that arrived from the child (via `_handleMessage`) are not echoed back.

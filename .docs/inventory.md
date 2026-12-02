@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-02 00:21:08 UTC*
+*Auto-generated on: 2026-12-02 00:48:11 UTC*
 
 ## Current Directory Structure
 
@@ -109,7 +109,7 @@ eNuts/
 │   │   │   ├── __eNutsConfiguration.py
 │   │   │   └── __information.py
 │   │   ├── services/
-│   │   │   └── clients/
+│   │   │   └── proxies/
 │   │   │       ├── deviceManager/
 │   │   │       │   ├── __deviceDiscovery.py
 │   │   │       │   ├── __deviceManager.py
@@ -268,9 +268,6 @@ eNuts/
 │   │   │   ├── __helper.py
 │   │   │   ├── __processHost.py
 │   │   │   ├── __workers.py
-│   │   │   ├── client/
-│   │   │   │   ├── __client.py
-│   │   │   │   └── __manager.py
 │   │   │   ├── control/
 │   │   │   │   └── __bridge.py
 │   │   │   ├── message/
@@ -279,6 +276,9 @@ eNuts/
 │   │   │   │   ├── __information.py
 │   │   │   │   ├── __message.py
 │   │   │   │   └── __terminate.py
+│   │   │   ├── proxy/
+│   │   │   │   ├── __manager.py
+│   │   │   │   └── __proxy.py
 │   │   │   └── workerBase/
 │   │   │       ├── __deviceMngr.py
 │   │   │       ├── __endpoint.py
@@ -331,7 +331,7 @@ eNuts/
 │   │   ├── types/
 │   │   │   ├── __ANSIColors.py
 │   │   │   ├── __color.py
-│   │   │   ├── __eClientState.py
+│   │   │   ├── __eProxyState.py
 │   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
 │   │   │       ├── .fff
@@ -340,10 +340,10 @@ eNuts/
 │   │   │       │   ├── __bridge.py
 │   │   │       │   ├── __endpoint.py
 │   │   │       │   ├── __processHost.py
-│   │   │       │   ├── client/
-│   │   │       │   │   └── __client.py
-│   │   │       │   └── messages/
-│   │   │       │       └── __message.py
+│   │   │       │   ├── messages/
+│   │   │       │   │   └── __message.py
+│   │   │       │   └── proxy/
+│   │   │       │       └── __proxy.py
 │   │   │       ├── configuration/
 │   │   │       │   ├── __applicationConfiguration.py
 │   │   │       │   └── __configuration.py
@@ -1327,9 +1327,9 @@ src/jAGFx/types:
 	__color.py - 
 		CLASSE(S):
 			Color -> : color
-	__eClientState.py - 
+	__eProxyState.py - 
 		CLASSE(S):
-			eClientState -> : eclientstate
+			eProxyState -> : eproxystate
 	__typeChecks.py - 
 		FUNCTION(S):
 			isNoOpMethod -> : isnoopmethod
@@ -1383,10 +1383,10 @@ src/jAGFx/types/interface/communication:
 		CONSTANTS(S)/GLOBAL(S)
 			Handler -> : handler
 
-src/jAGFx/types/interface/communication/client:
-	__client.py - 
+src/jAGFx/types/interface/communication/proxy:
+	__proxy.py - 
 		CLASSE(S):
-			iClient -> : iclient
+			iProxy -> : iproxy
 
 src/jAGFx/types/interface/communication/messages:
 	__message.py - 
@@ -1524,7 +1524,7 @@ src/jAGFx/IPC:
 			EndpointX -> : endpointx
 	__exceptions.py - 
 		CLASSE(S):
-			ClientNotFoundException -> : clientnotfoundexception
+			ProxyNotFoundException -> : proxynotfoundexception
 	__helper.py - 
 		FUNCTION(S):
 			drainQueue -> : drainqueue
@@ -1557,6 +1557,27 @@ src/jAGFx/IPC/workerBase:
 			handshakeConfirmHandler -> : handshakeconfirmhandler
 			clientWorker -> : clientworker
 
+src/jAGFx/IPC/proxy:
+	__manager.py - 
+		FUNCTION(S):
+			_watcher -> : _watcher
+			watcher -> : watcher
+			beat -> : beat
+			own -> : own
+			dispatch -> : dispatch
+			ownDispatch -> : owndispatch
+		CONSTANTS(S)/GLOBAL(S)
+			CLIENT_ID -> : client_id
+			Handler -> : handler
+	__proxy.py - 
+		CLASSE(S):
+			_ProxyMeta -> : _proxymeta
+			Proxy -> : proxy
+		CONSTANTS(S)/GLOBAL(S)
+			QUEUE_SIZE -> : queue_size
+			DEFAULT_EXPIRY -> : default_expiry
+			ENDSIGNAL -> : endsignal
+
 src/jAGFx/IPC/control:
 	__bridge.py - 
 		CLASSE(S):
@@ -1580,27 +1601,6 @@ src/jAGFx/IPC/message:
 	__terminate.py - 
 		CLASSE(S):
 			Terminate -> : terminate
-
-src/jAGFx/IPC/client:
-	__client.py - 
-		CLASSE(S):
-			_ClientMeta -> : _clientmeta
-			Client -> : client
-		CONSTANTS(S)/GLOBAL(S)
-			QUEUE_SIZE -> : queue_size
-			DEFAULT_EXPIRY -> : default_expiry
-			ENDSIGNAL -> : endsignal
-	__manager.py - 
-		FUNCTION(S):
-			_watcher -> : _watcher
-			watcher -> : watcher
-			beat -> : beat
-			own -> : own
-			dispatch -> : dispatch
-			ownDispatch -> : owndispatch
-		CONSTANTS(S)/GLOBAL(S)
-			CLIENT_ID -> : client_id
-			Handler -> : handler
 
 src/jAGFx/names:
 	__helpers.py - 
@@ -1737,7 +1737,7 @@ src/eNuts/apps:
 			main -> : main
 			program -> : program
 
-src/eNuts/services/clients/deviceManager:
+src/eNuts/services/proxies/deviceManager:
 	__deviceDiscovery.py - 
 		FUNCTION(S):
 			deviceDiscovery -> : devicediscovery
@@ -1750,7 +1750,7 @@ src/eNuts/services/clients/deviceManager:
 		CLASSE(S):
 			DeviceManager -> : devicemanager
 
-src/eNuts/services/clients/deviceManager/messages:
+src/eNuts/services/proxies/deviceManager/messages:
 	__deviceDiscoveryEnded.py - 
 		CLASSE(S):
 			DeviceDiscoveryEnded -> : devicediscoveryended
@@ -1766,19 +1766,21 @@ src/eNuts/services/clients/deviceManager/messages:
 			DeviceAdded -> : deviceadded
 			DeviceRemoved -> : deviceremoved
 
-src/eNuts/services/clients/streamer:
+src/eNuts/services/proxies/streamer:
 	__streamManager.py - 
 		FUNCTION(S):
 			streamStarter -> : streamstarter
 			streamerMessageHandler -> : streamermessagehandler
+			_initializeDevice -> : _initializedevice
 		CONSTANTS(S)/GLOBAL(S)
 			STREAMER_ID -> : streamer_id
 			Handler -> : handler
+			scrcpy -> : scrcpy
 	__streamer.py - 
 		CLASSE(S):
 			Streamer -> : streamer
 
-src/eNuts/services/clients/streamer/messages:
+src/eNuts/services/proxies/streamer/messages:
 	__startDeviceStream.py - 
 		CLASSE(S):
 			startDeviceStream -> : startdevicestream
@@ -1937,6 +1939,35 @@ src/eNuts/application/workspace:
 ## Change Summary
 
 ```text
+f737565:
+	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
+
+5250efe:
+	feat(streamer): add SCRCPYEmitter and enhance device stream initialization
+		src/eNuts/services/clients/streamer/__streamManager.py
+
+81df551:
+	fix(SCRCPY): remove diagnostic config overrides and dump helpers
+		.docs/fluxCore/emitters/scrcpy/implementation.md
+		.docs/fluxCore/emitters/scrcpy/requirement.md
+		.docs/fluxCore/emitters/scrcpy/scrcpyEmitter.md
+		.docs/inventory.md
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+
+8fd3ee7:
+	feat(scrcpy): enhance SCRCPY integration with configuration options and improve device stream handling
+		src/__monkeyPatch.py
+		src/eNuts/services/clients/streamer/__streamManager.py
+		src/eNuts/services/clients/streamer/__streamer.py
+		src/eNuts/services/clients/streamer/messages/__startDeviceStream.py
+		src/fluxCore/configurations/scrcpy/__SCRCPYConfig.py
+		src/fluxCore/device/__SCRCPYDevice.py
+		src/fluxCore/device/__device.py
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+		src/fluxCore/sockets/__videoSocket.py
+		src/fluxCore/utilities/scrcpy/__scrcpy.py
+		src/jAGFx/IPC/client/__client.py
+
 a69f17b:
 	fix(IPC): do not echo child messages in Client.push
 		.docs/inventory.md
@@ -1986,31 +2017,5 @@ cfb90ea:
 b68a49e:
 	docs(IPC): ProcessHost logical clientId identity contract
 		.docs/jAGFx/IPC/processHost.md
-
-abea09b:
-	docs(IPC): Client and watcher logical clientId identity
-		.docs/jAGFx/IPC/client/client.md
-		.docs/jAGFx/IPC/client/manager.md
-		.docs/jAGFx/IPC/client/requirement.md
-
-95e6fee:
-	docs(IPC): message ownerId is logical CLIENT_ID; ProcessHost FR-PH identity
-		.docs/jAGFx/IPC/message/handshake.md
-		.docs/jAGFx/IPC/message/heartBeat.md
-		.docs/jAGFx/IPC/message/information.md
-		.docs/jAGFx/IPC/message/terminate.md
-
-0d398af:
-	docs(IPC): deviceManager and streamer logical clientId contracts
-		.docs/eNuts/services/clients/deviceManager/deviceManager.md
-		.docs/eNuts/services/clients/deviceManager/implementation.md
-		.docs/eNuts/services/clients/deviceManager/requirement.md
-		.docs/eNuts/services/clients/streamer/implementation.md
-		.docs/eNuts/services/clients/streamer/requirement.md
-		.docs/eNuts/services/clients/streamer/streamer.md
-
-b8c2e89:
-	fix(IPC): Client.identity is str (logical clientId)
-		src/jAGFx/IPC/client/__client.py
 
 ```

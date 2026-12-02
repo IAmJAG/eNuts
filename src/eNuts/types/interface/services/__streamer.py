@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
-from jAGFx.types.interface.communication.client import iClient
+from jAGFx.types.interface.communication.proxy import iProxy
 
 
 # ==================================================================================
 @runtime_checkable
-class iStreamer(iClient, Protocol): 
+class iStreamer(iProxy, Protocol): 
     @property
     def isRunning(self) -> bool: ...
 

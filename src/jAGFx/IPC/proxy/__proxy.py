@@ -15,10 +15,10 @@ from time import monotonic_ns
 
 # ==================================================================================
 from ...services import Subscription
-from ...types import eClientState
+from ...types import eProxyState
 from ...types.interface.communication import iProcessHost
-from ...types.interface.communication.client import iClient
 from ...types.interface.communication.messages import iMessage
+from ...types.interface.communication.proxy import iProxy
 from ..__helper import drainQueue
 from ..message import Heartbeat, Terminate
 
@@ -29,11 +29,11 @@ ENDSIGNAL: object = object()
 # ==================================================================================
 
 # ==================================================================================
-class _ProxyMeta(type(iClient)):
+class _ProxyMeta(type(iProxy)):
     def __call__(cls, *args, **kwargs):
         if not cls._isCalledFromAllowedFactory():
             raise RuntimeError(
-                "Client and all subclasses MUST be created inside ProcessHost.start."
+                "Proxy and all subclasses MUST be created inside ProcessHost.start."
             )
         return super().__call__(*args, **kwargs)
 
@@ -43,8 +43,8 @@ class _ProxyMeta(type(iClient)):
         try:
             # Walk until we find the caller of the constructor
             # Frame 0: _isCalledFromAllowedFactory
-            # Frame 1: _ClientMeta.__call__
-            # Frame 2: actual caller of Client(...) / subclass(...)
+            # Frame 1: _ProxyMeta.__call__
+            # Frame 2: actual caller of Proxy(...) / subclass(...)
             callerFrame = frame.f_back.f_back if frame and frame.f_back else None
             if callerFrame is None:
                 return False
@@ -60,7 +60,7 @@ class _ProxyMeta(type(iClient)):
             del frame
 
 # ==================================================================================
-class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
+class Proxy(iProxy, Subscription, metaclass=_ProxyMeta):
     def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
         super().__init__()
 
@@ -69,7 +69,7 @@ class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
         self._process: Process = process
         self._outQueue: Queue | None = outQueue
 
-        self._clientState: eClientState = eClientState.PENDING
+        self._proxyState: eProxyState = eProxyState.PENDING
         self._expiryTask: Task | None = None
         self._messageQueue: asyncQueue = asyncQueue(QUEUE_SIZE)
         self._queueTask: Task | None = None
@@ -100,69 +100,69 @@ class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
                 if monotonic_ns() < self._expiry:
                     return
                 trace("Heartbeat expired")
-                self.clientState = eClientState.DORMANT
+                self.proxyState = eProxyState.DORMANT
 
             newTask: Task = createTask(asyncSleep, safeExpiry)
             newTask.add_done_callback(_expire)
             self._expiryTask = newTask
-            self.clientState = eClientState.ACTIVE
+            self.proxyState = eProxyState.ACTIVE
 
     async def push(self, message: iMessage) -> None:
         queue: asyncQueue = self._messageQueue
         messageType: str = type(message).__name__
-        state: eClientState = self.clientState
+        state: eProxyState = self.proxyState
 
         if type(message).__name__ == "startDeviceStream":
-            trace(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}",color="red")    
+            trace(f"Proxy queued message={messageType} state={state.name} queueSize={queue.qsize()}",color="red")    
 
         # DORMANT is recoverable: its message processor remains alive. Do not
         # discard device/domain messages merely because the heartbeat deadline
         # expired; the next Heartbeat will restore ACTIVE independently.
-        shouldQueue: bool = (state is eClientState.ACTIVE or isinstance(message, (Heartbeat, Terminate)))
+        shouldQueue: bool = (state is eProxyState.ACTIVE or isinstance(message, (Heartbeat, Terminate)))
 
         if shouldQueue:
             if queue.full():
                 dropped: iMessage | object = await queue.get()
                 verbose(
-                    f"Client queue full; discarded oldest={type(dropped).__name__} "
+                    f"Proxy queue full; discarded oldest={type(dropped).__name__} "
                     f"before enqueueing={messageType}"
                 )
             
             await queue.put(message)
-            verbose(f"Client queued message={messageType} state={state.name} queueSize={queue.qsize()}")
+            verbose(f"Proxy queued message={messageType} state={state.name} queueSize={queue.qsize()}")
             return
 
-        trace(f"Client dropped message={messageType} state={state.name}", color="red")
+        trace(f"Proxy dropped message={messageType} state={state.name}", color="red")
 
     def send(self, message: iMessage) -> None:
         """Parent → child. Puts the message on the dedicated outbound queue."""
         if self._outQueue is None:
-            warning(f"Client has no outbound queue; cannot send {type(message).__name__}")
+            warning(f"Proxy has no outbound queue; cannot send {type(message).__name__}")
             return
         self._outQueue.put(message)
-        trace(f"Client sent message={type(message).__name__} to child", color="cyan")
+        trace(f"Proxy sent message={type(message).__name__} to child", color="cyan")
 
     async def processMessage(self, message: iMessage, handled: bool = False):        
         if handled: return
         if isinstance(message, Heartbeat):
-            verbose(f"Heartbeat received [{self.clientState.name}]")
+            verbose(f"Heartbeat received [{self.proxyState.name}]")
             self.beat(float(message.payload))
             handled = True
 
         if isinstance(message, Terminate):
             verbose(f"Process termination recieved [{self.identity}]")
-            self.clientState = eClientState.TERMINATED
+            self.proxyState = eProxyState.TERMINATED
             handled = True
 
         if not handled:
-            verbose(f"Client received unhandled message={type(message).__name__} payload={message.payload}")        
+            verbose(f"Proxy received unhandled message={type(message).__name__} payload={message.payload}")        
 
     async def _messageProc(self):
         queue: asyncQueue = self._messageQueue
         while True:
             msg: iMessage | object = await queue.get()
             if msg is ENDSIGNAL: break
-            trace(f"Client MESSAGE RECEIVED... {type(msg).__name__}: {msg.payload}", color="yellow")
+            trace(f"Proxy MESSAGE RECEIVED... {type(msg).__name__}: {msg.payload}", color="yellow")
             await self.processMessage(msg, False)
 
     @property
@@ -170,15 +170,15 @@ class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
         return self._process
     
     @property
-    def clientState(self) -> eClientState:
-        return self._clientState
+    def proxyState(self) -> eProxyState:
+        return self._proxyState
 
-    @clientState.setter
-    def clientState(self, value: eClientState):
-        assert isinstance(value, eClientState)
-        if self._clientState != value:
-            oldValue: eClientState = self._clientState
-            self._clientState = value
+    @proxyState.setter
+    def proxyState(self, value: eProxyState):
+        assert isinstance(value, eProxyState)
+        if self._proxyState != value:
+            oldValue: eProxyState = self._proxyState
+            self._proxyState = value
             trace(f"State changed from {oldValue.name} to {value.name}")
             self.raiseEvent("STATE_CHANGED", value, oldValue)
 
@@ -195,13 +195,13 @@ class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
             # If the processor exits while we are still ACTIVE, restart it.
             def _restartIfActive(task: Task) -> None:
                 if task.cancelled(): return
-                if (self.clientState == eClientState.ACTIVE and (self._queueTask is None or self._queueTask.done())):
-                    self.clientState = eClientState.ACTIVE
+                if (self.proxyState == eProxyState.ACTIVE and (self._queueTask is None or self._queueTask.done())):
+                    self.proxyState = eProxyState.ACTIVE
 
             queueTask.add_done_callback(_restartIfActive)
 
         else:
-            if value == eClientState.TERMINATED:
+            if value == eProxyState.TERMINATED:
                 createTask(self._messageQueue.put, ENDSIGNAL)
 
         self._queueTask = queueTask
