@@ -198,7 +198,7 @@ class AsyncService(Subscription, iService):
         pause = self._pauseEvent.wait
         work = self.work
 
-        await self.asyncRaiseEvent("ON_STARTED")
+        await self.raiseEvent("ON_STARTED")
 
         try:
             while self._isRunning: 
@@ -225,7 +225,7 @@ class AsyncService(Subscription, iService):
             self._pauseEvent.set()
             self._wakeEvent.set()
             self._task = None
-            await self.asyncRaiseEvent("ON_STOPPED")
+            await self.raiseEvent("ON_STOPPED")
 
 
 # ==================================================================================
