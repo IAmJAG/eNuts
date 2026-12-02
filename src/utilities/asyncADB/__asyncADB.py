@@ -14,6 +14,16 @@ from fluxCore.types.interface.emitters import iSCRCPYEmitter
 
 
 # ==================================================================================================
+async def ADBDevice(serial: str) -> AdbDevice | None:
+    try:
+        device: AdbDevice = await to_thread(adb.device, serial)
+        return device
+
+    except AdbError:
+        return None
+
+
+# ==================================================================================================
 async def ADBDevices() -> Dict[str, AdbDevice]:
     deviceList: List[AdbDevice] = await to_thread(adb.device_list)
     devices: List[AdbDevice] = list(deviceList)

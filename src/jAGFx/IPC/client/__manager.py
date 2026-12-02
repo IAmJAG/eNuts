@@ -55,7 +55,6 @@ async def watcher(
         watcherTask: Task = createTask(theWatch, shutdownEvent, inQueue, outQueue, messageHandler)
 
         handShake: Handshake = Handshake()
-        print(f"=================================={CLIENT_ID}=============================")
         await ownDispatch(outQueue, handShake)
         await watcherTask
 

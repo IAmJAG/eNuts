@@ -29,7 +29,7 @@ ENDSIGNAL: object = object()
 # ==================================================================================
 
 # ==================================================================================
-class _ClientMeta(type(iClient)):
+class _ProxyMeta(type(iClient)):
     def __call__(cls, *args, **kwargs):
         if not cls._isCalledFromAllowedFactory():
             raise RuntimeError(
@@ -60,7 +60,7 @@ class _ClientMeta(type(iClient)):
             del frame
 
 # ==================================================================================
-class Client(iClient, Subscription, metaclass=_ClientMeta):
+class Proxy(iClient, Subscription, metaclass=_ProxyMeta):
     def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
         super().__init__()
 

@@ -40,6 +40,12 @@ async def streamerMessageHandler(msg: iMessage, shutdownEvent: syncEvent, outQue
         trace(f"Starting device stream for device [{msg.ownerId}]", color="red")
         task: Task = createTask(_initializeDevice, msg.payload)
 
-async def _initializeDevice(option: SCRCPYConfig): ...
+async def _initializeDevice(option: SCRCPYConfig): 
+    if STREAMER_ID is None: 
+        raise ValueError("STREAMER_ID is not set. Cannot initialize device stream.")
+
+    global scrcpy
+    scrcpy = SCRCPYEmitter(deviceId=STREAMER_ID, option=option)
+    
     
                 

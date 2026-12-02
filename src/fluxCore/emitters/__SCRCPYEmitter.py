@@ -27,6 +27,7 @@ from av import InvalidDataError, VideoCodecContext
 
 # ==================================================================================
 from jAGFx.services import AsyncService
+from utilities.asyncADB import ADBDevice
 
 # ==================================================================================
 from ..configurations.scrcpy import SCRCPYConfig
@@ -48,11 +49,10 @@ C_METADATA_TIMEOUT_S: float = 15.0
 class SCRCPYEmitter(AsyncService, SCRCPY):
     def __init__(self, serial: str, name: str | None = None, options: SCRCPYConfig | None = None) -> None:
 
-        AsyncService.__init__(self, work=self.work, name=name)
-        SCRCPY.__init__(self, serial=serial, name=name)
+        super(AsyncService, self).__init__(work=self.work, name=name)
+        super(SCRCPY, self).__init__(serial=serial, name=name)
 
         self._options: SCRCPYConfig = options or SCRCPYConfig()
-
         self._vSocket: iVideoSocket | None = None
         self._cSocket: iControlSocket | None = None
         self._streamServer: AdbConnection | None = None
@@ -74,8 +74,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
 
     @property
     def ControlSocket(self) -> iControlSocket | None:
-        if not hasattr(self, "_cSocket"):
-            return None
+        if not hasattr(self, "_cSocket"): return None
         return self._cSocket
 
     async def _raiseError(self, phase: str, message: str) -> None:
@@ -96,9 +95,9 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
                             f"frame id={self.id!r} n={n} bytes={len(frame.payload)} "
                             f"config={frame.isConfig} key={frame.isKeyFrame}"
                         )
-                    await self.asyncRaiseEvent("ON_FRAME", frame)
+                    await self.raiseEvent("ON_FRAME", frame)
 
-                except CancelledError:
+                except CancelledError:                    
                     raise
 
                 except InvalidDataError:
@@ -179,7 +178,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
         try:
             self.setSuppressEvent(True)
 
-            device: AdbDevice = await to_thread(adb.device, serial=self.id)
+            device: AdbDevice = await ADBDevice(self.serial)
             cfg: SCRCPYConfig = self._options
             tunnelForward = bool(cfg.tunnelForward)
             wantControl = bool(cfg.control)

@@ -1,5 +1,5 @@
 # ==================================================================================================
-from .__asyncADB import ADBDevices, ADBShell, Devices, SCRCPYDevices
+from .__asyncADB import ADBDevice, ADBDevices, ADBShell, Devices, SCRCPYDevices
 
 # ==================================================================================================
-__all__ = ["ADBDevices", "ADBShell", "SCRCPYDevices", "Devices"]
+__all__ = ["ADBDevices", "ADBShell", "SCRCPYDevices", "Devices", "ADBDevice"]
