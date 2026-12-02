@@ -6,7 +6,7 @@ from enum import Enum
 
 
 # ==================================================================================
-class eClientState(Enum):
+class eProxyState(Enum):
     PENDING = 0
     ACTIVE = 1
     DORMANT = 2

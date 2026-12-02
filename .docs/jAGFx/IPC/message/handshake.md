@@ -16,6 +16,6 @@ Handshake message sent by a child after `watcher` starts so the parent can ACK a
 
 ```python
 from jAGFx.IPC.message import Handshake
-from jAGFx.IPC.client import ownDispatch
+from jAGFx.IPC.proxy import ownDispatch
 await ownDispatch(outQueue, Handshake())
 ```

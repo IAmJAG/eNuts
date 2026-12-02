@@ -6,7 +6,7 @@ from typing import Protocol, runtime_checkable
 # ==================================================================================
 from jAGFx.IPC import ProcessHost
 from jAGFx.types.interface.communication import iProcessHost
-from jAGFx.types.interface.communication.client import iClient
+from jAGFx.types.interface.communication.proxy import iProxy
 
 # ==================================================================================
 from ..services import iDeviceManager, iStreamer
@@ -14,7 +14,7 @@ from ..services import iDeviceManager, iStreamer
 
 # ==================================================================================
 class iENUTSServices(iProcessHost, Protocol):
-    def getStreamer(self, clientId: str) -> iClient: ...
+    def getStreamer(self, clientId: str) -> iProxy: ...
     @property
     def deviceManager(self) -> iDeviceManager: ...
     @property

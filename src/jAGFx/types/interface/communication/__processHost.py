@@ -10,7 +10,7 @@ from typing import Protocol, runtime_checkable
 # ==================================================================================
 from ....globals.services import C_DEFAULT_STOP_TIMEOUT
 from ..services import iService
-from .client import iClient
+from .proxy import iProxy
 from .messages import iMessage
 
 # ==================================================================================
@@ -21,9 +21,9 @@ Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
 @runtime_checkable
 class iProcessHost(iService, Protocol):
     @property
-    def clients(self) -> dict[str, iClient]: ...
+    def proxies(self) -> dict[str, iProxy]: ...
     def running(self, clientId: str | None = None) -> bool: ...
-    def start(self, worker: Callable[..., Awaitable], clientType: iClient, clientId: str, handler: Handler, *args, **kwargs) -> iClient: ...
+    def start(self, worker: Callable[..., Awaitable], proxyType: iProxy, clientId: str, handler: Handler, *args, **kwargs) -> iProxy: ...
     def stop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None: ...
 
 # ==================================================================================

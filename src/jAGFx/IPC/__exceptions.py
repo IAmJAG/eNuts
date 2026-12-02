@@ -1,4 +1,4 @@
-class ClientNotFoundException(Exception):
+class ProxyNotFoundException(Exception):
     def __init__(self, clientId: str| int, *args):        
         super().__init__(clientId, *args)
         self._clientId:  str | int = clientId

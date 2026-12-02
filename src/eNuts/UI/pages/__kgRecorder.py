@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 # ==================================================================================
 from fluxCore.device import SCRCPYDevice
 from fluxCore.types.interface.device import iDevice
-from jAGFx.types import eClientState
+from jAGFx.types import eProxyState
 from jAGFx.types.interface.services import iSubscription
 
 # ==================================================================================
@@ -65,8 +65,8 @@ class KGRecorder(PlaybackBase):
                     streamer: iStreamer = task.result()  # Raise exception if any
                     if not streamer.isRunning:
                         trace(f"Streamer for device '{deviceId}' is not running, waiting to start...", color="red")
-                        def _onStateChanged(newValue: eClientState, oldValue: eClientState):
-                            if newValue == eClientState.ACTIVE:
+                        def _onStateChanged(newValue: eProxyState, oldValue: eProxyState):
+                            if newValue == eProxyState.ACTIVE:
                                 trace(f"Streamer for device '{deviceId}' is now active", color="red")
                                 streamer.unsubscribe("STATE_CHANGED", _onStateChanged)
                                 streamer.start()

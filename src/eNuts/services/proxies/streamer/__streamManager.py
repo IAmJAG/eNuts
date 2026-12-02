@@ -10,7 +10,7 @@ from multiprocessing.synchronize import Event as syncEvent
 # ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.emitters import SCRCPYEmitter
-from jAGFx.IPC.client import beat, watcher
+from jAGFx.IPC.proxy import beat, watcher
 from jAGFx.IPC.message import Handshake
 from jAGFx.types.interface.communication import iMessage
 

@@ -6,12 +6,12 @@ from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.types.interface.communication.client import iClient
+from jAGFx.types.interface.communication.proxy import iProxy
 
 
 # ==================================================================================
 @runtime_checkable
-class iDeviceManager(iClient, Protocol):
+class iDeviceManager(iProxy, Protocol):
     def addDevice(self, device: iDevice): ...
     def removeDevice(self, device: str | iDevice) -> iDevice: ...
     @property

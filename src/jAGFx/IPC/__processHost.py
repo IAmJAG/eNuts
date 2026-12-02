@@ -17,11 +17,11 @@ from utilities import createTask
 
 # ==================================================================================
 from ..types.interface.communication import iProcessHost
-from ..types.interface.communication.client import iClient
+from ..types.interface.communication.proxy import iProxy
 from ..types.interface.communication.messages import iMessage
-from .__exceptions import ClientNotFoundException
+from .__exceptions import ProxyNotFoundException
 from .__helper import asyncCloseQueue, asyncDrainQueue, closeQueue, drainQueue
-from .client import Client
+from .proxy import Proxy
 from .message import Handshake
 
 # ==================================================================================
@@ -43,21 +43,21 @@ class ProcessHost(AsyncProcess, iProcessHost):
         self._stopTask: Task | None = None
 
         self._lock: RLock = RLock()
-        self._clients: dict[str, iClient] = dict[str, Client]()
+        self._proxies: dict[str, iProxy] = dict[str, Proxy]()
 
         self._loop: AbstractEventLoop | None = None
 
     @property
-    def clients(self) -> dict[str, iClient]: 
+    def proxies(self) -> dict[str, iProxy]: 
         with self._lock:
-            return self._clients
+            return self._proxies
 
     async def waitStopped(self) -> None:
         task = self._stopTask
         if task is not None: await task 
 
     async def stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
-        if not self._clients and self._receiverTask is None:
+        if not self._proxies and self._receiverTask is None:
             return
 
         self.raiseEvent("ON_STOPPING")
@@ -113,12 +113,12 @@ class ProcessHost(AsyncProcess, iProcessHost):
     async def _dispatch(self, clientId: str, msg: Any) -> None:
         queue = self._outQueues.get(clientId)
         if queue is None:
-            warning("Client queues not found")
+            warning("Proxy queues not found")
             return 
         
         queue.put(msg)
     
-    def start(self, worker: Callable[..., Awaitable], clientType: iClient, clientId: str, handler: Handler, *args, **kwargs) -> iClient:
+    def start(self, worker: Callable[..., Awaitable], proxyType: iProxy, clientId: str, handler: Handler, *args, **kwargs) -> iProxy:
         if not iscoroutinefunction(worker): 
             raise ValueError("worker must be a coroutine")
         
@@ -141,33 +141,33 @@ class ProcessHost(AsyncProcess, iProcessHost):
         clientQueue = Queue()
         trace("Created client queue")
 
-        client: iClient | None = None
+        proxy: iProxy | None = None
         try:
-            if clientId in self.clients:
-                warning(f"Client with id {clientId} already running...")
+            if clientId in self.proxies:
+                warning(f"Proxy with id {clientId} already running...")
                 return 
 
             process: Process = self._startProcess(
                 worker, clientId, shutdownEvent, clientQueue, sharedQueue, handler, *args, **kwargs
             )
-            client: iClient = clientType(clientId=clientId, process=process, outQueue=clientQueue)            
-            self.clients[clientId] = client
-            return client
+            proxy: iProxy = proxyType(clientId=clientId, process=process, outQueue=clientQueue)            
+            self.proxies[clientId] = proxy
+            return proxy
 
         except Exception as ex:
-            self._resourceCleanup(client.identity if client else clientId, sharedQueue, clientQueue)
+            self._resourceCleanup(proxy.identity if client else clientId, sharedQueue, clientQueue)
             raise
 
     def running(self, clientId: str | None = None) -> bool:
         if clientId is not None:
-            client = self.clients.get(clientId)
-            process = client.process if client is not None else None
+            proxy = self.proxies.get(clientId)
+            process = proxy.process if proxy is not None else None
             return process is not None and process.is_alive()
 
         return (
             self._shutdownEvent is not None
             and not self._shutdownEvent.is_set()
-            and len(self._clients) > 0
+            and len(self._proxies) > 0
         )
 
     def stop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
@@ -194,9 +194,9 @@ class ProcessHost(AsyncProcess, iProcessHost):
             pass
 
         self._outQueues.pop(clientId, None)
-        client: iClient = self.clients.pop(clientId, None)        
-        if client is not None:            
-            process: Process | None = client.process
+        proxy: iProxy = self.proxies.pop(clientId, None)        
+        if proxy is not None:            
+            process: Process | None = proxy.process
 
             if process is not None:
                 if process.is_alive():
@@ -205,7 +205,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
             
                 process.close()
 
-        if not self.clients:
+        if not self.proxies:
             if self._shutdownEvent is not None and not self._shutdownEvent.is_set():
                 self._shutdownEvent.set()
 
@@ -226,10 +226,10 @@ class ProcessHost(AsyncProcess, iProcessHost):
 
     async def _handleMessage(self, message: iMessage) -> None:
         clientId: str = message.ownerId
-        if clientId not in self.clients:
-            raise ClientNotFoundException(clientId, f"Client not found: {type(message).__name__}")
+        if clientId not in self.proxies:
+            raise ProxyNotFoundException(clientId, f"Proxy not found: {type(message).__name__}")
 
-        client: iClient = self.clients[clientId]
+        proxy: iProxy = self.proxies[clientId]
         if isinstance(message, Handshake):
             trace(f"Handshake message recieved from [{clientId}]; type: [{type(message).__name__}]", color="cyan")
             message.payload = "ACKNOWLEDGED"
@@ -312,7 +312,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
         trace("Receiver task already started")
 
     def _stopSync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
-        if not self._clients and self._receiverTask is None: return
+        if not self._proxies and self._receiverTask is None: return
 
         self.raiseEvent("ON_STOPPING")
 
@@ -331,13 +331,13 @@ class ProcessHost(AsyncProcess, iProcessHost):
             self.raiseEvent("ON_STOPPED")
 
     def _getProcessByClientId(self, clientId: str) -> Process | None:
-        client = self.clients.get(clientId)
+        proxy = self.proxies.get(clientId)
         if client is None:
             return None
-        return client.process
+        return proxy.process
 
     def _stopProcesses(self, timeout: float, forced: bool) -> None:
-        for clientId in list(self._clients.keys()):
+        for clientId in list(self._proxies.keys()):
             process = self._getProcessByClientId(clientId)
             if process is None:
                 continue
@@ -358,7 +358,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
 
             process.close()
 
-        self._clients.clear()
+        self._proxies.clear()
 
     def _onStopTaskDone(self, task: Task) -> None:
         try:

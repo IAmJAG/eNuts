@@ -6,14 +6,14 @@ from multiprocessing import Process
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
-from ....__eClientState import eClientState
+from ....__eProxyState import eProxyState
 from ...communication.messages import iMessage
 from ...services import iSubscription
 
 
 # ==================================================================================
 @runtime_checkable
-class iClient(iSubscription, Protocol):
+class iProxy(iSubscription, Protocol):
     def beat(self, expiry: float = 0.1) -> None: ...
     def push(self, message: iMessage) -> None: ...
     async def processMessage(self, msg: iMessage, handled: bool = False): ...
@@ -21,7 +21,7 @@ class iClient(iSubscription, Protocol):
     @property
     def process(self) -> Process: ...
     @property
-    def clientState(self) -> eClientState: ...
+    def proxyState(self) -> eProxyState: ...
     @property
     def identity(self) -> str: ...
     @property
