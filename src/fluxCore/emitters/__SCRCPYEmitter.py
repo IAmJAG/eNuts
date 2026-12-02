@@ -48,8 +48,8 @@ C_METADATA_TIMEOUT_S: float = 15.0
 class SCRCPYEmitter(AsyncService, SCRCPY):
     def __init__(self, serial: str, name: str | None = None, options: SCRCPYConfig | None = None) -> None:
 
-        super(AsyncService, self).__init__(work=self.work, name=name)
-        super(SCRCPY, self).__init__(serial=serial, name=name)
+        AsyncService.__init__(self, work=self.work, name=name)
+        SCRCPY.__init__(self, serial=serial, name=name)
 
         self._options: SCRCPYConfig = options or SCRCPYConfig()
         self._vSocket: iVideoSocket | None = None
