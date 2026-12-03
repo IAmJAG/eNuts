@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-03 01:35:25 UTC*
+*Auto-generated on: 2026-12-03 11:55:46 UTC*
 
 ## Current Directory Structure
 
@@ -286,6 +286,7 @@ eNuts/
 │   │   │   ├── __exceptions.py
 │   │   │   ├── __helper.py
 │   │   │   ├── __processHost.py
+│   │   │   ├── __relayManager.py
 │   │   │   ├── __workers.py
 │   │   │   ├── control/
 │   │   │   │   └── __bridge.py
@@ -298,6 +299,7 @@ eNuts/
 │   │   │   ├── relay/
 │   │   │   │   ├── __client.py
 │   │   │   │   ├── __manager.py
+│   │   │   │   ├── __messageHandlers.py
 │   │   │   │   └── __proxy.py
 │   │   │   └── workerBase/
 │   │   │       ├── __deviceMngr.py
@@ -1267,6 +1269,12 @@ src/jAGFx/IPC:
 			ProcessHost -> : processhost
 		CONSTANTS(S)/GLOBAL(S)
 			Handler -> : handler
+	__relayManager.py - 
+		CLASSE(S):
+			ProcessHost -> : processhost
+			ProcessHost -> : processhost
+		CONSTANTS(S)/GLOBAL(S)
+			Handler -> : handler
 	__workers.py - 
 		FUNCTION(S):
 			SCRCPYWorker -> : scrcpyworker
@@ -1301,15 +1309,7 @@ src/jAGFx/IPC/relay:
 	__client.py - 
 		CLASSE(S):
 			Client -> : client
-		FUNCTION(S):
-			_watcher -> : _watcher
-			watcher -> : watcher
-			beat -> : beat
-			own -> : own
-			dispatch -> : dispatch
-			ownDispatch -> : owndispatch
 		CONSTANTS(S)/GLOBAL(S)
-			CLIENT_ID -> : client_id
 			Handler -> : handler
 	__manager.py - 
 		FUNCTION(S):
@@ -1322,6 +1322,11 @@ src/jAGFx/IPC/relay:
 		CONSTANTS(S)/GLOBAL(S)
 			CLIENT_ID -> : client_id
 			Handler -> : handler
+	__messageHandlers.py - 
+		FUNCTION(S):
+			_handshake -> : _handshake
+		CONSTANTS(S)/GLOBAL(S)
+			MESSAGE_HANDLER_MAP -> : message_handler_map
 	__proxy.py - 
 		CLASSE(S):
 			_ProxyMeta -> : _proxymeta
@@ -2015,6 +2020,58 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+d0aa85f:
+	feat(relay): implement ProcessHost and message handling structure
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__messageHandlers.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/services/__asyncProcess.py
+		src/jAGFx/types/interface/communication/__processHost.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+
+43934a0:
+	Refactor workflow method naming conventions
+		.docs/eNuts/UI/navigation/implementation.md
+		.docs/eNuts/UI/pages/kgRecorderPage.md
+		.docs/eNuts/application/shell/implementation.md
+		.docs/eNuts/application/shell/shell.md
+		.docs/inventory.md
+		.docs/jAGQt/widgets/header/implementation.md
+		.docs/jAGQt/widgets/page/implementation.md
+		.docs/jAGQt/widgets/sideBar/components/sideBarHeader.md
+		.docs/jAGQt/widgets/sideBar/components/sideBarItem.md
+		.docs/jAGQt/widgets/sideBar/implementation.md
+		.docs/jAGQt/widgets/sideBar/sideBar.md
+		src/eNuts/UI/pages/__annotator.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/UI/pages/__playbackBase.py
+		src/eNuts/application/__applicationInformation.py
+		src/eNuts/application/__shell.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/eNuts/types/interface/application/__shell.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/workflow/__workflow.py
+		src/jAGQt/animations/__animationBase.py
+		src/jAGQt/widgets/Canvas/__canvas.py
+		src/jAGQt/widgets/Canvas/__canvasBase.py
+		src/jAGQt/widgets/SideBar/__sideBar.py
+		src/jAGQt/widgets/SideBar/components/__sideBarHeader.py
+		src/jAGQt/widgets/SideBar/components/__sideBarItem.py
+		src/jAGQt/widgets/SideBar/menu/__sideBarMenu.py
+		src/jAGQt/widgets/SideBar/menu/__sideBarMenuItem.py
+		src/jAGQt/widgets/commandBar/__base.py
+		src/jAGQt/widgets/commandBar/__commandBar.py
+		src/jAGQt/widgets/components/__objectName.py
+		src/jAGQt/widgets/header/__header.py
+		src/jAGQt/widgets/icon/__icon.py
+		src/jAGQt/widgets/page/__page.py
+		src/jAGQt/widgets/text/__text.py
+		src/jAGQt/window/__mainWindowBase.py
+		src/jAGQt/window/windowBase/__windowBase.py
+
 1e85cad:
 	Implement code changes to enhance functionality and improve performance
 		.docs/inventory.md
@@ -2074,53 +2131,5 @@ f719f44:
 
 76193d2:
 	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
-
-4f4cc1f:
-	feat(streamer): add error handling for uninitialized device stream and improve SCRCPYEmitter initialization refactor(asyncADB): introduce ADBDevice function for device retrieval chore: remove unused Client class and related IPC client files
-		src/eNuts/services/clients/streamer/__streamManager.py
-		src/fluxCore/emitters/__SCRCPYEmitter.py
-		src/jAGFx/IPC/client/__manager.py
-		src/jAGFx/IPC/client/__client.py -> src/jAGFx/IPC/client/__proxy.py
-		src/utilities/asyncADB/__asyncADB.py
-
-5e72389:
-	refactor(IPC): rename Client to Proxy
-		.docs/eNuts/services/clients/deviceManager/deviceManager.md -> .docs/eNuts/services/proxies/deviceManager/deviceManager.md
-		.docs/eNuts/services/clients/deviceManager/implementation.md -> .docs/eNuts/services/proxies/deviceManager/implementation.md
-		.docs/eNuts/services/clients/deviceManager/requirement.md -> .docs/eNuts/services/proxies/deviceManager/requirement.md
-		.docs/eNuts/services/clients/streamer/implementation.md -> .docs/eNuts/services/proxies/streamer/implementation.md
-		.docs/eNuts/services/clients/streamer/requirement.md -> .docs/eNuts/services/proxies/streamer/requirement.md
-		.docs/eNuts/services/clients/streamer/streamer.md -> .docs/eNuts/services/proxies/streamer/streamer.md
-		.docs/inventory.md
-		.docs/jAGFx/IPC/client/requirement.md
-		.docs/jAGFx/IPC/message/handshake.md
-		.docs/jAGFx/IPC/message/heartBeat.md
-		.docs/jAGFx/IPC/processHost.md
-		.docs/jAGFx/IPC/client/implementation.md -> .docs/jAGFx/IPC/proxy/implementation.md
-		.docs/jAGFx/IPC/client/manager.md -> .docs/jAGFx/IPC/proxy/manager.md
-		.docs/jAGFx/IPC/client/client.md -> .docs/jAGFx/IPC/proxy/proxy.md
-		.docs/jAGFx/IPC/proxy/requirement.md
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/application/__shell.py
-		src/eNuts/services/clients/deviceManager/__deviceDiscovery.py -> src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
-		src/eNuts/services/clients/deviceManager/__deviceManager.py -> src/eNuts/services/proxies/deviceManager/__deviceManager.py
-		src/eNuts/services/clients/deviceManager/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryEnded.py
-		src/eNuts/services/clients/deviceManager/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryStarted.py
-		src/eNuts/services/clients/deviceManager/messages/__deviceListInitialized.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceListInitialized.py
-		src/eNuts/services/clients/deviceManager/messages/__deviceMessage.py -> src/eNuts/services/proxies/deviceManager/messages/__deviceMessage.py
-		src/eNuts/services/clients/streamer/__streamManager.py -> src/eNuts/services/proxies/streamer/__streamManager.py
-		src/eNuts/services/clients/streamer/__streamer.py -> src/eNuts/services/proxies/streamer/__streamer.py
-		src/eNuts/services/clients/streamer/messages/__startDeviceStream.py -> src/eNuts/services/proxies/streamer/messages/__startDeviceStream.py
-		src/eNuts/types/interface/application/__ENUTSServices.py
-		src/eNuts/types/interface/services/__deviceManager.py
-		src/eNuts/types/interface/services/__streamer.py
-		src/jAGFx/IPC/__exceptions.py
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/client/__manager.py -> src/jAGFx/IPC/proxy/__manager.py
-		src/jAGFx/IPC/client/__client.py -> src/jAGFx/IPC/proxy/__proxy.py
-		src/jAGFx/types/__eClientState.py -> src/jAGFx/types/__eProxyState.py
-		src/jAGFx/types/interface/communication/__processHost.py
-		src/jAGFx/types/interface/communication/client/__client.py -> src/jAGFx/types/interface/communication/proxy/__proxy.py
 
 ```
