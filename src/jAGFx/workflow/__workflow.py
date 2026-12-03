@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 # ==================================================================================
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, TypeVar, overload
+from inspect import isawaitable, iscoroutinefunction
+from typing import TypeVar, overload
 
 # ==================================================================================
 from utilities import createTask, getRunningLoop
@@ -13,6 +15,8 @@ _T = TypeVar("_T", bound=type)
 _SYNC_WF_PREFIX = "_w"
 _ASYNC_WF_PREFIX = "_a"
 
+_WORKFLOW_METHOD = "__jagfx_workflow_method__"
+_WORKFLOW_METHOD_ASYNC = "__jagfx_workflow_method_async__"
 _WORKFLOW_METADATA = "__jagfx_workflow__"
 _WORKFLOW_ASYNC = "__jagfx_workflow_async__"
 _WORKFLOW_GUARD = "__jagfx_workflow_active__"
@@ -26,7 +30,7 @@ def _normalize_workflow_name(name: str) -> str:
     if not name:
         raise ValueError("Workflow name must be a non-empty string.")
 
-    if name.startswith(_SYNC_WF_PREFIX) or name.startswith(_ASYNC_WF_PREFIX):
+    if name.startswith((_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX)):
         if name in (_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX):
             raise ValueError(
                 f"Workflow name {name!r} must include a name after the prefix."
@@ -38,14 +42,47 @@ def _normalize_workflow_name(name: str) -> str:
 
 
 # ==================================================================================
+# ==================================================================================
+def _get_workflow_function(value):
+    """Return the underlying function for a method or method descriptor."""
+    return value.__func__ if isinstance(value, (staticmethod, classmethod)) else value
+
+
+# ==================================================================================
+def workflowMethod(method=None, *, async_: bool = False):
+    """Mark a method for automatic workflow execution.
+
+    Regular methods remain synchronous unless async_=True. Native async
+    methods are always scheduled and awaited, regardless of this option.
+    """
+
+    def decorate(target):
+        function = _get_workflow_function(target)
+        if not callable(function):
+            raise TypeError("workflowMethod can only decorate callable methods.")
+
+        setattr(function, _WORKFLOW_METHOD, True)
+        setattr(function, _WORKFLOW_METHOD_ASYNC, async_)
+        return target
+
+    if method is None:
+        return decorate
+
+    return decorate(method)
+
+
+# ==================================================================================
 def _discover_workflows(cls: type) -> tuple[str, ...]:
-    """Discover ``_w...`` and ``_a...`` methods defined directly on ``cls``."""
+    """Discover decorated methods and legacy prefixed methods."""
     return tuple(
         name
         for name, value in cls.__dict__.items()
         if (
-            (name.startswith(_SYNC_WF_PREFIX) or name.startswith(_ASYNC_WF_PREFIX))
-            and callable(value)
+            callable(_get_workflow_function(value))
+            and (
+                getattr(_get_workflow_function(value), _WORKFLOW_METHOD, False) or 
+                name.startswith((_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX))
+            )
         )
     )
 
@@ -53,9 +90,7 @@ def _discover_workflows(cls: type) -> tuple[str, ...]:
 # ==================================================================================
 def _run_workflow(instance: object) -> None:
     names = getattr(type(instance), _WORKFLOW_METADATA, None)
-
     preferAsync: bool = getattr(type(instance), _WORKFLOW_ASYNC, True)
-    loop = getRunningLoop() if preferAsync else None
 
     if not names:
         return
@@ -63,27 +98,44 @@ def _run_workflow(instance: object) -> None:
     for name in names:
         method = getattr(instance, name, None)
         if not callable(method):
-            raise AttributeError(
+            raise TypeError(
                 f"Workflow method {name!r} was not found on {type(instance).__name__}."
             )
 
-        # ``_a...`` methods are scheduled when a loop is available and async_ is True.
-        # ``_w...`` methods (and ``_a...`` when no loop / async_=False) run synchronously.
-        if name.startswith(_ASYNC_WF_PREFIX) and loop is not None:
-            async def _runner(m=method, stage=name, clsName=type(instance).__name__):
-                try:
-                    m()
-                except Exception:
-                    raise
+        function = _get_workflow_function(method)
+        isNativeAsync = iscoroutinefunction(method) or iscoroutinefunction(function)
+        isDecorated = getattr(function, _WORKFLOW_METHOD, False)
+        methodAsync = getattr(function, _WORKFLOW_METHOD_ASYNC, False)
 
-            createTask(_runner)
-        else:
-            try:
-                method()
-                
-            except Exception:
-                raise
+        # Native async methods always run asynchronously. Decorated regular methods
+        # use their method-level option; legacy _a methods use the class-level option.
+        shouldSchedule = (
+            isNativeAsync
+            or (isDecorated and methodAsync)
+            or (not isDecorated and name.startswith(_ASYNC_WF_PREFIX) and preferAsync)
+        )
 
+        if not shouldSchedule:
+            method()
+            continue
+
+        loop = getRunningLoop()
+        if loop is None:
+            if isNativeAsync:
+                raise RuntimeError(
+                    f"Native async workflow method {name!r} requires a running event loop."
+                )
+
+            # Preserve legacy behavior for synchronous methods when no loop exists.
+            method()
+            continue
+
+        async def _runner(workflowMethod=method):
+            result = workflowMethod()
+            if isawaitable(result):
+                await result
+
+        createTask(_runner)
 
 # ==================================================================================
 def _wrap_init(cls: type, original_init: Callable) -> None:
@@ -191,7 +243,8 @@ def workflow(*names: str, async_: bool = True) -> Callable[[_T], _T]: ...
 
 # ==================================================================================
 def workflow(*args, async_: bool = True):
-    """Decorate a class with an automatic post-construction workflow.
+    """
+    Decorate a class with an automatic post-construction workflow.
 
     ``@workflow`` discovers methods defined directly on the decorated class whose
     names start with ``_w`` (synchronous) or ``_a`` (async-capable). Explicit

@@ -6,10 +6,10 @@ from multiprocessing import Process, Queue
 
 # ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
-from jAGFx.IPC.proxy import Proxy
+from jAGFx.IPC.relay import Proxy
 from jAGFx.types import eProxyState
 from jAGFx.types.interface.communication.messages import iMessage
-from jAGFx.types.interface.communication.proxy import iProxy
+from jAGFx.types.interface.communication.relay import iProxy
 
 # ==================================================================================
 from ....types.interface.services import iStreamer

@@ -6,7 +6,7 @@ from multiprocessing import Process, Queue
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.proxy import Proxy
+from jAGFx.IPC.relay import Proxy
 from jAGFx.types.interface.communication.messages import iMessage
 
 # ==================================================================================

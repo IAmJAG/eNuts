@@ -6,7 +6,7 @@ from typing import Protocol, runtime_checkable
 # ==================================================================================
 from jAGFx.IPC import ProcessHost
 from jAGFx.types.interface.communication import iProcessHost
-from jAGFx.types.interface.communication.proxy import iProxy
+from jAGFx.types.interface.communication.relay import iProxy
 
 # ==================================================================================
 from ..services import iDeviceManager, iStreamer

@@ -27,32 +27,26 @@ class AsyncService(Subscription, iService):
     Two distinct events control the loop:
 
     - ``_pauseEvent`` (pause / resume)
-      Cleared by ``pause()``, set by ``resume()`` / ``start()`` / ``stop()``.
-      While cleared the service cooperatively suspends *before* running work.
-      This is a long-lived control signal for external pause/resume.
+        Cleared by ``pause()``, set by ``resume()`` / ``start()`` / ``stop()``.
+        While cleared the service cooperatively suspends *before* running work.
+        This is a long-lived control signal for external pause/resume.
 
     - ``_wakeEvent`` (throttle / deadline)
-      Used only for the post-work wait. Cleared immediately before waiting,
-      set by ``wake()`` or by the throttle property setter. Allows the current
-      throttle sleep to end early so a newly computed deadline is observed.
-      This is a short-lived signal for dynamic scheduling, not for pause.
+        Used only for the post-work wait. Cleared immediately before waiting,
+        set by ``wake()`` or by the throttle property setter. Allows the current
+        throttle sleep to end early so a newly computed deadline is observed.
+        This is a short-lived signal for dynamic scheduling, not for pause.
     """
 
     C_DEFAULT_FORCE_AFTER: float = 0.1
 
-    def __init__(
-        self, work: Callable[..., Awaitable] | None = None,
-        name: str | None = None, throttle: float = 0.0,
-    ) -> None:
+    def __init__(self, work: Callable[..., Awaitable] | None = None,name: str | None = None, throttle: float = 0.0) -> None:
         super(iService, self).__init__()
-        super(Subscription, self).__init__()        
-        if throttle < 0.0:
-            raise ValueError("throttle must be greater than or equal to zero")
+        super(Subscription, self).__init__()
+        if throttle < 0.0: raise ValueError("throttle must be greater than or equal to zero")
 
         if work is not None and not iscoroutinefunction(work):
-            raise TypeError(
-                "AsyncService requires an awaitable (coroutine function) work argument"
-            )
+            raise TypeError("AsyncService requires an awaitable (coroutine function) work argument")
 
         self.work: Callable[..., Awaitable] | None = work
         self._name: str = name or getRandomName()
@@ -93,9 +87,7 @@ class AsyncService(Subscription, iService):
 
     @throttle.setter
     def throttle(self, value: float) -> None:
-        if value < 0.0:
-            raise ValueError("throttle must be greater than or equal to zero")
-
+        if value < 0.0: raise ValueError("throttle must be greater than or equal to zero")
         self._throttle = value
         self.wake()
 
@@ -105,16 +97,11 @@ class AsyncService(Subscription, iService):
         self._wakeEvent.set()
 
     def _assertStartReady(self) -> None:
-        if self._isRunning:
-            raise RuntimeError(f"Service '{self._name}' is already running.")
-
-        if self._isStopping:
-            raise RuntimeError(f"Service '{self._name}' is stopping.")
+        if self._isRunning: raise RuntimeError(f"Service '{self._name}' is already running.")
+        if self._isStopping: raise RuntimeError(f"Service '{self._name}' is stopping.")
 
         if self.work is None or not iscoroutinefunction(self.work):
-            raise TypeError(
-                "AsyncService requires an awaitable (coroutine function) work argument"
-            )
+            raise TypeError("AsyncService requires an awaitable (coroutine function) work argument")
 
     def _assertStopReady(self) -> None:
         if not self._isRunning and self._task is None:
@@ -131,10 +118,7 @@ class AsyncService(Subscription, iService):
         self._pauseEvent.set()
         self._wakeEvent.set()
 
-        self._task = lLoop.create_task(
-            self._serviceLoop(*args, **kwargs),
-            name=self._name,
-        )
+        self._task = lLoop.create_task(self._serviceLoop(*args, **kwargs),name=self._name)
 
     def stop(self, forceAfter: float = C_DEFAULT_FORCE_AFTER) -> None:
         self._assertStopReady()
@@ -146,42 +130,39 @@ class AsyncService(Subscription, iService):
         self._pauseEvent.set()
         self._wakeEvent.set()
 
-        lTask = self._task
-        if lTask is None:
+        task = self._task
+        if task is None:
             self._isStopping = False
             return
 
         try:
-            lLoop = get_running_loop()
+            loop = get_running_loop()
 
         except RuntimeError:
-            self._cancelIfRunning(lTask)
+            self._cancelIfRunning(task)
             self._task = None
             self._isStopping = False
             return
 
-        lLoop.call_later(forceAfter, self._cancelIfRunning, lTask)
+        loop.call_later(forceAfter, self._cancelIfRunning, task)
 
     def _cancelIfRunning(self, task: Task) -> None:
         if not task.done(): task.cancel()
 
     def pause(self) -> None:
-        if not self._isRunning:
-            raise RuntimeError(f"Service '{self._name}' is not running.")
+        if not self._isRunning: raise RuntimeError(f"Service '{self._name}' is not running.")
         
         self._pauseEvent.clear()
         self.raiseEvent("ON_PAUSED")
 
     def resume(self) -> None:
-        if not self._isRunning:
-            raise RuntimeError(f"Service '{self._name}' is not running.")
+        if not self._isRunning: raise RuntimeError(f"Service '{self._name}' is not running.")
         
         self._pauseEvent.set()
         self.raiseEvent("ON_RESUMED")
 
     async def _serviceLoop(self, *args, **kwargs) -> None:
-        if isNoOpMethod(self.work):
-            return
+        if isNoOpMethod(self.work): return
 
         async def pause(): ...
         async def work(*args, **kwargs): ...
@@ -226,7 +207,6 @@ class AsyncService(Subscription, iService):
             self._wakeEvent.set()
             self._task = None
             await self.raiseEvent("ON_STOPPED")
-
 
 # ==================================================================================
 __all__ = ["AsyncService"]

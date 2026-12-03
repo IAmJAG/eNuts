@@ -18,11 +18,9 @@ from .__SCRCPYPacket import SCRCPYPacket
 # ==================================================================================
 class TensorPacket(SCRCPYPacket, iImagePacket[Tensor]):
     def decode(self, decoder: VideoCodecContext) -> Tensor | None: 
-        if decoder is None:
-            raise RuntimeError("decoder is is required.")
+        if decoder is None: raise RuntimeError("decoder is is required.")
 
-        if not hasattr(decoder, "hwaccel"): 
-            raise RuntimeError("Decoder is not a HW decoder.")
+        if not hasattr(decoder, "hwaccel"): raise RuntimeError("Decoder is not a HW decoder.")
 
         payload: bytes = self.payload
         if self.isConfig:
@@ -36,8 +34,7 @@ class TensorPacket(SCRCPYPacket, iImagePacket[Tensor]):
 
         vFrames: List[VideoFrame] = decoder.decode(packet)
         if not vFrames or len(vFrames) == 0: return None
-        if len(vFrames) > 1:
-            raise RuntimeError("decode() decoded more than one frame.")
+        if len(vFrames) > 1: raise RuntimeError("decode() decoded more than one frame.")
 
         vFrame: VideoFrame = vFrames[0]
         self.width = vFrame.width

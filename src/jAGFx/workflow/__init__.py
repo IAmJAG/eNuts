@@ -1,5 +1,5 @@
 # ==================================================================================
-from .__workflow import workflow
+from .__workflow import workflow, workflowMethod
 
 # ==================================================================================
-__all__ = ["workflow"]
+__all__ = ["workflow", "workflowMethod"]

@@ -18,11 +18,11 @@ from utilities import createTask
 # ==================================================================================
 from ..types.interface.communication import iProcessHost
 from ..types.interface.communication.messages import iMessage
-from ..types.interface.communication.proxy import iProxy
+from ..types.interface.communication.relay import iProxy
 from .__exceptions import ProxyNotFoundException
 from .__helper import asyncCloseQueue, asyncDrainQueue, closeQueue, drainQueue
 from .message import Handshake
-from .proxy import Proxy
+from .relay import Proxy
 
 # ==================================================================================
 Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]

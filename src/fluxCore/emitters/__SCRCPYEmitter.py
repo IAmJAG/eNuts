@@ -10,16 +10,9 @@ from asyncio import (
     to_thread,
     wait_for,
 )
-from asyncio import (
-    TimeoutError as AsyncTimeoutError,
-)
-from asyncio import (
-    sleep as asyncSleep,
-)
+from asyncio import TimeoutError as AsyncTimeoutError
+from asyncio import sleep as asyncSleep
 from socket import socket
-
-# ==================================================================================
-from typing import Optional
 
 # ==================================================================================
 from adbutils import AdbConnection, AdbDevice, adb
@@ -43,7 +36,6 @@ from ..utilities.scrcpy import deployServer, getSCRCPYADBSocket
 C_METADATA_TIMEOUT_S: float = 15.0
 # ==================================================================================
 
-
 # ==================================================================================
 class SCRCPYEmitter(AsyncService, SCRCPY):
     def __init__(self, serial: str, name: str | None = None, options: SCRCPYConfig | None = None) -> None:
@@ -64,11 +56,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
     @classmethod
     def toDevice(self, device: iDevice) -> iDevice | None:
         scrcpy: SCRCPY = SCRCPY(serial=str(device.id), name=device.name)
-        scrcpy.update(
-            codecId=device.codecId,
-            width=device.width,
-            height=device.height,
-        )
+        scrcpy.update(codecId=device.codecId, width=device.width, height=device.height)
         return scrcpy
 
     @property
@@ -81,8 +69,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
 
     async def work(self, *args, **kwargs):
         sckt: iVideoSocket = self._vSocket
-        if sckt is None:
-            return
+        if sckt is None: return
         n = 0
         try:
             while self.isRunning:
@@ -125,11 +112,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
             ) from ex
 
     async def _updateMetadata(
-        self,
-        sckt: iVideoSocket,
-        timeout: float = C_METADATA_TIMEOUT_S,
-        *,
-        tunnelForward: bool = True,
+        self, sckt: iVideoSocket, timeout: float = C_METADATA_TIMEOUT_S, *, tunnelForward: bool = True
     ) -> None:
         trace(
             f"metadata begin id={self.id!r} timeout={timeout:.1f}s "
@@ -177,7 +160,7 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
         try:
             self.setSuppressEvent(True)
 
-            device: AdbDevice = await ADBDevice(self.serial)
+            device: AdbDevice = await to_thread(adb.device, self.serial)
             cfg: SCRCPYConfig = self._options
             tunnelForward = bool(cfg.tunnelForward)
             wantControl = bool(cfg.control)
@@ -272,11 +255,14 @@ class SCRCPYEmitter(AsyncService, SCRCPY):
         def _onInitDone(t: Task) -> None:
             try:
                 t.result()
+
             except Exception as ex:
                 warning(f"initialize failed id={self.id!r}: {ex}")
                 return
+            
             try:
                 super(SCRCPYEmitter, self).start(*args, **kwargs)
+                
             except Exception as ex:
                 warning(f"start after init failed id={self.id!r}: {ex}")
 

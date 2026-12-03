@@ -13,8 +13,8 @@ from adbutils import AdbDevice
 # ==================================================================================
 from fluxCore.device import SCRCPYDevice
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.proxy import beat, ownDispatch, watcher
 from jAGFx.IPC.message import Handshake
+from jAGFx.IPC.relay import beat, ownDispatch, watcher
 from jAGFx.types.interface.communication import iMessage
 from utilities.asyncADB import ADBDevices
 
@@ -34,23 +34,20 @@ Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
 
 # ==================================================================================
 async def deviceDiscovery(
-    shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, messageHandler: Handler,
-    clientId: str | None = None,
+    shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue,
+    messageHandler: Handler, clientId: str | None = None,
 ):
     await watcher(shutdownEvent, inQueue, outQueue, messageHandler, clientId=clientId)
 
 # ==================================================================================
 async def _discovery(shutdownEvent: syncEvent, queue: Queue) -> None:
     def isShuttingDown() -> bool: ...
-
     isShuttingDown = shutdownEvent.is_set
 
     async def _getDevices() -> dict[str, iDevice]:
         found: dict[str, AdbDevice] = await ADBDevices()
         devices: dict[str, iDevice] = {}
-        for serial in found:
-            devices[serial] = SCRCPYDevice(ident=serial)
-
+        for serial in found: devices[serial] = SCRCPYDevice(ident=serial)
         return devices
 
     try:
@@ -60,7 +57,9 @@ async def _discovery(shutdownEvent: syncEvent, queue: Queue) -> None:
 
         connectedDevices: dict[str, iDevice] = await _getDevices()
         verbose(
-            f"initial discovery count={len(connectedDevices)} ids={list(connectedDevices.keys())}"
+            "initial discovery: \n"
+            f"\tcount={len(connectedDevices)} "
+            f"\tids={list(connectedDevices.keys())}"
         )
 
         msgIDL: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices)
@@ -76,9 +75,9 @@ async def _discovery(shutdownEvent: syncEvent, queue: Queue) -> None:
             removedIds = oldIds - curIds
 
             verbose(
-                "Device poll: "
-                f"current={sorted(curIds)} previous={sorted(oldIds)} "
-                f"added={sorted(addedIds)} removed={sorted(removedIds)}"
+                "Device poll: \n"
+                f"\tcurrent={sorted(curIds)} previous={sorted(oldIds)} "
+                f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}"
             )
 
             for deviceId in addedIds:

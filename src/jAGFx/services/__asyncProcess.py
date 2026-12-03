@@ -29,9 +29,7 @@ from .__subscription import Subscription
 
 
 # ==================================================================================
-def processEntry(
-    func: Callable[..., Awaitable], args, kwargs, name: str | None = None
-) -> None:
+def processEntry(func: Callable[..., Awaitable], args, kwargs, name: str | None = None) -> None:
     
     import __monkeyPatch
 

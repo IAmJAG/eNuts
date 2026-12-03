@@ -6,7 +6,7 @@ from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
-from jAGFx.types.interface.communication.proxy import iProxy
+from jAGFx.types.interface.communication.relay import iProxy
 
 
 # ==================================================================================

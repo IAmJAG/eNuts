@@ -10,8 +10,8 @@ from typing import Protocol, runtime_checkable
 # ==================================================================================
 from ....globals.services import C_DEFAULT_STOP_TIMEOUT
 from ..services import iService
-from .proxy import iProxy
 from .messages import iMessage
+from .relay import iProxy
 
 # ==================================================================================
 Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]

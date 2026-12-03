@@ -18,7 +18,7 @@ from ...services import Subscription
 from ...types import eProxyState
 from ...types.interface.communication import iProcessHost
 from ...types.interface.communication.messages import iMessage
-from ...types.interface.communication.proxy import iProxy
+from ...types.interface.communication.relay import iProxy
 from ..__helper import drainQueue
 from ..message import Heartbeat, Terminate
 
