@@ -10,7 +10,7 @@ Fixed-width sidebar host with header, content slot, and optional width animation
 ### `SideBar`
 - **Purpose:** Application sidebar shell.
 - **Methods:**
-  - `_wInitializeUI()` -> Header, content host, install options, wire state. (workflow step)
+  - `InitializeUI()` -> Header, content host, install options, wire state. (workflow step)
   - `_installOptionsFrom(options, animationOptions)` -> Copy settings to properties; resolve animation. **Not** a workflow step (name avoids `_w`/`_a`).
   - `_resolveAnimation(className, animationOptions)` -> `iAnimation` or None.
   - `toOptions()` -> `SideBarOptions` from current properties.

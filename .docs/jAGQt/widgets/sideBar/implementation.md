@@ -22,7 +22,7 @@ toOptions() ← properties
 | `src/jAGQt/options/*` | `.docs/jAGQt/options/` | Options types |
 
 ## 3. Core Workflows & Data Flow
-1. Ctor stores icons/title/description/options until `_wInitializeUI`.
+1. Ctor stores icons/title/description/options until `InitializeUI`.
 2. Build header + content host layout.
 3. `_applyOptions` copies widths; `_resolveAnimation` builds instance or None.
 4. `stateChanged` → target width from properties; `animation.start(endWidth=…)` or `setFixedWidth`.

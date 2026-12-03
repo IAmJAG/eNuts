@@ -1,4 +1,5 @@
 # ==================================================================================
+from jAGFx.workflow import workflowMethod
 from typing import List, Optional
 
 # ==================================================================================
@@ -21,7 +22,8 @@ QtPolicy = QSizePolicy.Policy
 
 # ==================================================================================
 class _commandBarBase:
-    def _wInitializeBase(self: QWidget) -> None:
+    @workflowMethod
+    def InitializeBase(self: QWidget) -> None:
         self.Layout = newLayout(
             QBoxLayout,
             spacing=0,

@@ -15,7 +15,7 @@
 - **Methods:**
   - `_setDevice(deviceId)` — persist + `switchDevice` (blocked while Recording).
   - `_refreshDeviceCombo` — rebuild combo from `deviceManager`, then `_setDevice`.
-  - `_wInitializeUI` — `GLCanvas` + utils strip; `stream.attachView` (until Presenter-owned view attach).
+  - `InitializeUI` — `GLCanvas` + utils strip; `stream.attachView` (until Presenter-owned view attach).
   - `_wireCaptureSignals` — connect key/mouse signals to inject handlers.
   - `_widgetToDevice(event)` — widget → `mapToContent` → device pixels; `None` if outside fit.
   - `start()` / `stop()` / `clear()` / `save(name)` — session control via service.

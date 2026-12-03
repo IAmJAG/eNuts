@@ -21,7 +21,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from torch import Tensor
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...types import eCanvasFitMode
@@ -48,7 +48,8 @@ class Canvas(QWidget, ComponentBase, CanvasBase):
         self._scaled: Optional[QPixmap] = None
         self._liveImage: Optional[QImage] = None
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)        

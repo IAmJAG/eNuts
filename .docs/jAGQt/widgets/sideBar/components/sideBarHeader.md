@@ -10,7 +10,7 @@ Header block for the SideBar. Inherits `SideBarItem` and composes `StatefullIcon
 ### `SideBarHeader`
 - **Purpose:** Top header row of the sidebar with multi-state icon and text.
 - **Methods:**
-  - `_wInitializeUI()` -> Builds icon + title + description into the item layout.
+  - `InitializeUI()` -> Builds icon + title + description into the item layout.
   - `addIcon(state, icon)` -> Registers or updates an icon for a sidebar state.
 - **Properties:**
   - `Title` — header title text.

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...types.interface.components import iComponentBase
@@ -45,10 +45,13 @@ class Page(QWidget, ComponentBase):
         self._icon = icon
         self._isCommandBarOn: bool = commandBarOn
 
-    def _wBindComponents(self) -> None: ...
-    def _wInitializeServices(self) -> None: ...
+    @workflowMethod
+    def BindComponents(self) -> None: ...
+    @workflowMethod
+    def InitializeServices(self) -> None: ...
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         titleText: str = self._title
         descriptionText: str = self._description
         iconData = self._icon

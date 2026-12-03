@@ -11,7 +11,7 @@ from PySide6.QtGui import QFont, QIcon, QMouseEvent, QPixmap, QShowEvent
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 from utilities.io import getICONPath
 
 # ==================================================================================
@@ -81,10 +81,11 @@ class SideBarMenuItem(SideBarItem):
     def _effectiveIconSize(self) -> int:
         return self._childIconSize if self._isChild() else self._rootIconSize
 
-    def _wInitializeUI(self) -> None:
-        verbose(f"[SideBarMenuItem] _wInitializeUI role={self._role!r}")
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        verbose(f"[SideBarMenuItem] InitializeUI role={self._role!r}")
         try:
-            super()._wInitializeUI()
+            super().InitializeUI()
 
             caption = self._captionText
             iconSrc = self._iconSource
@@ -127,9 +128,9 @@ class SideBarMenuItem(SideBarItem):
                 self._body = body
                 self._bodyLayout = bodyLayout
 
-            verbose("[SideBarMenuItem] _wInitializeUI EXIT")
+            verbose("[SideBarMenuItem] InitializeUI EXIT")
         except Exception as ex:
-            error("[SideBarMenuItem] _wInitializeUI FAIL", ex)
+            error("[SideBarMenuItem] InitializeUI FAIL", ex)
             error(f"[SideBarMenuItem] traceback:\n{format_exc()}")
             raise
 

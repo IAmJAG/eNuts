@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QLabel
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ..components import ComponentBase
@@ -35,7 +35,8 @@ class Icon(QLabel, ComponentBase):
         self._background: QColor = background or QColor(Qt.GlobalColor.transparent)
         self._foreground: QColor = foreground or QColor(Qt.GlobalColor.darkGray)
 
-    def _wInitializeUI(self):
+    @workflowMethod
+    def InitializeUI(self):
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         background: Optional[Union[str, QColor]] = self._background

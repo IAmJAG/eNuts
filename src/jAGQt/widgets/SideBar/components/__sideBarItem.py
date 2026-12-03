@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ....utilities import newLayout
@@ -26,7 +26,8 @@ class SideBarItem(ComponentBase, ObjectName, QWidget):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         self.setAttribute(StyleBackground, True)
         # Fill the rail horizontally so caption Title gets real width (not 0).
         self.setSizePolicy(QSPolicy.Expanding, QSPolicy.Fixed)

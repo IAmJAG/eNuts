@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 from jAGQt.types.interface.window import iMainWindowBase
 
@@ -11,7 +13,8 @@ from .__ENUTSServices import iENUTSServices
 
 # ==================================================================================
 class iShell(iApplicationInformation):
-    def _wInitializeUI(self: iMainWindowBase) -> None: ...
+    @workflowMethod
+    def InitializeUI(self: iMainWindowBase) -> None: ...
 
     @property
     def services(self) -> iENUTSServices: ...

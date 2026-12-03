@@ -11,7 +11,7 @@ from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QSizePolicy
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...icon import StatefullIcon
@@ -69,10 +69,11 @@ class SideBarHeader(SideBarItem):
             f"[SideBarHeader] __init__ EXIT objectName={self.objectName()!r}"
         )
 
-    def _wInitializeUI(self) -> None:
-        verbose("[SideBarHeader] _wInitializeUI ENTER")
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        verbose("[SideBarHeader] InitializeUI ENTER")
         try:
-            super()._wInitializeUI()
+            super().InitializeUI()
 
             titleText: str = self._titleText
             descriptionText: str = self._descriptionText
@@ -117,10 +118,10 @@ class SideBarHeader(SideBarItem):
             )
 
             iconWidget.stateChanged.connect(self._onIconStateChanged)
-            verbose("[SideBarHeader] _wInitializeUI EXIT")
+            verbose("[SideBarHeader] InitializeUI EXIT")
         except Exception as ex:
-            error("[SideBarHeader] _wInitializeUI FAIL", ex)
-            error(f"[SideBarHeader] _wInitializeUI traceback:\n{format_exc()}")
+            error("[SideBarHeader] InitializeUI FAIL", ex)
+            error(f"[SideBarHeader] InitializeUI traceback:\n{format_exc()}")
             raise
 
     def setChromeCollapsed(self, collapsed: bool) -> None:

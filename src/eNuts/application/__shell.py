@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
@@ -24,7 +26,8 @@ from .workspace import WorkSpace
 
 # ==================================================================================
 class Shell(iShell, ApplicationInformation):        
-    def _wInitializeUI(self: iMainWindowBase | QMainWindow) -> None:
+    @workflowMethod
+    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
         verbose("ENTER")
         try:
             processHost: iENUTSServices = eNutsServices(name="ProcessHost")
@@ -36,12 +39,14 @@ class Shell(iShell, ApplicationInformation):
         finally:
             verbose("EXIT")
 
-    def _wInitializeSettings(self) -> None:
+    @workflowMethod
+    def InitializeSettings(self) -> None:
         company = self.company or "jAGQt"
         appId = self.applicationId or "modernWindow"
         self._qsettings = QSettings(company, appId)
 
-    def _wRestoreWindowsState(self) -> None:
+    @workflowMethod
+    def RestoreWindowsState(self) -> None:
         self.restoreWindowsState()
 
     def saveWindowState(self) -> None:

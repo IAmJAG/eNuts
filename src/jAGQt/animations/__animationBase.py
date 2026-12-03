@@ -16,7 +16,7 @@ from PySide6.QtCore import (
     Signal,
 )
 
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from jAGQt.utilities import AnimationError
@@ -51,7 +51,8 @@ class AnimationBase(QObject):
         self._easing: QEasingCurve.Type = easing
         self._driver: Optional[QVariantAnimation] = None
 
-    def _wInitializeDriver(self) -> None:
+    @workflowMethod
+    def InitializeDriver(self) -> None:
         driver: QVariantAnimation = QVariantAnimation(self)
         driver.setStartValue(0.0)
         driver.setEndValue(1.0)
@@ -64,7 +65,7 @@ class AnimationBase(QObject):
 
     def _ensureDriver(self) -> QVariantAnimation:
         if self._driver is None:
-            self._wInitializeDriver()
+            self.InitializeDriver()
         assert self._driver is not None
         return self._driver
 

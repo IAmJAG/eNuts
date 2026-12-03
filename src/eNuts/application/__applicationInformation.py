@@ -6,6 +6,7 @@ from PySide6.QtGui import QIcon
 
 # ==================================================================================
 from jAGFx.types.interface.configuration import iApplicationConfiguration
+from jAGFx.workflow import workflowMethod
 from jAGQt.window.windowBase import WindowBase
 from utilities.io import getICONPath
 
@@ -27,7 +28,8 @@ class ApplicationInformation(iApplicationInformation, WindowBase):
         self._company = cfg.company
         self._logo = cfg.logo
 
-    def _wInitializeInfo(self) -> None:
+    @workflowMethod
+    def InitializeInfo(self) -> None:
         self.title = self.config.title or self.applicationId or "eNuts"
         logoName = self.logo or "logo"
         iconPath = getICONPath(f"{logoName}.png")

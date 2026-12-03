@@ -7,7 +7,7 @@ from typing import Dict, Optional, Union
 from PySide6.QtWidgets import QAbstractButton, QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...types.interface.widgets.commandBar import iCommandBarButton as ICBB
@@ -32,7 +32,8 @@ class CommandBar(QWidget, ComponentBase, _commandBarBase):
         self._groups: Dict[str, ICBG] = dict[str, ICBG]()
         self._buttons: list[ICBB] = list[ICBB]()
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         self.setObjectName(self.OBJECT_NAME)
         self.setSizePolicy(QtPolicy.Expanding, QtPolicy.Fixed)
 

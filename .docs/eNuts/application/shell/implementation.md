@@ -14,7 +14,7 @@ Recording controller lives inside `UI/pages/__kgRecorder.py`; Shell does not cre
 | `src/eNuts/services/recorder/__kgRecorderService.py` | `.docs/eNuts/services/recorder/kgRecorderService.md` | Session capture I/O |
 
 ## 3. Core Workflows & Data Flow
-1. `_wInitializeUI` → `DeviceManager(shutdownEvent)` + `runDiscovery()`.
+1. `InitializeUI` → `DeviceManager(shutdownEvent)` + `runDiscovery()`.
 2. `WorkSpace` central widget → pages registered (including KG Recorder page).
 3. KG Recorder page uses `shell.deviceManager` and `shell.settings` directly.
 4. `closeEvent` → `stopAll` → `_shutdownEvent.set()`.

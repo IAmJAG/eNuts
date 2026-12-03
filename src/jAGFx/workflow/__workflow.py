@@ -26,19 +26,20 @@ _WORKFLOW_SUBCLASS_WRAPPED = "__jagfx_workflow_subclass_wrapped__"
 
 # ==================================================================================
 def _normalize_workflow_name(name: str) -> str:
-    """Normalize an explicit workflow name to a ``_w...`` or ``_a...`` method name."""
+    """Validate and return an explicit workflow method name as-is.
+
+    Legacy ``_w`` / ``_a`` prefixes are still accepted for unmigrated code, but
+    new workflow methods should use bare names identified by ``@workflowMethod``.
+    """
     if not name:
         raise ValueError("Workflow name must be a non-empty string.")
 
-    if name.startswith((_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX)):
-        if name in (_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX):
-            raise ValueError(
-                f"Workflow name {name!r} must include a name after the prefix."
-            )
-        return name
+    if name in (_SYNC_WF_PREFIX, _ASYNC_WF_PREFIX):
+        raise ValueError(
+            f"Workflow name {name!r} must include a name after the prefix."
+        )
 
-    # Explicit bare names default to the synchronous ``_w`` prefix.
-    return f"{_SYNC_WF_PREFIX}{name}"
+    return name
 
 
 # ==================================================================================
@@ -246,22 +247,24 @@ def workflow(*args, async_: bool = True):
     """
     Decorate a class with an automatic post-construction workflow.
 
-    ``@workflow`` discovers methods defined directly on the decorated class whose
-    names start with ``_w`` (synchronous) or ``_a`` (async-capable). Explicit
-    names via ``@workflow("InitializeUI", "_aLoadState")`` define execution
-    order; bare names default to the ``_w`` prefix, while names already starting
-    with ``_w`` / ``_a`` are used as-is.
+    Preferred identification uses the method-level ``@workflowMethod`` decorator.
+    ``@workflow`` discovers methods defined directly on the decorated class that
+    are marked with ``@workflowMethod`` (or, for legacy unmigrated code, whose
+    names start with ``_w`` / ``_a``). Explicit names via
+    ``@workflow("InitializeUI", "LoadState")`` define execution order and are
+    used as-is (matching the actual method names).
 
     Execution rules for each discovered/listed method:
 
-    - ``_w...`` — always invoked synchronously.
-    - ``_a...`` — when ``async_=True`` (default) and a running asyncio loop is
-      present, the synchronous body is wrapped in a one-liner coroutine and
-      scheduled via ``utilities.createTask``; otherwise it is called directly.
+    - Methods marked ``@workflowMethod`` run synchronously unless
+      ``async_=True`` is set on the method decorator, or the method is a native
+      ``async def`` (native async is always scheduled).
+    - Legacy ``_w...`` names run synchronously; legacy ``_a...`` names follow
+      the class-level ``async_`` flag when no method decorator is present.
 
-    ``async_`` only affects ``_a...`` methods. Workflow metadata is inherited
-    normally by subclasses; a subclass decorated with ``@workflow`` replaces
-    that metadata rather than merging with its base class.
+    Workflow metadata is inherited normally by subclasses; a subclass decorated
+    with ``@workflow`` replaces that metadata rather than merging with its base
+    class.
 
     The construction boundary is propagated through ``__init_subclass__`` so a
     subclass workflow runs only after that subclass's own ``__init__`` returns.

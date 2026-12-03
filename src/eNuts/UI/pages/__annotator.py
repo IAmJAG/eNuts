@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 from typing import Optional, Union
 
@@ -28,6 +30,7 @@ class Annotator(PlaybackBase):
             commandBarOn=commandBarOn, id=id, *args, **kwargs,
         )
 
-    def _wInitializeUI(self) -> None:
-        super()._wInitializeUI()
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        super().InitializeUI()
         verbose(f"[pages] Annotator page id={self.Id!r}")

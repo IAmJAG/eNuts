@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 from typing import Optional, Type, Union
 
@@ -28,8 +30,9 @@ class PlaybackBase(Page):
     def className(self) -> str:
         return type(self).__name__
 
-    def _wInitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
-        super()._wInitializeUI()
+    @workflowMethod
+    def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
+        super().InitializeUI()
 
         streamView: QWidget = view(bg="##1a1a1a")
         streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")

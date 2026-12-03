@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 from asyncio import Task
 
@@ -116,12 +118,14 @@ class KGRecorder(PlaybackBase):
         deviceManager.subscribe("DEVICE_ADDED", self._onDeviceAdded)
         deviceManager.subscribe("DEVICE_REMOVED", self._onDeviceRemoved)
 
-    def _wBindComponents(self):
-        super()._wBindComponents()
+    @workflowMethod
+    def BindComponents(self):
+        super().BindComponents()
         self._bindDevices()        
 
-    def _wInitializeUI(self) -> None:
-        super()._wInitializeUI()
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        super().InitializeUI()
         expandingPolicy: QSizePolicy.Policy = QSizePolicy.Policy.Expanding
 
         self.Layout.setDirection(QBoxLayout.Direction.LeftToRight)

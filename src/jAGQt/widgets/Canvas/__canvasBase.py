@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from jAGFx.workflow import workflowMethod
+
 # ==================================================================================
 import os
 from typing import Optional, Tuple, Union
@@ -25,7 +27,8 @@ class CanvasBase:
     Input signals and paint live on the concrete QWidget / QOpenGLWidget subclasses.
     """
 
-    def _wInitializeBase(self) -> None:
+    @workflowMethod
+    def InitializeBase(self) -> None:
         self._image: Optional[QPixmap] = None
         self._drawRect: QRect = QRect()
         self._dirty: bool = True

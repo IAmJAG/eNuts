@@ -10,7 +10,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QStackedWidget, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.options import AnimationOptions, SideBarOptions
 from jAGQt.widgets.components import ComponentBase, ObjectName
 from jAGQt.widgets.page import Page
@@ -81,10 +81,11 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         finally:
             trace("EXIT")
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         try: 
             trace("ENTER")
-            super()._wInitializeUI()
+            super().InitializeUI()
             
             parent: iENUTSWindow = self.Parent        
             if parent is not None: 
@@ -120,7 +121,8 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         finally:
             trace("EXIT")        
 
-    def _wRegisterPages(self) -> None:
+    @workflowMethod
+    def RegisterPages(self) -> None:
         try: 
             trace("ENTER")
             stack = self._stack
@@ -143,7 +145,8 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         finally:
             trace("EXIT")
 
-    def _wBuildMenu(self) -> None:
+    @workflowMethod
+    def BuildMenu(self) -> None:
         try:
             trace("ENTER")
 

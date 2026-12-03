@@ -10,8 +10,8 @@
 ### `Shell`
 - **Purpose:** Application shell: settings, window state, device discovery host.
 - **Methods:**
-  - `_wInitializeUI()` — create `DeviceManager`, install WorkSpace, start discovery.
-  - `_wInitializeSettings()` / `_wRestoreWindowsState()` — QSettings lifecycle.
+  - `InitializeUI()` — create `DeviceManager`, install WorkSpace, start discovery.
+  - `InitializeSettings()` / `RestoreWindowsState()` — QSettings lifecycle.
   - `saveWindowState()` / `restoreWindowsState()` — geometry and window state.
   - `closeEvent(event)` — save state, `deviceManager.stopAll()`, set shutdown event.
 - **Properties:**

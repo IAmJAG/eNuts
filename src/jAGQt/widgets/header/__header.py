@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QIcon, QPixmap, QResizeEvent
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...utilities import newLayout
@@ -48,7 +48,8 @@ class Header(QWidget, ComponentBase):
         self._iconBG: QColor = QColor(Qt.GlobalColor.transparent)
         self._iconFG: QColor = QColor(Qt.GlobalColor.darkGray)
 
-    def _wInitializeUI(self, rebuild: bool = True) -> None:
+    @workflowMethod
+    def InitializeUI(self, rebuild: bool = True) -> None:
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         title: Title = Title(self._titleText)
         description: Description = Description(self._descriptionText)

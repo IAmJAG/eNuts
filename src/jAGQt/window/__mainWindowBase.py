@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QRect, QSettings, Qt
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from .windowBase import WindowBase
@@ -38,10 +38,12 @@ class MainWindowBase(WindowBase):
     def applicationId(self, value: str):
         self._applicationId = value        
 
-    def _wInitializeSettings(self) -> None:        
+    @workflowMethod
+    def InitializeSettings(self) -> None:        
         self._qsettings = QSettings(self.Company, self.ApplicationId)
 
-    def _wRestoreWindowsState(self) -> None:
+    @workflowMethod
+    def RestoreWindowsState(self) -> None:
         self.restoreWindowsState()
 
     def saveWindowState(self) -> None:

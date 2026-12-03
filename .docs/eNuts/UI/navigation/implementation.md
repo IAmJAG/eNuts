@@ -14,6 +14,6 @@
 | `src/eNuts/UI/navigation/__sideBarMenuBuilder.py` | `.docs/eNuts/UI/navigation/sideBarMenuBuilder.md` | Dynamic menu from structure |
 
 ## 3. Core Workflows & Data Flow
-1. `WorkSpace._wBuildMenu` calls `buildSideBarMenu()` → walks `PAGE_AND_MENU` → sets `pageKey` on each item.
+1. `WorkSpace.BuildMenu` calls `buildSideBarMenu()` → walks `PAGE_AND_MENU` → sets `pageKey` on each item.
 2. `buildNavigationPages()` walks the same table → returns `{pageId: Page}` with `Page.Id == pageId`.
 3. Click handler uses `pageKeyOf(item)` → `WorkSpace.showPage(key)`.

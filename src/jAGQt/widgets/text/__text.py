@@ -7,7 +7,7 @@ from PySide6.QtGui import QFontMetrics, QResizeEvent
 from PySide6.QtWidgets import QLabel, QSizePolicy
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ..components import ComponentBase
@@ -40,7 +40,8 @@ class Text(QLabel, ComponentBase):
         self._elidedMode: EMode = elidedMode
         self._wordWrap: bool = wordWrap
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setWordWrap(self._wordWrap)
         self._applySizePolicy()

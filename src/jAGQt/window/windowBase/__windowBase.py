@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QBoxLayout, QMainWindow, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...types.interface.window import iWindowBase
@@ -20,7 +20,8 @@ class WindowBase(iWindowBase, ComponentBase, ObjectName, QMainWindow):
         if frameless: self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self._layout: QBoxLayout = layout
 
-    def _wInitializeUI(self) -> None:
+    @workflowMethod
+    def InitializeUI(self) -> None:
         layout: QBoxLayout = self._layout if hasattr(self, "_layout") else None
         if layout is None:
             layout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)

@@ -11,7 +11,7 @@ from PySide6.QtGui import QIcon, QPixmap, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QBoxLayout, QScrollArea, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ....utilities import newLayout
@@ -57,10 +57,11 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
         self._collapsedWidth: int = C_COLLAPSED_WIDTH
         self._chromeCollapsed: bool = False
 
-    def _wInitializeUI(self) -> None:
-        verbose("[SideBarMenu] _wInitializeUI ENTER")
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        verbose("[SideBarMenu] InitializeUI ENTER")
         try:
-            super()._wInitializeUI()
+            super().InitializeUI()
             self.setWidgetResizable(True)
             self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             self.setFrameShape(QScrollArea.Shape.NoFrame)
@@ -82,7 +83,7 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
             self.setWidget(column)
             self._column = column
             self._columnLayout = columnLayout
-            verbose("[SideBarMenu] _wInitializeUI EXIT")
+            verbose("[SideBarMenu] InitializeUI EXIT")
 
         except Exception as ex:
             error(f"[SideBarMenu] traceback:\n{format_exc()}")

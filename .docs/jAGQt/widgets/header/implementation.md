@@ -10,6 +10,6 @@ Header owns three child widgets: `Title`, `Description`, and `Icon`. `_rebuildLa
 | `src/jAGQt/widgets/header/__iconPosition.py` | (enum) | Placement enum |
 
 ## 3. Core Workflows & Data Flow
-- Defaults for position/size/BG/FG are set in `__init__` and survive `_wInitializeUI`.
+- Defaults for position/size/BG/FG are set in `__init__` and survive `InitializeUI`.
 - Property setters update the corresponding private field (and the `Icon` child when colors change) then call `_rebuildLayout`.
 - `hasIcon` now also checks that the Icon actually has content so empty icons do not reserve space.

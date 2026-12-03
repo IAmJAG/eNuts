@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
 from jAGFx.serializer.__utilities import importClass
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.animations import SizeAnimationBase
 from jAGQt.options import AnimationOptions, SideBarOptions
 from jAGQt.options.__sideBarOptions import (
@@ -96,10 +96,11 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             raise
         verbose(f"[SideBar] __init__ EXIT objectName={self.objectName()!r}")
 
-    def _wInitializeUI(self) -> None:
-        verbose("[SideBar] _wInitializeUI ENTER")
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        verbose("[SideBar] InitializeUI ENTER")
         try:
-            super()._wInitializeUI()
+            super().InitializeUI()
             self.setSizePolicy(QSPolicy.Fixed, QSPolicy.Expanding)
 
             titleText: str = self._titleText
@@ -186,15 +187,15 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             self._layoutReady = True
 
             verbose(
-                f"[SideBar] _wInitializeUI EXIT "
+                f"[SideBar] InitializeUI EXIT "
                 f"state={self._sidebarState!r} "
                 f"width={self.width()} "
                 f"target={self._targetWidthForState(self._sidebarState)} "
                 f"animation={type(self._animation).__name__ if self._animation else None}"
             )
         except Exception as ex:
-            error("[SideBar] _wInitializeUI FAIL", ex)
-            error(f"[SideBar] _wInitializeUI traceback:\n{format_exc()}")
+            error("[SideBar] InitializeUI FAIL", ex)
+            error(f"[SideBar] InitializeUI traceback:\n{format_exc()}")
             raise
 
     def showEvent(self, event: QShowEvent) -> None:

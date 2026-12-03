@@ -22,7 +22,7 @@ from uuid import uuid4
 from jAGFx.IPC import asyncCloseQueue, asyncDrainQueue
 from jAGFx.IPC.message import Handshake, Heartbeat, Terminate
 from jAGFx.types.interface.communication.messages import iMessage
-from jAGFx.workflow import workflow
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...services import Subscription
@@ -50,7 +50,8 @@ class Client(iClient, Subscription):
         self._outQueue = outQueue
         self._clientId: str = clientId or str(current_process().ident)
 
-    async def _wMessageHandler(self):
+    @workflowMethod
+    async def MessageHandler(self):
         def isShuttingdown() -> bool: ...
         isShuttingdown = self._shutdownEvent.is_set
         

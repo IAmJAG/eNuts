@@ -8,7 +8,7 @@ Base row widget for SideBar chrome. Provides a horizontal layout with a leading 
 ### `SideBarItem`
 - **Purpose:** Shared layout shell for sidebar rows (header now; other rows later).
 - **Methods:**
-  - `_wInitializeUI()` -> Builds horizontal layout and text column.
+  - `InitializeUI()` -> Builds horizontal layout and text column.
   - `_addLeading(widget)` -> Inserts a leading widget at the start of the row.
   - `_addTextWidget(widget)` -> Appends a widget to the text column.
 

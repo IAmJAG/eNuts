@@ -13,6 +13,6 @@ Page is a `QWidget` + `ComponentBase` that builds three vertical regions:
 | `src/jAGQt/widgets/header/__header.py` | `.docs/jAGQt/widgets/header/header.md` | Header used by Page |
 
 ## 3. Core Workflows & Data Flow
-- Construction stores title/description/icon until `_wInitializeUI`.
-- `_wInitializeUI` creates Header with those three values, then builds content + optional command bar.
+- Construction stores title/description/icon until `InitializeUI`.
+- `InitializeUI` creates Header with those three values, then builds content + optional command bar.
 - Property setters for Title / Description / Icon / IconPosition forward to the live Header instance and trigger layout rebuild when needed.
