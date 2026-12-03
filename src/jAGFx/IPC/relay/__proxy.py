@@ -16,9 +16,8 @@ from time import monotonic_ns
 # ==================================================================================
 from ...services import Subscription
 from ...types import eProxyState
-from ...types.interface.communication import iProcessHost
 from ...types.interface.communication.messages import iMessage
-from ...types.interface.communication.relay import iProxy
+from ...types.interface.communication.relay import iClient, iProxy
 from ..__helper import drainQueue
 from ..message import Heartbeat, Terminate
 
@@ -54,7 +53,7 @@ class _ProxyMeta(type(iProxy)):
             if me is None:
                 return False
 
-            return functionName == "start" and isinstance(me, iProcessHost)
+            return functionName == "createProxy" and isinstance(me, iClient)
 
         finally:
             del frame

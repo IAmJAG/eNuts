@@ -9,7 +9,7 @@ from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
 from threading import RLock
-from typing import Any
+from typing import Any, overload
 
 # ==================================================================================
 from jAGFx.services import C_DEFAULT_STOP_TIMEOUT, AsyncProcess, processEntry
@@ -117,8 +117,9 @@ class ProcessHost(AsyncProcess, iProcessHost):
             return 
         
         queue.put(msg)
+
     
-    def start(self, worker: Callable[..., Awaitable], proxyType: iProxy, clientId: str, handler: Handler, *args, **kwargs) -> iProxy:
+    def start(self, worker: Callable[..., Awaitable], proxyType: iProxy, clientId: str, handler: Handler, *args, **kwargs) -> iProxy:        
         if not iscoroutinefunction(worker): 
             raise ValueError("worker must be a coroutine")
         
@@ -260,10 +261,10 @@ class ProcessHost(AsyncProcess, iProcessHost):
     def _startReceiver(self, shutdownEvent: syncEvent, queue: Queue) -> None:
         receiverTask: Task = self._receiverTask
         if receiverTask is None or receiverTask.done():
-            try:            
-                receiverTask: Task = createTask(self._receiver, shutdownEvent, queue)
-                self._receiverTask = receiverTask
+            try:
                 self.subscribe("MESSAGE_RECEIVED", self._handleMessage)
+                receiverTask: Task = createTask(self._receiver, shutdownEvent, queue)
+                self._receiverTask = receiverTask                
 
             except Exception as ex:
                 trace("Failed to start", ex)
@@ -332,8 +333,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
 
     def _getProcessByClientId(self, clientId: str) -> Process | None:
         proxy = self.proxies.get(clientId)
-        if client is None:
-            return None
+        if proxy is None: return None
         return proxy.process
 
     def _stopProcesses(self, timeout: float, forced: bool) -> None:

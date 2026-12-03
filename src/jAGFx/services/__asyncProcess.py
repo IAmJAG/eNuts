@@ -9,7 +9,7 @@ from inspect import iscoroutinefunction
 from multiprocessing import Event, Process, current_process
 from multiprocessing.synchronize import Event as SyncEvent
 from os import environ
-from typing import Any
+from types import FunctionType
 
 # ==================================================================================
 from jAGFx.logging import (
@@ -172,7 +172,7 @@ class AsyncProcess(Subscription, iService):
         task.add_done_callback(logTaskException)
         task.add_done_callback(_onDone)
 
-    def start(self, *args, **kwargs) -> None:
+    def start(self, entry: FunctionType | None = None, *args, **kwargs) -> None:
         self._assertStartReady()
 
         self.raiseEvent("ON_STARTING")
@@ -183,8 +183,9 @@ class AsyncProcess(Subscription, iService):
         async def work(shutdownEvent: SyncEvent, *args, **kwargs): ...
         work: Callable[..., Awaitable] = self._work
 
+        entry = entry or processEntry
         process = Process(
-            target=processEntry,
+            target=entry,
             args=(work, (shutdownEvent,) + args, kwargs, name),
             daemon=True, name=name,
         )
