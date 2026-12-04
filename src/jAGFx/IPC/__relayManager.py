@@ -168,17 +168,18 @@ class RelayManager(Subscription, iRelayManager):
         if clientId not in self.clients:
             raise ProxyNotFoundException(clientId, f"Proxy not found: {type(message).__name__}")
 
-        proxy: iProxy = self.clients[clientId]
+        proxy: iProxy = self.clients[clientId]        
         if isinstance(message, Handshake):
             trace(
                 f"Handshake message recieved from [{clientId}]; "
                 f"type: [{type(message).__name__}]", color="cyan",
             )
             message.payload = "ACKNOWLEDGED"
-            await self._dispatch(clientId, message)
-            proxy.beat(2.0)
+            await proxy.dispatch(message)
+            await proxy.beat(2.0)
+            return
 
-        await proxy.push(message)
+        await proxy.receive(message)
     
     @property
     def clients(self) -> dict[str, iProxy]: 

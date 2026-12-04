@@ -32,7 +32,6 @@ from .__relay import Relay
 
 
 # ====================================================================================================
-@workflow
 class Client(iClient, Relay):
     def __init__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
         trace("ENTER", color="blue")
