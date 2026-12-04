@@ -8,6 +8,7 @@ from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from threading import RLock
 from time import monotonic_ns
+from typing import Awaitable, Callable
 
 # ==================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
@@ -55,6 +56,10 @@ class Proxy(iProxy, Relay):
             self._expiryTask = newTask
             self.proxyState = eProxyState.ACTIVE
     
+    async def startup(self, watch: Callable[..., Awaitable]):        
+        task: Task = createTask(watch)   
+        await task
+        
     @property
     def process(self) -> Process: 
         return self._process

@@ -119,14 +119,15 @@ class RelayManager(Subscription, iRelayManager):
             self, clientId: str, clientType: type[iClient], 
             shutdownEvent: syncEvent, clientQueue: Queue, sharedQueue: Queue, 
             *args, **kwargs,
-        ) -> Process:            
-            process = Process(
+        ) -> Process:
+            trace(f"Spawning process -> target: {clientType.processEntry.__name__}", color="blue")
+            process: Process = Process(
                 target=clientType.processEntry,
                 args=(clientId, shutdownEvent, clientQueue, sharedQueue) + args,                
                 kwargs=kwargs,
                 daemon=True,
                 name=clientId,
-            )
+            )            
             return process
     
     async def _receiver(self) -> None:
@@ -194,17 +195,17 @@ class RelayManager(Subscription, iRelayManager):
         if shutdownEvent is None:
             shutdownEvent = Event()
             self._shutdownEvent = shutdownEvent
-            trace("Created shutdown event")
+            trace("Created shutdown event", color="blue")
 
         if sharedQueue is None:
             sharedQueue = Queue()
             self._inQueue = sharedQueue
-            trace("Created shared queue")
+            trace("Created shared queue", color="blue")
 
         self._startReceiver()
 
         clientQueue = Queue()
-        trace("Created client queue")
+        trace("Created client queue", color="blue")
 
         proxy: iProxy | None = None
         try:
@@ -217,6 +218,7 @@ class RelayManager(Subscription, iRelayManager):
                 args=args, kwargs=kwargs,
             )
             process.start()
+            trace(f"Process spawned/started: [{process.ident}] ", color="blue")
             
             proxy: iProxy = clientType.createProxy(
                 clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=clientQueue, outQueue=sharedQueue,

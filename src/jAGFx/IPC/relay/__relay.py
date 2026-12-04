@@ -7,6 +7,7 @@ from asyncio.threads import to_thread
 from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
+from typing import Awaitable, Callable
 from uuid import uuid4
 
 # ====================================================================================================
@@ -27,7 +28,7 @@ from .__messageHandlers import MESSAGE_HANDLER_MAP
 # ====================================================================================================
 @workflow
 class Relay(iRelay, Subscription):
-    def __int__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
+    def __init__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
         super().__init__()
         self._clientId: str = clientId
         self._shutdownEvent: syncEvent = shutdownEvent
@@ -56,6 +57,9 @@ class Relay(iRelay, Subscription):
         debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
         outQueue.put(message)
 
+    async def startup(self, watch: Callable[..., Awaitable]):
+        raise NotImplementedError()
+
     @property
     def clientId(self) -> str: 
         return self._clientId
@@ -70,7 +74,7 @@ class Relay(iRelay, Subscription):
     # endregion
 
     @workflowMethod
-    async def _(self):
+    async def _(self):        
         async def _theWatch():
             def isShuttingdown() -> bool: ...
             isShuttingdown = self._shutdownEvent.is_set
@@ -96,11 +100,7 @@ class Relay(iRelay, Subscription):
                 await asyncTotalClose(inQueue)
                 self.raiseEvent("STOPPED", self.clientId)
 
-        handShake: Handshake = Handshake()
-        watcher: Task = createTask(_theWatch)
-
-        await self.dispatch(handShake)
-        await watcher
+        await self.startup(_theWatch)
 
 # ====================================================================================================
 __all__ = ["Relay"]

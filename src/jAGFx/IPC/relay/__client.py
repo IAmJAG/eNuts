@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 # ====================================================================================================
+from asyncio import Task
 from asyncio import run as asyncioRun
 from asyncio import sleep as asyncSleep
 from asyncio import to_thread as toThread
 from multiprocessing import Process, Queue, current_process
 from multiprocessing.synchronize import Event as syncEvent
+from typing import Awaitable, Callable
 
 # ====================================================================================================
 from jAGFx.IPC.message import Heartbeat
@@ -24,7 +26,7 @@ from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...globals.services import LOG_LEVEL
 from ...types.interface.communication.relay import iClient, iProxy
-from ..message import Heartbeat
+from ..message import Handshake, Heartbeat
 from .__proxy import Proxy
 from .__relay import Relay
 
@@ -33,8 +35,10 @@ from .__relay import Relay
 @workflow
 class Client(iClient, Relay):
     def __int__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
+        trace("ENTER", color="blue")
         Relay.__init__(self, clientId=clientId, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)
         self._processId: int = current_process().ident
+        trace("EXIT", color="blue")
         
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:  
         def isShuttingDown() -> bool: ...
@@ -48,20 +52,21 @@ class Client(iClient, Relay):
             await asyncSleep(interval)
             
     @classmethod
-    async def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
+    def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
         async def _runner(_logFileName: str, event: syncEvent, *args, **kwargs):
             # setup logging
             setupLogging("", LOG_LEVEL)
             suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
             addFileHandler(_logFileName, LOG_LEVEL)
 
+            trace(f"Creating client... {clientId}", color="red")
             client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue, *args, **kwargs)
 
             await toThread(event.wait)
 
         try:
             logFilename = clientId or f"{cls.__name__}_{current_process().ident!s}"
-            asyncioRun(_runner(logFilename, *args, **kwargs))
+            asyncioRun(_runner(logFilename, shutdownEvent, *args, **kwargs))
 
         finally:
             stopLogging()
@@ -69,6 +74,15 @@ class Client(iClient, Relay):
     @classmethod
     def createProxy(cls, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy: 
         return Proxy(clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=outQueue, outQueue=inQueue)
+
+    async def startup(self, watch: Callable[..., Awaitable]):    
+        trace("ENTER", color="blue")    
+        task: Task = createTask(watch)   
+
+        handShake: Handshake = Handshake()
+        await self.dispatch(handShake)
+        await task
+        trace("EXIT", color="blue")    
 
     @property
     def processId(self) -> int: 

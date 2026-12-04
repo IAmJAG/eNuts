@@ -3,7 +3,7 @@ from __future__ import annotations
 
 # ==================================================================================
 from multiprocessing import Queue
-from typing import Protocol, runtime_checkable
+from typing import Awaitable, Callable, Protocol, runtime_checkable
 
 # ==================================================================================
 from .....globals.ipc import CLIENT_BEAT_EXPIRY
@@ -17,6 +17,7 @@ class iRelay(iSubscription, Protocol):
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY) -> None: ... # send beat message from client/set proxy active from proxy
     async def receive(self, message: iMessage) -> bool: ...
     async def dispatch(self, message: iMessage, own: bool = True) -> None: ... 
+    async def startup(self, watch: Callable[..., Awaitable]): ...
 
     @property
     def clientId(self) -> str: ...

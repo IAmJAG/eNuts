@@ -8,7 +8,8 @@ from ..types.interface.services import iSubscription
 
 # ====================================================================================================
 class Subscription(iSubscription):
-    def __init__(self) -> None:        
+    def __init__(self) -> None:
+        super().__init__()
         self._callbacks: dict[str, list[Callable]] = {}
         self._suppressEvent = False
 

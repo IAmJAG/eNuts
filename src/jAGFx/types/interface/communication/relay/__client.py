@@ -15,7 +15,7 @@ from .__relay import iRelay
 @runtime_checkable
 class iClient(iRelay, Protocol):
     @staticmethod
-    async def processEntry(
+    def processEntry(
         clientId: str, shutdownEvent: syncEvent,
         inQueue: Queue, outQueue: Queue, args, kwargs,
     ) -> iClient: ...
