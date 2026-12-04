@@ -293,10 +293,13 @@ eNuts/
 │   │   │   │   └── __terminate.py
 │   │   │   ├── relay/
 │   │   │   │   ├── __client.py
-│   │   │   │   ├── __manager.py
 │   │   │   │   ├── __messageHandlers.py
-│   │   │   │   ├── __newProxy.py
-│   │   │   │   └── __proxy.py
+│   │   │   │   ├── __proxy copy.py
+│   │   │   │   ├── __proxy.py
+│   │   │   │   ├── __relay.py
+│   │   │   │   └── proxy/
+│   │   │   │       ├── __meta.py
+│   │   │   │       └── __proxy.py
 │   │   │   └── workerBase/
 │   │   │       ├── __deviceMngr.py
 │   │   │       ├── __endpoint.py
@@ -318,6 +321,9 @@ eNuts/
 │   │   │       ├── __singleton.py
 │   │   │       └── __transient.py
 │   │   ├── globals/
+│   │   │   ├── ipc.py
+│   │   │   ├── message.py
+│   │   │   ├── others.py
 │   │   │   ├── serializer.py
 │   │   │   └── services.py
 │   │   ├── logging/
@@ -358,11 +364,13 @@ eNuts/
 │   │   │       │   ├── __bridge.py
 │   │   │       │   ├── __endpoint.py
 │   │   │       │   ├── __processHost.py
+│   │   │       │   ├── __relayManager.py
 │   │   │       │   ├── messages/
 │   │   │       │   │   └── __message.py
 │   │   │       │   └── relay/
 │   │   │       │       ├── __client.py
-│   │   │       │       └── __proxy.py
+│   │   │       │       ├── __proxy.py
+│   │   │       │       └── __relay.py
 │   │   │       ├── configuration/
 │   │   │       │   ├── __applicationConfiguration.py
 │   │   │       │   └── __configuration.py
@@ -1231,6 +1239,17 @@ src/jAGFx/dependencyInjection/Providers:
 			Provider -> : provider
 
 src/jAGFx/globals:
+	ipc.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			MESSAGE_QUEUE_SIZE -> : message_queue_size
+			CLIENT_BEAT_EXPIRY -> : client_beat_expiry
+			CLIENT_BEAT_MARGIN -> : client_beat_margin
+	message.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			MESSAGE_TIMEOUT -> : message_timeout
+	others.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			ENDSIGNAL -> : endsignal
 	serializer.py - 
 		CONSTANTS(S)/GLOBAL(S)
 			KNOWN_TYPES -> : known_types
@@ -1254,11 +1273,14 @@ src/jAGFx/IPC:
 	__exceptions.py - 
 		CLASSE(S):
 			ProxyNotFoundException -> : proxynotfoundexception
+			UnhandledMessageException -> : unhandledmessageexception
 	__helper.py - 
 		FUNCTION(S):
+			totalClose -> : totalclose
 			drainQueue -> : drainqueue
-			asyncDrainQueue -> : asyncdrainqueue
 			closeQueue -> : closequeue
+			asyncTotalClose -> : asynctotalclose
+			asyncDrainQueue -> : asyncdrainqueue
 			asyncCloseQueue -> : asyncclosequeue
 	__processHost.py - 
 		CLASSE(S):
@@ -1292,8 +1314,6 @@ src/jAGFx/IPC/message:
 	__message.py - 
 		CLASSE(S):
 			Message -> : message
-		CONSTANTS(S)/GLOBAL(S)
-			G_DEFAULT_MSG_TIMEOUT -> : g_default_msg_timeout
 	__terminate.py - 
 		CLASSE(S):
 			Terminate -> : terminate
@@ -1302,38 +1322,29 @@ src/jAGFx/IPC/relay:
 	__client.py - 
 		CLASSE(S):
 			Client -> : client
-	__manager.py - 
-		FUNCTION(S):
-			_watcher -> : _watcher
-			watcher -> : watcher
-			beat -> : beat
-			own -> : own
-			dispatch -> : dispatch
-			ownDispatch -> : owndispatch
-		CONSTANTS(S)/GLOBAL(S)
-			CLIENT_ID -> : client_id
-			Handler -> : handler
 	__messageHandlers.py - 
 		FUNCTION(S):
 			_handshake -> : _handshake
 		CONSTANTS(S)/GLOBAL(S)
 			MESSAGE_HANDLER_MAP -> : message_handler_map
-	__newProxy.py - 
+	__proxy copy.py - 
 		CLASSE(S):
 			_ProxyMeta -> : _proxymeta
 			Proxy -> : proxy
-		CONSTANTS(S)/GLOBAL(S)
-			QUEUE_SIZE -> : queue_size
-			DEFAULT_EXPIRY -> : default_expiry
-			ENDSIGNAL -> : endsignal
 	__proxy.py - 
 		CLASSE(S):
-			_ProxyMeta -> : _proxymeta
 			Proxy -> : proxy
-		CONSTANTS(S)/GLOBAL(S)
-			QUEUE_SIZE -> : queue_size
-			DEFAULT_EXPIRY -> : default_expiry
-			ENDSIGNAL -> : endsignal
+	__relay.py - 
+		CLASSE(S):
+			Relay -> : relay
+
+src/jAGFx/IPC/relay/proxy:
+	__meta.py - 
+		CLASSE(S):
+			_proxyMeta -> : _proxymeta
+	__proxy.py - 
+		CLASSE(S):
+			Proxy -> : proxy
 
 src/jAGFx/IPC/workerBase:
 	__deviceMngr.py - 
@@ -1512,6 +1523,11 @@ src/jAGFx/types/interface/communication:
 			iProcessHost -> : iprocesshost
 		CONSTANTS(S)/GLOBAL(S)
 			Handler -> : handler
+	__relayManager.py - 
+		CLASSE(S):
+			iRelayManager -> : irelaymanager
+		CONSTANTS(S)/GLOBAL(S)
+			Handler -> : handler
 
 src/jAGFx/types/interface/communication/messages:
 	__message.py - 
@@ -1522,12 +1538,12 @@ src/jAGFx/types/interface/communication/relay:
 	__client.py - 
 		CLASSE(S):
 			iClient -> : iclient
-		CONSTANTS(S)/GLOBAL(S)
-			CLIENT_ID -> : client_id
-			Handler -> : handler
 	__proxy.py - 
 		CLASSE(S):
 			iProxy -> : iproxy
+	__relay.py - 
+		CLASSE(S):
+			iRelay -> : irelay
 
 src/jAGFx/types/interface/configuration:
 	__applicationConfiguration.py - 
@@ -2003,6 +2019,18 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+bca0acb:
+	checkpoint RelayManager
+		.docs/AI_HANDOFF.md
+		.docs/_archive/fluxCore/policy/README.md
+		.docs/_archive/fluxCore/policy/hybrid_discrete_continuous_policy.md
+		.docs/_archive/fluxCore/policy/implementation.md
+		.docs/_archive/fluxCore/policy/policy.md
+		.docs/_archive/fluxCore/policy/requirement.md
+		.docs/inventory.md
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+
 1ddf242:
 	docs(inventory): remove auto-generated timestamp from inventory file
 		.docs/inventory.md
@@ -2090,27 +2118,5 @@ d0aa85f:
 1e85cad:
 	Implement code changes to enhance functionality and improve performance
 		.docs/inventory.md
-
-0bc08c1:
-	Refactor IPC and communication relay structure
-		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
-		src/eNuts/services/proxies/deviceManager/__deviceManager.py
-		src/eNuts/services/proxies/streamer/__streamManager.py
-		src/eNuts/services/proxies/streamer/__streamer.py
-		src/eNuts/types/interface/application/__ENUTSServices.py
-		src/eNuts/types/interface/services/__deviceManager.py
-		src/eNuts/types/interface/services/__streamer.py
-		src/fluxCore/emitters/__SCRCPYEmitter.py
-		src/fluxCore/packets/__tensorPacket.py
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/proxy/__manager.py -> src/jAGFx/IPC/relay/__manager.py
-		src/jAGFx/IPC/proxy/__proxy.py -> src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/services/__asyncProcess.py
-		src/jAGFx/services/__asyncService.py
-		src/jAGFx/types/interface/communication/__processHost.py
-		src/jAGFx/types/interface/communication/relay/__client.py
-		src/jAGFx/types/interface/communication/proxy/__proxy.py -> src/jAGFx/types/interface/communication/relay/__proxy.py
-		src/jAGFx/workflow/__workflow.py
 
 ```

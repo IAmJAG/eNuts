@@ -1,12 +1,12 @@
-# ==================================================================================
+# ====================================================================================================
 from collections.abc import Callable
 from inspect import iscoroutinefunction
 
-# ==================================================================================
+# ====================================================================================================
 from ..types.interface.services import iSubscription
 
 
-# ==================================================================================
+# ====================================================================================================
 class Subscription(iSubscription):
     def __init__(self) -> None:
         super().__init__()
@@ -50,5 +50,9 @@ class Subscription(iSubscription):
     def setSuppressEvent(self, value: bool = True) -> None:
         self._suppressEvent = value
 
-# ==================================================================================
+    # TODO: Implement register event -
+    #       registered event can be check with signature 
+    #       and could articulate the error detail including the signature issue 
+
+# ====================================================================================================
 __all__ = ["Subscription"]

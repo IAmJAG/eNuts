@@ -3,7 +3,6 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import CancelledError, Task, to_thread
-from collections.abc import Awaitable, Callable
 from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
@@ -15,7 +14,7 @@ from jAGFx.services import (
 )
 
 # ==================================================================================
-from ..types.interface.communication import iProcessHost
+from ..types.interface.communication import iRelayManager
 from ..types.interface.communication.messages import iMessage
 from ..types.interface.communication.relay import iClient, iProxy
 from .__exceptions import ProxyNotFoundException
@@ -24,7 +23,7 @@ from .message import Handshake
 
 
 # ==================================================================================
-class RelayManager(Subscription, iProcessHost):
+class RelayManager(Subscription, iRelayManager):
     def __init__(self, name: str) -> None:
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
 
@@ -37,7 +36,7 @@ class RelayManager(Subscription, iProcessHost):
 
         self._stopTask: Task | None = None
 
-    async def stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
+    async def _stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
         if not self._clients and self._receiverTask is None: return
 
         self.raiseEvent("ON_STOPPING")
@@ -52,14 +51,14 @@ class RelayManager(Subscription, iProcessHost):
 
             except (CancelledError, Exception): pass
 
-            await to_thread(self._stopProcesses, timeout, forced)
+            await self._stopProcesses(timeout, forced)
 
         finally:
             self._shutdownEvent = None
             await self._closeQueues()            
             self.raiseEvent("ON_STOPPED")
 
-    def _stopProcesses(self, timeout: float, forced: bool) -> None:
+    async def _stopProcesses(self, timeout: float, forced: bool) -> None:
         for _, client in self.clients.items():
             process = client.process
 
@@ -120,7 +119,7 @@ class RelayManager(Subscription, iProcessHost):
         ) -> Process:            
             process = Process(
                 target=clientType.processEntry,
-                args=(clientId, shutdownEvent, clientQueue, sharedQueue, clientId) + args,
+                args=(clientId, shutdownEvent, clientQueue, sharedQueue) + args,                
                 kwargs=kwargs,
                 daemon=True,
                 name=clientId,
@@ -143,7 +142,7 @@ class RelayManager(Subscription, iProcessHost):
                 self.raiseEvent("MESSAGE_RECEIVED", message=message)
 
         except Exception:
-            await self.stopAsync(forced=True)
+            self.stop(forced=True)
             raise
 
         finally:
@@ -176,36 +175,6 @@ class RelayManager(Subscription, iProcessHost):
             proxy.beat(2.0)
 
         await proxy.push(message)
-
-    async def _stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
-        if len(self.clients) == 0 and self._receiverTask is None:
-            return
-
-        self.raiseEvent("ON_STOPPING")
-        shutdownEvent: syncEvent = self._shutdownEvent
-
-        try:
-            if shutdownEvent is not None and not shutdownEvent.is_set():
-                shutdownEvent.set()
-
-            task = self._receiverTask
-
-            if task is not None:
-                try:
-                    await task
-
-                except (CancelledError, Exception):
-                    pass
-
-                finally:        
-                    self._receiverTask = None
-                    
-            await to_thread(self._stopProcesses, timeout, forced)
-
-        finally:
-            self._closeQueues()
-            self._shutdownEvent = None
-            self.raiseEvent("ON_STOPPED")
     
     @property
     def clients(self) -> dict[str, iProxy]: 
@@ -215,7 +184,7 @@ class RelayManager(Subscription, iProcessHost):
     def name(self) -> str:
         return self._name 
       
-    def start(self, clientId: str, clientType: iClient, worker: Callable[..., Awaitable], *args, **kwargs) -> iProxy: 
+    def start(self, clientId: str, clientType: iClient, *args, **kwargs) -> iProxy: 
         shutdownEvent: syncEvent = self._shutdownEvent
         sharedQueue: Queue = self._inQueue
 
@@ -241,13 +210,14 @@ class RelayManager(Subscription, iProcessHost):
                 return
 
             process: Process = self._createProcess(
-                clientId, clientType, shutdownEvent, clientQueue, sharedQueue,
-                *args, **kwargs,
+                clientId=clientId, clientType=clientType, shutdownEvent=shutdownEvent, clientQueue=clientQueue, sharedQueue=sharedQueue,
+                args=args, kwargs=kwargs,
             )
             process.start()
 
             proxy: iProxy = clientType.createProxy(
-                clientId=clientId, process=process, outQueue=clientQueue
+                clientId=clientId, process=process, shutdownEvent=shutdownEvent, clientQueue=clientQueue, sharedQueue=sharedQueue,
+                *args, **kwargs
             )
             self.clients[clientId] = proxy
             return proxy
@@ -311,30 +281,31 @@ class RelayManager(Subscription, iProcessHost):
 
         trace("Receiver task already started")
     
+    def _onStopTaskDone(self, task: Task) -> None:
+        try: 
+            task.result()
+
+        except Exception as ex:  # noqa: BLE001
+            task.get_loop().call_exception_handler(
+                {
+                    "message": f"RelayManager '{self.name}' stopAsync failed",
+                    "exception": ex, "task": task,
+                }
+            )
+
+        finally:
+            if self._stopTask is task:
+                self._stopTask = None
+    
     def stop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
         if self._stopTask is not None and not self._stopTask.done(): 
             # guards existing stop task
             warning(f"{self.name} is already stopping...")
             return
 
-        self._stopTask = createTask(self.stopAsync(timeout=timeout, forced=forced))
-        def _onStopTaskDone(task: Task) -> None:
-            try:
-                task.result()
-    
-            except Exception as ex:  # noqa: BLE001
-                task.get_loop().call_exception_handler(
-                    {
-                        "message": f"RelayManager '{self.name}' stopAsync failed",
-                        "exception": ex, "task": task,
-                    }
-                )
-    
-            finally:
-                if self._stopTask is task:
-                    self._stopTask = None
+        self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))        
+        self._stopTask.add_done_callback(self._onStopTaskDone)
 
-        self._stopTask.add_done_callback(_onStopTaskDone)
     
 # ==================================================================================
 __all__ = ["RelayManager"]

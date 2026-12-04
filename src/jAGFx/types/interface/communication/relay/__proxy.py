@@ -7,25 +7,13 @@ from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from ....__eProxyState import eProxyState
-from ...communication.messages import iMessage
-from ...services import iSubscription
+from .__relay import iRelay
 
 
 # ==================================================================================
 @runtime_checkable
-class iProxy(iSubscription, Protocol):
-    def beat(self, expiry: float = 0.1) -> None: ...
-    def push(self, message: iMessage) -> None: ...
-
-    async def processMessage(self, message: iMessage, handled: bool = False): ...
-
-    @property
-    def queue(self) -> Queue: ...
+class iProxy(iRelay, Protocol):
     @property
     def process(self) -> Process: ...
     @property
     def proxyState(self) -> eProxyState: ...
-    @property
-    def clientId(self) -> str: ...
-    @property
-    def expiry(self) -> int: ...    

@@ -1,105 +1,42 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
-from asyncio import Task, to_thread
+# ====================================================================================================
+from asyncio import run as asyncioRun
 from asyncio import sleep as asyncSleep
-
-# ==================================================================================
-from collections.abc import Awaitable, Callable
-from multiprocessing import Queue, current_process
+from asyncio import to_thread as toThread
+from multiprocessing import Process, Queue, current_process
 from multiprocessing.synchronize import Event as syncEvent
-from queue import Empty
-from uuid import uuid4
 
-# ==================================================================================
-from jAGFx.IPC import asyncCloseQueue, asyncDrainQueue
-from jAGFx.IPC.message import Handshake, Heartbeat
-from jAGFx.types.interface.communication.messages import iMessage
-from jAGFx.workflow import workflow, workflowMethod
+# ====================================================================================================
+from jAGFx.IPC.message import Heartbeat
+from jAGFx.logging import (
+    VERBOSE,
+    addFileHandler,
+    setupLogging,
+    stopLogging,
+    suppressedLogger,
+)
+from jAGFx.workflow import workflow
+from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 
-# ==================================================================================
-from ...services import Subscription
-from ...types.interface.communication.messages import iMessage
+# ====================================================================================================
+from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
+from ...globals.services import LOG_LEVEL
 from ...types.interface.communication.relay import iClient, iProxy
 from ..message import Heartbeat
-from .__messageHandlers import MESSAGE_HANDLER_MAP
+from .__proxy import Proxy
+from .__relay import Relay
 
 
-# ==================================================================================
+# ====================================================================================================
 @workflow
-class Client(iClient, Subscription):
-    def __init__(self, clientId: str | None, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> None:        
-        super().__init__(self)
+class Client(iClient, Relay):
+    def __int__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
+        Relay.__init__(self, clientId=clientId, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)
+        self._processId: int = current_process().ident
         
-        self._shutdownEvent = shutdownEvent
-        self._inQueue = inQueue
-        self._outQueue = outQueue
-
-        processId: int = current_process().ident
-        self._processId: int = processId
-        self._clientId: str = clientId or str(processId)        
-
-    @workflowMethod
-    async def _(self):
-        async def _theWatch():
-            def isShuttingdown() -> bool: ...
-            isShuttingdown = self._shutdownEvent.is_set
-
-            inQueue: Queue = self._inQueue        
-            try:
-                self.raiseEvent("STARTED", self.clientId)
-                while not isShuttingdown():
-                    try:
-                        msg: iMessage = await to_thread(inQueue.get, True, 0.1)
-                        await self.handleMessage(msg)
-        
-                    except Empty:
-                        continue
-
-                    except BaseException: 
-                        self.raiseEvent("ERROR", self.clientId)
-                        continue
-
-            except BaseException:
-                raise
-        
-            finally:
-                await asyncDrainQueue(inQueue)
-                await asyncCloseQueue(inQueue)
-                self.raiseEvent("STOPPED", self.clientId)
-
-        handShake: Handshake = Handshake()
-        watcher: Task = createTask(_theWatch)
-
-        await self.dispatch(handShake)
-        await watcher
-
-    @classmethod
-    async def watcher(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iClient:
-        client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue)        
-        return client
-
-    @staticmethod
-    def createProxy(self, clientId: str, process: Process, outQueue: Queue) -> iProxy: ...
-    
-
-    async def handleMessage(self, message: iMessage, handled: bool = False) -> bool:
-        handled = MESSAGE_HANDLER_MAP[type(message)](message)
-        if handled: return True
-
-        return super().handleMessage(message=message)
-
-    def dispatch(self, message: iMessage, own: bool = True): 
-        if own:            
-            message.ownerId = self._clientId
-            message.messageId = uuid4()
-
-        outQueue: Queue = self._outQueue
-        debug(f"[{self.processId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
-        outQueue.put(message)
-
-    async def beat(self, expiry: float = 2.0, margin: float = 0.2) -> None:
+    async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:  
         def isShuttingDown() -> bool: ...
         isShuttingDown = self._shutdownEvent.is_set    
 
@@ -109,15 +46,33 @@ class Client(iClient, Subscription):
             trace(f"[{self.processId}] Sending Heartbeat beat={expiry}")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
+            
+    @classmethod
+    async def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
+        async def _runner(_logFileName: str, event: syncEvent, *args, **kwargs):
+            # setup logging
+            setupLogging("", LOG_LEVEL)
+            suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
+            addFileHandler(_logFileName, LOG_LEVEL)
+
+            client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue, *args, **kwargs)
+
+            await toThread(event.wait)
+
+        try:
+            logFilename = clientId or f"{cls.__name__}_{current_process().ident!s}"
+            asyncioRun(_runner(logFilename, *args, **kwargs))
+
+        finally:
+            stopLogging()
+
+    @classmethod
+    def createProxy(cls, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy: 
+        return Proxy(clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=outQueue, outQueue=inQueue)
 
     @property
-    def clientId(self) -> str:
-        return self._clientId
-
-    @property
-    def processId(self) -> int:
+    def processId(self) -> int: 
         return self._processId
 
-
-# ==================================================================================
+# ====================================================================================================
 __all__ = ["Client"]
