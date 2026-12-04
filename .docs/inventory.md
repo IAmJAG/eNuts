@@ -1,5 +1,4 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-04 00:33:22 UTC*
 
 ## Current Directory Structure
 
@@ -2006,6 +2005,18 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+475abb1:
+	Refactor IPC ProcessHost and RelayManager
+		.docs/inventory.md
+		src/TEST/smoke/ipc/processHost.py
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__newProxy.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/types/interface/communication/__processHost.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+
 a9f61fd:
 	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
 
@@ -2104,9 +2115,5 @@ d0aa85f:
 		.docs/inventory.md
 		src/jAGFx/logging/__utilities.py
 		src/jAGFx/services/__asyncProcess.py
-
-42551f3:
-	fix(AsyncService): replace asyncRaiseEvent calls with raiseEvent for consistency
-		src/jAGFx/services/__asyncService.py
 
 ```

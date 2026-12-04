@@ -290,8 +290,7 @@ def generateInventory():
     )
 
     lLines = [
-        "# eNuts Asset & Directory Inventory",
-        f"*Auto-generated on: {lCurrentTime}*",
+        "# eNuts Asset & Directory Inventory",        
         "",
         "## Current Directory Structure",
         "",
