@@ -1302,8 +1302,6 @@ src/jAGFx/IPC/relay:
 	__client.py - 
 		CLASSE(S):
 			Client -> : client
-		CONSTANTS(S)/GLOBAL(S)
-			Handler -> : handler
 	__manager.py - 
 		FUNCTION(S):
 			_watcher -> : _watcher
@@ -2005,6 +2003,11 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+1ddf242:
+	docs(inventory): remove auto-generated timestamp from inventory file
+		.docs/inventory.md
+		.scripts/updateInventory.py
+
 475abb1:
 	Refactor IPC ProcessHost and RelayManager
 		.docs/inventory.md
@@ -2109,11 +2112,5 @@ d0aa85f:
 		src/jAGFx/types/interface/communication/relay/__client.py
 		src/jAGFx/types/interface/communication/proxy/__proxy.py -> src/jAGFx/types/interface/communication/relay/__proxy.py
 		src/jAGFx/workflow/__workflow.py
-
-867c111:
-	fix(logging): make QueueListener shutdown idempotent
-		.docs/inventory.md
-		src/jAGFx/logging/__utilities.py
-		src/jAGFx/services/__asyncProcess.py
 
 ```

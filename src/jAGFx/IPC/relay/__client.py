@@ -21,25 +21,24 @@ from jAGFx.workflow import workflow, workflowMethod
 # ==================================================================================
 from ...services import Subscription
 from ...types.interface.communication.messages import iMessage
-from ...types.interface.communication.relay import iClient
+from ...types.interface.communication.relay import iClient, iProxy
 from ..message import Heartbeat
 from .__messageHandlers import MESSAGE_HANDLER_MAP
-
-# ==================================================================================
-Handler: type = Callable[[iMessage, syncEvent, Queue], Awaitable]
-# ==================================================================================
 
 
 # ==================================================================================
 @workflow
 class Client(iClient, Subscription):
-    def __init__(self, clientId: str | None, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> None:
-        super().__init__()
+    def __init__(self, clientId: str | None, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> None:        
+        super().__init__(self)
+        
         self._shutdownEvent = shutdownEvent
         self._inQueue = inQueue
         self._outQueue = outQueue
-        self._clientId: str = clientId or str(current_process().ident)
-        self._processId: int = current_process().ident
+
+        processId: int = current_process().ident
+        self._processId: int = processId
+        self._clientId: str = clientId or str(processId)        
 
     @workflowMethod
     async def _(self):
@@ -49,17 +48,26 @@ class Client(iClient, Subscription):
 
             inQueue: Queue = self._inQueue        
             try:
+                self.raiseEvent("STARTED", self.clientId)
                 while not isShuttingdown():
                     try:
                         msg: iMessage = await to_thread(inQueue.get, True, 0.1)
-                        await self.messageHandler(msg)
+                        await self.handleMessage(msg)
         
                     except Empty:
                         continue
+
+                    except BaseException: 
+                        self.raiseEvent("ERROR", self.clientId)
+                        continue
+
+            except BaseException:
+                raise
         
             finally:
                 await asyncDrainQueue(inQueue)
                 await asyncCloseQueue(inQueue)
+                self.raiseEvent("STOPPED", self.clientId)
 
         handShake: Handshake = Handshake()
         watcher: Task = createTask(_theWatch)
@@ -72,9 +80,15 @@ class Client(iClient, Subscription):
         client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue)        
         return client
 
-    async def handleMessage(self, message: iMessage, handled: bool = False) -> None:        
+    @staticmethod
+    def createProxy(self, clientId: str, process: Process, outQueue: Queue) -> iProxy: ...
+    
+
+    async def handleMessage(self, message: iMessage, handled: bool = False) -> bool:
         handled = MESSAGE_HANDLER_MAP[type(message)](message)
-        return handled
+        if handled: return True
+
+        return super().handleMessage(message=message)
 
     def dispatch(self, message: iMessage, own: bool = True): 
         if own:            
@@ -92,7 +106,7 @@ class Client(iClient, Subscription):
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
             heartbeat: Heartbeat = Heartbeat(expiry)
-            debug(f"[{self.processId}] Sending Heartbeat beat={expiry}")
+            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
 
