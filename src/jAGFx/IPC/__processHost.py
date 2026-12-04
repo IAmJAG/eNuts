@@ -156,7 +156,7 @@ class ProcessHost(AsyncProcess, iProcessHost):
             return proxy
 
         except Exception as ex:
-            self._resourceCleanup(proxy.identity if client else clientId, sharedQueue, clientQueue)
+            self._resourceCleanup(clientId, sharedQueue, clientQueue)
             raise
 
     def running(self, clientId: str | None = None) -> bool:

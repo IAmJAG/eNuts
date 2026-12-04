@@ -1,5 +1,5 @@
 # eNuts Asset & Directory Inventory
-*Auto-generated on: 2026-12-03 11:57:48 UTC*
+*Auto-generated on: 2026-12-04 00:33:22 UTC*
 
 ## Current Directory Structure
 
@@ -73,10 +73,6 @@ eNuts/
 │           └── sideBar.css
 ├── src/
 │   ├── TEST/
-│   │   └── smoke/
-│   │       ├── emitters/
-│   │       └── ipc/
-│   │           └── processHost.py
 │   ├── __monkeyPatch.py
 │   ├── eNuts/
 │   │   ├── .ff
@@ -300,6 +296,7 @@ eNuts/
 │   │   │   │   ├── __client.py
 │   │   │   │   ├── __manager.py
 │   │   │   │   ├── __messageHandlers.py
+│   │   │   │   ├── __newProxy.py
 │   │   │   │   └── __proxy.py
 │   │   │   └── workerBase/
 │   │   │       ├── __deviceMngr.py
@@ -1271,10 +1268,7 @@ src/jAGFx/IPC:
 			Handler -> : handler
 	__relayManager.py - 
 		CLASSE(S):
-			ProcessHost -> : processhost
-			ProcessHost -> : processhost
-		CONSTANTS(S)/GLOBAL(S)
-			Handler -> : handler
+			RelayManager -> : relaymanager
 	__workers.py - 
 		FUNCTION(S):
 			SCRCPYWorker -> : scrcpyworker
@@ -1327,6 +1321,14 @@ src/jAGFx/IPC/relay:
 			_handshake -> : _handshake
 		CONSTANTS(S)/GLOBAL(S)
 			MESSAGE_HANDLER_MAP -> : message_handler_map
+	__newProxy.py - 
+		CLASSE(S):
+			_ProxyMeta -> : _proxymeta
+			Proxy -> : proxy
+		CONSTANTS(S)/GLOBAL(S)
+			QUEUE_SIZE -> : queue_size
+			DEFAULT_EXPIRY -> : default_expiry
+			ENDSIGNAL -> : endsignal
 	__proxy.py - 
 		CLASSE(S):
 			_ProxyMeta -> : _proxymeta
@@ -1930,22 +1932,6 @@ src/jAGQt/window/windowBase:
 		CLASSE(S):
 			WindowBase -> : windowbase
 
-src/TEST/smoke/ipc:
-	processHost.py - 
-		CLASSE(S):
-			_ProbeHost -> : _probehost
-		FUNCTION(S):
-			_check -> : _check
-			_hop -> : _hop
-			_wait -> : _wait
-			_checkNoLoop -> : _checknoloop
-			_program -> : _program
-			_run -> : _run
-			program -> : program
-		CONSTANTS(S)/GLOBAL(S)
-			_FLOW -> : _flow
-			_FAILED -> : _failed
-
 src/utilities:
 	__asyncio.py - 
 		FUNCTION(S):
@@ -2020,6 +2006,17 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+a9f61fd:
+	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
+
+04f6e16:
+	docs(inventory): update auto-generated timestamp
+		.docs/inventory.md
+
+3bc74ca:
+	Fix _ProxyMeta._isCalledFromAllowedFactory for static createProxy on iProxy descendants
+		src/jAGFx/IPC/relay/__proxy.py
+
 7d640e9:
 	docs(inventory): update auto-generated timestamp and add new relay components
 		.docs/inventory.md
@@ -2110,27 +2107,6 @@ d0aa85f:
 
 42551f3:
 	fix(AsyncService): replace asyncRaiseEvent calls with raiseEvent for consistency
-		src/jAGFx/services/__asyncService.py
-
-9715ee6:
-	fix(SCRCPYEmitter): update superclass initialization to use direct calls
-		src/fluxCore/emitters/__SCRCPYEmitter.py
-
-9709db7:
-	fix(streamer): update import path for iSCRCPYConfig to correct module
-		src/eNuts/types/interface/services/__streamer.py
-
-f719f44:
-	feat(scrcpy): implement iSCRCPYConfig interface and update SCRCPYEmitter initialization
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/services/proxies/streamer/__streamManager.py
-		src/eNuts/services/proxies/streamer/__streamer.py
-		src/eNuts/types/interface/services/__streamer.py
-		src/fluxCore/configurations/scrcpy/__SCRCPYConfig.py
-		src/fluxCore/emitters/__SCRCPYEmitter.py
-		src/fluxCore/globals/scrcpy.py
-		src/fluxCore/types/interface/configuration/scrcpy/__SCRCPYConfig.py
-		src/jAGFx/IPC/__processHost.py
 		src/jAGFx/services/__asyncService.py
 
 ```
