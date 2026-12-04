@@ -25,6 +25,7 @@ from .message import Handshake
 # ==================================================================================
 class RelayManager(Subscription, iRelayManager):
     def __init__(self, name: str) -> None:
+        super().__init__()
         trace(f"[{type(self).__name__}] initialize start", color="blue")
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
 
@@ -216,9 +217,9 @@ class RelayManager(Subscription, iRelayManager):
                 args=args, kwargs=kwargs,
             )
             process.start()
-
+            
             proxy: iProxy = clientType.createProxy(
-                clientId=clientId, process=process, shutdownEvent=shutdownEvent, clientQueue=clientQueue, sharedQueue=sharedQueue,
+                clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=clientQueue, outQueue=sharedQueue,
                 *args, **kwargs
             )
             self.clients[clientId] = proxy

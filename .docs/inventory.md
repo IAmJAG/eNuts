@@ -1936,6 +1936,41 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+5b077fe:
+	Refactor IPC components and remove unused code
+		.docs/inventory.md
+		src/eNuts/UI/navigation/__navigation.py
+		src/eNuts/UI/pages/__annotator.py
+		src/eNuts/UI/pages/__devicePage.py
+		src/eNuts/UI/pages/__helper.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/UI/pages/__pageKeys.py
+		src/eNuts/UI/pages/__playbackBase.py
+		src/eNuts/UI/pages/__recorderState.py
+		src/eNuts/UI/pages/__smokePages.py
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/application/__shell.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
+		src/eNuts/types/interface/application/__ENUTSServices.py
+		src/jAGFx/IPC/__IOQueue.py
+		src/jAGFx/IPC/__bridge.py
+		src/jAGFx/IPC/__endpointx.py
+		src/jAGFx/IPC/__processHost.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/__workers.py
+		src/jAGFx/IPC/relay/__proxy copy.py
+		src/jAGFx/IPC/relay/proxy/__meta.py
+		src/jAGFx/IPC/relay/proxy/__proxy.py
+		src/jAGFx/IPC/workerBase/__deviceMngr.py
+		src/jAGFx/IPC/workerBase/__endpoint.py
+		src/jAGFx/IPC/workerBase/__workerBase.py
+		src/jAGFx/logging/__logging.py
+		src/jAGFx/workflow/__workflow.py
+		src/jAGQt/widgets/SideBar/__sideBar.py
+		src/jAGQt/widgets/SideBar/menu/__sideBarMenuItem.py
+		src/jAGQt/widgets/page/__page.py
+
 6e6c435:
 	Refactor IPC relay system to enhance proxy and relay functionality
 		.docs/inventory.md
@@ -2014,45 +2049,5 @@ d0aa85f:
 		src/jAGFx/types/interface/communication/__processHost.py
 		src/jAGFx/types/interface/communication/relay/__client.py
 		src/jAGFx/types/interface/communication/relay/__proxy.py
-
-43934a0:
-	Refactor workflow method naming conventions
-		.docs/eNuts/UI/navigation/implementation.md
-		.docs/eNuts/UI/pages/kgRecorderPage.md
-		.docs/eNuts/application/shell/implementation.md
-		.docs/eNuts/application/shell/shell.md
-		.docs/inventory.md
-		.docs/jAGQt/widgets/header/implementation.md
-		.docs/jAGQt/widgets/page/implementation.md
-		.docs/jAGQt/widgets/sideBar/components/sideBarHeader.md
-		.docs/jAGQt/widgets/sideBar/components/sideBarItem.md
-		.docs/jAGQt/widgets/sideBar/implementation.md
-		.docs/jAGQt/widgets/sideBar/sideBar.md
-		src/eNuts/UI/pages/__annotator.py
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/application/__applicationInformation.py
-		src/eNuts/application/__shell.py
-		src/eNuts/application/workspace/__workSpace.py
-		src/eNuts/types/interface/application/__shell.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/workflow/__workflow.py
-		src/jAGQt/animations/__animationBase.py
-		src/jAGQt/widgets/Canvas/__canvas.py
-		src/jAGQt/widgets/Canvas/__canvasBase.py
-		src/jAGQt/widgets/SideBar/__sideBar.py
-		src/jAGQt/widgets/SideBar/components/__sideBarHeader.py
-		src/jAGQt/widgets/SideBar/components/__sideBarItem.py
-		src/jAGQt/widgets/SideBar/menu/__sideBarMenu.py
-		src/jAGQt/widgets/SideBar/menu/__sideBarMenuItem.py
-		src/jAGQt/widgets/commandBar/__base.py
-		src/jAGQt/widgets/commandBar/__commandBar.py
-		src/jAGQt/widgets/components/__objectName.py
-		src/jAGQt/widgets/header/__header.py
-		src/jAGQt/widgets/icon/__icon.py
-		src/jAGQt/widgets/page/__page.py
-		src/jAGQt/widgets/text/__text.py
-		src/jAGQt/window/__mainWindowBase.py
-		src/jAGQt/window/windowBase/__windowBase.py
 
 ```

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
 from jAGFx.IPC import RelayManager
+from jAGFx.IPC.relay import Client
 from jAGFx.types.interface.communication import iRelayManager
 from jAGFx.workflow import workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
@@ -27,6 +28,7 @@ class Shell(iShell, ApplicationInformation):
             self.setCentralWidget(central)
 
             relayManager: iRelayManager = RelayManager("eNutsRelays")
+            relayManager.start(clientId="ROOT", clientType=Client)
 
         finally:
             verbose("EXIT")
