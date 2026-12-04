@@ -11,7 +11,6 @@ from multiprocessing.synchronize import Event as syncEvent
 from typing import Awaitable, Callable
 
 # ====================================================================================================
-from jAGFx.IPC.message import Heartbeat
 from jAGFx.logging import (
     VERBOSE,
     addFileHandler,
@@ -41,10 +40,10 @@ class Client(iClient, Relay):
         self._processId: int = current_process().ident
         self._task: Task | None = None
         trace("EXIT", color="blue")
-        
-    async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:  
+
+    async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:
         def isShuttingDown() -> bool: ...
-        isShuttingDown = self._shutdownEvent.is_set    
+        isShuttingDown = self._shutdownEvent.is_set
 
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
@@ -57,22 +56,21 @@ class Client(iClient, Relay):
         msgType: type[iMessage] = type(message)
         trace(f"Message [{msgType.__name__}] received", color="red")
         if isinstance(message, Handshake):
-            task: Task = createTask(self.beat)
-            self._task = task
-            await task
+            if self._task is None or self._task.done():
+                self._task = createTask(self.beat)
             return True
-            
+
         handled: Callable[[iMessage], Awaitable] = await MESSAGE_HANDLER_MAP[msgType](message)
-        if handled: return True
-        
-        await Relay.receive(self, message=message)
-            
+        if handled:
+            return True
+
+        return await Relay.receive(self, message=message)
+
     @classmethod
     def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
         async def _runner(_logFileName: str, event: syncEvent, *args, **kwargs):
-            # setup logging
             setupLogging("", LOG_LEVEL)
-            suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)        
+            suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
             addFileHandler(_logFileName, LOG_LEVEL)
 
             trace(f"Creating client... {clientId}", color="red")
@@ -88,21 +86,22 @@ class Client(iClient, Relay):
             stopLogging()
 
     @classmethod
-    def createProxy(cls, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy: 
+    def createProxy(cls, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy:
         return Proxy(clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=outQueue, outQueue=inQueue)
 
-    async def startup(self, watch: Callable[..., Awaitable]):    
-        trace("ENTER", color="blue")    
-        task: Task = createTask(watch)   
+    async def startup(self, watch: Callable[..., Awaitable]):
+        trace("ENTER", color="blue")
+        task: Task = createTask(watch)
 
         handShake: Handshake = Handshake()
         await self.dispatch(handShake)
         await task
-        trace("EXIT", color="blue")    
+        trace("EXIT", color="blue")
 
     @property
-    def processId(self) -> int: 
+    def processId(self) -> int:
         return self._processId
+
 
 # ====================================================================================================
 __all__ = ["Client"]
