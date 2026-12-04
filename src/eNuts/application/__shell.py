@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 # ==================================================================================
+from asyncio import Event as asyncEvent
+
+# ==================================================================================
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
 
@@ -26,8 +29,9 @@ class Shell(iShell, ApplicationInformation):
         try:
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
-            
-            relayManager: iRelayManager = RelayManager("eNutsRelays")
+
+            event: asyncEvent = self._shutdownEvent
+            relayManager: iRelayManager = RelayManager("eNutsRelays", event=event)
             relayManager.start(clientId="ROOT", clientType=Client)
 
             self._relayManager: iRelayManager = relayManager
@@ -81,5 +85,6 @@ class Shell(iShell, ApplicationInformation):
     
     def closeEvent(self, event) -> None:
         self.saveWindowState()
+        self._shutdownEvent.set()
         self._relayManager.stop()
         super().closeEvent(event)
