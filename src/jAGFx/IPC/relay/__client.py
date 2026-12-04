@@ -27,7 +27,8 @@ from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...globals.services import LOG_LEVEL
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iClient, iProxy
-from ..message import Handshake, Heartbeat, Terminate
+from ..message import Handshake, Heartbeat
+from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__proxy import Proxy
 from .__relay import Relay
 
@@ -38,6 +39,7 @@ class Client(iClient, Relay):
         trace("ENTER", color="blue")
         Relay.__init__(self, clientId=clientId, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)
         self._processId: int = current_process().ident
+        self._task: Task | None = None
         trace("EXIT", color="blue")
         
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:  
@@ -47,11 +49,22 @@ class Client(iClient, Relay):
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
             heartbeat: Heartbeat = Heartbeat(expiry)
-            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}")
+            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
 
     async def receive(self, message: iMessage) -> bool:
+        msgType: type[iMessage] = type(message)
+        trace(f"Message [{msgType.__name__}] received", color="red")
+        if isinstance(message, Handshake):
+            task: Task = createTask(self.beat)
+            self._task = task
+            await task
+            return True
+            
+        handled: Callable[[iMessage], Awaitable] = await MESSAGE_HANDLER_MAP[msgType](message)
+        if handled: return True
+        
         await Relay.receive(self, message=message)
             
     @classmethod
