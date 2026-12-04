@@ -40,7 +40,7 @@ def getEventLoop() -> AbstractEventLoop:
 def _getCoroutine(func: Callable) -> Callable[..., Any]:    
     async def _task(*args, **kwargs) -> Any:
         try:
-            return func(*args, **kwargs)
+            return await func(*args, **kwargs)
             
         except Exception as ex:
             raise ex

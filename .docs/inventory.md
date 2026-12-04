@@ -342,10 +342,6 @@ eNuts/
 │   │   │   └── interface/
 │   │   │       ├── .fff
 │   │   │       ├── communication/
-│   │   │       │   ├── __IOQueue.py
-│   │   │       │   ├── __bridge.py
-│   │   │       │   ├── __endpoint.py
-│   │   │       │   ├── __processHost.py
 │   │   │       │   ├── __relayManager.py
 │   │   │       │   ├── messages/
 │   │   │       │   │   └── __message.py
@@ -1269,6 +1265,7 @@ src/jAGFx/IPC/relay:
 	__messageHandlers.py - 
 		FUNCTION(S):
 			_handshake -> : _handshake
+			_heartbeat -> : _heartbeat
 		CONSTANTS(S)/GLOBAL(S)
 			MESSAGE_HANDLER_MAP -> : message_handler_map
 	__proxy.py - 
@@ -1426,20 +1423,6 @@ src/jAGFx/types:
 			Is -> : is
 
 src/jAGFx/types/interface/communication:
-	__IOQueue.py - 
-		CLASSE(S):
-			iIOQueue -> : iioqueue
-	__bridge.py - 
-		CLASSE(S):
-			iBridge -> : ibridge
-	__endpoint.py - 
-		CLASSE(S):
-			iEndpoint -> : iendpoint
-	__processHost.py - 
-		CLASSE(S):
-			iProcessHost -> : iprocesshost
-		CONSTANTS(S)/GLOBAL(S)
-			Handler -> : handler
 	__relayManager.py - 
 		CLASSE(S):
 			iRelayManager -> : irelaymanager
@@ -1936,6 +1919,65 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+060e238:
+	Update README and refactor Client, Proxy, and Subscription classes for improved message handling and lifecycle management
+		README.md
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/services/__subscription.py
+
+12938f6:
+	Refactor receive method in Proxy class: improve message handling for Heartbeat and Terminate
+		src/jAGFx/IPC/relay/__proxy.py
+
+41af02e:
+	Enhance message handling in Client and Proxy classes: add Heartbeat processing and update MESSAGE_HANDLER_MAP
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__messageHandlers.py
+		src/jAGFx/IPC/relay/__proxy.py
+
+e410604:
+	Refactor IPC components: improve async handling in queues and update Client and Proxy message reception
+		src/jAGFx/IPC/__helper.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/types/interface/communication/__IOQueue.py
+		src/jAGFx/types/interface/communication/__bridge.py
+		src/jAGFx/types/interface/communication/__endpoint.py
+		src/jAGFx/types/interface/communication/__processHost.py
+
+6e52616:
+	Enhance Proxy class with message handling and state management improvements
+		src/jAGFx/IPC/relay/__proxy.py
+
+dafacc9:
+	Refactor RelayManager and Client classes to improve message handling and tracing
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__relay.py
+
+646a5f5:
+	Fix typo in Client constructor method name
+		src/jAGFx/IPC/relay/__client.py
+
+03e4c2b:
+	Enhance RelayManager and Client classes with improved tracing and startup methods
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/services/__subscription.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__relay.py
+
+2d9a9c2:
+	Refactor IPC components and improve RelayManager initialization
+		.docs/inventory.md
+		src/eNuts/application/__shell.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/services/__subscription.py
+
 5b077fe:
 	Refactor IPC components and remove unused code
 		.docs/inventory.md
@@ -1970,84 +2012,5 @@ src/utilities/io:
 		src/jAGQt/widgets/SideBar/__sideBar.py
 		src/jAGQt/widgets/SideBar/menu/__sideBarMenuItem.py
 		src/jAGQt/widgets/page/__page.py
-
-6e6c435:
-	Refactor IPC relay system to enhance proxy and relay functionality
-		.docs/inventory.md
-		src/jAGFx/IPC/__exceptions.py
-		src/jAGFx/IPC/__helper.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/message/__message.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__manager.py
-		src/jAGFx/IPC/relay/__newProxy.py -> src/jAGFx/IPC/relay/__proxy copy.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/IPC/relay/proxy/__meta.py
-		src/jAGFx/IPC/relay/proxy/__proxy.py
-		src/jAGFx/globals/ipc.py
-		src/jAGFx/globals/message.py
-		src/jAGFx/globals/others.py
-		src/jAGFx/services/__subscription.py
-		src/jAGFx/types/interface/communication/__relayManager.py
-		src/jAGFx/types/interface/communication/relay/__client.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
-		src/jAGFx/types/interface/communication/relay/__relay.py
-
-bca0acb:
-	checkpoint RelayManager
-		.docs/AI_HANDOFF.md
-		.docs/_archive/fluxCore/policy/README.md
-		.docs/_archive/fluxCore/policy/hybrid_discrete_continuous_policy.md
-		.docs/_archive/fluxCore/policy/implementation.md
-		.docs/_archive/fluxCore/policy/policy.md
-		.docs/_archive/fluxCore/policy/requirement.md
-		.docs/inventory.md
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/types/interface/communication/relay/__client.py
-
-1ddf242:
-	docs(inventory): remove auto-generated timestamp from inventory file
-		.docs/inventory.md
-		.scripts/updateInventory.py
-
-475abb1:
-	Refactor IPC ProcessHost and RelayManager
-		.docs/inventory.md
-		src/TEST/smoke/ipc/processHost.py
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/relay/__newProxy.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/types/interface/communication/__processHost.py
-		src/jAGFx/types/interface/communication/relay/__client.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
-
-a9f61fd:
-	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
-
-04f6e16:
-	docs(inventory): update auto-generated timestamp
-		.docs/inventory.md
-
-3bc74ca:
-	Fix _ProxyMeta._isCalledFromAllowedFactory for static createProxy on iProxy descendants
-		src/jAGFx/IPC/relay/__proxy.py
-
-7d640e9:
-	docs(inventory): update auto-generated timestamp and add new relay components
-		.docs/inventory.md
-
-d0aa85f:
-	feat(relay): implement ProcessHost and message handling structure
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__messageHandlers.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/services/__asyncProcess.py
-		src/jAGFx/types/interface/communication/__processHost.py
-		src/jAGFx/types/interface/communication/relay/__client.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
 
 ```

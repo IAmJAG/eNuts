@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 # ==================================================================================
-from traceback import format_exc
 from typing import Dict, Optional
 
 # ==================================================================================

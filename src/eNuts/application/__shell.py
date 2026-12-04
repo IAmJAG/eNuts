@@ -26,9 +26,11 @@ class Shell(iShell, ApplicationInformation):
         try:
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
-
+            
             relayManager: iRelayManager = RelayManager("eNutsRelays")
             relayManager.start(clientId="ROOT", clientType=Client)
+
+            self._relayManager: iRelayManager = relayManager
 
         finally:
             verbose("EXIT")
@@ -79,5 +81,5 @@ class Shell(iShell, ApplicationInformation):
     
     def closeEvent(self, event) -> None:
         self.saveWindowState()
-        self._shutdownEvent.set()
+        self._relayManager.stop()
         super().closeEvent(event)

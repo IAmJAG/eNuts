@@ -189,7 +189,7 @@ class RelayManager(Subscription, iRelayManager):
     def name(self) -> str:
         return self._name 
       
-    def start(self, clientId: str, clientType: iClient, *args, **kwargs) -> iProxy: 
+    def start(self, clientId: str, clientType: iClient,*args, **kwargs) -> iProxy: 
         shutdownEvent: syncEvent = self._shutdownEvent
         sharedQueue: Queue = self._inQueue
 
@@ -309,7 +309,7 @@ class RelayManager(Subscription, iRelayManager):
             warning(f"{self.name} is already stopping...")
             return
 
-        self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))        
+        self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))    
         self._stopTask.add_done_callback(self._onStopTaskDone)
 
     
