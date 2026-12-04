@@ -52,8 +52,7 @@ class Relay(iRelay, Subscription):
         if own: message.ownerId = self.clientId
 
         outQueue: Queue = self._outQueue
-        if outQueue is None:            
-            raise RuntimeError("None outQueue")
+        if outQueue is None: raise RuntimeError("None outQueue")
             
         debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
         outQueue.put(message)

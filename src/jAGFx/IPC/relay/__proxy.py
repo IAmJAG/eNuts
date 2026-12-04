@@ -61,7 +61,7 @@ class Proxy(iProxy, Relay):
 
     async def receive(self, message: iMessage) -> bool:
         if self.proxyState == eProxyState.ACTIVE or isinstance(message, (Heartbeat, Terminate)): 
-            Relay.receive(self, message=message)
+            await Relay.receive(self, message=message)
 
     async def startup(self, watch: Callable[..., Awaitable]):        
         task: Task = createTask(watch)   

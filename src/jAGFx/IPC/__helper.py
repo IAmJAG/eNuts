@@ -34,18 +34,18 @@ def closeQueue(queue: Queue) -> None:
 
 # ==================================================================================
 async def asyncTotalClose(queue: Queue) -> None:
-    await to_thread(drainQueue(queue))
-    await to_thread(closeQueue(queue))
+    await to_thread(drainQueue, queue)
+    await to_thread(closeQueue, queue)
 
 
 # ==================================================================================
 async def asyncDrainQueue(queue: Queue) -> None:
-    await to_thread(drainQueue(queue))
+    await to_thread(drainQueue, queue)
 
 
 # ==================================================================================
 async def asyncCloseQueue(queue: Queue) -> None:
-    await to_thread(closeQueue(queue))
+    await to_thread(closeQueue, queue)
 
 
 # ==================================================================================

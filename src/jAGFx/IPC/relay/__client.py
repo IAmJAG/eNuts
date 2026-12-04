@@ -25,8 +25,9 @@ from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
 # ====================================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...globals.services import LOG_LEVEL
+from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iClient, iProxy
-from ..message import Handshake, Heartbeat
+from ..message import Handshake, Heartbeat, Terminate
 from .__proxy import Proxy
 from .__relay import Relay
 
@@ -49,6 +50,9 @@ class Client(iClient, Relay):
             trace(f"[{self.processId}] Sending Heartbeat beat={expiry}")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
+
+    async def receive(self, message: iMessage) -> bool:
+        await Relay.receive(self, message=message)
             
     @classmethod
     def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
