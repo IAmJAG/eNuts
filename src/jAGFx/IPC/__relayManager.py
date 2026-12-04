@@ -25,6 +25,7 @@ from .message import Handshake
 # ==================================================================================
 class RelayManager(Subscription, iRelayManager):
     def __init__(self, name: str) -> None:
+        trace(f"[{type(self).__name__}] initialize start", color="blue")
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
 
         self._inQueue: Queue | None = None
@@ -35,6 +36,7 @@ class RelayManager(Subscription, iRelayManager):
         self._shutdownEvent: syncEvent | None = None
 
         self._stopTask: Task | None = None
+        trace(f"[{type(self).__name__}] initialize done", color="blue")
 
     async def _stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
         if not self._clients and self._receiverTask is None: return

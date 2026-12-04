@@ -90,6 +90,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             self._footer: Optional[QWidget] = None
             self._contentHost: Optional[QWidget] = None
             self._footerHost: Optional[QWidget] = None
+            
         except Exception as ex:
             error("[SideBar] __init__ FAIL", ex)
             error(f"[SideBar] __init__ traceback:\n{format_exc()}")

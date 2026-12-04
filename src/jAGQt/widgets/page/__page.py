@@ -1,8 +1,7 @@
-# ==================================================================================
-from typing import Optional, Union
+# ====================================================================================================
 from uuid import UUID, uuid4
 
-# ==================================================================================
+# ====================================================================================================
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
@@ -15,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from jAGFx.workflow import workflow, workflowMethod
 
-# ==================================================================================
+# ====================================================================================================
 from ...types.interface.components import iComponentBase
 from ...types.interface.widgets.commandBar import (
     iCommandBar,
@@ -28,15 +27,13 @@ from ..components import ComponentBase
 from ..header import Header, HeaderIconPosition
 
 
-# ==================================================================================
+# ====================================================================================================
 @workflow("InitializeUI", "InitializeServices", "BindComponents")
 class Page(QWidget, ComponentBase):
     OBJECT_NAME = "W_PAGE"
     def __init__(
-        self, title: str, description: str = "",
-        icon: QIcon | QPixmap | str | None = None,
-        commandBarOn: bool = False, id: str | None = None,
-        *args, **kwargs,
+        self, title: str, description: str = "", icon: QIcon | QPixmap | str | None = None,
+        commandBarOn: bool = False, id: str | None = None,*args, **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self._id: str | UUID = uuid4() if id is None else id
@@ -220,3 +217,6 @@ class Page(QWidget, ComponentBase):
         else:
             self._commandBar.deleteLater()
             self._commandBar = None
+
+# ====================================================================================================
+__all__ = ["Page"]

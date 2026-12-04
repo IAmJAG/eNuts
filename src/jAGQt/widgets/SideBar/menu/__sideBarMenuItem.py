@@ -366,7 +366,7 @@ class SideBarMenuItem(SideBarItem):
 
     @Selected.setter
     def Selected(self, value: bool) -> None:
-        self._setSelectedProperty(bool(value))
+        self._setSelectedProperty(value)
 
     @property
     def Children(self) -> List[SideBarMenuItem]:

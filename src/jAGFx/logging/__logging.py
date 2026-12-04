@@ -48,7 +48,7 @@ def trace(
     log(messages=message, level=TRACE, err=err, color=color, *args, **kwargs)
 
 # ==================================================================================
-def verbose(message: str | tuple | list | dict, err: Exception = None, *args, **kwargs):
+def verbose(message: str | tuple | list | dict, err: Exception = None, color: str = "cyan", *args, **kwargs):
     log(messages=message, level=VERBOSE, err=err, *args, **kwargs)
 
 # ==================================================================================

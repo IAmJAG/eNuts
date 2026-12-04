@@ -83,13 +83,8 @@ eNuts/
 │   │   │   │   └── __sideBarMenuBuilder.py
 │   │   │   ├── pages/
 │   │   │   │   ├── __annotator.py
-│   │   │   │   ├── __devicePage.py
-│   │   │   │   ├── __helper.py
 │   │   │   │   ├── __kgRecorder.py
-│   │   │   │   ├── __pageKeys.py
-│   │   │   │   ├── __playbackBase.py
-│   │   │   │   ├── __recorderState.py
-│   │   │   │   └── __smokePages.py
+│   │   │   │   └── __playbackBase.py
 │   │   │   ├── widgets/
 │   │   │   │   └── spinners/
 │   │   │   │       ├── __evolvingNeuralBrain.py
@@ -275,14 +270,9 @@ eNuts/
 │   ├── jAGFx/
 │   │   ├── .fff
 │   │   ├── IPC/
-│   │   │   ├── __IOQueue.py
-│   │   │   ├── __bridge.py
-│   │   │   ├── __endpointx.py
 │   │   │   ├── __exceptions.py
 │   │   │   ├── __helper.py
-│   │   │   ├── __processHost.py
 │   │   │   ├── __relayManager.py
-│   │   │   ├── __workers.py
 │   │   │   ├── control/
 │   │   │   │   └── __bridge.py
 │   │   │   ├── message/
@@ -291,19 +281,11 @@ eNuts/
 │   │   │   │   ├── __information.py
 │   │   │   │   ├── __message.py
 │   │   │   │   └── __terminate.py
-│   │   │   ├── relay/
-│   │   │   │   ├── __client.py
-│   │   │   │   ├── __messageHandlers.py
-│   │   │   │   ├── __proxy copy.py
-│   │   │   │   ├── __proxy.py
-│   │   │   │   ├── __relay.py
-│   │   │   │   └── proxy/
-│   │   │   │       ├── __meta.py
-│   │   │   │       └── __proxy.py
-│   │   │   └── workerBase/
-│   │   │       ├── __deviceMngr.py
-│   │   │       ├── __endpoint.py
-│   │   │       └── __workerbase.py
+│   │   │   └── relay/
+│   │   │       ├── __client.py
+│   │   │       ├── __messageHandlers.py
+│   │   │       ├── __proxy.py
+│   │   │       └── __relay.py
 │   │   ├── collections/
 │   │   │   ├── __tsDictionary.py
 │   │   │   └── __tsList.py
@@ -596,6 +578,7 @@ src/eNuts/application/workspace:
 			C_SIDEBAR_ANIMATION_TYPE -> : c_sidebar_animation_type
 			C_SIDEBAR_ANIMATION_MS -> : c_sidebar_animation_ms
 			C_ON_FRAME -> : c_on_frame
+			CURRENT_MENU_KEY -> : current_menu_key
 			QSPolicy -> : qspolicy
 			StyleBackground -> : stylebackground
 
@@ -735,30 +718,12 @@ src/eNuts/UI/pages:
 	__annotator.py - 
 		CLASSE(S):
 			Annotator -> : annotator
-	__devicePage.py - 
-		CLASSE(S):
-			DeviceFrameBridge -> : deviceframebridge
-		FUNCTION(S):
-			buildDevicePage -> : builddevicepage
-			_applyFrame -> : _applyframe
-	__helper.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			C_QT_TO_ANDROID -> : c_qt_to_android
 	__kgRecorder.py - 
 		CLASSE(S):
 			KGRecorder -> : kgrecorder
-	__pageKeys.py - 
 	__playbackBase.py - 
 		CLASSE(S):
 			PlaybackBase -> : playbackbase
-	__recorderState.py - 
-		CLASSE(S):
-			eKGRecorderState -> : ekgrecorderstate
-	__smokePages.py - 
-		FUNCTION(S):
-			buildSmokeTestPages -> : buildsmoketestpages
-		CONSTANTS(S)/GLOBAL(S)
-			PAGE_KEYS -> : page_keys
 
 src/eNuts/UI/widgets/spinners:
 	__evolvingNeuralBrain.py - 
@@ -1259,17 +1224,6 @@ src/jAGFx/globals:
 			LOG_LEVEL -> : log_level
 
 src/jAGFx/IPC:
-	__IOQueue.py - 
-		CLASSE(S):
-			IOQueue -> : ioqueue
-	__bridge.py - 
-		CLASSE(S):
-			Bridge -> : bridge
-		CONSTANTS(S)/GLOBAL(S)
-			MessageProcessor -> : messageprocessor
-	__endpointx.py - 
-		CLASSE(S):
-			EndpointX -> : endpointx
 	__exceptions.py - 
 		CLASSE(S):
 			ProxyNotFoundException -> : proxynotfoundexception
@@ -1282,19 +1236,9 @@ src/jAGFx/IPC:
 			asyncTotalClose -> : asynctotalclose
 			asyncDrainQueue -> : asyncdrainqueue
 			asyncCloseQueue -> : asyncclosequeue
-	__processHost.py - 
-		CLASSE(S):
-			ProcessHost -> : processhost
-		CONSTANTS(S)/GLOBAL(S)
-			Handler -> : handler
 	__relayManager.py - 
 		CLASSE(S):
 			RelayManager -> : relaymanager
-	__workers.py - 
-		FUNCTION(S):
-			SCRCPYWorker -> : scrcpyworker
-			clientWorker -> : clientworker
-			echoWorker -> : echoworker
 
 src/jAGFx/IPC/control:
 	__bridge.py - 
@@ -1327,39 +1271,12 @@ src/jAGFx/IPC/relay:
 			_handshake -> : _handshake
 		CONSTANTS(S)/GLOBAL(S)
 			MESSAGE_HANDLER_MAP -> : message_handler_map
-	__proxy copy.py - 
-		CLASSE(S):
-			_ProxyMeta -> : _proxymeta
-			Proxy -> : proxy
 	__proxy.py - 
 		CLASSE(S):
 			Proxy -> : proxy
 	__relay.py - 
 		CLASSE(S):
 			Relay -> : relay
-
-src/jAGFx/IPC/relay/proxy:
-	__meta.py - 
-		CLASSE(S):
-			_proxyMeta -> : _proxymeta
-	__proxy.py - 
-		CLASSE(S):
-			Proxy -> : proxy
-
-src/jAGFx/IPC/workerBase:
-	__deviceMngr.py - 
-		FUNCTION(S):
-			dispatch -> : dispatch
-			deviceWatcher -> : devicewatcher
-	__endpoint.py - 
-		CLASSE(S):
-			Endpoint -> : endpoint
-	__workerbase.py - 
-		FUNCTION(S):
-			defaultMessageHandler -> : defaultmessagehandler
-			handshakeHandler -> : handshakehandler
-			handshakeConfirmHandler -> : handshakeconfirmhandler
-			clientWorker -> : clientworker
 
 src/jAGFx/logging:
 	__log.py - 
@@ -2019,6 +1936,29 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+6e6c435:
+	Refactor IPC relay system to enhance proxy and relay functionality
+		.docs/inventory.md
+		src/jAGFx/IPC/__exceptions.py
+		src/jAGFx/IPC/__helper.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/message/__message.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__manager.py
+		src/jAGFx/IPC/relay/__newProxy.py -> src/jAGFx/IPC/relay/__proxy copy.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/IPC/relay/proxy/__meta.py
+		src/jAGFx/IPC/relay/proxy/__proxy.py
+		src/jAGFx/globals/ipc.py
+		src/jAGFx/globals/message.py
+		src/jAGFx/globals/others.py
+		src/jAGFx/services/__subscription.py
+		src/jAGFx/types/interface/communication/__relayManager.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+		src/jAGFx/types/interface/communication/relay/__relay.py
+
 bca0acb:
 	checkpoint RelayManager
 		.docs/AI_HANDOFF.md
@@ -2114,9 +2054,5 @@ d0aa85f:
 		src/jAGQt/widgets/text/__text.py
 		src/jAGQt/window/__mainWindowBase.py
 		src/jAGQt/window/windowBase/__windowBase.py
-
-1e85cad:
-	Implement code changes to enhance functionality and improve performance
-		.docs/inventory.md
 
 ```

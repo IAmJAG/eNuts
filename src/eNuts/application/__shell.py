@@ -1,26 +1,19 @@
 # ==================================================================================
 from __future__ import annotations
 
-from jAGFx.workflow import workflowMethod
-
 # ==================================================================================
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
-from jAGFx.IPC import ProcessHost
+from jAGFx.IPC import RelayManager
+from jAGFx.types.interface.communication import iRelayManager
+from jAGFx.workflow import workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
-from ..services.proxies.deviceManager import (
-    DeviceManager,
-    deviceDiscovery,
-    deviceMessageHandler,
-)
-from ..services.proxies.streamer import Streamer, streamerMessageHandler, streamStarter
-from ..types.interface.application import iENUTSServices, iShell
+from ..types.interface.application import iShell
 from .__applicationInformation import ApplicationInformation
-from .__ENUTSServices import eNutsServices
 from .workspace import WorkSpace
 
 
@@ -30,11 +23,10 @@ class Shell(iShell, ApplicationInformation):
     def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
         verbose("ENTER")
         try:
-            processHost: iENUTSServices = eNutsServices(name="ProcessHost")
-            self._processHost: ProcessHost = processHost
-
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
+
+            relayManager: iRelayManager = RelayManager("eNutsRelays")
 
         finally:
             verbose("EXIT")
@@ -83,10 +75,6 @@ class Shell(iShell, ApplicationInformation):
     def settings(self, value: QSettings) -> None:
         self._qsettings = value
     
-    @property
-    def services(self) -> iENUTSServices: 
-        return self._processHost
-
     def closeEvent(self, event) -> None:
         self.saveWindowState()
         self._shutdownEvent.set()

@@ -43,7 +43,6 @@ def _normalize_workflow_name(name: str) -> str:
 
 
 # ==================================================================================
-# ==================================================================================
 def _get_workflow_function(value):
     """Return the underlying function for a method or method descriptor."""
     return value.__func__ if isinstance(value, (staticmethod, classmethod)) else value

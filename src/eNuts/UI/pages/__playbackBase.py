@@ -1,14 +1,14 @@
 # ==================================================================================
 from __future__ import annotations
 
-from jAGFx.workflow import workflowMethod
-
 # ==================================================================================
 from typing import Optional, Type, Union
 
 # ==================================================================================
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from jAGFx.workflow import workflowMethod
 
 # ==================================================================================
 from jAGQt.widgets import CanvasBase, GLCanvas

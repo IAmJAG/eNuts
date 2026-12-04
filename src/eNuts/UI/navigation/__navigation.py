@@ -96,7 +96,6 @@ def _flattenEntries(section: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]
             out.extend(_flattenEntries(nested))
     return out
 
-
 # ==================================================================================
 def instantiatePage(pageId: str, entry: dict[str, Any], parent = None) -> Page:
     page: Page = None

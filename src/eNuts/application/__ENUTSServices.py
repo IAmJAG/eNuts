@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
-from jAGFx.IPC import ProcessHost
+from jAGFx.IPC import RelayManager
 
 # ==================================================================================
 from ..services.proxies.deviceManager import (
@@ -11,6 +11,7 @@ from ..services.proxies.deviceManager import (
     deviceMessageHandler,
 )
 from ..services.proxies.streamer import Streamer, streamerMessageHandler, streamStarter
+from ..types.interface.application import iENUTSServices
 from ..types.interface.services import iDeviceManager
 
 # ==================================================================================
@@ -18,25 +19,25 @@ DEVICE_MANAGER_CLIENT_ID: str = "deviceManager"
 # ==================================================================================
 
 # ==================================================================================
-class eNutsServices(ProcessHost):
+class eNutsServices(iENUTSServices, RelayManager):
     def __init__(self, name = None):        
         super().__init__(name)
-        self._deviceProxies: dict[str, Streamer] = dict[str, Streamer]()
+        self._deviceStreams: dict[str, Streamer]
 
     def getStreamer(self, clientId: str) -> Streamer:
-        if clientId not in self.proxies:
+        if clientId not in self.clients:
             if clientId not in self.deviceManager.devices:
                 raise ValueError(f"Device with clientId '{clientId}' not found in devices")
 
             streamStarter.__name__ = f"{clientId}"
-            self._deviceProxies[clientId] = self.start(
+            self._deviceStreams[clientId] = self.start(
                 worker=streamStarter,
                 proxyType=Streamer,
                 clientId=clientId,
                 handler=streamerMessageHandler,
             )
         
-        return self.proxies[clientId]
+        return self.clients[clientId]
 
     @property
     def deviceManager(self) -> iDeviceManager:
@@ -49,7 +50,7 @@ class eNutsServices(ProcessHost):
                 handler=deviceMessageHandler,
             )
 
-        return self.proxies[DEVICE_MANAGER_CLIENT_ID]
+        return self.clients[DEVICE_MANAGER_CLIENT_ID]
     
     @property
     def streamers(self) -> set[Streamer]:

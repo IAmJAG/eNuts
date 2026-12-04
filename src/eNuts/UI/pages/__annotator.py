@@ -1,13 +1,13 @@
 # ==================================================================================
 from __future__ import annotations
 
-from jAGFx.workflow import workflowMethod
-
 # ==================================================================================
 from typing import Optional, Union
 
 # ==================================================================================
 from PySide6.QtGui import QIcon, QPixmap
+
+from jAGFx.workflow import workflowMethod
 
 # ==================================================================================
 from .__playbackBase import PlaybackBase
