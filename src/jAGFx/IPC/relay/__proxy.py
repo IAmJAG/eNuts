@@ -6,15 +6,18 @@ from asyncio import Task
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
+from queue import Empty
 from threading import RLock
 from time import monotonic_ns
 from typing import Awaitable, Callable
 
 # ==================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
-from ...globals.others import ENDSIGNAL
 from ...types import eProxyState
+from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
+from ..__helper import drainQueue
+from ..message import Heartbeat, Terminate
 from .__relay import Relay
 
 
@@ -55,7 +58,11 @@ class Proxy(iProxy, Relay):
             newTask.add_done_callback(_expire)
             self._expiryTask = newTask
             self.proxyState = eProxyState.ACTIVE
-    
+
+    async def receive(self, message: iMessage) -> bool:
+        if self.proxyState == eProxyState.ACTIVE or isinstance(message, (Heartbeat, Terminate)): 
+            Relay.receive(self, message=message)
+
     async def startup(self, watch: Callable[..., Awaitable]):        
         task: Task = createTask(watch)   
         await task
@@ -67,3 +74,20 @@ class Proxy(iProxy, Relay):
     @property
     def proxyState(self) -> eProxyState: 
         return self._proxyState
+
+    @proxyState.setter
+    def proxyState(self, value: eProxyState):
+        assert isinstance(value, eProxyState)
+        with self._beatLock:
+            if self._proxyState != value:
+                oldValue: eProxyState = self._proxyState
+
+                self._proxyState = value
+                trace(f"State changed from {oldValue.name} to {value.name}")
+                
+                if self._proxyState == eProxyState.ACTIVE:
+                    drainQueue(self.inQueue)
+                    drainQueue(self.outQueue)
+                
+                self.raiseEvent("STATE_CHANGED", value, oldValue)
+                
