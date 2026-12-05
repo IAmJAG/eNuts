@@ -1,0 +1,27 @@
+[20261205 120026][TRACE   ] [WorkSpace] [showPage] key='kg-recorder' title='K&G Recorder' index=2
+[20261205 120027][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize start
+[20261205 120027][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize done
+[20261205 120027][TRACE   ] [RelayManager] [start] Created shutdown event
+[20261205 120027][TRACE   ] [RelayManager] [start] Created shared queue
+[20261205 120027][TRACE   ] [RelayManager] [start] Created client queue
+[20261205 120027][TRACE   ] [RelayManager] [_createProcess] Spawning process -> target: processEntry
+[20261205 120027][TRACE   ] [RelayManager] [start] Process spawned/started: [14880]
+[20261205 120030][TRACE   ] [RelayManager] [_handleMessage] Handshake message recieved from [ROOT]; type: [Handshake]
+[20261205 120030][DEBUG   ] [Proxy] [dispatch] [ROOT] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261205 120030][TRACE   ] [Proxy] [proxyState] State changed from PENDING to ACTIVE
+[20261205 120058][TRACE   ] [WorkSpace] [showPage] key='kg-recorder' title='K&G Recorder' index=2
+[20261205 120058][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize start
+[20261205 120058][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize done
+[20261205 120058][TRACE   ] [RelayManager] [start] Created shutdown event
+[20261205 120058][TRACE   ] [RelayManager] [start] Created shared queue
+[20261205 120058][TRACE   ] [RelayManager] [start] Created client queue
+[20261205 120058][TRACE   ] [RelayManager] [_createProcess] Spawning process -> target: processEntry
+[20261205 120058][TRACE   ] [RelayManager] [start] Process spawned/started: [5212]
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] asyncio task unhandled exception name='Task-31'
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	Traceback (most recent call last):
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 46, in _task
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	    raise ex
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 43, in _task
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	    return await func(*args, **kwargs)
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	                 ^^^^^^^^^^^^^^^^^^^^^
+[20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	TypeError: 'coroutine' object is not callable
