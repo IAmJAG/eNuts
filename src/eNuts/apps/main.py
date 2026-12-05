@@ -39,6 +39,8 @@ async def main(app: eNutsApplication, *args, **kwargs):
         win.show()
 
         await shutdownEvent.wait()
+        if win is not None:
+            await win.WaitForShutdown()
 
     except CancelledError:
         verbose("Shutdown initiated.")
@@ -47,12 +49,10 @@ async def main(app: eNutsApplication, *args, **kwargs):
         error("Error occur", ex)
 
     finally:
-        if not shutdownEvent.is_set():
-            shutdownEvent.set()
+        try:            
 
-        try:
-            if win is not None:
-                await win.WaitForShutdown()
+            if not shutdownEvent.is_set():
+                shutdownEvent.set()
 
         except CancelledError:
             verbose("RelayManager shutdown was cancelled.")
@@ -67,6 +67,8 @@ async def main(app: eNutsApplication, *args, **kwargs):
 # ==================================================================================================
 def program(*args):
     app: eNutsApplication = eNutsApplication()
+    app.setQuitOnLastWindowClosed(False)
+    
     loop: QEventLoop = QEventLoop(app)
 
     set_event_loop(loop)

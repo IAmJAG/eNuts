@@ -194,14 +194,13 @@ class RelayManager(Subscription, iRelayManager):
         await event.wait()
         self.stop()
 
-    def _watchApplicationShutdown(self) -> None:
-        event: asyncEvent | None = self._applicationShutdownEvent
-        if event is None:
-            return
+    async def _awaitApplicationShutdown(self):
+        event = self._applicationShutdownEvent
+        await event.wait()
 
-        task: Task | None = self._applicationShutdownTask
-        if task is None or task.done():
-            self._applicationShutdownTask = createTask(self._awaitApplicationShutdown)
+        stopTask = self.stop()
+        if stopTask is not None:
+            await stopTask
 
     @property
     def clients(self) -> dict[str, iProxy]:
@@ -349,7 +348,7 @@ class RelayManager(Subscription, iRelayManager):
         if not self._clients and self._receiverTask is None:
             return None
 
-        self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))
+        self._stopTask = createTask(self._stopAsync, timeout=timeout, forced=forced)
         self._stopTask.add_done_callback(self._onStopTaskDone)
         return self._stopTask
 
