@@ -3,7 +3,6 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import CancelledError, Task, to_thread
-from asyncio import Event as asyncEvent
 from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
@@ -25,7 +24,7 @@ from .message import Handshake
 
 # ==================================================================================
 class RelayManager(Subscription, iRelayManager):
-    def __init__(self, name: str, event: asyncEvent) -> None:
+    def __init__(self, name: str, event: syncEvent | None = None) -> None:
         super().__init__()
         trace(f"[{type(self).__name__}] initialize start", color="blue")
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
@@ -35,7 +34,9 @@ class RelayManager(Subscription, iRelayManager):
         self._receiverTask: Task | None = None
         self._name: str = name
 
-        self._shutdownEvent: asyncEvent = event
+        # Process-shared shutdown event only. Never accept an asyncio.Event —
+        # children use multiprocessing.Event for cross-process signalling.
+        self._shutdownEvent: syncEvent | None = event
 
         self._stopTask: Task | None = None
         trace(f"[{type(self).__name__}] initialize done", color="blue")
@@ -44,9 +45,9 @@ class RelayManager(Subscription, iRelayManager):
         if not self._clients and self._receiverTask is None: return
 
         self.raiseEvent("ON_STOPPING")
-        shutdownEvent: syncEvent = self._shutdownEvent
+        shutdownEvent: syncEvent | None = self._shutdownEvent
         try:            
-            if shutdownEvent is not None and not await shutdownEvent.is_set():
+            if shutdownEvent is not None and not shutdownEvent.is_set():
                 shutdownEvent.set()
 
             task: Task = self._receiverTask
@@ -191,10 +192,11 @@ class RelayManager(Subscription, iRelayManager):
         return self._name 
       
     def start(self, clientId: str, clientType: iClient,*args, **kwargs) -> iProxy: 
-        shutdownEvent: asyncEvent = self._shutdownEvent
+        shutdownEvent: syncEvent | None = self._shutdownEvent
         sharedQueue: Queue = self._inQueue
 
         if shutdownEvent is None:
+            # Always use multiprocessing.Event for process-shared shutdown signalling.
             shutdownEvent = Event()
             self._shutdownEvent = shutdownEvent
             trace("Created shutdown event", color="blue")

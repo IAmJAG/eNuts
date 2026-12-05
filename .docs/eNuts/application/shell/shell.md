@@ -1,31 +1,27 @@
 ## Overview & Design Context
-`Shell` is the ENUTS main-window application layer. It owns UI composition (WorkSpace as central widget), window settings, and the shared `DeviceManager` used by pages (including K&G Recorder).
+`Shell` is the ENUTS main-window application layer. It owns UI composition (WorkSpace as central widget), window settings, and the IPC `RelayManager` used for process-hosted clients (ROOT client and others).
 
-* **Design Decision / Deviation Notes:** Recording controller lives **inside** the KG Recorder page. Shell only provides shared services (`DeviceManager`, `settings`, shutdown). Application-level `KGRecorder` has been removed.
+* **Design Decision / Deviation Notes:** `RelayManager` creates and owns its own `multiprocessing.Event` for cross-process shutdown signalling. The application-level `asyncio.Event` (`_shutdownEvent`) is used only for the main-process lifecycle (`closeEvent` / `await shutdownEvent.wait()` in apps/main). Do not pass the asyncio event into `RelayManager`.
 
 ---
 
 ## Classes
 
 ### `Shell`
-- **Purpose:** Application shell: settings, window state, device discovery host.
+- **Purpose:** Application shell: settings, window state, IPC relay host.
 - **Methods:**
-  - `InitializeUI()` — create `DeviceManager`, install WorkSpace, start discovery.
+  - `InitializeUI()` — install WorkSpace, construct `RelayManager("eNutsRelays")` (no event arg), start ROOT client.
   - `InitializeSettings()` / `RestoreWindowsState()` — QSettings lifecycle.
   - `saveWindowState()` / `restoreWindowsState()` — geometry and window state.
-  - `closeEvent(event)` — save state, `deviceManager.stopAll()`, set shutdown event.
+  - `closeEvent(event)` — save state, set application `_shutdownEvent`, call `relayManager.stop()`.
 - **Properties:**
   - `settings` — `QSettings`.
-  - `deviceManager` — optional `DeviceManager` / `iDeviceManager` instance.
+  - `_relayManager` — `iRelayManager` instance.
 
 ## Sample Usage
 
 ```python
-from eNuts.application import Shell
-from eNuts.services.device import DeviceManager
-
-# ENUTSWindow(Shell) constructs DeviceManager during workflow InitializeUI:
-#   mgr = shell.deviceManager
-#   settings = shell.settings
-# Pages (e.g. KGRecorder) reach these via shell / mainwindow.
+# ENUTSWindow(Shell) constructs RelayManager during workflow InitializeUI:
+#   relayManager = RelayManager("eNutsRelays")  # owns mp.Event
+#   relayManager.start(clientId="ROOT", clientType=Client)
 ```

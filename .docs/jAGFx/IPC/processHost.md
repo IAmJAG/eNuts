@@ -46,7 +46,7 @@ Move heavy work off the main process. Give the parent a way to talk to those pro
 |-----------|-----------|-----------|
 | Parent → client | One dedicated outbound queue per `clientId` | `_outQueues[clientId]` |
 | Proxy → parent | One shared inbound queue for all clients | `_inQueue` |
-| Shutdown | One shared event observed by every child and the parent receiver | `_shutdownEvent` |
+| Shutdown | One shared **multiprocessing.Event** observed by every child and the parent receiver (never an asyncio.Event) | `_shutdownEvent` |
 | Parent receive | One asyncio task on the shared inbound | `_receiverTask` |
 | Children | One daemon process per client, `Process.name = clientId` | resolved via `_proxies[clientId].process` |
 

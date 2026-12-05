@@ -2,9 +2,6 @@
 from __future__ import annotations
 
 # ==================================================================================
-from asyncio import Event as asyncEvent
-
-# ==================================================================================
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
 
@@ -30,8 +27,9 @@ class Shell(iShell, ApplicationInformation):
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
-            event: asyncEvent = self._shutdownEvent
-            relayManager: iRelayManager = RelayManager("eNutsRelays", event=event)
+            # RelayManager owns its own multiprocessing.Event for child processes.
+            # Do not pass the application asyncio.Event — it is not process-shareable.
+            relayManager: iRelayManager = RelayManager("eNutsRelays")
             relayManager.start(clientId="ROOT", clientType=Client)
 
             self._relayManager: iRelayManager = relayManager

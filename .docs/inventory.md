@@ -14,14 +14,6 @@ eNuts/
 │   └── templates/
 │       └── documentTemplates.md
 ├── .gitignore
-├── .pytest_cache/
-│   ├── .gitignore
-│   ├── CACHEDIR.TAG
-│   ├── README.md
-│   └── v/
-│       └── cache/
-│           ├── lastfailed
-│           └── nodeids
 ├── .scripts/
 │   └── updateInventory.py
 ├── .test/
@@ -108,7 +100,6 @@ eNuts/
 │   │   │   ├── __eNutsConfiguration.py
 │   │   │   └── __information.py
 │   │   ├── services/
-│   │   │   ├── .fff
 │   │   │   └── proxies/
 │   │   │       ├── deviceManager/
 │   │   │       │   ├── __deviceDiscovery.py
@@ -133,15 +124,13 @@ eNuts/
 │   │           ├── application/
 │   │           │   ├── __ENUTSServices.py
 │   │           │   ├── __applicationInformation.py
-│   │           │   ├── __shell.py
-│   │           │   └── device/
+│   │           │   └── __shell.py
 │   │           ├── configuration/
 │   │           │   └── __eNutsConfiguration.py
 │   │           └── services/
 │   │               ├── __deviceManager.py
 │   │               └── __streamer.py
 │   ├── fluxCore/
-│   │   ├── .fff
 │   │   ├── action/
 │   │   │   ├── __action.py
 │   │   │   └── android/
@@ -186,7 +175,7 @@ eNuts/
 │   │   │   ├── __packet.py
 │   │   │   └── __tensorPacket.py
 │   │   ├── policy/
-│   │   │   ├── __dcPolicy.py
+│   │   │   ├── __DCPolicy.py
 │   │   │   ├── __dcPolicyCore.py
 │   │   │   ├── __policyOption.py
 │   │   │   ├── __utilities.py
@@ -214,7 +203,6 @@ eNuts/
 │   │   │       └── slot/
 │   │   │           └── __ringSlot.py
 │   │   ├── types/
-│   │   │   ├── .fff
 │   │   │   ├── __eDecodeFormat.py
 │   │   │   ├── __eSlotFlag.py
 │   │   │   ├── __eTimeDeltaFormat.py
@@ -223,7 +211,6 @@ eNuts/
 │   │   │       │   ├── __actionMetadata.py
 │   │   │       │   └── __androidAction.py
 │   │   │       ├── configuration/
-│   │   │       │   ├── .fff
 │   │   │       │   └── scrcpy/
 │   │   │       │       └── __SCRCPYConfig.py
 │   │   │       ├── device/
@@ -391,33 +378,25 @@ eNuts/
 │   │   │       ├── __wipeIn.py
 │   │   │       ├── __wipeOut.py
 │   │   │       └── __wipeTransition.py
-│   │   ├── icons/
-│   │   │   └── animations/
 │   │   ├── options/
 │   │   │   ├── __animationOptions.py
 │   │   │   ├── __optionsBase.py
 │   │   │   └── __sideBarOptions.py
 │   │   ├── types/
-│   │   │   ├── .fff
 │   │   │   ├── __eFitMode.py
 │   │   │   └── interface/
-│   │   │       ├── .fff
 │   │   │       ├── animations/
 │   │   │       │   └── __animation.py
 │   │   │       ├── components/
 │   │   │       │   └── __componentBase.py
-│   │   │       ├── icons/
-│   │   │       │   └── animation/
 │   │   │       ├── qt/
 │   │   │       │   └── __qwindow.py
 │   │   │       ├── widgets/
 │   │   │       │   ├── __page.py
-│   │   │       │   ├── commandBar/
-│   │   │       │   │   ├── __commandBar.py
-│   │   │       │   │   ├── __commandBarButton.py
-│   │   │       │   │   └── __commandBarGroup.py
-│   │   │       │   ├── dashboard/
-│   │   │       │   └── icons/
+│   │   │       │   └── commandBar/
+│   │   │       │       ├── __commandBar.py
+│   │   │       │       ├── __commandBarButton.py
+│   │   │       │       └── __commandBarGroup.py
 │   │   │       └── window/
 │   │   │           ├── __mainWindowBase.py
 │   │   │           └── windowBase/
@@ -427,30 +406,11 @@ eNuts/
 │   │   │   ├── __layout.py
 │   │   │   └── __pushButton.py
 │   │   ├── widgets/
-│   │   │   ├── canvas/
+│   │   │   ├── Canvas/
 │   │   │   │   ├── __canvas.py
 │   │   │   │   ├── __canvasBase.py
 │   │   │   │   └── __glCanvas.py
-│   │   │   ├── commandBar/
-│   │   │   │   ├── __base.py
-│   │   │   │   ├── __commandBar.py
-│   │   │   │   ├── __commandBarGroup.py
-│   │   │   │   └── commandBarButton/
-│   │   │   │       └── __commandBarButton.py
-│   │   │   ├── components/
-│   │   │   │   ├── __componentBase.py
-│   │   │   │   └── __objectName.py
-│   │   │   ├── dashboard/
-│   │   │   ├── header/
-│   │   │   │   ├── __header.py
-│   │   │   │   └── __iconPosition.py
-│   │   │   ├── icon/
-│   │   │   │   ├── __icon.py
-│   │   │   │   └── __stateFullIcon.py
-│   │   │   ├── image/
-│   │   │   ├── page/
-│   │   │   │   └── __page.py
-│   │   │   ├── sideBar/
+│   │   │   ├── SideBar/
 │   │   │   │   ├── __eSideBarState.py
 │   │   │   │   ├── __sideBar.py
 │   │   │   │   ├── components/
@@ -460,6 +420,23 @@ eNuts/
 │   │   │   │       ├── __eSideBarMenuRole.py
 │   │   │   │       ├── __sideBarMenu.py
 │   │   │   │       └── __sideBarMenuItem.py
+│   │   │   ├── commandBar/
+│   │   │   │   ├── __base.py
+│   │   │   │   ├── __commandBar.py
+│   │   │   │   ├── __commandBarGroup.py
+│   │   │   │   └── commandBarButton/
+│   │   │   │       └── __commandBarButton.py
+│   │   │   ├── components/
+│   │   │   │   ├── __componentBase.py
+│   │   │   │   └── __objectName.py
+│   │   │   ├── header/
+│   │   │   │   ├── __header.py
+│   │   │   │   └── __iconPosition.py
+│   │   │   ├── icon/
+│   │   │   │   ├── __icon.py
+│   │   │   │   └── __stateFullIcon.py
+│   │   │   ├── page/
+│   │   │   │   └── __page.py
 │   │   │   └── text/
 │   │   │       ├── __description.py
 │   │   │       ├── __text.py
@@ -537,6 +514,75 @@ src:
 			program -> : program
 		CONSTANTS(S)/GLOBAL(S)
 			LOG_LEVEL -> : log_level
+
+src/eNuts/UI/navigation:
+	__navigation.py - 
+		FUNCTION(S):
+			resolvePageClass -> : resolvepageclass
+			buildBlankPage -> : buildblankpage
+			_flattenEntries -> : _flattenentries
+			instantiatePage -> : instantiatepage
+			buildNavigationPages -> : buildnavigationpages
+		CONSTANTS(S)/GLOBAL(S)
+			C_DEFAULT_PAGE_TYPE -> : c_default_page_type
+			PAGE_AND_MENU -> : page_and_menu
+	__pageKeys.py - 
+		FUNCTION(S):
+			devicePageKeyFromId -> : devicepagekeyfromid
+			devicePageKey -> : devicepagekey
+			serialFromPageKey -> : serialfrompagekey
+		CONSTANTS(S)/GLOBAL(S)
+			PAGE_DASHBOARD -> : page_dashboard
+			PAGE_DEVICES -> : page_devices
+			PAGE_TOOLS -> : page_tools
+			PAGE_ANNOTATOR -> : page_annotator
+			PAGE_KG_RECORDER -> : page_kg_recorder
+			PAGE_SETTINGS -> : page_settings
+			G_DEVICE_KEY_PREFIX -> : g_device_key_prefix
+			G_DEVICE_NONE -> : g_device_none
+	__sideBarMenuBuilder.py - 
+		FUNCTION(S):
+			setPageKey -> : setpagekey
+			pageKeyOf -> : pagekeyof
+			_iconOf -> : _iconof
+			_addEntry -> : _addentry
+			buildSideBarMenu -> : buildsidebarmenu
+		CONSTANTS(S)/GLOBAL(S)
+			G_PAGE_KEY_PROP -> : g_page_key_prop
+
+src/eNuts/UI/pages:
+	__annotator.py - 
+		CLASSE(S):
+			Annotator -> : annotator
+	__kgRecorder.py - 
+		CLASSE(S):
+			KGRecorder -> : kgrecorder
+	__playbackBase.py - 
+		CLASSE(S):
+			PlaybackBase -> : playbackbase
+
+src/eNuts/UI/widgets/spinners:
+	__evolvingNeuralBrain.py - 
+		CLASSE(S):
+			_BrainBakeWorker -> : _brainbakeworker
+			EvolvingNeuralBrain -> : evolvingneuralbrain
+		FUNCTION(S):
+			_hash01 -> : _hash01
+			_brainPoint -> : _brainpoint
+	__evolvingNeuralOrb.py - 
+		CLASSE(S):
+			_MeshBakeWorker -> : _meshbakeworker
+			EvolvingNeuralOrb -> : evolvingneuralorb
+		FUNCTION(S):
+			_spherePoint -> : _spherepoint
+	__revolvingNeuralOrb.py - 
+		CLASSE(S):
+			RevolvingNeuralOrb -> : revolvingneuralorb
+
+src/eNuts/UI/windows:
+	__mainWindow.py - 
+		CLASSE(S):
+			ENUTSWindow -> : enutswindow
 
 src/eNuts/application:
 	__ENUTSServices.py - 
@@ -646,6 +692,11 @@ src/eNuts/services/proxies/streamer/messages:
 		CLASSE(S):
 			startDeviceStream -> : startdevicestream
 
+src/eNuts/types/interface/UI/windows:
+	__mainWindow.py - 
+		CLASSE(S):
+			iENUTSWindow -> : ienutswindow
+
 src/eNuts/types/interface/application:
 	__ENUTSServices.py - 
 		CLASSE(S):
@@ -669,80 +720,6 @@ src/eNuts/types/interface/services:
 	__streamer.py - 
 		CLASSE(S):
 			iStreamer -> : istreamer
-
-src/eNuts/types/interface/UI/windows:
-	__mainWindow.py - 
-		CLASSE(S):
-			iENUTSWindow -> : ienutswindow
-
-src/eNuts/UI/navigation:
-	__navigation.py - 
-		FUNCTION(S):
-			resolvePageClass -> : resolvepageclass
-			buildBlankPage -> : buildblankpage
-			_flattenEntries -> : _flattenentries
-			instantiatePage -> : instantiatepage
-			buildNavigationPages -> : buildnavigationpages
-		CONSTANTS(S)/GLOBAL(S)
-			C_DEFAULT_PAGE_TYPE -> : c_default_page_type
-			PAGE_AND_MENU -> : page_and_menu
-	__pageKeys.py - 
-		FUNCTION(S):
-			devicePageKeyFromId -> : devicepagekeyfromid
-			devicePageKey -> : devicepagekey
-			serialFromPageKey -> : serialfrompagekey
-		CONSTANTS(S)/GLOBAL(S)
-			PAGE_DASHBOARD -> : page_dashboard
-			PAGE_DEVICES -> : page_devices
-			PAGE_TOOLS -> : page_tools
-			PAGE_ANNOTATOR -> : page_annotator
-			PAGE_KG_RECORDER -> : page_kg_recorder
-			PAGE_SETTINGS -> : page_settings
-			G_DEVICE_KEY_PREFIX -> : g_device_key_prefix
-			G_DEVICE_NONE -> : g_device_none
-	__sideBarMenuBuilder.py - 
-		FUNCTION(S):
-			setPageKey -> : setpagekey
-			pageKeyOf -> : pagekeyof
-			_iconOf -> : _iconof
-			_addEntry -> : _addentry
-			buildSideBarMenu -> : buildsidebarmenu
-		CONSTANTS(S)/GLOBAL(S)
-			G_PAGE_KEY_PROP -> : g_page_key_prop
-
-src/eNuts/UI/pages:
-	__annotator.py - 
-		CLASSE(S):
-			Annotator -> : annotator
-	__kgRecorder.py - 
-		CLASSE(S):
-			KGRecorder -> : kgrecorder
-	__playbackBase.py - 
-		CLASSE(S):
-			PlaybackBase -> : playbackbase
-
-src/eNuts/UI/widgets/spinners:
-	__evolvingNeuralBrain.py - 
-		CLASSE(S):
-			_BrainBakeWorker -> : _brainbakeworker
-			EvolvingNeuralBrain -> : evolvingneuralbrain
-		FUNCTION(S):
-			_hash01 -> : _hash01
-			_brainPoint -> : _brainpoint
-	__evolvingNeuralOrb.py - 
-		CLASSE(S):
-			_MeshBakeWorker -> : _meshbakeworker
-			EvolvingNeuralOrb -> : evolvingneuralorb
-		FUNCTION(S):
-			_spherePoint -> : _spherepoint
-	__revolvingNeuralOrb.py - 
-		CLASSE(S):
-			RevolvingNeuralOrb -> : revolvingneuralorb
-
-src/eNuts/UI/windows:
-	__mainWindow.py - 
-		CLASSE(S):
-			ENUTSWindow -> : enutswindow
 
 src/fluxCore/action:
 	__action.py - 
@@ -870,7 +847,7 @@ src/fluxCore/packets:
 			TensorPacket -> : tensorpacket
 
 src/fluxCore/policy:
-	__dcPolicy.py - 
+	__DCPolicy.py - 
 		CLASSE(S):
 			DCPolicy -> : dcpolicy
 	__dcPolicyCore.py - 
@@ -1151,74 +1128,6 @@ src/fluxCore/utilities/scrcpy:
 			deployServer -> : deployserver
 			getSCRCPYADBSocket -> : getscrcpyadbsocket
 
-src/jAGFx/collections:
-	__tsDictionary.py - 
-		CLASSE(S):
-			TSDictionary -> : tsdictionary
-	__tsList.py - 
-		CLASSE(S):
-			TSList -> : tslist
-
-src/jAGFx/configuration:
-	__applicationConfig.py - 
-		CLASSE(S):
-			ApplicationConfiguration -> : applicationconfiguration
-		CONSTANTS(S)/GLOBAL(S)
-			CONFIG_PATH -> : config_path
-			CONFIG_FILENAME -> : config_filename
-	__configuration.py - 
-		CLASSE(S):
-			Configuration -> : configuration
-			Configuration -> : configuration
-
-src/jAGFx/dependencyInjection/abstracts:
-	__dependent.py - 
-		CLASSE(S):
-			Dependent -> : dependent
-
-src/jAGFx/dependencyInjection/lifecycle:
-	__factory.py - 
-		CLASSE(S):
-			Factory -> : factory
-	__lifecyclebase.py - 
-		CLASSE(S):
-			LifeCycleBase -> : lifecyclebase
-		CONSTANTS(S)/GLOBAL(S)
-			D -> : d
-	__singleton.py - 
-		CLASSE(S):
-			Singleton -> : singleton
-	__transient.py - 
-		CLASSE(S):
-			Transient -> : transient
-
-src/jAGFx/dependencyInjection/Providers:
-	__provider.py - 
-		CLASSE(S):
-			_provider -> : _provider
-		CONSTANTS(S)/GLOBAL(S)
-			Provider -> : provider
-
-src/jAGFx/globals:
-	ipc.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			MESSAGE_QUEUE_SIZE -> : message_queue_size
-			CLIENT_BEAT_EXPIRY -> : client_beat_expiry
-			CLIENT_BEAT_MARGIN -> : client_beat_margin
-	message.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			MESSAGE_TIMEOUT -> : message_timeout
-	others.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			ENDSIGNAL -> : endsignal
-	serializer.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			KNOWN_TYPES -> : known_types
-	services.py - 
-		CONSTANTS(S)/GLOBAL(S)
-			C_DEFAULT_STOP_TIMEOUT -> : c_default_stop_timeout
-			LOG_LEVEL -> : log_level
-
 src/jAGFx/IPC:
 	__exceptions.py - 
 		CLASSE(S):
@@ -1274,6 +1183,74 @@ src/jAGFx/IPC/relay:
 	__relay.py - 
 		CLASSE(S):
 			Relay -> : relay
+
+src/jAGFx/collections:
+	__tsDictionary.py - 
+		CLASSE(S):
+			TSDictionary -> : tsdictionary
+	__tsList.py - 
+		CLASSE(S):
+			TSList -> : tslist
+
+src/jAGFx/configuration:
+	__applicationConfig.py - 
+		CLASSE(S):
+			ApplicationConfiguration -> : applicationconfiguration
+		CONSTANTS(S)/GLOBAL(S)
+			CONFIG_PATH -> : config_path
+			CONFIG_FILENAME -> : config_filename
+	__configuration.py - 
+		CLASSE(S):
+			Configuration -> : configuration
+			Configuration -> : configuration
+
+src/jAGFx/dependencyInjection/Providers:
+	__provider.py - 
+		CLASSE(S):
+			_provider -> : _provider
+		CONSTANTS(S)/GLOBAL(S)
+			Provider -> : provider
+
+src/jAGFx/dependencyInjection/abstracts:
+	__dependent.py - 
+		CLASSE(S):
+			Dependent -> : dependent
+
+src/jAGFx/dependencyInjection/lifecycle:
+	__factory.py - 
+		CLASSE(S):
+			Factory -> : factory
+	__lifecyclebase.py - 
+		CLASSE(S):
+			LifeCycleBase -> : lifecyclebase
+		CONSTANTS(S)/GLOBAL(S)
+			D -> : d
+	__singleton.py - 
+		CLASSE(S):
+			Singleton -> : singleton
+	__transient.py - 
+		CLASSE(S):
+			Transient -> : transient
+
+src/jAGFx/globals:
+	ipc.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			MESSAGE_QUEUE_SIZE -> : message_queue_size
+			CLIENT_BEAT_EXPIRY -> : client_beat_expiry
+			CLIENT_BEAT_MARGIN -> : client_beat_margin
+	message.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			MESSAGE_TIMEOUT -> : message_timeout
+	others.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			ENDSIGNAL -> : endsignal
+	serializer.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			KNOWN_TYPES -> : known_types
+	services.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			C_DEFAULT_STOP_TIMEOUT -> : c_default_stop_timeout
+			LOG_LEVEL -> : log_level
 
 src/jAGFx/logging:
 	__log.py - 
@@ -1693,7 +1670,7 @@ src/jAGQt/utilities:
 		FUNCTION(S):
 			createButton -> : createbutton
 
-src/jAGQt/widgets/canvas:
+src/jAGQt/widgets/Canvas:
 	__canvas.py - 
 		CLASSE(S):
 			Canvas -> : canvas
@@ -1705,6 +1682,59 @@ src/jAGQt/widgets/canvas:
 	__glCanvas.py - 
 		CLASSE(S):
 			GLCanvas -> : glcanvas
+
+src/jAGQt/widgets/SideBar:
+	__eSideBarState.py - 
+		CLASSE(S):
+			eSideBarState -> : esidebarstate
+	__sideBar.py - 
+		CLASSE(S):
+			SideBar -> : sidebar
+		CONSTANTS(S)/GLOBAL(S)
+			C_EXPANDED_WIDTH -> : c_expanded_width
+			C_COLLAPSED_WIDTH -> : c_collapsed_width
+			C_STATE_ANIM_MS -> : c_state_anim_ms
+			C_WIDTH_TOLERANCE -> : c_width_tolerance
+			QSPolicy -> : qspolicy
+
+src/jAGQt/widgets/SideBar/components:
+	__sideBarHeader.py - 
+		CLASSE(S):
+			SideBarHeader -> : sidebarheader
+		CONSTANTS(S)/GLOBAL(S)
+			C_ICON_SIZE -> : c_icon_size
+			C_COLLAPSED_WIDTH -> : c_collapsed_width
+			QSPolicy -> : qspolicy
+	__sideBarItem.py - 
+		CLASSE(S):
+			SideBarItem -> : sidebaritem
+		CONSTANTS(S)/GLOBAL(S)
+			QSPolicy -> : qspolicy
+			StyleBackground -> : stylebackground
+
+src/jAGQt/widgets/SideBar/menu:
+	__eSideBarMenuRole.py - 
+		CLASSE(S):
+			eSideBarMenuRole -> : esidebarmenurole
+	__sideBarMenu.py - 
+		CLASSE(S):
+			SideBarMenu -> : sidebarmenu
+		CONSTANTS(S)/GLOBAL(S)
+			QSPolicy -> : qspolicy
+			StyleBackground -> : stylebackground
+	__sideBarMenuItem.py - 
+		CLASSE(S):
+			SideBarMenuItem -> : sidebarmenuitem
+		CONSTANTS(S)/GLOBAL(S)
+			C_ROOT_ICON_SIZE -> : c_root_icon_size
+			C_CHILD_ICON_SIZE -> : c_child_icon_size
+			C_ROOT_FONT_PT -> : c_root_font_pt
+			C_CHILD_FONT_PT -> : c_child_font_pt
+			C_ITEM_MARGIN -> : c_item_margin
+			C_CHILD_INDENT -> : c_child_indent
+			C_COLLAPSED_WIDTH -> : c_collapsed_width
+			C_DEFAULT_ICON -> : c_default_icon
+			QSPolicy -> : qspolicy
 
 src/jAGQt/widgets/commandBar:
 	__base.py - 
@@ -1762,59 +1792,6 @@ src/jAGQt/widgets/page:
 	__page.py - 
 		CLASSE(S):
 			Page -> : page
-
-src/jAGQt/widgets/sideBar:
-	__eSideBarState.py - 
-		CLASSE(S):
-			eSideBarState -> : esidebarstate
-	__sideBar.py - 
-		CLASSE(S):
-			SideBar -> : sidebar
-		CONSTANTS(S)/GLOBAL(S)
-			C_EXPANDED_WIDTH -> : c_expanded_width
-			C_COLLAPSED_WIDTH -> : c_collapsed_width
-			C_STATE_ANIM_MS -> : c_state_anim_ms
-			C_WIDTH_TOLERANCE -> : c_width_tolerance
-			QSPolicy -> : qspolicy
-
-src/jAGQt/widgets/sideBar/components:
-	__sideBarHeader.py - 
-		CLASSE(S):
-			SideBarHeader -> : sidebarheader
-		CONSTANTS(S)/GLOBAL(S)
-			C_ICON_SIZE -> : c_icon_size
-			C_COLLAPSED_WIDTH -> : c_collapsed_width
-			QSPolicy -> : qspolicy
-	__sideBarItem.py - 
-		CLASSE(S):
-			SideBarItem -> : sidebaritem
-		CONSTANTS(S)/GLOBAL(S)
-			QSPolicy -> : qspolicy
-			StyleBackground -> : stylebackground
-
-src/jAGQt/widgets/sideBar/menu:
-	__eSideBarMenuRole.py - 
-		CLASSE(S):
-			eSideBarMenuRole -> : esidebarmenurole
-	__sideBarMenu.py - 
-		CLASSE(S):
-			SideBarMenu -> : sidebarmenu
-		CONSTANTS(S)/GLOBAL(S)
-			QSPolicy -> : qspolicy
-			StyleBackground -> : stylebackground
-	__sideBarMenuItem.py - 
-		CLASSE(S):
-			SideBarMenuItem -> : sidebarmenuitem
-		CONSTANTS(S)/GLOBAL(S)
-			C_ROOT_ICON_SIZE -> : c_root_icon_size
-			C_CHILD_ICON_SIZE -> : c_child_icon_size
-			C_ROOT_FONT_PT -> : c_root_font_pt
-			C_CHILD_FONT_PT -> : c_child_font_pt
-			C_ITEM_MARGIN -> : c_item_margin
-			C_CHILD_INDENT -> : c_child_indent
-			C_COLLAPSED_WIDTH -> : c_collapsed_width
-			C_DEFAULT_ICON -> : c_default_icon
-			QSPolicy -> : qspolicy
 
 src/jAGQt/widgets/text:
 	__description.py - 
@@ -1919,6 +1896,19 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+b6a8af5:
+	Refactor RelayManager and Shell classes: integrate async shutdown event handling
+		src/eNuts/application/__shell.py
+		src/jAGFx/IPC/__relayManager.py
+
+6798e58:
+	Refactor Shell and RelayManager classes: improve relay management and cleanup unused imports
+		.docs/inventory.md
+		src/eNuts/application/__shell.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/jAGFx/IPC/__relayManager.py
+		src/utilities/__asyncio.py
+
 060e238:
 	Update README and refactor Client, Proxy, and Subscription classes for improved message handling and lifecycle management
 		README.md
@@ -1970,47 +1960,5 @@ dafacc9:
 		src/jAGFx/services/__subscription.py
 		src/jAGFx/types/interface/communication/relay/__client.py
 		src/jAGFx/types/interface/communication/relay/__relay.py
-
-2d9a9c2:
-	Refactor IPC components and improve RelayManager initialization
-		.docs/inventory.md
-		src/eNuts/application/__shell.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/services/__subscription.py
-
-5b077fe:
-	Refactor IPC components and remove unused code
-		.docs/inventory.md
-		src/eNuts/UI/navigation/__navigation.py
-		src/eNuts/UI/pages/__annotator.py
-		src/eNuts/UI/pages/__devicePage.py
-		src/eNuts/UI/pages/__helper.py
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__pageKeys.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/UI/pages/__recorderState.py
-		src/eNuts/UI/pages/__smokePages.py
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/application/__shell.py
-		src/eNuts/application/workspace/__workSpace.py
-		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
-		src/eNuts/types/interface/application/__ENUTSServices.py
-		src/jAGFx/IPC/__IOQueue.py
-		src/jAGFx/IPC/__bridge.py
-		src/jAGFx/IPC/__endpointx.py
-		src/jAGFx/IPC/__processHost.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/__workers.py
-		src/jAGFx/IPC/relay/__proxy copy.py
-		src/jAGFx/IPC/relay/proxy/__meta.py
-		src/jAGFx/IPC/relay/proxy/__proxy.py
-		src/jAGFx/IPC/workerBase/__deviceMngr.py
-		src/jAGFx/IPC/workerBase/__endpoint.py
-		src/jAGFx/IPC/workerBase/__workerBase.py
-		src/jAGFx/logging/__logging.py
-		src/jAGFx/workflow/__workflow.py
-		src/jAGQt/widgets/SideBar/__sideBar.py
-		src/jAGQt/widgets/SideBar/menu/__sideBarMenuItem.py
-		src/jAGQt/widgets/page/__page.py
 
 ```
