@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 # ==================================================================================
-from asyncio import CancelledError, Event as asyncEvent, Task, to_thread
+from asyncio import CancelledError, Task, to_thread
+from asyncio import Event as asyncEvent
 from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
