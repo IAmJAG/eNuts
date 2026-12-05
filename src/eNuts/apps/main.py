@@ -20,6 +20,9 @@ from ..UI.windows import ENUTSWindow
 
 # ==================================================================================================
 async def main(app: eNutsApplication, *args, **kwargs):
+    shutdownEvent: asyncEvent = asyncEvent()
+    win: ENUTSWindow | None = None
+
     try:
         # Dependency Injection
         Provider.RegisterSingleton(iConfiguration, eNutsConfiguration)
@@ -30,24 +33,35 @@ async def main(app: eNutsApplication, *args, **kwargs):
 
         await app.asyncSetStyeSheet(cfg.theme)
 
-        shutdownEvent: asyncEvent = asyncEvent()
         verbose("creating ENUTSWindow")
-        
-        win: ENUTSWindow = ENUTSWindow(shutdownEvent, cfg)
+        win = ENUTSWindow(shutdownEvent, cfg)
         verbose("ENUTSWindow created; showing")
         win.show()
 
-        try:
-            await shutdownEvent.wait()
+        await shutdownEvent.wait()
 
-        except CancelledError:
-            verbose("Shutdown initiated.")
+    except CancelledError:
+        verbose("Shutdown initiated.")
 
     except Exception as ex:
         error("Error occur", ex)
 
     finally:
-        app.quit()
+        if not shutdownEvent.is_set():
+            shutdownEvent.set()
+
+        try:
+            if win is not None:
+                await win.WaitForShutdown()
+
+        except CancelledError:
+            verbose("RelayManager shutdown was cancelled.")
+
+        except Exception as ex:
+            error("RelayManager shutdown failed", ex)
+
+        finally:
+            app.quit()
 
 
 # ==================================================================================================

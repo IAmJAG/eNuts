@@ -11,6 +11,9 @@ from time import monotonic_ns
 from typing import Awaitable, Callable
 
 # ==================================================================================
+from jAGFx.workflow import workflow
+
+# ==================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
@@ -20,6 +23,7 @@ from .__relay import Relay
 
 
 # ==================================================================================
+@workflow()
 class Proxy(iProxy, Relay):
     def __init__(self, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy:
         Relay.__init__(self, clientId=clientId, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)

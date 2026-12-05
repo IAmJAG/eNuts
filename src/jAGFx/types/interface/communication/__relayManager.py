@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
+from asyncio import Task
 from collections.abc import Awaitable, Callable
 from multiprocessing import Queue
 from multiprocessing.synchronize import Event as syncEvent
@@ -24,9 +25,10 @@ class iRelayManager(iService, Protocol):
     def clients(self) -> dict[str, iProxy]: ...
     @property
     def name(self) -> str: ...
-    
+
     def start(self, clientId: str, clientType: iClient, *args, **kwargs) -> iProxy: ...
-    def stop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None: ...
+    def stop(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> Task | None: ...
+    async def WaitForShutdown(self) -> None: ...
 
 # ==================================================================================
 __all__ = ["iRelayManager"]

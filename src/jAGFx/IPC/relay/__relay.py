@@ -36,24 +36,24 @@ class Relay(iRelay, Subscription):
         self._outQueue: Queue = outQueue
 
     # region [PROTOCOL]
-    async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY) -> None:  
+    async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY) -> None:
         """
             send beat message from client/set proxy active from proxy
-        """        
+        """
         raise NotImplementedError()
-    
+
     async def receive(self, message: iMessage) -> bool:
         trace(f"Message [{type(message).__name__}] received", color="red")
         handled = await MESSAGE_HANDLER_MAP[type(message)](message)
         if handled: return True
         raise UnhandledMessageException(message=message)
-    
-    async def dispatch(self, message: iMessage, own: bool = True) -> None: 
+
+    async def dispatch(self, message: iMessage, own: bool = True) -> None:
         if own: message.ownerId = self.clientId
 
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
-            
+
         debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
         outQueue.put(message)
 
@@ -61,41 +61,41 @@ class Relay(iRelay, Subscription):
         raise NotImplementedError()
 
     @property
-    def clientId(self) -> str: 
+    def clientId(self) -> str:
         return self._clientId
-    
+
     @property
-    def inQueue(self) -> Queue: 
+    def inQueue(self) -> Queue:
         return self._inQueue
-    
+
     @property
-    def outQueue(self) -> Queue:        
+    def outQueue(self) -> Queue:
         return self._outQueue # shared queue
     # endregion
 
     @workflowMethod
-    async def _(self):        
+    async def _(self):
         async def _theWatch():
             def isShuttingdown() -> bool: ...
             isShuttingdown = self._shutdownEvent.is_set
 
-            inQueue: Queue = self._inQueue        
+            inQueue: Queue = self._inQueue
             try:
                 self.raiseEvent("STARTED", self.clientId)
                 while not isShuttingdown():
                     try:
                         msg: iMessage = await to_thread(inQueue.get, True, 0.1)
                         await self.receive(msg)
-        
+
                     except Empty: continue
 
-                    except BaseException as ex: 
+                    except Exception as ex:
                         self.raiseEvent("ERROR", self.clientId, ex)
                         continue
 
             except BaseException:
                 raise
-        
+
             finally:
                 await asyncTotalClose(inQueue)
                 self.raiseEvent("STOPPED", self.clientId)

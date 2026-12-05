@@ -19,7 +19,7 @@ from .workspace import WorkSpace
 
 
 # ==================================================================================
-class Shell(iShell, ApplicationInformation):        
+class Shell(iShell, ApplicationInformation):
     @workflowMethod
     def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
         verbose("ENTER")
@@ -27,9 +27,9 @@ class Shell(iShell, ApplicationInformation):
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
-            # RelayManager owns its own multiprocessing.Event for child processes.
-            # Do not pass the application asyncio.Event — it is not process-shareable.
-            relayManager: iRelayManager = RelayManager("eNutsRelays")
+            relayManager: iRelayManager = RelayManager(
+                "eNutsRelays", applicationShutdownEvent=self._shutdownEvent
+            )
             relayManager.start(clientId="ROOT", clientType=Client)
 
             self._relayManager: iRelayManager = relayManager
@@ -51,6 +51,11 @@ class Shell(iShell, ApplicationInformation):
         self.settings.setValue("geometry", self.saveGeometry())
         self.settings.setValue("windowState", int(self.windowState().value))
 
+    async def WaitForShutdown(self) -> None:
+        relayManager: iRelayManager | None = getattr(self, "_relayManager", None)
+        if relayManager is not None:
+            await relayManager.WaitForShutdown()
+
     def restoreWindowsState(self) -> None:
         if self.settings.contains("geometry"):
             geo = self.settings.value("geometry")
@@ -59,7 +64,7 @@ class Shell(iShell, ApplicationInformation):
 
             elif isinstance(geo, (bytes, bytearray)) and len(geo) > 0:
                 self.restoreGeometry(QByteArray(geo))
-                
+
             elif isinstance(geo, QRect) and geo.isValid():
                 self.setGeometry(geo)
 
@@ -80,9 +85,8 @@ class Shell(iShell, ApplicationInformation):
     @settings.setter
     def settings(self, value: QSettings) -> None:
         self._qsettings = value
-    
+
     def closeEvent(self, event) -> None:
         self.saveWindowState()
         self._shutdownEvent.set()
-        self._relayManager.stop()
         super().closeEvent(event)
