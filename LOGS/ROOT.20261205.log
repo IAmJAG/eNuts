@@ -35,3 +35,37 @@
 [20261205 120101][TRACE   ] [Client] [__init__] EXIT
 [20261205 120101][TRACE   ] [Client] [startup] ENTER
 [20261205 120101][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Handshake] message, payload: None
+[20261205 152254][TRACE   ] [Client] [_runner] Creating client... ROOT
+[20261205 152254][TRACE   ] [Client] [__init__] ENTER
+[20261205 152254][TRACE   ] [Client] [__init__] EXIT
+[20261205 152254][TRACE   ] [Client] [startup] ENTER
+[20261205 152254][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Handshake] message, payload: None
+[20261205 152254][TRACE   ] [Client] [receive] Message [Handshake] received
+[20261205 152254][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152254][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152255][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152255][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152256][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152256][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152257][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152257][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152258][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152258][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152259][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152259][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152300][TRACE   ] [Client] [beat] [30620] Sending Heartbeat beat=2.0
+[20261205 152300][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152316][TRACE   ] [Client] [_runner] Creating client... ROOT
+[20261205 152316][TRACE   ] [Client] [__init__] ENTER
+[20261205 152316][TRACE   ] [Client] [__init__] EXIT
+[20261205 152316][TRACE   ] [Client] [startup] ENTER
+[20261205 152316][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Handshake] message, payload: None
+[20261205 152316][TRACE   ] [Client] [receive] Message [Handshake] received
+[20261205 152316][TRACE   ] [Client] [beat] [27552] Sending Heartbeat beat=2.0
+[20261205 152316][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152317][TRACE   ] [Client] [beat] [27552] Sending Heartbeat beat=2.0
+[20261205 152317][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152318][TRACE   ] [Client] [beat] [27552] Sending Heartbeat beat=2.0
+[20261205 152318][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0
+[20261205 152319][TRACE   ] [Client] [beat] [27552] Sending Heartbeat beat=2.0
+[20261205 152319][DEBUG   ] [Client] [dispatch] [ROOT] Dispatching [Heartbeat] message, payload: 2.0

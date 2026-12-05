@@ -25,3 +25,61 @@
 [20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	    return await func(*args, **kwargs)
 [20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	                 ^^^^^^^^^^^^^^^^^^^^^
 [20261205 120106][ERROR   ] [__asyncio] [logTaskException] 	TypeError: 'coroutine' object is not callable
+[20261205 152250][TRACE   ] [WorkSpace] [showPage] key='kg-recorder' title='K&G Recorder' index=2
+[20261205 152250][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize start
+[20261205 152250][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize done
+[20261205 152250][TRACE   ] [RelayManager] [start] Created shutdown event
+[20261205 152250][TRACE   ] [RelayManager] [start] Created shared queue
+[20261205 152250][TRACE   ] [RelayManager] [start] Created client queue
+[20261205 152250][TRACE   ] [RelayManager] [_createProcess] Spawning process -> target: processEntry
+[20261205 152250][TRACE   ] [RelayManager] [start] Process spawned/started: [30620]
+[20261205 152254][TRACE   ] [RelayManager] [_handleMessage] Handshake message recieved from [ROOT]; type: [Handshake]
+[20261205 152254][DEBUG   ] [Proxy] [dispatch] [ROOT] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261205 152254][TRACE   ] [Proxy] [proxyState] State changed from PENDING to ACTIVE
+[20261205 152301][ERROR   ] [main] [main] RelayManager shutdown failed
+[20261205 152301][ERROR   ] [main] [main] 	Traceback (most recent call last):
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\eNuts\apps\main.py", line 55, in main
+[20261205 152301][ERROR   ] [main] [main] 	    await win.WaitForShutdown()
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\eNuts\application\__shell.py", line 57, in WaitForShutdown
+[20261205 152301][ERROR   ] [main] [main] 	    await relayManager.WaitForShutdown()
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\IPC\__relayManager.py", line 364, in WaitForShutdown
+[20261205 152301][ERROR   ] [main] [main] 	    stopTask: Task | None = self.stop()
+[20261205 152301][ERROR   ] [main] [main] 	                            ^^^^^^^^^^^
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\IPC\__relayManager.py", line 351, in stop
+[20261205 152301][ERROR   ] [main] [main] 	    self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))
+[20261205 152301][ERROR   ] [main] [main] 	                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 77, in createTask
+[20261205 152301][ERROR   ] [main] [main] 	    raise ex
+[20261205 152301][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 65, in createTask
+[20261205 152301][ERROR   ] [main] [main] 	    if loop is None: raise RuntimeError("No running loop")
+[20261205 152301][ERROR   ] [main] [main] 	                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261205 152301][ERROR   ] [main] [main] 	RuntimeError: No running loop
+[20261205 152312][TRACE   ] [WorkSpace] [showPage] key='kg-recorder' title='K&G Recorder' index=2
+[20261205 152312][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize start
+[20261205 152312][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize done
+[20261205 152312][TRACE   ] [RelayManager] [start] Created shutdown event
+[20261205 152312][TRACE   ] [RelayManager] [start] Created shared queue
+[20261205 152312][TRACE   ] [RelayManager] [start] Created client queue
+[20261205 152312][TRACE   ] [RelayManager] [_createProcess] Spawning process -> target: processEntry
+[20261205 152312][TRACE   ] [RelayManager] [start] Process spawned/started: [27552]
+[20261205 152316][TRACE   ] [RelayManager] [_handleMessage] Handshake message recieved from [ROOT]; type: [Handshake]
+[20261205 152316][DEBUG   ] [Proxy] [dispatch] [ROOT] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261205 152316][TRACE   ] [Proxy] [proxyState] State changed from PENDING to ACTIVE
+[20261205 152320][ERROR   ] [main] [main] RelayManager shutdown failed
+[20261205 152320][ERROR   ] [main] [main] 	Traceback (most recent call last):
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\eNuts\apps\main.py", line 55, in main
+[20261205 152320][ERROR   ] [main] [main] 	    await win.WaitForShutdown()
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\eNuts\application\__shell.py", line 57, in WaitForShutdown
+[20261205 152320][ERROR   ] [main] [main] 	    await relayManager.WaitForShutdown()
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\IPC\__relayManager.py", line 364, in WaitForShutdown
+[20261205 152320][ERROR   ] [main] [main] 	    stopTask: Task | None = self.stop()
+[20261205 152320][ERROR   ] [main] [main] 	                            ^^^^^^^^^^^
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\IPC\__relayManager.py", line 351, in stop
+[20261205 152320][ERROR   ] [main] [main] 	    self._stopTask = createTask(self._stopAsync(timeout=timeout, forced=forced))
+[20261205 152320][ERROR   ] [main] [main] 	                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 77, in createTask
+[20261205 152320][ERROR   ] [main] [main] 	    raise ex
+[20261205 152320][ERROR   ] [main] [main] 	  File "D:\WS\PyLab\eNuts\src\utilities\__asyncio.py", line 65, in createTask
+[20261205 152320][ERROR   ] [main] [main] 	    if loop is None: raise RuntimeError("No running loop")
+[20261205 152320][ERROR   ] [main] [main] 	                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261205 152320][ERROR   ] [main] [main] 	RuntimeError: No running loop
