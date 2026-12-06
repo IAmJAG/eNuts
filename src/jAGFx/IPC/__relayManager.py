@@ -35,10 +35,7 @@ class RelayManager(Subscription, iRelayManager):
         self._receiverTask: Task | None = None
         self._name: str = name
 
-        # The application event is observed in this process only. Child processes
-        # receive the separate multiprocessing event created by RelayManager.
-        self._applicationShutdownEvent: asyncEvent | None = applicationShutdownEvent
-        self._applicationShutdownTask: Task | None = None
+        self._applicationShutdownEvent: asyncEvent | None = applicationShutdownEvent        
         self._shutdownEvent: syncEvent | None = None
 
         self._stopTask: Task | None = None
@@ -188,20 +185,7 @@ class RelayManager(Subscription, iRelayManager):
             return
 
         await proxy.receive(message)
-
-    async def _awaitApplicationShutdown(self) -> None:
-        event: asyncEvent = self._applicationShutdownEvent
-        await event.wait()
-        self.stop()
-
-    async def _awaitApplicationShutdown(self):
-        event = self._applicationShutdownEvent
-        await event.wait()
-
-        stopTask = self.stop()
-        if stopTask is not None:
-            await stopTask
-
+    
     @property
     def clients(self) -> dict[str, iProxy]:
         return self._clients
@@ -214,8 +198,6 @@ class RelayManager(Subscription, iRelayManager):
         applicationShutdownEvent: asyncEvent | None = self._applicationShutdownEvent
         if applicationShutdownEvent is not None and applicationShutdownEvent.is_set():
             raise RuntimeError(f"Cannot start '{self.name}' after application shutdown has begun.")
-
-        self._watchApplicationShutdown()
 
         shutdownEvent: syncEvent | None = self._shutdownEvent
         sharedQueue: Queue = self._inQueue
@@ -356,10 +338,6 @@ class RelayManager(Subscription, iRelayManager):
         event: asyncEvent | None = self._applicationShutdownEvent
         if event is not None:
             await event.wait()
-
-        task: Task | None = self._applicationShutdownTask
-        if task is not None:
-            await task
 
         stopTask: Task | None = self.stop()
         if stopTask is not None:

@@ -32,6 +32,7 @@ eNuts/
 │       └── policy/
 │           ├── builders.py
 │           └── seeds.py
+├── PATCH_NOTES.md
 ├── README.md
 ├── README.txt
 ├── assets/
@@ -1921,6 +1922,33 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+be5c36b:
+	Fix RelayManager shutdown handling and improve application shutdown logic
+		src/eNuts/apps/main.py
+		src/jAGFx/IPC/__relayManager.py
+
+6d9179f:
+	Reorder import statements for improved readability
+		src/jAGFx/IPC/__relayManager.py
+
+f3bf22a:
+	Add detailed logging for RelayManager initialization and heartbeat dispatching
+
+bc0bf30:
+	Refactor RelayManager for improved shutdown handling and queue management
+		PATCH_NOTES.md
+		src/eNuts/application/__shell.py
+		src/eNuts/apps/main.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/types/interface/communication/__relayManager.py
+
+1eb95ce:
+	Remove obsolete __relayManager.patch file
+		.docs/inventory.md
+		src/jAGFx/IPC/__relayManager.patch
+
 c1f3bb7:
 	Update .gitignore to exclude log files and add new log files for client and relay manager activities
 		.gitignore
@@ -1955,41 +1983,5 @@ b6a8af5:
 	Refactor RelayManager and Shell classes: integrate async shutdown event handling
 		src/eNuts/application/__shell.py
 		src/jAGFx/IPC/__relayManager.py
-
-6798e58:
-	Refactor Shell and RelayManager classes: improve relay management and cleanup unused imports
-		.docs/inventory.md
-		src/eNuts/application/__shell.py
-		src/eNuts/application/workspace/__workSpace.py
-		src/jAGFx/IPC/__relayManager.py
-		src/utilities/__asyncio.py
-
-060e238:
-	Update README and refactor Client, Proxy, and Subscription classes for improved message handling and lifecycle management
-		README.md
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/services/__subscription.py
-
-12938f6:
-	Refactor receive method in Proxy class: improve message handling for Heartbeat and Terminate
-		src/jAGFx/IPC/relay/__proxy.py
-
-41af02e:
-	Enhance message handling in Client and Proxy classes: add Heartbeat processing and update MESSAGE_HANDLER_MAP
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__messageHandlers.py
-		src/jAGFx/IPC/relay/__proxy.py
-
-e410604:
-	Refactor IPC components: improve async handling in queues and update Client and Proxy message reception
-		src/jAGFx/IPC/__helper.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/types/interface/communication/__IOQueue.py
-		src/jAGFx/types/interface/communication/__bridge.py
-		src/jAGFx/types/interface/communication/__endpoint.py
-		src/jAGFx/types/interface/communication/__processHost.py
 
 ```
