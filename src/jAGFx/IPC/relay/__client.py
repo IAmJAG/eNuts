@@ -50,7 +50,7 @@ class Client(iClient, Relay):
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
             heartbeat: Heartbeat = Heartbeat(expiry)
-            verbose(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
+            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
 

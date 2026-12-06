@@ -1893,6 +1893,19 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+ba103ff:
+	Refactor: Enhance device management and message handling in IPC relay
+		.docs/inventory.md
+		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
+		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__messageHandlers.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/services/__subscription.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+
 14b78f2:
 	Cleanup: Remove ControlBridge and related IPC control files
 		src/fluxCore/device/__device.py
@@ -1942,10 +1955,5 @@ bc0bf30:
 c1f3bb7:
 	Update .gitignore to exclude log files and add new log files for client and relay manager activities
 		.gitignore
-
-6bd5bbc:
-	Remove sensitive SSH key files for enhanced security
-		id_ed25519
-		id_ed25519.pub
 
 ```

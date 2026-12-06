@@ -13,7 +13,6 @@ from adbutils import AdbDevice
 # ====================================================================================================
 from fluxCore.device import SCRCPYDevice
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.message import Handshake
 from jAGFx.IPC.relay import Client
 from jAGFx.types.interface.communication import iMessage
 from jAGFx.types.interface.communication.messages import iMessage
@@ -21,6 +20,7 @@ from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevices
 
 # ====================================================================================================
+from .__deviceManager import DeviceManager
 from .messages import (
     DeviceAdded,
     DeviceDiscoveryEnded,
@@ -30,7 +30,7 @@ from .messages import (
 )
 
 # ====================================================================================================
-_POLL_INTERVAL: float = 0.1
+_POLL_INTERVAL: float = 2.0
 _TASK_DISCOVERY: str = "DISCOVERY"
 # ====================================================================================================
 
@@ -49,16 +49,14 @@ class DeviceDiscovery(Client):
         cls, clientId: str, process: Process, shutdownEvent: syncEvent,
         inQueue: Queue, outQueue: Queue,
     ) -> iProxy:
-        warning(
-            "Not implemented yet.",
-            err=NotImplementedError("Must implement deviceDescovery Proxy"),
-        )
-        super().createProxy(clientId, process, shutdownEvent, inQueue, outQueue)
+        return DeviceManager(clientId, process, shutdownEvent, inQueue, outQueue)
 
-    async def receive(self, message: iMessage) -> bool:
-        if isinstance(message, Handshake):
-            self._tasks[_TASK_DISCOVERY] = createTask(self._discovery)            
-        return await super().receive(self, message=message)
+    #region [MESSAGE HANDLERS]
+    async def _handshake(self, message: iMessage):
+        await super()._handshake(message)
+        self._tasks[_TASK_DISCOVERY] = createTask(self._discovery)
+        return True
+    #endregion
         
     async def _discovery(self) -> None:
         def isShuttingDown() -> bool: ...
@@ -72,14 +70,14 @@ class DeviceDiscovery(Client):
 
         try:
             msgStarted: DeviceDiscoveryStarted = DeviceDiscoveryStarted()
-            verbose("Device discovery started; requesting initial ADB device list")
+            trace("Device discovery started; requesting initial ADB device list", color="purple")
             await self.dispatch(msgStarted)
 
             connectedDevices: dict[str, iDevice] = await _getDevices()
             trace(
                 "initial discovery: \n"
                 f"\tcount={len(connectedDevices)} "
-                f"\tids={list(connectedDevices.keys())}", color="blue"
+                f"\tids={list(connectedDevices.keys())}", color="purple"
             )
 
             msgDLI: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices)
@@ -94,10 +92,11 @@ class DeviceDiscovery(Client):
                 addedIds = curIds - oldIds
                 removedIds = oldIds - curIds
 
-                verbose(
+                trace(
                     "Device poll: \n"
                     f"\tcurrent={sorted(curIds)} previous={sorted(oldIds)} "
-                    f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}"
+                    f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}",
+                    color="purple",
                 )
 
                 for deviceId in addedIds:
@@ -105,14 +104,14 @@ class DeviceDiscovery(Client):
                     if device is not None:
                         devices[deviceId] = device
                         deviceAdded: DeviceAdded = DeviceAdded(device=device)
-                        verbose(f"New device found id={deviceId}")
+                        trace(f"New device found id={deviceId}", color="purple")
                         await self.dispatch(deviceAdded)
 
                 for deviceId in removedIds:
                     device: iDevice = devices.pop(deviceId, None)
                     if device is not None:
                         deviceRemoved: DeviceRemoved = DeviceRemoved(device=device)
-                        verbose(f"Device removed id={deviceId}")
+                        trace(f"Device removed id={deviceId}", color="purple")
                         await self.dispatch(deviceRemoved)
 
                 if not isShuttingDown():
@@ -120,7 +119,10 @@ class DeviceDiscovery(Client):
 
         finally:
             msgEnded: DeviceDiscoveryEnded = DeviceDiscoveryEnded()
-            verbose("Device discovery ended; dispatching DeviceDiscoveryEnded")
+            trace(
+                "Device discovery ended; dispatching DeviceDiscoveryEnded",
+                color="purple",
+            )
             await self.dispatch(msgEnded)
     
 # ====================================================================================================

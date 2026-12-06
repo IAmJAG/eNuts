@@ -18,7 +18,6 @@ from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
-from ..__exceptions import UnhandledMessageException
 from ..message import Handshake, Heartbeat, Terminate
 from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__relay import Relay
@@ -79,7 +78,7 @@ class Proxy(iProxy, Relay):
     def isActive(self) -> bool:         
         return self.proxyState == eProxyState.ACTIVE
 
-    async def receive(self, message: iMessage) -> bool:        
+    async def receive(self, message: iMessage) -> bool:
         if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
             return await super().receive(message=message)
 

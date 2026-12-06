@@ -1,0 +1,5 @@
+[20261206 132200][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 132200][TRACE   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 132200][TRACE   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 132200][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 132200][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None

@@ -45,7 +45,7 @@ class Relay(iRelay, Subscription):
         raise NotImplementedError()
 
     async def receive(self, message: iMessage) -> bool:
-        trace(f"Message [{type(message).__name__}] received", color="red")
+        trace(f"Message [{type(message).__name__}] received")
         handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
 
         if not handled:

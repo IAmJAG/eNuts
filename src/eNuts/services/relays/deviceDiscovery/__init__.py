@@ -1,6 +1,6 @@
 # ==================================================================================
-from .__deviceDiscovery import deviceDiscovery, deviceMessageHandler
+from .__deviceDiscovery import DeviceDiscovery
 from .__deviceManager import DeviceManager
 
 # ==================================================================================
-__all__ = ["DeviceManager", "deviceDiscovery", "deviceMessageHandler"]
+__all__ = ["DeviceDiscovery", "DeviceManager"]

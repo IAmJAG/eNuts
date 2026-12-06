@@ -7,12 +7,12 @@ from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
 from jAGFx.IPC import RelayManager
-from jAGFx.IPC.relay import Client
 from jAGFx.types.interface.communication import iRelayManager
 from jAGFx.workflow import workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
+from ..services.relays.deviceDiscovery import DeviceDiscovery
 from ..types.interface.application import iShell
 from .__applicationInformation import ApplicationInformation
 from .workspace import WorkSpace
@@ -30,7 +30,7 @@ class Shell(iShell, ApplicationInformation):
             relayManager: iRelayManager = RelayManager(
                 "eNutsRelays", applicationShutdownEvent=self._shutdownEvent
             )
-            relayManager.start(clientId="ROOT", clientType=Client)
+            relayManager.start(clientId="DEVICEDISCOVERY", clientType=DeviceDiscovery)
 
             self._relayManager: iRelayManager = relayManager
 

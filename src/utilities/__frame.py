@@ -15,6 +15,7 @@ IGNORE_MODULES = (
     "_frozen_importlib",
     "jAGFx.logging",
     "jAGFx.workflow",
+    "__asyncio",
 )
 # ==================================================================================================
 

@@ -1,0 +1,418 @@
+[20261206 132156][TRACE   ] [WorkSpace] [showPage] key='kg-recorder' title='K&G Recorder' index=2
+[20261206 132156][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize start
+[20261206 132156][TRACE   ] [RelayManager] [__init__] [RelayManager] initialize done
+[20261206 132156][TRACE   ] [RelayManager] [start] Created client queue
+[20261206 132156][TRACE   ] [RelayManager] [_createProcess] Spawning process -> target: processEntry
+[20261206 132156][TRACE   ] [RelayManager] [start] Process spawned/started: [20960]
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
+[20261206 132200][TRACE   ] [DeviceManager] [receive] Message [Handshake] received
+[20261206 132200][DEBUG   ] [DeviceManager] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: ACKNOWLEDGED
