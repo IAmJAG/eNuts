@@ -9,17 +9,20 @@ from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
 
 # ==================================================================================
-from jAGFx.services import (
-    C_DEFAULT_STOP_TIMEOUT,
-    Subscription,
-)
+from jAGFx.services import C_DEFAULT_STOP_TIMEOUT, Subscription
 
 # ==================================================================================
 from ..types.interface.communication import iRelayManager
 from ..types.interface.communication.messages import iMessage
 from ..types.interface.communication.relay import iClient, iProxy
 from .__exceptions import ProxyNotFoundException
-from .__helper import asyncCloseQueue, asyncDrainQueue, closeQueue, drainQueue
+from .__helper import (
+    asyncCloseQueue,
+    asyncDrainQueue,
+    asyncTotalClose,
+    closeQueue,
+    drainQueue,
+)
 from .message import Handshake
 
 
@@ -30,13 +33,13 @@ class RelayManager(Subscription, iRelayManager):
         trace(f"[{type(self).__name__}] initialize start", color="blue")
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
 
-        self._inQueue: Queue | None = None
+        self._inQueue: Queue = Queue()
 
         self._receiverTask: Task | None = None
         self._name: str = name
 
         self._applicationShutdownEvent: asyncEvent | None = applicationShutdownEvent        
-        self._shutdownEvent: syncEvent | None = None
+        self._shutdownEvent: syncEvent = Event()
 
         self._stopTask: Task | None = None
         trace(f"[{type(self).__name__}] initialize done", color="blue")
@@ -121,17 +124,14 @@ class RelayManager(Subscription, iRelayManager):
             self._shutdownEvent = None
 
     def _createProcess(
-            self, clientId: str, clientType: type[iClient],
-            shutdownEvent: syncEvent, clientQueue: Queue, sharedQueue: Queue,
-            *args, **kwargs,
+            self, clientId: str, clientType: type[iClient], shutdownEvent: syncEvent,
+            clientQueue: Queue, sharedQueue: Queue, *args, **kwargs,
         ) -> Process:
         trace(f"Spawning process -> target: {clientType.processEntry.__name__}", color="blue")
         process: Process = Process(
             target=clientType.processEntry,
             args=(clientId, shutdownEvent, clientQueue, sharedQueue) + args,
-            kwargs=kwargs,
-            daemon=True,
-            name=clientId,
+            kwargs=kwargs, daemon=True, name=clientId,
         )
         return process
 
@@ -140,6 +140,7 @@ class RelayManager(Subscription, iRelayManager):
             queue: Queue = self._inQueue
             shutdownEvent: syncEvent = self._shutdownEvent
 
+            # for intillisense and mostly caching the method
             def isShuttingdown() -> bool: ...
             isShuttingdown = shutdownEvent.is_set
 
@@ -148,7 +149,8 @@ class RelayManager(Subscription, iRelayManager):
                     message: iMessage = await to_thread(queue.get, True, 0.1)
 
                 except Empty: continue
-                self.raiseEvent("MESSAGE_RECEIVED", message=message)
+                
+                await self._handleMessage(message)
 
         except Exception:
             self.stop(forced=True)
@@ -173,17 +175,7 @@ class RelayManager(Subscription, iRelayManager):
         if clientId not in self.clients:
             raise ProxyNotFoundException(clientId, f"Proxy not found: {type(message).__name__}")
 
-        proxy: iProxy = self.clients[clientId]
-        if isinstance(message, Handshake):
-            trace(
-                f"Handshake message recieved from [{clientId}]; "
-                f"type: [{type(message).__name__}]", color="cyan",
-            )
-            message.payload = "ACKNOWLEDGED"
-            await proxy.dispatch(message)
-            await proxy.beat(2.0)
-            return
-
+        proxy: iProxy = self.clients[clientId]        
         await proxy.receive(message)
     
     @property
@@ -202,15 +194,17 @@ class RelayManager(Subscription, iRelayManager):
         shutdownEvent: syncEvent | None = self._shutdownEvent
         sharedQueue: Queue = self._inQueue
 
+        # Guard only. Already initialized at __init__
         if shutdownEvent is None:
             shutdownEvent = Event()
             self._shutdownEvent = shutdownEvent
-            trace("Created shutdown event", color="blue")
+            debug("Created shutdown event", color="blue")
 
+        # Guard only. Already initialized at __init__
         if sharedQueue is None:
             sharedQueue = Queue()
             self._inQueue = sharedQueue
-            trace("Created shared queue", color="blue")
+            debug("Created shared queue", color="blue")
 
         self._startReceiver()
 
@@ -245,44 +239,37 @@ class RelayManager(Subscription, iRelayManager):
 
     def _startReceiver(self) -> None:
         receiverTask: Task = self._receiverTask
-        shutdownEvent: syncEvent = self._shutdownEvent
-        queue: Queue = self._inQueue
 
-        if receiverTask is None or receiverTask.done():
-            try:
-                self.subscribe("MESSAGE_RECEIVED", self._handleMessage)
+        if receiverTask is None or receiverTask.done():            
+            shutdownEvent: syncEvent = self._shutdownEvent            
+
+            try:                
                 receiverTask: Task = createTask(self._receiver)
                 self._receiverTask = receiverTask
 
             except Exception as ex:
-                trace("Failed to start", ex)
+                debug("Failed to start", ex)
                 cleanUpTask: dict[str, bool] = {
-                    "receiverTask": False, "drainQueue": False,
-                    "closeQueue": False, "shutdownEvent": False
+                    "receiverTask": False, "closeQueue": False,
+                    "shutdownEvent": False
                 }
 
                 try:
                     if receiverTask is not None and not receiverTask.done():
-                        trace("Receiver task not yet done, canceling...")
+                        debug("Receiver task not yet done, canceling...")
                         receiverTask.cancel()
                         cleanUpTask["receiverTask"] = True
 
+                    queue: Queue = self._inQueue
                     try:
-                        trace("Draining queue...")
-                        drainQueue(queue)
-                        cleanUpTask["drainQueue"] = True
-
-                    except Empty: pass
-
-                    try:
-                        trace("closing queue...")
-                        closeQueue(queue)
+                        debug("Draining queue...")
+                        asyncTotalClose(queue)
                         cleanUpTask["closeQueue"] = True
 
                     except Exception: pass
 
                     if shutdownEvent is not None and not shutdownEvent.is_set():
-                        trace("invoking shutdown...")
+                        debug("invoking shutdown...")
                         shutdownEvent.set()
                         cleanUpTask["shutdownEvent"] = True
 
@@ -290,13 +277,13 @@ class RelayManager(Subscription, iRelayManager):
                     self._inQueue = None
                     self._shutdownEvent = None
                     self._receiverTask = None
-                    trace(f"Cleaned up: {cleanUpTask}")
+                    debug(f"Cleaned up: {cleanUpTask}")
 
                 raise
 
             return
 
-        trace("Receiver task already started")
+        verbose("Receiver task already started")
 
     def _onStopTaskDone(self, task: Task) -> None:
         try:

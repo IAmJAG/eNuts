@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # ====================================================================================================
 from asyncio import Task
+from asyncio import wait_for as waitFor
 from asyncio.threads import to_thread
 from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
@@ -34,6 +35,7 @@ class Relay(iRelay, Subscription):
         self._shutdownEvent: syncEvent = shutdownEvent
         self._inQueue: Queue = inQueue
         self._outQueue: Queue = outQueue
+        self._tasks: dict[str, Task] = dict[str, Task]()
 
     # region [PROTOCOL]
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY) -> None:
@@ -44,9 +46,12 @@ class Relay(iRelay, Subscription):
 
     async def receive(self, message: iMessage) -> bool:
         trace(f"Message [{type(message).__name__}] received", color="red")
-        handled = await MESSAGE_HANDLER_MAP[type(message)](message)
-        if handled: return True
-        raise UnhandledMessageException(message=message)
+        handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
+
+        if not handled:
+            raise UnhandledMessageException(message)
+
+        return handled
 
     async def dispatch(self, message: iMessage, own: bool = True) -> None:
         if own: message.ownerId = self.clientId
@@ -84,7 +89,7 @@ class Relay(iRelay, Subscription):
                 self.raiseEvent("STARTED", self.clientId)
                 while not isShuttingdown():
                     try:
-                        msg: iMessage = await to_thread(inQueue.get, True, 0.1)
+                        msg: iMessage = await to_thread(inQueue.get, True, 0.01)
                         await self.receive(msg)
 
                     except Empty: continue
@@ -98,6 +103,11 @@ class Relay(iRelay, Subscription):
 
             finally:
                 await asyncTotalClose(inQueue)
+                for task in self._tasks.values():
+                    if task is not None and not task.done():
+                        await waitFor(task, 0.02)
+                        task.cancel()
+
                 self.raiseEvent("STOPPED", self.clientId)
 
         await self.startup(_theWatch)

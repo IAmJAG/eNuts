@@ -18,7 +18,9 @@ from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
-from ..message import Heartbeat, Terminate
+from ..__exceptions import UnhandledMessageException
+from ..message import Handshake, Heartbeat, Terminate
+from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__relay import Relay
 
 
@@ -31,6 +33,8 @@ class Proxy(iProxy, Relay):
         self._proxyState: eProxyState = eProxyState.PENDING
         self._expiryTask: Task | None = None
         self._beatLock: RLock = RLock()
+        MESSAGE_HANDLER_MAP[Heartbeat] = self._heartbeat
+        MESSAGE_HANDLER_MAP[Handshake] = self._handshake
 
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:
         with self._beatLock:
@@ -61,15 +65,25 @@ class Proxy(iProxy, Relay):
             self._expiryTask = newTask
             self.proxyState = eProxyState.ACTIVE
 
-    async def receive(self, message: iMessage) -> bool:
-        if isinstance(message, Heartbeat):
-            await self.beat(float(message.payload))
-            return True
+#region [MESSAGE HANDLERS]
+    async def _heartbeat(self, message: iMessage) -> bool:
+        await self.beat(float(message.payload))
+        return True
 
-        if self.proxyState != eProxyState.ACTIVE and not isinstance(message, Terminate):
-            return False
+    async def _handshake(self, message: iMessage) -> bool:
+        message.payload = "ACKNOWLEDGED"
+        await self.dispatch(message)
+        return True
+#endregion
+    @property
+    def isActive(self) -> bool:         
+        return self.proxyState == eProxyState.ACTIVE
 
-        return await Relay.receive(self, message=message)
+    async def receive(self, message: iMessage) -> bool:        
+        if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
+            return await super().receive(message=message)
+
+        return True
 
     async def startup(self, watch: Callable[..., Awaitable]):
         task: Task = createTask(watch)

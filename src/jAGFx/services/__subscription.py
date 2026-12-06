@@ -31,10 +31,8 @@ class Subscription(iSubscription):
                 del self._callbacks[event]
 
     def raiseEvent(self, event: str, *args, **kwargs) -> None:
-        if event not in self._callbacks:
-            return
-        if self._suppressEvent:
-            return
+        if event not in self._callbacks: return
+        if self._suppressEvent: return
 
         async def _asyncRunner(_callback: Callable, *_args, **_kwargs) -> None:
             if iscoroutinefunction(_callback):

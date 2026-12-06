@@ -103,6 +103,7 @@ eNuts/
 │   │   │   └── proxies/
 │   │   │       ├── deviceManager/
 │   │   │       │   ├── __deviceDiscovery.py
+│   │   │       │   ├── __deviceManager copy.py
 │   │   │       │   ├── __deviceManager.py
 │   │   │       │   └── messages/
 │   │   │       │       ├── __deviceDiscoveryEnded.py
@@ -260,8 +261,6 @@ eNuts/
 │   │   │   ├── __exceptions.py
 │   │   │   ├── __helper.py
 │   │   │   ├── __relayManager.py
-│   │   │   ├── control/
-│   │   │   │   └── __bridge.py
 │   │   │   ├── message/
 │   │   │   │   ├── __handshake.py
 │   │   │   │   ├── __heartBeat.py
@@ -406,20 +405,10 @@ eNuts/
 │   │   │   ├── __layout.py
 │   │   │   └── __pushButton.py
 │   │   ├── widgets/
-│   │   │   ├── Canvas/
+│   │   │   ├── canvas/
 │   │   │   │   ├── __canvas.py
 │   │   │   │   ├── __canvasBase.py
 │   │   │   │   └── __glCanvas.py
-│   │   │   ├── SideBar/
-│   │   │   │   ├── __eSideBarState.py
-│   │   │   │   ├── __sideBar.py
-│   │   │   │   ├── components/
-│   │   │   │   │   ├── __sideBarHeader.py
-│   │   │   │   │   └── __sideBarItem.py
-│   │   │   │   └── menu/
-│   │   │   │       ├── __eSideBarMenuRole.py
-│   │   │   │       ├── __sideBarMenu.py
-│   │   │   │       └── __sideBarMenuItem.py
 │   │   │   ├── commandBar/
 │   │   │   │   ├── __base.py
 │   │   │   │   ├── __commandBar.py
@@ -437,6 +426,16 @@ eNuts/
 │   │   │   │   └── __stateFullIcon.py
 │   │   │   ├── page/
 │   │   │   │   └── __page.py
+│   │   │   ├── sideBar/
+│   │   │   │   ├── __eSideBarState.py
+│   │   │   │   ├── __sideBar.py
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── __sideBarHeader.py
+│   │   │   │   │   └── __sideBarItem.py
+│   │   │   │   └── menu/
+│   │   │   │       ├── __eSideBarMenuRole.py
+│   │   │   │       ├── __sideBarMenu.py
+│   │   │   │       └── __sideBarMenuItem.py
 │   │   │   └── text/
 │   │   │       ├── __description.py
 │   │   │       ├── __text.py
@@ -577,13 +576,14 @@ src/eNuts/configuration:
 
 src/eNuts/services/proxies/deviceManager:
 	__deviceDiscovery.py - 
-		FUNCTION(S):
-			deviceDiscovery -> : devicediscovery
-			_discovery -> : _discovery
-			deviceMessageHandler -> : devicemessagehandler
+		CLASSE(S):
+			DeviceDiscovery -> : devicediscovery
 		CONSTANTS(S)/GLOBAL(S)
-			POLL_INTERVAL -> : poll_interval
-			Handler -> : handler
+			_POLL_INTERVAL -> : _poll_interval
+			_TASK_DISCOVERY -> : _task_discovery
+	__deviceManager copy.py - 
+		CLASSE(S):
+			DeviceManager -> : devicemanager
 	__deviceManager.py - 
 		CLASSE(S):
 			DeviceManager -> : devicemanager
@@ -1213,11 +1213,6 @@ src/jAGFx/IPC:
 		CLASSE(S):
 			RelayManager -> : relaymanager
 
-src/jAGFx/IPC/control:
-	__bridge.py - 
-		CLASSE(S):
-			ControlBridge -> : controlbridge
-
 src/jAGFx/IPC/message:
 	__handshake.py - 
 		CLASSE(S):
@@ -1239,6 +1234,8 @@ src/jAGFx/IPC/relay:
 	__client.py - 
 		CLASSE(S):
 			Client -> : client
+		CONSTANTS(S)/GLOBAL(S)
+			_TASK_BEAT -> : _task_beat
 	__messageHandlers.py - 
 		FUNCTION(S):
 			_handshake -> : _handshake
@@ -1670,7 +1667,7 @@ src/jAGQt/utilities:
 		FUNCTION(S):
 			createButton -> : createbutton
 
-src/jAGQt/widgets/Canvas:
+src/jAGQt/widgets/canvas:
 	__canvas.py - 
 		CLASSE(S):
 			Canvas -> : canvas
@@ -1740,7 +1737,7 @@ src/jAGQt/widgets/page:
 		CLASSE(S):
 			Page -> : page
 
-src/jAGQt/widgets/SideBar:
+src/jAGQt/widgets/sideBar:
 	__eSideBarState.py - 
 		CLASSE(S):
 			eSideBarState -> : esidebarstate
@@ -1754,7 +1751,7 @@ src/jAGQt/widgets/SideBar:
 			C_WIDTH_TOLERANCE -> : c_width_tolerance
 			QSPolicy -> : qspolicy
 
-src/jAGQt/widgets/SideBar/components:
+src/jAGQt/widgets/sideBar/components:
 	__sideBarHeader.py - 
 		CLASSE(S):
 			SideBarHeader -> : sidebarheader
@@ -1769,7 +1766,7 @@ src/jAGQt/widgets/SideBar/components:
 			QSPolicy -> : qspolicy
 			StyleBackground -> : stylebackground
 
-src/jAGQt/widgets/SideBar/menu:
+src/jAGQt/widgets/sideBar/menu:
 	__eSideBarMenuRole.py - 
 		CLASSE(S):
 			eSideBarMenuRole -> : esidebarmenurole
@@ -1896,6 +1893,19 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+14b78f2:
+	Cleanup: Remove ControlBridge and related IPC control files
+		src/fluxCore/device/__device.py
+		src/jAGFx/IPC/control/__bridge.py
+
+4b1b2d9:
+	Cleanup: Remove unused files and update .gitignore for pytest cache
+		.docs/inventory.md
+		.gitignore
+		PATCH_NOTES.md
+		README.txt
+		fix-createTask.patch
+
 5046d36:
 	Refactor RelayManager: Remove redundant application shutdown handling
 		.docs/inventory.md
@@ -1937,26 +1947,5 @@ c1f3bb7:
 	Remove sensitive SSH key files for enhanced security
 		id_ed25519
 		id_ed25519.pub
-
-e138515:
-	Remove sensitive SSH key files and add new key files for secure access
-		eNutsGITKey
-		eNutsGITKey.pub
-		id_ed25519
-		id_ed25519.pub
-
-8eac286:
-	...
-		.docs/eNuts/application/shell/implementation.md
-		.docs/eNuts/application/shell/shell.md
-		.docs/inventory.md
-		.docs/jAGFx/IPC/processHost.md
-		README.txt
-		eNutsGITKey
-		eNutsGITKey.pub
-		fix-createTask.patch
-		src/eNuts/application/__shell.py
-		src/jAGFx/IPC/__relayManager.patch
-		src/jAGFx/IPC/__relayManager.py
 
 ```

@@ -31,15 +31,17 @@ from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__proxy import Proxy
 from .__relay import Relay
 
+# ====================================================================================================
+_TASK_BEAT: str = "BEAT"
+# ====================================================================================================
+
 
 # ====================================================================================================
 class Client(iClient, Relay):
     def __init__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
-        trace("ENTER", color="blue")
         Relay.__init__(self, clientId=clientId, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)
         self._processId: int = current_process().ident
-        self._task: Task | None = None
-        trace("EXIT", color="blue")
+        MESSAGE_HANDLER_MAP[Handshake] = self._handshake
 
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:
         def isShuttingDown() -> bool: ...
@@ -48,23 +50,16 @@ class Client(iClient, Relay):
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
             heartbeat: Heartbeat = Heartbeat(expiry)
-            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
+            verbose(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
 
-    async def receive(self, message: iMessage) -> bool:
-        msgType: type[iMessage] = type(message)
-        trace(f"Message [{msgType.__name__}] received", color="red")
-        if isinstance(message, Handshake):
-            if self._task is None or self._task.done():
-                self._task = createTask(self.beat)
-            return True
+    #region [MESSAGE HANDLERS]
+    async def _handshake(self, message: iMessage):
+        self._tasks[_TASK_BEAT] = createTask(self.beat)
+        return True
 
-        handled: Callable[[iMessage], Awaitable] = await MESSAGE_HANDLER_MAP[msgType](message)
-        if handled:
-            return True
-
-        return await Relay.receive(self, message=message)
+    #endregion
 
     @classmethod
     def processEntry(cls, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue, args, kwargs,) -> iClient:
@@ -76,7 +71,7 @@ class Client(iClient, Relay):
             trace(f"Creating client... {clientId}", color="red")
             client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue, *args, **kwargs)
 
-            await toThread(event.wait)
+            await toThread(event.wait)            
 
         try:
             logFilename = clientId or f"{cls.__name__}_{current_process().ident!s}"
