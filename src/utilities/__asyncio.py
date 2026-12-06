@@ -1,7 +1,6 @@
 # ==================================================================================================
 from asyncio import (
     AbstractEventLoop,
-    CancelledError,
     Task,
     get_event_loop,
     get_running_loop,
