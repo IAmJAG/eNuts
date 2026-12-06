@@ -6,7 +6,6 @@ from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
 from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
-from jAGFx.IPC import RelayManager
 from jAGFx.types.interface.communication import iRelayManager
 from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
@@ -14,13 +13,19 @@ from jAGQt.types.interface.window import iMainWindowBase
 # ==================================================================================
 from ..services.relays.deviceDiscovery import DeviceDiscovery, DeviceManager
 from ..types.interface.application import iENUTSServices, iShell
+from ..types.interface.services import iDeviceManager
 from .__applicationInformation import ApplicationInformation
 from .__ENUTSServices import eNutsServices
 from .workspace import WorkSpace
 
 
 # ==================================================================================
-@workflow
+@workflow(
+    "InitializeUI",
+    "InitializeInfo", "InitializeSettings",
+    "InitializeServices",
+    "RestoreWindowState",
+)
 class Shell(iShell, ApplicationInformation):
     @workflowMethod
     def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:                
@@ -36,7 +41,7 @@ class Shell(iShell, ApplicationInformation):
     def InitializeServices(self):
         trace("ENTER")
         self._services: iENUTSServices = eNutsServices("eNutsRelays")
-        deviceManager: DeviceManager = self.services.deviceManager
+        deviceManager: iDeviceManager = self.services.deviceManager
         trace("EXIT")
 
     @workflowMethod
