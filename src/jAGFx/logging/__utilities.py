@@ -72,12 +72,12 @@ C_LOG_COLORS = {
     "TRACE": "light_blue",
 }
 C_SECONDARY_COLORS = {
-    "message": {
+    "message": {        
         "DEBUG": "green",
         "INFO": "cyan",
         "WARNING": "yellow",
         "ERROR": "red",
-        "CRITICAL": "purple",
+        "CRITICAL": "purple",        
         "VERBOSE": "light_green",
         "TRACE": "light_blue",
     }

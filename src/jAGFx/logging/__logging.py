@@ -15,7 +15,7 @@ from sys import exit as _exit
 from .__log import log
 
 # ==================================================================================
-TRACE: int = 5
+TRACE: int = 15
 VERBOSE: int = 1
 addLevelName(TRACE, "TRACE")
 addLevelName(VERBOSE, "VERBOSE")

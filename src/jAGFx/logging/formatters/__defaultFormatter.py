@@ -24,6 +24,7 @@ C_LOG_COLORS = {
     "ERROR": "red",
     "CRITICAL": "purple",
     "VERBOSE": "light_green",
+    "TRACE": "light_blue",
 }
 C_SECONDARY_COLORS = {
     "message": {
@@ -33,6 +34,7 @@ C_SECONDARY_COLORS = {
         "ERROR": "red",
         "CRITICAL": "purple",
         "VERBOSE": "light_green",
+        "TRACE": "light_blue",
     }
 }
 # ==================================================================================
