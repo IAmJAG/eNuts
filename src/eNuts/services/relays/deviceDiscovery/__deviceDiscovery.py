@@ -37,19 +37,19 @@ _TASK_DISCOVERY: str = "DISCOVERY"
 # ====================================================================================================
 class DeviceDiscovery(Client):
     def __init__(self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):
-        trace("ENTER", color="blue")
+        debug("ENTER")
         Client.__init__(
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
-        trace("EXIT", color="blue")
+        debug("EXIT")
 
     @classmethod
     def createProxy(
         cls, clientId: str, process: Process, shutdownEvent: syncEvent,
         inQueue: Queue, outQueue: Queue,
     ) -> iProxy:
-        return DeviceManager(clientId, process, shutdownEvent, inQueue, outQueue)
+        return DeviceManager(clientId, process, shutdownEvent, outQueue, inQueue)
 
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: iMessage):
@@ -76,8 +76,8 @@ class DeviceDiscovery(Client):
             connectedDevices: dict[str, iDevice] = await _getDevices()
             trace(
                 "initial discovery: \n"
-                f"\tcount={len(connectedDevices)} "
-                f"\tids={list(connectedDevices.keys())}", color="purple"
+                f"\tcount={len(connectedDevices)}\n"
+                f"\tids={[f"{key}\n" for key in connectedDevices.keys()]}\n"
             )
 
             msgDLI: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices)
@@ -94,8 +94,8 @@ class DeviceDiscovery(Client):
 
                 trace(
                     "Device poll: \n"
-                    f"\tcurrent={sorted(curIds)} previous={sorted(oldIds)} "
-                    f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}",
+                    f"\tcurrent={sorted(curIds)} previous={sorted(oldIds)}\n"
+                    f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}\n",
                     color="purple",
                 )
 

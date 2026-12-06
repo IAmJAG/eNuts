@@ -1,5 +1,399 @@
-[20261206 132200][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
-[20261206 132200][TRACE   ] [DeviceDiscovery] [__init__] ENTER
-[20261206 132200][TRACE   ] [DeviceDiscovery] [__init__] EXIT
-[20261206 132200][TRACE   ] [DeviceDiscovery] [startup] ENTER
-[20261206 132200][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 141204][TRACE   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 141204][TRACE   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 141204][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 141204][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 141204][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 141204][TRACE   ] [DeviceDiscovery] [beat] [412] Sending Heartbeat beat=2.0
+[20261206 141204][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 141204][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5 	ids=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141204][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000028E9D2CF4D0>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000028E9D1EC860>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000028E9D2566C0>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000028E9D256780>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000028E9D4B4C50>}
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141204][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] 	added=[] removed=[]
+[20261206 141205][TRACE   ] [DeviceDiscovery] [beat] [412] Sending Heartbeat beat=2.0
+[20261206 141205][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141206][TRACE   ] [DeviceDiscovery] [beat] [412] Sending Heartbeat beat=2.0
+[20261206 141206][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141206][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141206][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] 	added=[] removed=[]
+[20261206 141207][TRACE   ] [DeviceDiscovery] [beat] [412] Sending Heartbeat beat=2.0
+[20261206 141207][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141208][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 141208][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 141405][TRACE   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 141405][TRACE   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 141405][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 141405][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 141405][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 141405][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141405][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 141405][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5 	ids=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141405][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001D304267F20>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001D304067C20>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001D3042D4AA0>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001D3042D47D0>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001D3042D46B0>}
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141405][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141406][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141406][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141407][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141407][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141407][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141407][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141407][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141408][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141408][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141409][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141409][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141409][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141409][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141409][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141410][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141410][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141411][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141411][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141411][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141411][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141411][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141412][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141412][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141413][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141413][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141413][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141413][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141413][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141414][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141414][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141415][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141415][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141415][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141415][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141415][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141416][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141416][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141417][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141417][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141417][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141417][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141417][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141418][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141418][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141419][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141419][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141419][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141419][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141419][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141420][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141420][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141421][TRACE   ] [DeviceDiscovery] [beat] [17044] Sending Heartbeat beat=2.0
+[20261206 141421][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141421][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141421][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141421][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141422][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 141422][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 141601][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 141601][TRACE   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 141601][TRACE   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 141601][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 141601][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 141601][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 141601][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141601][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141601][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 141601][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] 		ids=['emulator-5554\n', 'emulator-5556\n', 'emulator-5558\n', 'emulator-5562\n', 'emulator-5564\n']
+[20261206 141602][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001F84E657FE0>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001F84E657FB0>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001F84E497560>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001F84E614D70>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001F84E6C8B00>}
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141602][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141602][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141602][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141603][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141603][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141604][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141604][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141604][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141604][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141604][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141605][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141605][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141606][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141606][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141606][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141606][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141607][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141607][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141607][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141608][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141608][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141608][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141608][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141608][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141609][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141609][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141610][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141610][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141610][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141610][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141610][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141611][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141611][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141612][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141612][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141612][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141612][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141612][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141613][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141613][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141614][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141614][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141614][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141614][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141615][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141615][TRACE   ] [DeviceDiscovery] [beat] [27908] Sending Heartbeat beat=2.0
+[20261206 141615][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141616][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141616][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141616][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141616][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 141616][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 141930][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 141930][TRACE   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 141930][TRACE   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 141930][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 141930][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 141931][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 141931][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141931][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 141931][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] 		ids=['emulator-5554\n', 'emulator-5556\n', 'emulator-5558\n', 'emulator-5562\n', 'emulator-5564\n']
+[20261206 141931][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001E99C864350>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001E99C85B7D0>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001E99C918B90>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001E99C918B30>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001E99C918B60>}
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141931][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141931][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141931][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141932][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141932][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141933][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141933][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141933][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141934][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141934][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141934][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141935][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141935][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141935][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141935][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141935][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141935][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141936][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141936][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141937][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141937][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141937][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141937][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141937][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141938][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141938][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141939][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141939][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141939][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141940][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141940][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141940][TRACE   ] [DeviceDiscovery] [beat] [3960] Sending Heartbeat beat=2.0
+[20261206 141940][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 141941][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 141941][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 141941][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 141941][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 141941][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 142208][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 142208][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 142208][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 142208][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] 		count=5
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] 		ids=['emulator-5554\n', 'emulator-5556\n', 'emulator-5558\n', 'emulator-5562\n', 'emulator-5564\n']
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000020C59FF43E0>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000020C59E58CE0>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000020C59E5A5A0>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000020C5A0A4D10>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000020C5A0A4830>}
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142208][DEBUG   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142209][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142209][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142210][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142210][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142210][DEBUG   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142210][DEBUG   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142210][DEBUG   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142211][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142211][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142212][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142212][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142212][DEBUG   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142212][DEBUG   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142212][DEBUG   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142213][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142213][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142214][TRACE   ] [DeviceDiscovery] [beat] [18836] Sending Heartbeat beat=2.0
+[20261206 142214][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142214][DEBUG   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142214][DEBUG   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142214][DEBUG   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142215][DEBUG   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 142215][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 142310][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 142310][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 142310][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] 		ids=['emulator-5554\n', 'emulator-5556\n', 'emulator-5558\n', 'emulator-5562\n', 'emulator-5564\n']
+[20261206 142310][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000017F6E9B4B60>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000017F6EB55FD0>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000017F6E9A7C20>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000017F6EBC4DA0>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x0000017F6EBC4D40>}
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142310][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142311][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142311][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142312][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142312][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142312][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142312][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142312][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142313][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142313][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142314][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142314][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142314][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142314][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142314][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142315][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142315][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142316][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142316][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142316][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142316][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142316][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142317][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142317][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142318][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142318][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142318][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142318][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142318][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142319][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142319][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142320][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142320][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142320][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142320][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142320][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142321][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142321][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142322][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142322][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142322][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142322][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142322][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142323][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142323][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142324][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142324][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142324][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142324][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142324][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142325][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142325][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142326][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142326][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142326][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142326][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142326][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142327][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142327][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142328][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142328][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142328][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142328][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142328][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142329][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142329][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142330][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142330][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142330][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142330][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142330][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142331][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142331][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142332][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142332][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142332][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142332][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142332][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142333][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142333][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142334][TRACE   ] [DeviceDiscovery] [beat] [4248] Sending Heartbeat beat=2.0
+[20261206 142334][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142334][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142334][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142334][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142334][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 142334][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_runner] Creating client... DEVICEDISCOVERY
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [__init__] ENTER
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [__init__] EXIT
+[20261206 142531][TRACE   ] [DeviceDiscovery] [startup] ENTER
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Handshake] message, payload: None
+[20261206 142531][TRACE   ] [DeviceDiscovery] [receive] Message [Handshake] received
+[20261206 142531][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery started; requesting initial ADB device list
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryStarted] message, payload: None
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] initial discovery: 
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] 		count=5
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] 		ids=['emulator-5554\n', 'emulator-5556\n', 'emulator-5558\n', 'emulator-5562\n', 'emulator-5564\n']
+[20261206 142531][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceListInitialized] message, payload: {'emulator-5554': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001B897523F80>, 'emulator-5556': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001B8974E7A10>, 'emulator-5558': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001B8972ADB20>, 'emulator-5562': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001B897584A10>, 'emulator-5564': <fluxCore.device.__SCRCPYDevice.SCRCPYDevice object at 0x000001B897584860>}
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142531][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142532][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142532][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142533][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142533][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142533][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142533][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142533][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142534][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142534][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142535][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142535][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142535][TRACE   ] [DeviceDiscovery] [_discovery] Device poll: 
+[20261206 142535][TRACE   ] [DeviceDiscovery] [_discovery] 		current=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564'] previous=['emulator-5554', 'emulator-5556', 'emulator-5558', 'emulator-5562', 'emulator-5564']
+[20261206 142535][TRACE   ] [DeviceDiscovery] [_discovery] 		added=[] removed=[]
+[20261206 142536][TRACE   ] [DeviceDiscovery] [beat] [11520] Sending Heartbeat beat=2.0
+[20261206 142536][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [Heartbeat] message, payload: 2.0
+[20261206 142536][TRACE   ] [DeviceDiscovery] [_discovery] Device discovery ended; dispatching DeviceDiscoveryEnded
+[20261206 142536][DEBUG   ] [DeviceDiscovery] [dispatch] [DEVICEDISCOVERY] Dispatching [DeviceDiscoveryEnded] message, payload: None

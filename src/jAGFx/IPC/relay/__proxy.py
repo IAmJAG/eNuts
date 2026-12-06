@@ -32,6 +32,7 @@ class Proxy(iProxy, Relay):
         self._proxyState: eProxyState = eProxyState.PENDING
         self._expiryTask: Task | None = None
         self._beatLock: RLock = RLock()
+        
         MESSAGE_HANDLER_MAP[Heartbeat] = self._heartbeat
         MESSAGE_HANDLER_MAP[Handshake] = self._handshake
 
