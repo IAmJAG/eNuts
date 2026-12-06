@@ -11,7 +11,7 @@ from ...widgets.components import ComponentBase, ObjectName
 
 
 # ==================================================================================
-@workflow("InitializeUI")
+@workflow
 class WindowBase(iWindowBase, ComponentBase, ObjectName, QMainWindow):
     OBJECT_NAME = "W_WINDOW_BASE"
     def __init__(self, frameless: bool = False, *args, **kwargs):

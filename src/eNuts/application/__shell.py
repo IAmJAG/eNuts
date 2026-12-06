@@ -8,44 +8,50 @@ from PySide6.QtWidgets import QMainWindow
 # ==================================================================================
 from jAGFx.IPC import RelayManager
 from jAGFx.types.interface.communication import iRelayManager
-from jAGFx.workflow import workflowMethod
+from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
-from ..services.relays.deviceDiscovery import DeviceDiscovery
-from ..types.interface.application import iShell
+from ..services.relays.deviceDiscovery import DeviceDiscovery, DeviceManager
+from ..types.interface.application import iENUTSServices, iShell
 from .__applicationInformation import ApplicationInformation
+from .__ENUTSServices import eNutsServices
 from .workspace import WorkSpace
 
 
 # ==================================================================================
+@workflow
 class Shell(iShell, ApplicationInformation):
     @workflowMethod
-    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
-        verbose("ENTER")
+    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:                
         try:
+            trace("ENTER")
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
-            relayManager: iRelayManager = RelayManager(
-                "eNutsRelays", applicationShutdownEvent=self._shutdownEvent
-            )
-            relayManager.start(clientId="DEVICEDISCOVERY", clientType=DeviceDiscovery)
-
-            self._relayManager: iRelayManager = relayManager
-
         finally:
-            verbose("EXIT")
+            trace("EXIT")
+
+    @workflowMethod
+    def InitializeServices(self):
+        trace("ENTER")
+        self._services: iENUTSServices = eNutsServices("eNutsRelays")
+        deviceManager: DeviceManager = self.services.deviceManager
+        trace("EXIT")
 
     @workflowMethod
     def InitializeSettings(self) -> None:
+        trace("ENTER")
         company = self.company or "jAGQt"
         appId = self.applicationId or "modernWindow"
         self._qsettings = QSettings(company, appId)
+        trace("EXIT")
 
     @workflowMethod
     def RestoreWindowsState(self) -> None:
+        trace("ENTER")
         self.restoreWindowsState()
+        trace("EXIT")
 
     def saveWindowState(self) -> None:
         self.settings.setValue("geometry", self.saveGeometry())
@@ -77,6 +83,10 @@ class Shell(iShell, ApplicationInformation):
                 warning(
                     f"[Shell] restoreWindowsState invalid windowState={self.settings.value('windowState')!r}: {ex}"
                 )
+
+    @property
+    def services(self) -> iENUTSServices: 
+        return self._services
 
     @property
     def settings(self) -> QSettings:
