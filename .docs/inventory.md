@@ -14,14 +14,6 @@ eNuts/
 │   └── templates/
 │       └── documentTemplates.md
 ├── .gitignore
-├── .pytest_cache/
-│   ├── .gitignore
-│   ├── CACHEDIR.TAG
-│   ├── README.md
-│   └── v/
-│       └── cache/
-│           ├── lastfailed
-│           └── nodeids
 ├── .scripts/
 │   └── updateInventory.py
 ├── .test/
@@ -32,9 +24,7 @@ eNuts/
 │       └── policy/
 │           ├── builders.py
 │           └── seeds.py
-├── PATCH_NOTES.md
 ├── README.md
-├── README.txt
 ├── assets/
 │   ├── gameInfo.json
 │   ├── icons/
@@ -72,7 +62,6 @@ eNuts/
 │           ├── main.css
 │           ├── page.css
 │           └── sideBar.css
-├── fix-createTask.patch
 ├── src/
 │   ├── TEST/
 │   ├── __monkeyPatch.py
@@ -111,7 +100,6 @@ eNuts/
 │   │   │   ├── __eNutsConfiguration.py
 │   │   │   └── __information.py
 │   │   ├── services/
-│   │   │   ├── .fff
 │   │   │   └── proxies/
 │   │   │       ├── deviceManager/
 │   │   │       │   ├── __deviceDiscovery.py
@@ -136,15 +124,13 @@ eNuts/
 │   │           ├── application/
 │   │           │   ├── __ENUTSServices.py
 │   │           │   ├── __applicationInformation.py
-│   │           │   ├── __shell.py
-│   │           │   └── device/
+│   │           │   └── __shell.py
 │   │           ├── configuration/
 │   │           │   └── __eNutsConfiguration.py
 │   │           └── services/
 │   │               ├── __deviceManager.py
 │   │               └── __streamer.py
 │   ├── fluxCore/
-│   │   ├── .fff
 │   │   ├── action/
 │   │   │   ├── __action.py
 │   │   │   └── android/
@@ -189,7 +175,7 @@ eNuts/
 │   │   │   ├── __packet.py
 │   │   │   └── __tensorPacket.py
 │   │   ├── policy/
-│   │   │   ├── __dcPolicy.py
+│   │   │   ├── __DCPolicy.py
 │   │   │   ├── __dcPolicyCore.py
 │   │   │   ├── __policyOption.py
 │   │   │   ├── __utilities.py
@@ -217,7 +203,6 @@ eNuts/
 │   │   │       └── slot/
 │   │   │           └── __ringSlot.py
 │   │   ├── types/
-│   │   │   ├── .fff
 │   │   │   ├── __eDecodeFormat.py
 │   │   │   ├── __eSlotFlag.py
 │   │   │   ├── __eTimeDeltaFormat.py
@@ -226,7 +211,6 @@ eNuts/
 │   │   │       │   ├── __actionMetadata.py
 │   │   │       │   └── __androidAction.py
 │   │   │       ├── configuration/
-│   │   │       │   ├── .fff
 │   │   │       │   └── scrcpy/
 │   │   │       │       └── __SCRCPYConfig.py
 │   │   │       ├── device/
@@ -394,33 +378,25 @@ eNuts/
 │   │   │       ├── __wipeIn.py
 │   │   │       ├── __wipeOut.py
 │   │   │       └── __wipeTransition.py
-│   │   ├── icons/
-│   │   │   └── animations/
 │   │   ├── options/
 │   │   │   ├── __animationOptions.py
 │   │   │   ├── __optionsBase.py
 │   │   │   └── __sideBarOptions.py
 │   │   ├── types/
-│   │   │   ├── .fff
 │   │   │   ├── __eFitMode.py
 │   │   │   └── interface/
-│   │   │       ├── .fff
 │   │   │       ├── animations/
 │   │   │       │   └── __animation.py
 │   │   │       ├── components/
 │   │   │       │   └── __componentBase.py
-│   │   │       ├── icons/
-│   │   │       │   └── animation/
 │   │   │       ├── qt/
 │   │   │       │   └── __qwindow.py
 │   │   │       ├── widgets/
 │   │   │       │   ├── __page.py
-│   │   │       │   ├── commandBar/
-│   │   │       │   │   ├── __commandBar.py
-│   │   │       │   │   ├── __commandBarButton.py
-│   │   │       │   │   └── __commandBarGroup.py
-│   │   │       │   ├── dashboard/
-│   │   │       │   └── icons/
+│   │   │       │   └── commandBar/
+│   │   │       │       ├── __commandBar.py
+│   │   │       │       ├── __commandBarButton.py
+│   │   │       │       └── __commandBarGroup.py
 │   │   │       └── window/
 │   │   │           ├── __mainWindowBase.py
 │   │   │           └── windowBase/
@@ -430,30 +406,11 @@ eNuts/
 │   │   │   ├── __layout.py
 │   │   │   └── __pushButton.py
 │   │   ├── widgets/
-│   │   │   ├── canvas/
+│   │   │   ├── Canvas/
 │   │   │   │   ├── __canvas.py
 │   │   │   │   ├── __canvasBase.py
 │   │   │   │   └── __glCanvas.py
-│   │   │   ├── commandBar/
-│   │   │   │   ├── __base.py
-│   │   │   │   ├── __commandBar.py
-│   │   │   │   ├── __commandBarGroup.py
-│   │   │   │   └── commandBarButton/
-│   │   │   │       └── __commandBarButton.py
-│   │   │   ├── components/
-│   │   │   │   ├── __componentBase.py
-│   │   │   │   └── __objectName.py
-│   │   │   ├── dashboard/
-│   │   │   ├── header/
-│   │   │   │   ├── __header.py
-│   │   │   │   └── __iconPosition.py
-│   │   │   ├── icon/
-│   │   │   │   ├── __icon.py
-│   │   │   │   └── __stateFullIcon.py
-│   │   │   ├── image/
-│   │   │   ├── page/
-│   │   │   │   └── __page.py
-│   │   │   ├── sideBar/
+│   │   │   ├── SideBar/
 │   │   │   │   ├── __eSideBarState.py
 │   │   │   │   ├── __sideBar.py
 │   │   │   │   ├── components/
@@ -463,6 +420,23 @@ eNuts/
 │   │   │   │       ├── __eSideBarMenuRole.py
 │   │   │   │       ├── __sideBarMenu.py
 │   │   │   │       └── __sideBarMenuItem.py
+│   │   │   ├── commandBar/
+│   │   │   │   ├── __base.py
+│   │   │   │   ├── __commandBar.py
+│   │   │   │   ├── __commandBarGroup.py
+│   │   │   │   └── commandBarButton/
+│   │   │   │       └── __commandBarButton.py
+│   │   │   ├── components/
+│   │   │   │   ├── __componentBase.py
+│   │   │   │   └── __objectName.py
+│   │   │   ├── header/
+│   │   │   │   ├── __header.py
+│   │   │   │   └── __iconPosition.py
+│   │   │   ├── icon/
+│   │   │   │   ├── __icon.py
+│   │   │   │   └── __stateFullIcon.py
+│   │   │   ├── page/
+│   │   │   │   └── __page.py
 │   │   │   └── text/
 │   │   │       ├── __description.py
 │   │   │       ├── __text.py
@@ -873,7 +847,7 @@ src/fluxCore/packets:
 			TensorPacket -> : tensorpacket
 
 src/fluxCore/policy:
-	__dcPolicy.py - 
+	__DCPolicy.py - 
 		CLASSE(S):
 			DCPolicy -> : dcpolicy
 	__dcPolicyCore.py - 
@@ -1696,7 +1670,7 @@ src/jAGQt/utilities:
 		FUNCTION(S):
 			createButton -> : createbutton
 
-src/jAGQt/widgets/canvas:
+src/jAGQt/widgets/Canvas:
 	__canvas.py - 
 		CLASSE(S):
 			Canvas -> : canvas
@@ -1766,7 +1740,7 @@ src/jAGQt/widgets/page:
 		CLASSE(S):
 			Page -> : page
 
-src/jAGQt/widgets/sideBar:
+src/jAGQt/widgets/SideBar:
 	__eSideBarState.py - 
 		CLASSE(S):
 			eSideBarState -> : esidebarstate
@@ -1780,7 +1754,7 @@ src/jAGQt/widgets/sideBar:
 			C_WIDTH_TOLERANCE -> : c_width_tolerance
 			QSPolicy -> : qspolicy
 
-src/jAGQt/widgets/sideBar/components:
+src/jAGQt/widgets/SideBar/components:
 	__sideBarHeader.py - 
 		CLASSE(S):
 			SideBarHeader -> : sidebarheader
@@ -1795,7 +1769,7 @@ src/jAGQt/widgets/sideBar/components:
 			QSPolicy -> : qspolicy
 			StyleBackground -> : stylebackground
 
-src/jAGQt/widgets/sideBar/menu:
+src/jAGQt/widgets/SideBar/menu:
 	__eSideBarMenuRole.py - 
 		CLASSE(S):
 			eSideBarMenuRole -> : esidebarmenurole
@@ -1922,6 +1896,12 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+5046d36:
+	Refactor RelayManager: Remove redundant application shutdown handling
+		.docs/inventory.md
+		.gitignore
+		src/jAGFx/IPC/__relayManager.py
+
 be5c36b:
 	Fix RelayManager shutdown handling and improve application shutdown logic
 		src/eNuts/apps/main.py
@@ -1977,11 +1957,6 @@ e138515:
 		fix-createTask.patch
 		src/eNuts/application/__shell.py
 		src/jAGFx/IPC/__relayManager.patch
-		src/jAGFx/IPC/__relayManager.py
-
-b6a8af5:
-	Refactor RelayManager and Shell classes: integrate async shutdown event handling
-		src/eNuts/application/__shell.py
 		src/jAGFx/IPC/__relayManager.py
 
 ```
