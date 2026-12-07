@@ -9,7 +9,12 @@ from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 
 # ==================================================================================
+from fluxCore.types.interface.device import iDevice
 from jAGFx.workflow import workflow, workflowMethod
+
+# ==================================================================================
+from ...types.interface.application import iShell
+from ...types.interface.services import iDeviceManager
 
 # ==================================================================================
 from .__playbackBase import PlaybackBase
@@ -28,6 +33,20 @@ class KGRecorder(PlaybackBase):
         )
 
         self._setDeviceTask: Task | None = None    
+
+    def deactivate(self):
+            trace(f"{self.Name} deactivation not implemented yet" )
+    
+    def activate(self):        
+        trace(f"{self.Name} activated")
+        mainWindow: iShell = self.mainwindow        
+        deviceManager: iDeviceManager = mainWindow.services.deviceManager
+        deviceManager.bind(self, {
+             "DEVICE_LIST_INITIALIZED": self._onDevicesInitialized
+        })
+
+    def _onDevicesInitialized(self, devices: list[iDevice]): 
+         trace("DEVICES initialized...")
 
     @workflowMethod
     def InitializeUI(self) -> None:

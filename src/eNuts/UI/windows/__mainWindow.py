@@ -12,11 +12,11 @@ from ...types.interface.UI.windows import iENUTSWindow
 
 
 # ==================================================================================
-@workflow(
+@workflow(    
     "InitializeInfo",
-    "InitializeSettings",
-    "InitializeUI",
     "InitializeServices",
+    "InitializeSettings",
+    "InitializeUI",    
     "RestoreWindowsState",
 )
 class ENUTSWindow(Shell, iENUTSWindow):

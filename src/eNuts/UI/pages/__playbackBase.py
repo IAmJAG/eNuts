@@ -13,6 +13,9 @@ from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.page import Page
 
+# ==================================================================================
+from ...types.interface.application import iShell
+
 
 # ==================================================================================
 class PlaybackBase(Page):
@@ -28,12 +31,6 @@ class PlaybackBase(Page):
 
     def className(self) -> str:
         return type(self).__name__
-
-    def deactivate(self):
-        trace(f"{self.Name} deactivation not implemented yet" )
-
-    def activate(self):
-        trace(f"{self.Name} activation not implemented yet")
 
     @workflowMethod
     def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:

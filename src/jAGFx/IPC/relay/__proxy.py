@@ -86,7 +86,7 @@ class Proxy(iProxy, Relay):
     
     @property
     def isActive(self) -> bool:         
-        return self.proxyState == eProxyState.ACTIVE and self._probes > 0
+        return self.proxyState == eProxyState.ACTIVE and self._probesMask > 0
 
     async def receive(self, message: iMessage) -> bool:
         if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
@@ -121,13 +121,13 @@ class Proxy(iProxy, Relay):
         if flag not in self._eventMap:
             self._eventMap[flag] = dict[str, Callable]()
 
-        for event, callback in map.values():
+        for event, callback in map.items():
             self._eventMap[flag][event] = callback
             self.subscribe(event, callback)
 
     def _unbindEvents(self, flag: int):        
         if flag not in self._eventMap: return
-        for event, callback in self._eventMap[flag]:
+        for event, callback in self._eventMap[flag].items():
             self.unsubscribe(event, callback)
         del self._eventMap[flag]
 

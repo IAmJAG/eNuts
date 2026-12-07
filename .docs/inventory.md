@@ -2133,6 +2133,11 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+92c4f66:
+	Refactor inventory exclusion lists: streamline file extensions and filenames
+		.docs/inventory.md
+		.scripts/updateInventory.py
+
 b5ee8c3:
 	refactor: Remove unused workflow decorator and enhance activation/deactivation methods in UI components
 		.docs/inventory.md
@@ -2215,20 +2220,5 @@ b5805eb:
 		src/jAGFx/IPC/relay/__relay.py
 		src/jAGFx/logging/__logging.py
 		src/utilities/__frame.py
-
-ba103ff:
-	Refactor: Enhance device management and message handling in IPC relay
-		.docs/inventory.md
-		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
-		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py
-		src/jAGFx/IPC/__init__.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__init__.py
-		src/jAGFx/IPC/relay/__messageHandlers.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/services/__subscription.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
 
 ```
