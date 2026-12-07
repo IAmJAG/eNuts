@@ -51,23 +51,23 @@ class DeviceManager(iDeviceManager, Proxy):
         self.raiseEvent("DEVICE_DISCOVERY_ENDED")
         return True
     
-    async def _deviceListInitialized(self, message: DeviceListInitialized) -> bool:
-        newDevices: list[iDevice] = list(message.devices.values())            
+    async def _deviceListInitialized(self, message: DeviceListInitialized) -> bool:        
+        newDevices: list[iDevice] = list(message.devices.values())
         for device in newDevices: self.addDevice(device)
-        trace(f"Initial device list acquired... {[f"{key}\n" for key in self._devices.keys()]}", color="purple")
+        trace(f"Initial device list acquired... {message}", color="purple")
         self.raiseEvent("DEVICE_LIST_INITIALIZED", newDevices)
         return True
 
     async def _deviceAdded(self, message: DeviceAdded) -> bool:
         newDevice: iDevice = message.device
-        trace(f"Device added id={newDevice.id}", color="purple")
+        debug(f"Device added id={newDevice.id}", color="purple")
         self.addDevice(newDevice)
         self.raiseEvent("DEVICE_ADDED", newDevice)
         return True
 
     async def _deviceRemoved(self, message: DeviceRemoved) -> bool:
         newDevice: iDevice = message.device
-        trace(f"Device removed id={newDevice.id}", color="purple")
+        debug(f"Device removed id={newDevice.id}", color="purple")
         self.removeDevice(newDevice)
         self.raiseEvent("DEVICE_REMOVED", newDevice)
         return True

@@ -59,7 +59,7 @@ class Relay(iRelay, Subscription):
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
 
-        debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
+        trace(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
         outQueue.put(message)
 
     async def startup(self, watch: Callable[..., Awaitable]):

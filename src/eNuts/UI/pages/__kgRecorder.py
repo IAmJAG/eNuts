@@ -21,6 +21,7 @@ from .__playbackBase import PlaybackBase
 
 
 # ==================================================================================
+@workflow("InitializeUI")
 class KGRecorder(PlaybackBase):
     def __init__(
         self, title: str, description: str,
@@ -35,19 +36,30 @@ class KGRecorder(PlaybackBase):
         self._setDeviceTask: Task | None = None    
 
     def deactivate(self):
-            trace(f"{self.Name} deactivation not implemented yet" )
+        trace(f"{self.Name} deactivation not implemented yet" )
     
     def activate(self):        
         trace(f"{self.Name} activated")
-        mainWindow: iShell = self.mainwindow        
+        mainWindow: iShell = self.mainwindow
         deviceManager: iDeviceManager = mainWindow.services.deviceManager
-        deviceManager.bind(self, {
-             "DEVICE_LIST_INITIALIZED": self._onDevicesInitialized
-        })
+        cboDevices: QComboBox = self._cboDevices
+        currentKey: str = cboDevices.currentData()
 
-    def _onDevicesInitialized(self, devices: list[iDevice]): 
-         trace("DEVICES initialized...")
+        trace("Devices: ")
 
+        cboDevices.blockSignals(True)
+        try:
+            cboDevices.clear()
+
+            for key, value in deviceManager.devices.items():
+                cboDevices.addItem(value.name, userData=key)
+
+            index = cboDevices.findData(currentKey)
+            cboDevices.setCurrentIndex(index if index >= 0 else 0)
+
+        finally:
+            cboDevices.blockSignals(False)
+    
     @workflowMethod
     def InitializeUI(self) -> None:
         super().InitializeUI()

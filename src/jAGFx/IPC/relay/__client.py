@@ -50,7 +50,7 @@ class Client(iClient, Relay):
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
             heartbeat: Heartbeat = Heartbeat(expiry)
-            trace(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
+            debug(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
             await asyncSleep(interval)
 
@@ -85,13 +85,13 @@ class Client(iClient, Relay):
         return Proxy(clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=outQueue, outQueue=inQueue)
 
     async def startup(self, watch: Callable[..., Awaitable]):
-        trace("ENTER", color="blue")
+        debug("ENTER", color="blue")
         task: Task = createTask(watch)
 
         handShake: Handshake = Handshake()
         await self.dispatch(handShake)
         await task
-        trace("EXIT", color="blue")
+        debug("EXIT", color="blue")
 
     @property
     def processId(self) -> int:

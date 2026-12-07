@@ -70,7 +70,7 @@ class DeviceDiscovery(Client):
 
         try:
             msgStarted: DeviceDiscoveryStarted = DeviceDiscoveryStarted()
-            trace("Device discovery started; requesting initial ADB device list", color="purple")
+            verbose("Device discovery started; requesting initial ADB device list", color="purple")
             await self.dispatch(msgStarted)
 
             connectedDevices: dict[str, iDevice] = await _getDevices()
@@ -92,7 +92,7 @@ class DeviceDiscovery(Client):
                 addedIds = curIds - oldIds
                 removedIds = oldIds - curIds
 
-                trace(
+                verbose(
                     "Device poll: \n"
                     f"\tcurrent={sorted(curIds)} previous={sorted(oldIds)}\n"
                     f"\tadded={sorted(addedIds)} removed={sorted(removedIds)}\n",
@@ -104,14 +104,14 @@ class DeviceDiscovery(Client):
                     if device is not None:
                         devices[deviceId] = device
                         deviceAdded: DeviceAdded = DeviceAdded(device=device)
-                        trace(f"New device found id={deviceId}", color="purple")
+                        verbose(f"New device found id={deviceId}", color="purple")
                         await self.dispatch(deviceAdded)
 
                 for deviceId in removedIds:
                     device: iDevice = devices.pop(deviceId, None)
                     if device is not None:
                         deviceRemoved: DeviceRemoved = DeviceRemoved(device=device)
-                        trace(f"Device removed id={deviceId}", color="purple")
+                        verbose(f"Device removed id={deviceId}", color="purple")
                         await self.dispatch(deviceRemoved)
 
                 if not isShuttingDown():
@@ -119,7 +119,7 @@ class DeviceDiscovery(Client):
 
         finally:
             msgEnded: DeviceDiscoveryEnded = DeviceDiscoveryEnded()
-            trace(
+            verbose(
                 "Device discovery ended; dispatching DeviceDiscoveryEnded",
                 color="purple",
             )

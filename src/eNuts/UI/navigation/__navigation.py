@@ -27,6 +27,7 @@ PAGE_AND_MENU: dict[str, dict[str, Any]] = {
             "description": "Overview and status",
             "icon": "dashboard.png",
             "type": "jAGQt.widgets.page.Page",
+            "commandBar": True,
         },
         PAGE_TOOLS: {
             "title": "Tools",
@@ -46,6 +47,7 @@ PAGE_AND_MENU: dict[str, dict[str, Any]] = {
                     "description": "Video/Image Annotator",
                     "icon": "annotation.png",
                     "type": "eNuts.UI.pages.Annotator",
+                    "commandBar": True,
                 },
             },
         },

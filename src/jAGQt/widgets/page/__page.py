@@ -120,7 +120,7 @@ class Page(QWidget, ComponentBase):
 
     def _assertCommandBar(self) -> bool:
         if self._commandBar is None:
-            warning("CommandBar not initialized")
+            debug("CommandBar not initialized")
             return False
         return True
 

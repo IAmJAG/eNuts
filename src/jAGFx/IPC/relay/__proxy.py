@@ -66,7 +66,7 @@ class Proxy(iProxy, Relay):
                     return
 
                 self.proxyState = eProxyState.DORMANT
-                trace("Heartbeat expired", color="red")
+                debug("Heartbeat expired", color="red")
 
             newTask: Task = createTask(asyncSleep, safeExpiry)
             newTask.add_done_callback(_expire)
@@ -114,7 +114,7 @@ class Proxy(iProxy, Relay):
                 oldValue: eProxyState = self._proxyState
 
                 self._proxyState = value
-                trace(f"State changed from {oldValue.name} to {value.name}")
+                debug(f"State changed from {oldValue.name} to {value.name}")
                 self.raiseEvent("STATE_CHANGED", value, oldValue)
 
     def _bindEvents(self, flag: int, map: dict[str, Callable]): 
