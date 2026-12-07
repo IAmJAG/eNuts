@@ -239,6 +239,7 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         stack.setCurrentIndex(index)
         page: Page = self._pages.get(key, None)
         if page is not None and hasattr(page, "activate"): page.activate()
+        self._currentPage = page
 
         title = page.Title if page is not None else key
         trace(f"key={key!r} title={title!r} index={index}")

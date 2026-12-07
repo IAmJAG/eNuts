@@ -100,10 +100,10 @@ eNuts/
 │   │   │   ├── __eNutsConfiguration.py
 │   │   │   └── __information.py
 │   │   ├── services/
-│   │   │   └── proxies/
-│   │   │       ├── deviceManager/
+│   │   │   ├── .fff
+│   │   │   └── relays/
+│   │   │       ├── deviceDiscovery/
 │   │   │       │   ├── __deviceDiscovery.py
-│   │   │       │   ├── __deviceManager copy.py
 │   │   │       │   ├── __deviceManager.py
 │   │   │       │   └── messages/
 │   │   │       │       ├── __deviceDiscoveryEnded.py
@@ -447,6 +447,7 @@ eNuts/
 │   ├── main.py
 │   └── utilities/
 │       ├── __asyncio.py
+│       ├── __bitOperation.py
 │       ├── __cacheClean.py
 │       ├── __frame.py
 │       ├── __helpers.py
@@ -574,21 +575,18 @@ src/eNuts/configuration:
 		CLASSE(S):
 			ApplicationInformation -> : applicationinformation
 
-src/eNuts/services/proxies/deviceManager:
+src/eNuts/services/relays/deviceDiscovery:
 	__deviceDiscovery.py - 
 		CLASSE(S):
 			DeviceDiscovery -> : devicediscovery
 		CONSTANTS(S)/GLOBAL(S)
 			_POLL_INTERVAL -> : _poll_interval
 			_TASK_DISCOVERY -> : _task_discovery
-	__deviceManager copy.py - 
-		CLASSE(S):
-			DeviceManager -> : devicemanager
 	__deviceManager.py - 
 		CLASSE(S):
 			DeviceManager -> : devicemanager
 
-src/eNuts/services/proxies/deviceManager/messages:
+src/eNuts/services/relays/deviceDiscovery/messages:
 	__deviceDiscoveryEnded.py - 
 		CLASSE(S):
 			DeviceDiscoveryEnded -> : devicediscoveryended
@@ -604,7 +602,7 @@ src/eNuts/services/proxies/deviceManager/messages:
 			DeviceAdded -> : deviceadded
 			DeviceRemoved -> : deviceremoved
 
-src/eNuts/services/proxies/streamer:
+src/eNuts/services/relays/streamer:
 	__streamManager.py - 
 		FUNCTION(S):
 			streamStarter -> : streamstarter
@@ -618,7 +616,7 @@ src/eNuts/services/proxies/streamer:
 		CLASSE(S):
 			Streamer -> : streamer
 
-src/eNuts/services/proxies/streamer/messages:
+src/eNuts/services/relays/streamer/messages:
 	__startDeviceStream.py - 
 		CLASSE(S):
 			startDeviceStream -> : startdevicestream
@@ -1245,6 +1243,8 @@ src/jAGFx/IPC/relay:
 	__proxy.py - 
 		CLASSE(S):
 			Proxy -> : proxy
+		CONSTANTS(S)/GLOBAL(S)
+			_PROBE_FLAG_ATTR_NAME -> : _probe_flag_attr_name
 	__relay.py - 
 		CLASSE(S):
 			Relay -> : relay
@@ -1827,6 +1827,11 @@ src/utilities:
 			_getCoroutine -> : _getcoroutine
 			logTaskException -> : logtaskexception
 			createTask -> : createtask
+	__bitOperation.py - 
+		FUNCTION(S):
+			findNextBitFlag -> : findnextbitflag
+			findNextBitIndex -> : findnextbitindex
+			removeBitFlag -> : removebitflag
 	__cacheClean.py - 
 		FUNCTION(S):
 			PyCacheClean -> : pycacheclean
@@ -1893,6 +1898,76 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+003bf8e:
+	refactor: Enhance workflow integration and improve bit manipulation utilities
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/UI/pages/__playbackBase.py
+		src/eNuts/UI/windows/__mainWindow.py
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/application/__shell.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+		src/jAGQt/widgets/page/__page.py
+		src/utilities/__bitOperation.py
+
+d4a3d6d:
+	refactor: Update workflow decorator and improve type annotations in Shell class
+		src/eNuts/application/__shell.py
+
+ed77641:
+	refactor: Clean up imports and streamline eNutsServices and Shell initialization
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/application/__shell.py
+		src/jAGQt/window/windowBase/__windowBase.py
+
+7431e5f:
+	refactor: Update import path for __asyncio in IGNORE_MODULES
+		src/utilities/__asyncio.py
+		src/utilities/__frame.py
+
+fda6a2b:
+	Refactor logging configuration: Update TRACE level and add TRACE color support in loggers
+		.gitignore
+		src/eNuts/apps/main.py
+		src/jAGFx/logging/__logging.py
+		src/jAGFx/logging/__utilities.py
+		src/jAGFx/logging/formatters/__defaultFormatter.py
+
+b5805eb:
+	Delete outdated log file eNuts.apps.main.20261206.log to maintain repository cleanliness and reduce clutter.
+
+8b3086d:
+	Refactor Device Discovery and Device Manager
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager copy.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py
+		src/jAGFx/IPC/relay/__proxy.py
+
+8077d38:
+	feat(deviceDiscovery): Implement device discovery service with message handling
+		.docs/inventory.md
+		.gitignore
+		src/eNuts/application/__shell.py
+		src/eNuts/services/proxies/deviceManager/__deviceManager.py
+		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py -> src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py -> src/eNuts/services/relays/deviceDiscovery/__deviceManager copy.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py
+		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py
+		src/eNuts/services/proxies/deviceManager/messages/__deviceListInitialized.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceListInitialized.py
+		src/eNuts/services/proxies/deviceManager/messages/__deviceMessage.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceMessage.py
+		src/eNuts/services/proxies/streamer/__streamManager.py -> src/eNuts/services/relays/streamer/__streamManager.py
+		src/eNuts/services/proxies/streamer/__streamer.py -> src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/proxies/streamer/messages/__startDeviceStream.py -> src/eNuts/services/relays/streamer/messages/__startDeviceStream.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/logging/__logging.py
+		src/utilities/__frame.py
+
 ba103ff:
 	Refactor: Enhance device management and message handling in IPC relay
 		.docs/inventory.md
@@ -1910,50 +1985,5 @@ ba103ff:
 	Cleanup: Remove ControlBridge and related IPC control files
 		src/fluxCore/device/__device.py
 		src/jAGFx/IPC/control/__bridge.py
-
-4b1b2d9:
-	Cleanup: Remove unused files and update .gitignore for pytest cache
-		.docs/inventory.md
-		.gitignore
-		PATCH_NOTES.md
-		README.txt
-		fix-createTask.patch
-
-5046d36:
-	Refactor RelayManager: Remove redundant application shutdown handling
-		.docs/inventory.md
-		.gitignore
-		src/jAGFx/IPC/__relayManager.py
-
-be5c36b:
-	Fix RelayManager shutdown handling and improve application shutdown logic
-		src/eNuts/apps/main.py
-		src/jAGFx/IPC/__relayManager.py
-
-6d9179f:
-	Reorder import statements for improved readability
-		src/jAGFx/IPC/__relayManager.py
-
-f3bf22a:
-	Add detailed logging for RelayManager initialization and heartbeat dispatching
-
-bc0bf30:
-	Refactor RelayManager for improved shutdown handling and queue management
-		PATCH_NOTES.md
-		src/eNuts/application/__shell.py
-		src/eNuts/apps/main.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/types/interface/communication/__relayManager.py
-
-1eb95ce:
-	Remove obsolete __relayManager.patch file
-		.docs/inventory.md
-		src/jAGFx/IPC/__relayManager.patch
-
-c1f3bb7:
-	Update .gitignore to exclude log files and add new log files for client and relay manager activities
-		.gitignore
 
 ```

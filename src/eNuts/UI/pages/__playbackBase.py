@@ -29,8 +29,11 @@ class PlaybackBase(Page):
     def className(self) -> str:
         return type(self).__name__
 
-    def activate(self): ...
-    def deactivate(self): ...
+    def deactivate(self):
+        trace(f"{self.Name} deactivation not implemented yet" )
+
+    def activate(self):
+        trace(f"{self.Name} activation not implemented yet")
 
     @workflowMethod
     def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:

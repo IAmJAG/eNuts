@@ -28,6 +28,7 @@ from ..header import Header, HeaderIconPosition
 
 
 # ====================================================================================================
+@workflow
 class Page(QWidget, ComponentBase):
     OBJECT_NAME = "W_PAGE"
     def __init__(

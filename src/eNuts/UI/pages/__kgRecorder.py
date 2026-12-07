@@ -16,7 +16,6 @@ from .__playbackBase import PlaybackBase
 
 
 # ==================================================================================
-@workflow
 class KGRecorder(PlaybackBase):
     def __init__(
         self, title: str, description: str,
@@ -54,3 +53,5 @@ class KGRecorder(PlaybackBase):
         self.addWidget(sideWidget)
 
         self._cboDevices: QComboBox = cboDevices
+
+    
