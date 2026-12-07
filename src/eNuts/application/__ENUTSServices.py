@@ -36,7 +36,7 @@ class eNutsServices(iENUTSServices, RelayManager):
 
     @property
     def deviceManager(self) -> iDeviceManager:
-        if DEVICE_MANAGER_CLIENT_ID not in self.proxies:
+        if DEVICE_MANAGER_CLIENT_ID not in self.clients:
             trace(f"Starting device manager with clientId '{DEVICE_MANAGER_CLIENT_ID}'")
             self._deviceManager = self.start(
                 clientId=DEVICE_MANAGER_CLIENT_ID, clientType=DeviceDiscovery

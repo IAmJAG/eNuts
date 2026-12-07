@@ -8,9 +8,8 @@ from typing import Optional, Type, Union
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from jAGFx.workflow import workflowMethod
-
 # ==================================================================================
+from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.page import Page
 
@@ -29,6 +28,9 @@ class PlaybackBase(Page):
 
     def className(self) -> str:
         return type(self).__name__
+
+    def activate(self): ...
+    def deactivate(self): ...
 
     @workflowMethod
     def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:

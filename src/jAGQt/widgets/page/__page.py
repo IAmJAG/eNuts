@@ -28,7 +28,6 @@ from ..header import Header, HeaderIconPosition
 
 
 # ====================================================================================================
-@workflow("InitializeUI", "InitializeServices", "BindComponents")
 class Page(QWidget, ComponentBase):
     OBJECT_NAME = "W_PAGE"
     def __init__(
@@ -41,11 +40,6 @@ class Page(QWidget, ComponentBase):
         self._description = description
         self._icon = icon
         self._isCommandBarOn: bool = commandBarOn
-
-    @workflowMethod
-    def BindComponents(self) -> None: ...
-    @workflowMethod
-    def InitializeServices(self) -> None: ...
 
     @workflowMethod
     def InitializeUI(self) -> None:

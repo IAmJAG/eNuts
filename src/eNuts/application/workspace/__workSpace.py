@@ -48,6 +48,7 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         self._settings: Optional[QSettings] = None
 
         self._title: str = title
+        self._currentPage: Page | None = None
 
     @property
     def settings(self) -> QSettings:
@@ -188,8 +189,7 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         finally:
             verbose("EXIT")
 
-    def _findPersistentMenuItem(self, key: str | None) -> SideBarMenuItem | None:
-        
+    def _findPersistentMenuItem(self, key: str | None) -> SideBarMenuItem | None:        
         def _findItem(_key: str, _items: list):
             for item in _items:
 
@@ -232,9 +232,13 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         if stack is None or index is None:
             warning(f"unknown page key={key!r}")
             return False
-        
+
+        page: Page = self._currentPage
+        if page is not None and hasattr(page, "deactivate"): page.deactivate()
+
         stack.setCurrentIndex(index)
-        page = self._pages.get(key, None)
+        page: Page = self._pages.get(key, None)
+        if page is not None and hasattr(page, "activate"): page.activate()
 
         title = page.Title if page is not None else key
         trace(f"key={key!r} title={title!r} index={index}")

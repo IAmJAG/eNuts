@@ -9,13 +9,14 @@ from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflowMethod
+from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from .__playbackBase import PlaybackBase
 
 
 # ==================================================================================
+@workflow
 class KGRecorder(PlaybackBase):
     def __init__(
         self, title: str, description: str,
@@ -27,8 +28,7 @@ class KGRecorder(PlaybackBase):
             commandBarOn=commandBarOn, id=id, *args, **kwargs,  # noqa: B026
         )
 
-        self._setDeviceTask: Task | None = None
-    
+        self._setDeviceTask: Task | None = None    
 
     @workflowMethod
     def InitializeUI(self) -> None:

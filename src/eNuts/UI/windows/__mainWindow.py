@@ -13,7 +13,11 @@ from ...types.interface.UI.windows import iENUTSWindow
 
 # ==================================================================================
 @workflow(
-    "InitializeSettings", "InitializeInfo", "InitializeUI", "RestoreWindowsState"
+    "InitializeInfo",
+    "InitializeSettings",
+    "InitializeUI",
+    "InitializeServices",
+    "RestoreWindowsState",
 )
 class ENUTSWindow(Shell, iENUTSWindow):
     OBJECT_NAME = "W_ENUTS_WINDOW"

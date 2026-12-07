@@ -20,43 +20,36 @@ from .workspace import WorkSpace
 
 
 # ==================================================================================
-@workflow(
-    "InitializeUI",
-    "InitializeInfo", "InitializeSettings",
-    "InitializeServices",
-    "RestoreWindowState",
-)
 class Shell(iShell, ApplicationInformation):
     @workflowMethod
     def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:                
         try:
-            trace("ENTER")
+            verbose("ENTER")
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
         finally:
-            trace("EXIT")
+            verbose("EXIT")
 
     @workflowMethod
     def InitializeServices(self):
-        trace("ENTER")
+        verbose("ENTER")
         self._services: iENUTSServices = eNutsServices("eNutsRelays")
-        deviceManager: iDeviceManager = self.services.deviceManager
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def InitializeSettings(self) -> None:
-        trace("ENTER")
+        verbose("ENTER")
         company = self.company or "jAGQt"
         appId = self.applicationId or "modernWindow"
         self._qsettings = QSettings(company, appId)
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def RestoreWindowsState(self) -> None:
-        trace("ENTER")
+        verbose("ENTER")
         self.restoreWindowsState()
-        trace("EXIT")
+        verbose("EXIT")
 
     def saveWindowState(self) -> None:
         self.settings.setValue("geometry", self.saveGeometry())
@@ -90,7 +83,7 @@ class Shell(iShell, ApplicationInformation):
                 )
 
     @property
-    def services(self) -> iENUTSServices: 
+    def services(self) -> iENUTSServices:
         return self._services
 
     @property

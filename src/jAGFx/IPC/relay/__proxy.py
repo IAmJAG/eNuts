@@ -12,6 +12,7 @@ from typing import Awaitable, Callable
 
 # ==================================================================================
 from jAGFx.workflow import workflow
+from utilities import findNextBitFlag, removeBitFlag
 
 # ==================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
@@ -21,6 +22,10 @@ from ...types.interface.communication.relay import iProxy
 from ..message import Handshake, Heartbeat, Terminate
 from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__relay import Relay
+
+# ==================================================================================
+_PROBE_FLAG_ATTR_NAME: str = "__PROBE_FLAG__"
+# ==================================================================================
 
 
 # ==================================================================================
@@ -35,6 +40,9 @@ class Proxy(iProxy, Relay):
         
         MESSAGE_HANDLER_MAP[Heartbeat] = self._heartbeat
         MESSAGE_HANDLER_MAP[Handshake] = self._handshake
+
+        self._probesMask: int = 0
+        self._eventMap: dict[int, dict[str, Callable]] = dict[int, dict[str, Callable]]()
 
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:
         with self._beatLock:
@@ -75,9 +83,10 @@ class Proxy(iProxy, Relay):
         await self.dispatch(message)
         return True
 #endregion
+    
     @property
     def isActive(self) -> bool:         
-        return self.proxyState == eProxyState.ACTIVE
+        return self.proxyState == eProxyState.ACTIVE and self._probes > 0
 
     async def receive(self, message: iMessage) -> bool:
         if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
@@ -108,6 +117,37 @@ class Proxy(iProxy, Relay):
                 trace(f"State changed from {oldValue.name} to {value.name}")
                 self.raiseEvent("STATE_CHANGED", value, oldValue)
 
+    def _bindEvents(self, flag: int, map: dict[str, Callable]): 
+        if flag not in self._eventMap:
+            self._eventMap[flag] = dict[str, Callable]()
 
+        for event, callback in map.values():
+            self._eventMap[flag][event] = callback
+            self.subscribe(event, callback)
+
+    def _unbindEvents(self, flag: int):        
+        if flag not in self._eventMap: return
+        for event, callback in self._eventMap[flag]:
+            self.unsubscribe(event, callback)
+        del self._eventMap[flag]
+
+    def bind(self, obj: object, eventMap: dict[str, Callable]):
+        mask: int = self._probesMask
+        flag: int = findNextBitFlag(mask)
+
+        self._bindEvents(flag, eventMap)
+        
+        setattr(obj, _PROBE_FLAG_ATTR_NAME, flag)
+        self._probesMask = mask | flag
+
+    def unbind(self, obj: object): 
+        mask: int = self._probesMask
+        flag: int | None = getattr(obj, _PROBE_FLAG_ATTR_NAME, None)
+        if flag is None: return
+
+        self._unbindEvents(flag)
+
+        self._probesMask = removeBitFlag(mask, flag)
+                    
 # ==================================================================================
 __all__ = ["Proxy"]
