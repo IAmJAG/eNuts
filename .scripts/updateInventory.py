@@ -14,11 +14,7 @@ C_EXCLUDED_EXTENSIONS = {
     ".tmp",
     ".cache",
     ".DS_Store",
-    ".pyc",
-    ".f",
-    ".ff",
-    ".fff",
-    ".ffff",
+    ".pyc",    
     ".gitignore",
 }  # File extensions to filter out
 
@@ -35,7 +31,10 @@ C_EXCLUDED_DIRECTORIES = {
 }  # Directories to skip entirely during inventory scanning
 
 C_EXCLUDED_FILES = {
-    "__init__.py",
+    ".f",
+    ".ff",
+    ".fff",
+    ".ffff",    
 }  # Specific filenames to exclude from the inventory
 
 C_EXCLUDED_VARIABLES = {

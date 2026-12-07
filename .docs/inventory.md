@@ -19,9 +19,12 @@ eNuts/
 ├── .test/
 │   ├── README.md
 │   └── fixtures/
+│       ├── __init__.py
 │       ├── ipc/
+│       │   ├── __init__.py
 │       │   └── payloads.py
 │       └── policy/
+│           ├── __init__.py
 │           ├── builders.py
 │           └── seeds.py
 ├── README.md
@@ -43,7 +46,6 @@ eNuts/
 │       ├── MiniMode.png
 │       └── NormalMode.png
 ├── config/
-│   ├── .fff
 │   ├── eNuts/
 │   │   └── appconfig.json
 │   ├── emitter/
@@ -64,133 +66,163 @@ eNuts/
 │           └── sideBar.css
 ├── src/
 │   ├── TEST/
+│   │   └── __init__.py
 │   ├── __monkeyPatch.py
 │   ├── eNuts/
-│   │   ├── .ff
 │   │   ├── UI/
-│   │   │   ├── .ff
 │   │   │   ├── navigation/
+│   │   │   │   ├── __init__.py
 │   │   │   │   ├── __navigation.py
 │   │   │   │   ├── __pageKeys.py
 │   │   │   │   └── __sideBarMenuBuilder.py
 │   │   │   ├── pages/
 │   │   │   │   ├── __annotator.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   ├── __kgRecorder.py
 │   │   │   │   └── __playbackBase.py
 │   │   │   ├── widgets/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── spinners/
 │   │   │   │       ├── __evolvingNeuralBrain.py
 │   │   │   │       ├── __evolvingNeuralOrb.py
+│   │   │   │       ├── __init__.py
 │   │   │   │       └── __revolvingNeuralOrb.py
 │   │   │   └── windows/
+│   │   │       ├── __init__.py
 │   │   │       └── __mainWindow.py
 │   │   ├── application/
 │   │   │   ├── __ENUTSServices.py
 │   │   │   ├── __applicationInformation.py
 │   │   │   ├── __eNutsApplications.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __shell.py
 │   │   │   ├── theme/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __theme.py
 │   │   │   └── workspace/
+│   │   │       ├── __init__.py
 │   │   │       └── __workSpace.py
 │   │   ├── apps/
 │   │   │   ├── main.py
 │   │   │   └── mainX.py
 │   │   ├── configuration/
 │   │   │   ├── __eNutsConfiguration.py
-│   │   │   └── __information.py
+│   │   │   ├── __information.py
+│   │   │   └── __init__.py
 │   │   ├── services/
-│   │   │   ├── .fff
 │   │   │   └── relays/
 │   │   │       ├── deviceDiscovery/
 │   │   │       │   ├── __deviceDiscovery.py
 │   │   │       │   ├── __deviceManager.py
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── messages/
 │   │   │       │       ├── __deviceDiscoveryEnded.py
 │   │   │       │       ├── __deviceDiscoveryStarted.py
 │   │   │       │       ├── __deviceListInitialized.py
-│   │   │       │       └── __deviceMessage.py
+│   │   │       │       ├── __deviceMessage.py
+│   │   │       │       └── __init__.py
 │   │   │       └── streamer/
+│   │   │           ├── __init__.py
 │   │   │           ├── __streamManager.py
 │   │   │           ├── __streamer.py
 │   │   │           └── messages/
+│   │   │               ├── __init__.py
 │   │   │               └── __startDeviceStream.py
 │   │   └── types/
-│   │       ├── .ff
 │   │       └── interface/
-│   │           ├── .ff
 │   │           ├── UI/
 │   │           │   └── windows/
+│   │           │       ├── __init__.py
 │   │           │       └── __mainWindow.py
 │   │           ├── application/
 │   │           │   ├── __ENUTSServices.py
 │   │           │   ├── __applicationInformation.py
+│   │           │   ├── __init__.py
 │   │           │   └── __shell.py
 │   │           ├── configuration/
-│   │           │   └── __eNutsConfiguration.py
+│   │           │   ├── __eNutsConfiguration.py
+│   │           │   └── __init__.py
 │   │           └── services/
 │   │               ├── __deviceManager.py
+│   │               ├── __init__.py
 │   │               └── __streamer.py
 │   ├── fluxCore/
 │   │   ├── action/
 │   │   │   ├── __action.py
+│   │   │   ├── __init__.py
 │   │   │   └── android/
 │   │   │       ├── __androidAction.py
 │   │   │       ├── __const.py
+│   │   │       ├── __init__.py
 │   │   │       ├── enums/
 │   │   │       │   ├── __eCommands.py
 │   │   │       │   ├── __eKeyCode.py
 │   │   │       │   ├── __eKeyState.py
 │   │   │       │   ├── __eMetaState.py
 │   │   │       │   ├── __ePanelCommand.py
-│   │   │       │   └── __ePowerMode.py
+│   │   │       │   ├── __ePowerMode.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── gesture/
+│   │   │       │   ├── __init__.py
 │   │   │       │   ├── __tap.py
 │   │   │       │   └── __touch.py
 │   │   │       └── injectKey/
+│   │   │           ├── __init__.py
 │   │   │           ├── __injectKey.py
 │   │   │           ├── __injectKeyBase.py
 │   │   │           ├── __injectKeyPress.py
 │   │   │           └── __injectKeyRelease.py
 │   │   ├── configurations/
+│   │   │   ├── __init__.py
 │   │   │   ├── frameRing/
 │   │   │   │   ├── __decodeCapacity.py
-│   │   │   │   └── __frameRing.py
+│   │   │   │   ├── __frameRing.py
+│   │   │   │   └── __init__.py
 │   │   │   └── scrcpy/
-│   │   │       └── __SCRCPYConfig.py
+│   │   │       ├── __SCRCPYConfig.py
+│   │   │       └── __init__.py
 │   │   ├── device/
 │   │   │   ├── __SCRCPYDevice.py
-│   │   │   └── __device.py
+│   │   │   ├── __device.py
+│   │   │   └── __init__.py
 │   │   ├── devices/
+│   │   │   ├── __init__.py
 │   │   │   └── __scrcpy.py
 │   │   ├── emitters/
-│   │   │   └── __SCRCPYEmitter.py
+│   │   │   ├── __SCRCPYEmitter.py
+│   │   │   └── __init__.py
 │   │   ├── geometry/
 │   │   │   ├── __circle.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __point.py
 │   │   │   └── __rectangle.py
 │   │   ├── globals/
 │   │   │   └── scrcpy.py
 │   │   ├── packets/
 │   │   │   ├── __SCRCPYPacket.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __packet.py
 │   │   │   └── __tensorPacket.py
 │   │   ├── policy/
 │   │   │   ├── __DCPolicy.py
 │   │   │   ├── __dcPolicyCore.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __policyOption.py
 │   │   │   ├── __utilities.py
 │   │   │   └── vocabulary/
+│   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
 │   │   │       ├── __vocabulary.py
 │   │   │       └── __vocabularyItem.py
 │   │   ├── sockets/
 │   │   │   ├── __controlSocket.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __socket.py
 │   │   │   └── __videoSocket.py
 │   │   ├── stream/
 │   │   │   ├── __deviceStream.py
 │   │   │   ├── __frameDecoder.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __ipcDeviceStream.py
 │   │   │   ├── __presenter.py
 │   │   │   ├── __streamDevice.py
@@ -198,42 +230,55 @@ eNuts/
 │   │   │   ├── frameBuffer/
 │   │   │   │   ├── __bufferSlot.py
 │   │   │   │   ├── __frameBuffer.py
-│   │   │   │   └── __frameBufferConfiguration.py
+│   │   │   │   ├── __frameBufferConfiguration.py
+│   │   │   │   └── __init__.py
 │   │   │   └── frameRing/
 │   │   │       ├── __frameRing.py
 │   │   │       └── slot/
+│   │   │           ├── __init__.py
 │   │   │           └── __ringSlot.py
 │   │   ├── types/
 │   │   │   ├── __eDecodeFormat.py
 │   │   │   ├── __eSlotFlag.py
 │   │   │   ├── __eTimeDeltaFormat.py
+│   │   │   ├── __init__.py
 │   │   │   └── interface/
 │   │   │       ├── action/
 │   │   │       │   ├── __actionMetadata.py
-│   │   │       │   └── __androidAction.py
+│   │   │       │   ├── __androidAction.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── configuration/
 │   │   │       │   └── scrcpy/
-│   │   │       │       └── __SCRCPYConfig.py
+│   │   │       │       ├── __SCRCPYConfig.py
+│   │   │       │       └── __init__.py
 │   │   │       ├── device/
-│   │   │       │   └── __device.py
+│   │   │       │   ├── __device.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── devices/
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __scrcpy.py
 │   │   │       ├── emitters/
 │   │   │       │   ├── __SCRCPYEmitter.py
-│   │   │       │   └── __emitter.py
+│   │   │       │   ├── __emitter.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── geometry/
 │   │   │       │   ├── __geoBase.py
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __point.py
 │   │   │       ├── packets/
 │   │   │       │   ├── __imagePacket.py
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __packet.py
 │   │   │       ├── policy/
+│   │   │       │   ├── __init__.py
 │   │   │       │   ├── __policy.py
 │   │   │       │   └── vocabulary/
+│   │   │       │       ├── __init__.py
 │   │   │       │       ├── __vocabulary.py
 │   │   │       │       └── __vocabularyItem.py
 │   │   │       ├── sockets/
 │   │   │       │   ├── __controlSocket.py
+│   │   │       │   ├── __init__.py
 │   │   │       │   ├── __socket.py
 │   │   │       │   └── __videoSocket.py
 │   │   │       └── stream/
@@ -241,50 +286,64 @@ eNuts/
 │   │   │           ├── __frameView.py
 │   │   │           ├── frameBuffer/
 │   │   │           │   ├── __bufferSlot.py
-│   │   │           │   └── __frameBuffer.py
+│   │   │           │   ├── __frameBuffer.py
+│   │   │           │   └── __init__.py
 │   │   │           └── frameRing/
 │   │   │               ├── __frameRing.py
+│   │   │               ├── __init__.py
 │   │   │               └── slot/
+│   │   │                   ├── __init__.py
 │   │   │                   └── __ringSlot.py
 │   │   └── utilities/
 │   │       ├── __adbutils.py
 │   │       ├── __frame.py
+│   │       ├── __init__.py
 │   │       ├── __socket.py
 │   │       ├── __torch.py
 │   │       ├── pyav/
+│   │       │   ├── __init__.py
 │   │       │   └── __pyAV.py
 │   │       └── scrcpy/
+│   │           ├── __init__.py
 │   │           └── __scrcpy.py
 │   ├── jAGFx/
-│   │   ├── .fff
 │   │   ├── IPC/
 │   │   │   ├── __exceptions.py
 │   │   │   ├── __helper.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __relayManager.py
 │   │   │   ├── message/
 │   │   │   │   ├── __handshake.py
 │   │   │   │   ├── __heartBeat.py
 │   │   │   │   ├── __information.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   ├── __message.py
 │   │   │   │   └── __terminate.py
 │   │   │   └── relay/
 │   │   │       ├── __client.py
+│   │   │       ├── __init__.py
 │   │   │       ├── __messageHandlers.py
 │   │   │       ├── __proxy.py
 │   │   │       └── __relay.py
 │   │   ├── collections/
+│   │   │   ├── __init__.py
 │   │   │   ├── __tsDictionary.py
 │   │   │   └── __tsList.py
 │   │   ├── configuration/
 │   │   │   ├── __applicationConfig.py
-│   │   │   └── __configuration.py
+│   │   │   ├── __configuration.py
+│   │   │   └── __init__.py
 │   │   ├── dependencyInjection/
 │   │   │   ├── Providers/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __provider.py
+│   │   │   ├── __init__.py
 │   │   │   ├── abstracts/
-│   │   │   │   └── __dependent.py
+│   │   │   │   ├── __dependent.py
+│   │   │   │   └── __init__.py
 │   │   │   └── lifecycle/
 │   │   │       ├── __factory.py
+│   │   │       ├── __init__.py
 │   │   │       ├── __lifecyclebase.py
 │   │   │       ├── __singleton.py
 │   │   │       └── __transient.py
@@ -295,66 +354,84 @@ eNuts/
 │   │   │   ├── serializer.py
 │   │   │   └── services.py
 │   │   ├── logging/
+│   │   │   ├── __init__.py
 │   │   │   ├── __log.py
 │   │   │   ├── __logging.py
 │   │   │   ├── __utilities.py
 │   │   │   ├── data/
 │   │   │   │   ├── __baseSourceInformation.py
-│   │   │   │   └── __callerInformation.py
+│   │   │   │   ├── __callerInformation.py
+│   │   │   │   └── __init__.py
 │   │   │   ├── filters/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __namespaceFilter.py
 │   │   │   ├── formatters/
-│   │   │   │   └── __defaultFormatter.py
+│   │   │   │   ├── __defaultFormatter.py
+│   │   │   │   └── __init__.py
 │   │   │   └── handlers/
 │   │   │       ├── __dateRotatingFileHandler.py
-│   │   │       └── __dynamicQueueHandler.py
+│   │   │       ├── __dynamicQueueHandler.py
+│   │   │       └── __init__.py
 │   │   ├── names/
 │   │   │   ├── __helpers.py
+│   │   │   ├── __init__.py
 │   │   │   └── __names.py
 │   │   ├── serializer/
+│   │   │   ├── __init__.py
 │   │   │   ├── __serializable.py
 │   │   │   └── __utilities.py
 │   │   ├── services/
 │   │   │   ├── __asyncProcess.py
 │   │   │   ├── __asyncService.py
+│   │   │   ├── __init__.py
 │   │   │   └── __subscription.py
 │   │   ├── singleton/
+│   │   │   ├── __init__.py
 │   │   │   └── __singleton.py
 │   │   ├── types/
 │   │   │   ├── __ANSIColors.py
 │   │   │   ├── __color.py
 │   │   │   ├── __eProxyState.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
-│   │   │       ├── .fff
 │   │   │       ├── communication/
+│   │   │       │   ├── __init__.py
 │   │   │       │   ├── __relayManager.py
 │   │   │       │   ├── messages/
+│   │   │       │   │   ├── __init__.py
 │   │   │       │   │   └── __message.py
 │   │   │       │   └── relay/
 │   │   │       │       ├── __client.py
+│   │   │       │       ├── __init__.py
 │   │   │       │       ├── __proxy.py
 │   │   │       │       └── __relay.py
 │   │   │       ├── configuration/
 │   │   │       │   ├── __applicationConfiguration.py
-│   │   │       │   └── __configuration.py
+│   │   │       │   ├── __configuration.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── dependencyInjection/
 │   │   │       │   ├── __dependency.py
 │   │   │       │   ├── __dependent.py
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __provider.py
 │   │   │       ├── logger/
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __sourceInformation.py
 │   │   │       ├── serializer/
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __serializable.py
 │   │   │       └── services/
+│   │   │           ├── __init__.py
 │   │   │           ├── __services.py
 │   │   │           └── __subscription.py
 │   │   └── workflow/
+│   │       ├── __init__.py
 │   │       └── __workflow.py
 │   ├── jAGQt/
-│   │   ├── .ff
 │   │   ├── animations/
 │   │   │   ├── __animationBase.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __pixmapUtils.py
 │   │   │   ├── __sizeAnimationBase.py
 │   │   │   ├── blinds/
@@ -362,87 +439,114 @@ eNuts/
 │   │   │   │   ├── __blindsIn.py
 │   │   │   │   ├── __blindsOut.py
 │   │   │   │   ├── __blindsTransition.py
-│   │   │   │   └── __eBlindsOrientation.py
+│   │   │   │   ├── __eBlindsOrientation.py
+│   │   │   │   └── __init__.py
 │   │   │   ├── drawer/
 │   │   │   │   ├── __drawerAnimationBase.py
 │   │   │   │   ├── __drawerIn.py
 │   │   │   │   ├── __drawerOut.py
 │   │   │   │   ├── __drawerTransition.py
-│   │   │   │   └── __eDrawerDirection.py
+│   │   │   │   ├── __eDrawerDirection.py
+│   │   │   │   └── __init__.py
 │   │   │   ├── rubberband/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __rubberBand.py
 │   │   │   └── wipe/
 │   │   │       ├── __eWipeMode.py
+│   │   │       ├── __init__.py
 │   │   │       ├── __wipeAnimationBase.py
 │   │   │       ├── __wipeIn.py
 │   │   │       ├── __wipeOut.py
 │   │   │       └── __wipeTransition.py
 │   │   ├── options/
 │   │   │   ├── __animationOptions.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __optionsBase.py
 │   │   │   └── __sideBarOptions.py
 │   │   ├── types/
 │   │   │   ├── __eFitMode.py
+│   │   │   ├── __init__.py
 │   │   │   └── interface/
 │   │   │       ├── animations/
-│   │   │       │   └── __animation.py
+│   │   │       │   ├── __animation.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── components/
-│   │   │       │   └── __componentBase.py
+│   │   │       │   ├── __componentBase.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── qt/
+│   │   │       │   ├── __init__.py
 │   │   │       │   └── __qwindow.py
 │   │   │       ├── widgets/
 │   │   │       │   ├── __page.py
 │   │   │       │   └── commandBar/
 │   │   │       │       ├── __commandBar.py
 │   │   │       │       ├── __commandBarButton.py
-│   │   │       │       └── __commandBarGroup.py
+│   │   │       │       ├── __commandBarGroup.py
+│   │   │       │       └── __init__.py
 │   │   │       └── window/
+│   │   │           ├── __init__.py
 │   │   │           ├── __mainWindowBase.py
 │   │   │           └── windowBase/
+│   │   │               ├── __init__.py
 │   │   │               └── __windowBase.py
 │   │   ├── utilities/
 │   │   │   ├── __animation.py
+│   │   │   ├── __init__.py
 │   │   │   ├── __layout.py
 │   │   │   └── __pushButton.py
 │   │   ├── widgets/
+│   │   │   ├── __init__.py
 │   │   │   ├── canvas/
 │   │   │   │   ├── __canvas.py
 │   │   │   │   ├── __canvasBase.py
-│   │   │   │   └── __glCanvas.py
+│   │   │   │   ├── __glCanvas.py
+│   │   │   │   └── __init__.py
 │   │   │   ├── commandBar/
 │   │   │   │   ├── __base.py
 │   │   │   │   ├── __commandBar.py
 │   │   │   │   ├── __commandBarGroup.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── commandBarButton/
-│   │   │   │       └── __commandBarButton.py
+│   │   │   │       ├── __commandBarButton.py
+│   │   │   │       └── __init__.py
 │   │   │   ├── components/
 │   │   │   │   ├── __componentBase.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __objectName.py
 │   │   │   ├── header/
 │   │   │   │   ├── __header.py
-│   │   │   │   └── __iconPosition.py
+│   │   │   │   ├── __iconPosition.py
+│   │   │   │   └── __init__.py
 │   │   │   ├── icon/
 │   │   │   │   ├── __icon.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __stateFullIcon.py
 │   │   │   ├── page/
+│   │   │   │   ├── __init__.py
 │   │   │   │   └── __page.py
 │   │   │   ├── sideBar/
 │   │   │   │   ├── __eSideBarState.py
+│   │   │   │   ├── __init__.py
 │   │   │   │   ├── __sideBar.py
 │   │   │   │   ├── components/
+│   │   │   │   │   ├── __init__.py
 │   │   │   │   │   ├── __sideBarHeader.py
 │   │   │   │   │   └── __sideBarItem.py
 │   │   │   │   └── menu/
 │   │   │   │       ├── __eSideBarMenuRole.py
+│   │   │   │       ├── __init__.py
 │   │   │   │       ├── __sideBarMenu.py
 │   │   │   │       └── __sideBarMenuItem.py
 │   │   │   └── text/
 │   │   │       ├── __description.py
+│   │   │       ├── __init__.py
 │   │   │       ├── __text.py
 │   │   │       └── __title.py
 │   │   └── window/
+│   │       ├── __init__.py
 │   │       ├── __mainWindowBase.py
 │   │       └── windowBase/
+│   │           ├── __init__.py
 │   │           └── __windowBase.py
 │   ├── main.py
 │   └── utilities/
@@ -451,12 +555,15 @@ eNuts/
 │       ├── __cacheClean.py
 │       ├── __frame.py
 │       ├── __helpers.py
+│       ├── __init__.py
 │       ├── __module.py
 │       ├── __sysArguments.py
 │       ├── __time.py
 │       ├── asyncADB/
-│       │   └── __asyncADB.py
+│       │   ├── __asyncADB.py
+│       │   └── __init__.py
 │       └── io/
+│           ├── __init__.py
 │           └── __io.py
 └── typings/
     └── __builtins__.pyi
@@ -488,12 +595,17 @@ eNuts/
 			C_EXCLUDED_FILES -> : c_excluded_files
 			C_EXCLUDED_VARIABLES -> : c_excluded_variables
 
+.test/fixtures:
+	__init__.py - 
+
 .test/fixtures/ipc:
+	__init__.py - 
 	payloads.py - 
 		CLASSE(S):
 			SmokePayload -> : smokepayload
 
 .test/fixtures/policy:
+	__init__.py - 
 	builders.py - 
 		FUNCTION(S):
 			buildOptions -> : buildoptions
@@ -529,11 +641,13 @@ src/eNuts/application:
 			eNutsApplication -> : enutsapplication
 		CONSTANTS(S)/GLOBAL(S)
 			CONFIG_DIR -> : config_dir
+	__init__.py - 
 	__shell.py - 
 		CLASSE(S):
 			Shell -> : shell
 
 src/eNuts/application/theme:
+	__init__.py - 
 	__theme.py - 
 		FUNCTION(S):
 			loadStyles -> : loadstyles
@@ -544,6 +658,7 @@ src/eNuts/application/theme:
 			C_QSS_EXTS -> : c_qss_exts
 
 src/eNuts/application/workspace:
+	__init__.py - 
 	__workSpace.py - 
 		CLASSE(S):
 			WorkSpace -> : workspace
@@ -574,6 +689,7 @@ src/eNuts/configuration:
 	__information.py - 
 		CLASSE(S):
 			ApplicationInformation -> : applicationinformation
+	__init__.py - 
 
 src/eNuts/services/relays/deviceDiscovery:
 	__deviceDiscovery.py - 
@@ -585,6 +701,7 @@ src/eNuts/services/relays/deviceDiscovery:
 	__deviceManager.py - 
 		CLASSE(S):
 			DeviceManager -> : devicemanager
+	__init__.py - 
 
 src/eNuts/services/relays/deviceDiscovery/messages:
 	__deviceDiscoveryEnded.py - 
@@ -601,8 +718,10 @@ src/eNuts/services/relays/deviceDiscovery/messages:
 			_deviceUpdate -> : _deviceupdate
 			DeviceAdded -> : deviceadded
 			DeviceRemoved -> : deviceremoved
+	__init__.py - 
 
 src/eNuts/services/relays/streamer:
+	__init__.py - 
 	__streamManager.py - 
 		FUNCTION(S):
 			streamStarter -> : streamstarter
@@ -617,6 +736,7 @@ src/eNuts/services/relays/streamer:
 			Streamer -> : streamer
 
 src/eNuts/services/relays/streamer/messages:
+	__init__.py - 
 	__startDeviceStream.py - 
 		CLASSE(S):
 			startDeviceStream -> : startdevicestream
@@ -628,6 +748,7 @@ src/eNuts/types/interface/application:
 	__applicationInformation.py - 
 		CLASSE(S):
 			iApplicationInformation -> : iapplicationinformation
+	__init__.py - 
 	__shell.py - 
 		CLASSE(S):
 			iShell -> : ishell
@@ -636,21 +757,25 @@ src/eNuts/types/interface/configuration:
 	__eNutsConfiguration.py - 
 		CLASSE(S):
 			iENUTSConfiguration -> : ienutsconfiguration
+	__init__.py - 
 
 src/eNuts/types/interface/services:
 	__deviceManager.py - 
 		CLASSE(S):
 			iDeviceManager -> : idevicemanager
+	__init__.py - 
 	__streamer.py - 
 		CLASSE(S):
 			iStreamer -> : istreamer
 
 src/eNuts/types/interface/UI/windows:
+	__init__.py - 
 	__mainWindow.py - 
 		CLASSE(S):
 			iENUTSWindow -> : ienutswindow
 
 src/eNuts/UI/navigation:
+	__init__.py - 
 	__navigation.py - 
 		FUNCTION(S):
 			resolvePageClass -> : resolvepageclass
@@ -689,12 +814,16 @@ src/eNuts/UI/pages:
 	__annotator.py - 
 		CLASSE(S):
 			Annotator -> : annotator
+	__init__.py - 
 	__kgRecorder.py - 
 		CLASSE(S):
 			KGRecorder -> : kgrecorder
 	__playbackBase.py - 
 		CLASSE(S):
 			PlaybackBase -> : playbackbase
+
+src/eNuts/UI/widgets:
+	__init__.py - 
 
 src/eNuts/UI/widgets/spinners:
 	__evolvingNeuralBrain.py - 
@@ -710,11 +839,13 @@ src/eNuts/UI/widgets/spinners:
 			EvolvingNeuralOrb -> : evolvingneuralorb
 		FUNCTION(S):
 			_spherePoint -> : _spherepoint
+	__init__.py - 
 	__revolvingNeuralOrb.py - 
 		CLASSE(S):
 			RevolvingNeuralOrb -> : revolvingneuralorb
 
 src/eNuts/UI/windows:
+	__init__.py - 
 	__mainWindow.py - 
 		CLASSE(S):
 			ENUTSWindow -> : enutswindow
@@ -725,6 +856,7 @@ src/fluxCore/action:
 			Action -> : action
 		CONSTANTS(S)/GLOBAL(S)
 			DEVICE_MINIMUM_WAIT -> : device_minimum_wait
+	__init__.py - 
 
 src/fluxCore/action/android:
 	__androidAction.py - 
@@ -736,6 +868,7 @@ src/fluxCore/action/android:
 			PRESSURE_MIN -> : pressure_min
 			PRIMARY_BUTTON -> : primary_button
 			DEFAULT_FINGER_ID -> : default_finger_id
+	__init__.py - 
 
 src/fluxCore/action/android/enums:
 	__eCommands.py - 
@@ -756,8 +889,10 @@ src/fluxCore/action/android/enums:
 	__ePowerMode.py - 
 		CLASSE(S):
 			ePowerMode -> : epowermode
+	__init__.py - 
 
 src/fluxCore/action/android/gesture:
+	__init__.py - 
 	__tap.py - 
 		CLASSE(S):
 			Tap -> : tap
@@ -766,6 +901,7 @@ src/fluxCore/action/android/gesture:
 			Touch -> : touch
 
 src/fluxCore/action/android/injectKey:
+	__init__.py - 
 	__injectKey.py - 
 		CLASSE(S):
 			InjectKey -> : injectkey
@@ -779,6 +915,9 @@ src/fluxCore/action/android/injectKey:
 		CLASSE(S):
 			InjectKeyRelease -> : injectkeyrelease
 
+src/fluxCore/configurations:
+	__init__.py - 
+
 src/fluxCore/configurations/frameRing:
 	__decodeCapacity.py - 
 		CLASSE(S):
@@ -786,11 +925,13 @@ src/fluxCore/configurations/frameRing:
 	__frameRing.py - 
 		CLASSE(S):
 			FrameRingConfiguration -> : frameringconfiguration
+	__init__.py - 
 
 src/fluxCore/configurations/scrcpy:
 	__SCRCPYConfig.py - 
 		CLASSE(S):
 			SCRCPYConfig -> : scrcpyconfig
+	__init__.py - 
 
 src/fluxCore/device:
 	__SCRCPYDevice.py - 
@@ -799,8 +940,10 @@ src/fluxCore/device:
 	__device.py - 
 		CLASSE(S):
 			Device -> : device
+	__init__.py - 
 
 src/fluxCore/devices:
+	__init__.py - 
 	__scrcpy.py - 
 		CLASSE(S):
 			SCRCPY -> : scrcpy
@@ -811,11 +954,13 @@ src/fluxCore/emitters:
 			SCRCPYEmitter -> : scrcpyemitter
 		CONSTANTS(S)/GLOBAL(S)
 			C_METADATA_TIMEOUT_S -> : c_metadata_timeout_s
+	__init__.py - 
 
 src/fluxCore/geometry:
 	__circle.py - 
 		CLASSE(S):
 			Circle -> : circle
+	__init__.py - 
 	__point.py - 
 		CLASSE(S):
 			Point -> : point
@@ -837,6 +982,7 @@ src/fluxCore/packets:
 	__SCRCPYPacket.py - 
 		CLASSE(S):
 			SCRCPYPacket -> : scrcpypacket
+	__init__.py - 
 	__packet.py - 
 		CLASSE(S):
 			Packet -> : packet
@@ -851,6 +997,7 @@ src/fluxCore/policy:
 	__dcPolicyCore.py - 
 		CLASSE(S):
 			DCPolicyCore -> : dcpolicycore
+	__init__.py - 
 	__policyOption.py - 
 		CLASSE(S):
 			PolicyOptions -> : policyoptions
@@ -870,6 +1017,7 @@ src/fluxCore/policy:
 			G_DEFAULT_FEATURE_DIMENSION -> : g_default_feature_dimension
 
 src/fluxCore/policy/vocabulary:
+	__init__.py - 
 	__intent.py - 
 		CLASSE(S):
 			Intent -> : intent
@@ -884,6 +1032,7 @@ src/fluxCore/sockets:
 	__controlSocket.py - 
 		CLASSE(S):
 			ControlSocket -> : controlsocket
+	__init__.py - 
 	__socket.py - 
 		CLASSE(S):
 			SocketBase -> : socketbase
@@ -910,6 +1059,7 @@ src/fluxCore/stream:
 	__frameDecoder.py - 
 		CLASSE(S):
 			FrameDecoder -> : framedecoder
+	__init__.py - 
 	__ipcDeviceStream.py - 
 		CLASSE(S):
 			IpcDeviceStream -> : ipcdevicestream
@@ -951,6 +1101,7 @@ src/fluxCore/stream/frameBuffer:
 	__frameBufferConfiguration.py - 
 		CLASSE(S):
 			FrameBufferConfiguration -> : framebufferconfiguration
+	__init__.py - 
 
 src/fluxCore/stream/frameRing:
 	__frameRing.py - 
@@ -965,6 +1116,7 @@ src/fluxCore/stream/frameRing:
 			C_STOP_TOKEN -> : c_stop_token
 
 src/fluxCore/stream/frameRing/slot:
+	__init__.py - 
 	__ringSlot.py - 
 		CLASSE(S):
 			RingSlot -> : ringslot
@@ -979,6 +1131,7 @@ src/fluxCore/types:
 	__eTimeDeltaFormat.py - 
 		CLASSE(S):
 			eTimeDeltaFormat -> : etimedeltaformat
+	__init__.py - 
 
 src/fluxCore/types/interface/action:
 	__actionMetadata.py - 
@@ -989,18 +1142,22 @@ src/fluxCore/types/interface/action:
 	__androidAction.py - 
 		CLASSE(S):
 			iAndroidAction -> : iandroidaction
+	__init__.py - 
 
 src/fluxCore/types/interface/configuration/scrcpy:
 	__SCRCPYConfig.py - 
 		CLASSE(S):
 			iSCRCPYConfig -> : iscrcpyconfig
+	__init__.py - 
 
 src/fluxCore/types/interface/device:
 	__device.py - 
 		CLASSE(S):
 			iDevice -> : idevice
+	__init__.py - 
 
 src/fluxCore/types/interface/devices:
+	__init__.py - 
 	__scrcpy.py - 
 		CLASSE(S):
 			iSCRCPY -> : iscrcpy
@@ -1012,11 +1169,13 @@ src/fluxCore/types/interface/emitters:
 	__emitter.py - 
 		CLASSE(S):
 			iEmitter -> : iemitter
+	__init__.py - 
 
 src/fluxCore/types/interface/geometry:
 	__geoBase.py - 
 		CLASSE(S):
 			iGeometry -> : igeometry
+	__init__.py - 
 	__point.py - 
 		CLASSE(S):
 			iPoint -> : ipoint
@@ -1025,16 +1184,19 @@ src/fluxCore/types/interface/packets:
 	__imagePacket.py - 
 		CLASSE(S):
 			iImagePacket -> : iimagepacket
+	__init__.py - 
 	__packet.py - 
 		CLASSE(S):
 			iPacket -> : ipacket
 
 src/fluxCore/types/interface/policy:
+	__init__.py - 
 	__policy.py - 
 		CLASSE(S):
 			iPolicy -> : ipolicy
 
 src/fluxCore/types/interface/policy/vocabulary:
+	__init__.py - 
 	__vocabulary.py - 
 		CLASSE(S):
 			iVocabulary -> : ivocabulary
@@ -1046,6 +1208,7 @@ src/fluxCore/types/interface/sockets:
 	__controlSocket.py - 
 		CLASSE(S):
 			iControlSocket -> : icontrolsocket
+	__init__.py - 
 	__socket.py - 
 		CLASSE(S):
 			iSocket -> : isocket
@@ -1068,13 +1231,16 @@ src/fluxCore/types/interface/stream/frameBuffer:
 	__frameBuffer.py - 
 		CLASSE(S):
 			iFrameBuffer -> : iframebuffer
+	__init__.py - 
 
 src/fluxCore/types/interface/stream/frameRing:
 	__frameRing.py - 
 		CLASSE(S):
 			iFrameRing -> : iframering
+	__init__.py - 
 
 src/fluxCore/types/interface/stream/frameRing/slot:
+	__init__.py - 
 	__ringSlot.py - 
 		CLASSE(S):
 			iRingSlot -> : iringslot
@@ -1093,6 +1259,7 @@ src/fluxCore/utilities:
 			C_FLAG_CONFIG -> : c_flag_config
 			C_FLAG_KEYFRAME -> : c_flag_keyframe
 			C_PTS_MASK -> : c_pts_mask
+	__init__.py - 
 	__socket.py - 
 		FUNCTION(S):
 			ReadExact -> : readexact
@@ -1114,11 +1281,13 @@ src/fluxCore/utilities:
 			G_PARAM_DIM -> : g_param_dim
 
 src/fluxCore/utilities/pyav:
+	__init__.py - 
 	__pyAV.py - 
 		FUNCTION(S):
 			createCodecContext -> : createcodeccontext
 
 src/fluxCore/utilities/scrcpy:
+	__init__.py - 
 	__scrcpy.py - 
 		FUNCTION(S):
 			isSCRCPYServerDeployed -> : isscrcpyserverdeployed
@@ -1127,6 +1296,7 @@ src/fluxCore/utilities/scrcpy:
 			getSCRCPYADBSocket -> : getscrcpyadbsocket
 
 src/jAGFx/collections:
+	__init__.py - 
 	__tsDictionary.py - 
 		CLASSE(S):
 			TSDictionary -> : tsdictionary
@@ -1145,16 +1315,22 @@ src/jAGFx/configuration:
 		CLASSE(S):
 			Configuration -> : configuration
 			Configuration -> : configuration
+	__init__.py - 
+
+src/jAGFx/dependencyInjection:
+	__init__.py - 
 
 src/jAGFx/dependencyInjection/abstracts:
 	__dependent.py - 
 		CLASSE(S):
 			Dependent -> : dependent
+	__init__.py - 
 
 src/jAGFx/dependencyInjection/lifecycle:
 	__factory.py - 
 		CLASSE(S):
 			Factory -> : factory
+	__init__.py - 
 	__lifecyclebase.py - 
 		CLASSE(S):
 			LifeCycleBase -> : lifecyclebase
@@ -1168,6 +1344,7 @@ src/jAGFx/dependencyInjection/lifecycle:
 			Transient -> : transient
 
 src/jAGFx/dependencyInjection/Providers:
+	__init__.py - 
 	__provider.py - 
 		CLASSE(S):
 			_provider -> : _provider
@@ -1207,6 +1384,7 @@ src/jAGFx/IPC:
 			asyncTotalClose -> : asynctotalclose
 			asyncDrainQueue -> : asyncdrainqueue
 			asyncCloseQueue -> : asyncclosequeue
+	__init__.py - 
 	__relayManager.py - 
 		CLASSE(S):
 			RelayManager -> : relaymanager
@@ -1221,6 +1399,7 @@ src/jAGFx/IPC/message:
 	__information.py - 
 		CLASSE(S):
 			Information -> : information
+	__init__.py - 
 	__message.py - 
 		CLASSE(S):
 			Message -> : message
@@ -1234,6 +1413,7 @@ src/jAGFx/IPC/relay:
 			Client -> : client
 		CONSTANTS(S)/GLOBAL(S)
 			_TASK_BEAT -> : _task_beat
+	__init__.py - 
 	__messageHandlers.py - 
 		FUNCTION(S):
 			_handshake -> : _handshake
@@ -1250,6 +1430,7 @@ src/jAGFx/IPC/relay:
 			Relay -> : relay
 
 src/jAGFx/logging:
+	__init__.py - 
 	__log.py - 
 	__logging.py - 
 		FUNCTION(S):
@@ -1301,8 +1482,10 @@ src/jAGFx/logging/data:
 	__callerInformation.py - 
 		CLASSE(S):
 			CallerInformation -> : callerinformation
+	__init__.py - 
 
 src/jAGFx/logging/filters:
+	__init__.py - 
 	__namespaceFilter.py - 
 		CLASSE(S):
 			NamespaceFilter -> : namespacefilter
@@ -1317,6 +1500,7 @@ src/jAGFx/logging/formatters:
 			G_LOG_FORMAT -> : g_log_format
 			C_LOG_COLORS -> : c_log_colors
 			C_SECONDARY_COLORS -> : c_secondary_colors
+	__init__.py - 
 
 src/jAGFx/logging/handlers:
 	__dateRotatingFileHandler.py - 
@@ -1325,6 +1509,7 @@ src/jAGFx/logging/handlers:
 	__dynamicQueueHandler.py - 
 		CLASSE(S):
 			DynamicQueueHandler -> : dynamicqueuehandler
+	__init__.py - 
 
 src/jAGFx/names:
 	__helpers.py - 
@@ -1332,11 +1517,13 @@ src/jAGFx/names:
 			getRandomName -> : getrandomname
 			resetNames -> : resetnames
 			name -> : name
+	__init__.py - 
 	__names.py - 
 		CLASSE(S):
 			_names -> : _names
 
 src/jAGFx/serializer:
+	__init__.py - 
 	__serializable.py - 
 		CLASSE(S):
 			Serializable -> : serializable
@@ -1360,11 +1547,13 @@ src/jAGFx/services:
 	__asyncService.py - 
 		CLASSE(S):
 			AsyncService -> : asyncservice
+	__init__.py - 
 	__subscription.py - 
 		CLASSE(S):
 			Subscription -> : subscription
 
 src/jAGFx/singleton:
+	__init__.py - 
 	__singleton.py - 
 		CLASSE(S):
 			SingletonM -> : singletonm
@@ -1385,6 +1574,7 @@ src/jAGFx/types:
 	__eProxyState.py - 
 		CLASSE(S):
 			eProxyState -> : eproxystate
+	__init__.py - 
 	__typeChecks.py - 
 		FUNCTION(S):
 			isNoOpMethod -> : isnoopmethod
@@ -1397,6 +1587,7 @@ src/jAGFx/types:
 			Is -> : is
 
 src/jAGFx/types/interface/communication:
+	__init__.py - 
 	__relayManager.py - 
 		CLASSE(S):
 			iRelayManager -> : irelaymanager
@@ -1404,6 +1595,7 @@ src/jAGFx/types/interface/communication:
 			Handler -> : handler
 
 src/jAGFx/types/interface/communication/messages:
+	__init__.py - 
 	__message.py - 
 		CLASSE(S):
 			iMessage -> : imessage
@@ -1412,6 +1604,7 @@ src/jAGFx/types/interface/communication/relay:
 	__client.py - 
 		CLASSE(S):
 			iClient -> : iclient
+	__init__.py - 
 	__proxy.py - 
 		CLASSE(S):
 			iProxy -> : iproxy
@@ -1426,6 +1619,7 @@ src/jAGFx/types/interface/configuration:
 	__configuration.py - 
 		CLASSE(S):
 			iConfiguration -> : iconfiguration
+	__init__.py - 
 
 src/jAGFx/types/interface/dependencyInjection:
 	__dependency.py - 
@@ -1434,21 +1628,25 @@ src/jAGFx/types/interface/dependencyInjection:
 	__dependent.py - 
 		CLASSE(S):
 			iDependent -> : idependent
+	__init__.py - 
 	__provider.py - 
 		CLASSE(S):
 			iProvider -> : iprovider
 
 src/jAGFx/types/interface/logger:
+	__init__.py - 
 	__sourceInformation.py - 
 		CLASSE(S):
 			iSourceInformation -> : isourceinformation
 
 src/jAGFx/types/interface/serializer:
+	__init__.py - 
 	__serializable.py - 
 		CLASSE(S):
 			iSerializable -> : iserializable
 
 src/jAGFx/types/interface/services:
+	__init__.py - 
 	__services.py - 
 		CLASSE(S):
 			iService -> : iservice
@@ -1457,6 +1655,7 @@ src/jAGFx/types/interface/services:
 			iSubscription -> : isubscription
 
 src/jAGFx/workflow:
+	__init__.py - 
 	__workflow.py - 
 		FUNCTION(S):
 			_normalize_workflow_name -> : _normalize_workflow_name
@@ -1488,6 +1687,7 @@ src/jAGQt/animations:
 			AnimationBase -> : animationbase
 		CONSTANTS(S)/GLOBAL(S)
 			C_DEFAULT_DURATION_MS -> : c_default_duration_ms
+	__init__.py - 
 	__pixmapUtils.py - 
 		FUNCTION(S):
 			assertSetPixmap -> : assertsetpixmap
@@ -1519,6 +1719,7 @@ src/jAGQt/animations/blinds:
 	__eBlindsOrientation.py - 
 		CLASSE(S):
 			eBlindsOrientation -> : eblindsorientation
+	__init__.py - 
 
 src/jAGQt/animations/drawer:
 	__drawerAnimationBase.py - 
@@ -1536,8 +1737,10 @@ src/jAGQt/animations/drawer:
 	__eDrawerDirection.py - 
 		CLASSE(S):
 			eDrawerDirection -> : edrawerdirection
+	__init__.py - 
 
 src/jAGQt/animations/rubberband:
+	__init__.py - 
 	__rubberBand.py - 
 		CLASSE(S):
 			RubberBand -> : rubberband
@@ -1548,6 +1751,7 @@ src/jAGQt/animations/wipe:
 	__eWipeMode.py - 
 		CLASSE(S):
 			eWipeMode -> : ewipemode
+	__init__.py - 
 	__wipeAnimationBase.py - 
 		CLASSE(S):
 			WipeAnimationBase -> : wipeanimationbase
@@ -1575,6 +1779,7 @@ src/jAGQt/options:
 		CONSTANTS(S)/GLOBAL(S)
 			C_DEFAULT_DURATION_MS -> : c_default_duration_ms
 			C_DEFAULT_NAME -> : c_default_name
+	__init__.py - 
 	__optionsBase.py - 
 		CLASSE(S):
 			OptionsBase -> : optionsbase
@@ -1599,18 +1804,22 @@ src/jAGQt/types:
 	__eFitMode.py - 
 		CLASSE(S):
 			eCanvasFitMode -> : ecanvasfitmode
+	__init__.py - 
 
 src/jAGQt/types/interface/animations:
 	__animation.py - 
 		CLASSE(S):
 			iAnimation -> : ianimation
+	__init__.py - 
 
 src/jAGQt/types/interface/components:
 	__componentBase.py - 
 		CLASSE(S):
 			iComponentBase -> : icomponentbase
+	__init__.py - 
 
 src/jAGQt/types/interface/qt:
+	__init__.py - 
 	__qwindow.py - 
 		CLASSE(S):
 			iQMainWindow -> : iqmainwindow
@@ -1632,13 +1841,16 @@ src/jAGQt/types/interface/widgets/commandBar:
 	__commandBarGroup.py - 
 		CLASSE(S):
 			iCommandBarGroup -> : icommandbargroup
+	__init__.py - 
 
 src/jAGQt/types/interface/window:
+	__init__.py - 
 	__mainWindowBase.py - 
 		CLASSE(S):
 			iMainWindowBase -> : imainwindowbase
 
 src/jAGQt/types/interface/window/windowBase:
+	__init__.py - 
 	__windowBase.py - 
 		CLASSE(S):
 			iWindowBase -> : iwindowbase
@@ -1652,6 +1864,7 @@ src/jAGQt/utilities:
 			ValidateAnimationRange -> : validateanimationrange
 			CreatePropertyAnimation -> : createpropertyanimation
 			AnimateProperty -> : animateproperty
+	__init__.py - 
 	__layout.py - 
 		FUNCTION(S):
 			newLayout -> : newlayout
@@ -1667,6 +1880,9 @@ src/jAGQt/utilities:
 		FUNCTION(S):
 			createButton -> : createbutton
 
+src/jAGQt/widgets:
+	__init__.py - 
+
 src/jAGQt/widgets/canvas:
 	__canvas.py - 
 		CLASSE(S):
@@ -1679,6 +1895,7 @@ src/jAGQt/widgets/canvas:
 	__glCanvas.py - 
 		CLASSE(S):
 			GLCanvas -> : glcanvas
+	__init__.py - 
 
 src/jAGQt/widgets/commandBar:
 	__base.py - 
@@ -1694,16 +1911,19 @@ src/jAGQt/widgets/commandBar:
 	__commandBarGroup.py - 
 		CLASSE(S):
 			CommandBarGroup -> : commandbargroup
+	__init__.py - 
 
 src/jAGQt/widgets/commandBar/commandBarButton:
 	__commandBarButton.py - 
 		CLASSE(S):
 			CommandBarButton -> : commandbarbutton
+	__init__.py - 
 
 src/jAGQt/widgets/components:
 	__componentBase.py - 
 		CLASSE(S):
 			ComponentBase -> : componentbase
+	__init__.py - 
 	__objectName.py - 
 		CLASSE(S):
 			ObjectName -> : objectname
@@ -1721,11 +1941,13 @@ src/jAGQt/widgets/header:
 	__iconPosition.py - 
 		CLASSE(S):
 			IconPosition -> : iconposition
+	__init__.py - 
 
 src/jAGQt/widgets/icon:
 	__icon.py - 
 		CLASSE(S):
 			Icon -> : icon
+	__init__.py - 
 	__stateFullIcon.py - 
 		CLASSE(S):
 			StatefullIcon -> : statefullicon
@@ -1733,6 +1955,7 @@ src/jAGQt/widgets/icon:
 			C_DEFAULT_WIPE_MS -> : c_default_wipe_ms
 
 src/jAGQt/widgets/page:
+	__init__.py - 
 	__page.py - 
 		CLASSE(S):
 			Page -> : page
@@ -1741,6 +1964,7 @@ src/jAGQt/widgets/sideBar:
 	__eSideBarState.py - 
 		CLASSE(S):
 			eSideBarState -> : esidebarstate
+	__init__.py - 
 	__sideBar.py - 
 		CLASSE(S):
 			SideBar -> : sidebar
@@ -1752,6 +1976,7 @@ src/jAGQt/widgets/sideBar:
 			QSPolicy -> : qspolicy
 
 src/jAGQt/widgets/sideBar/components:
+	__init__.py - 
 	__sideBarHeader.py - 
 		CLASSE(S):
 			SideBarHeader -> : sidebarheader
@@ -1770,6 +1995,7 @@ src/jAGQt/widgets/sideBar/menu:
 	__eSideBarMenuRole.py - 
 		CLASSE(S):
 			eSideBarMenuRole -> : esidebarmenurole
+	__init__.py - 
 	__sideBarMenu.py - 
 		CLASSE(S):
 			SideBarMenu -> : sidebarmenu
@@ -1796,6 +2022,7 @@ src/jAGQt/widgets/text:
 			Description -> : description
 		CONSTANTS(S)/GLOBAL(S)
 			QPolicy -> : qpolicy
+	__init__.py - 
 	__text.py - 
 		CLASSE(S):
 			Text -> : text
@@ -1810,14 +2037,19 @@ src/jAGQt/widgets/text:
 			QPolicy -> : qpolicy
 
 src/jAGQt/window:
+	__init__.py - 
 	__mainWindowBase.py - 
 		CLASSE(S):
 			MainWindowBase -> : mainwindowbase
 
 src/jAGQt/window/windowBase:
+	__init__.py - 
 	__windowBase.py - 
 		CLASSE(S):
 			WindowBase -> : windowbase
+
+src/TEST:
+	__init__.py - 
 
 src/utilities:
 	__asyncio.py - 
@@ -1853,6 +2085,7 @@ src/utilities:
 			ANSI_RE -> : ansi_re
 			THIRD_PARTY_LOG_LEVEL -> : third_party_log_level
 			THIRD_PARTY_LOGGERS -> : third_party_loggers
+	__init__.py - 
 	__module.py - 
 		CLASSE(S):
 			launchModule -> : launchmodule
@@ -1872,8 +2105,10 @@ src/utilities/asyncADB:
 			ADBShell -> : adbshell
 			Devices -> : devices
 			SCRCPYDevices -> : scrcpydevices
+	__init__.py - 
 
 src/utilities/io:
+	__init__.py - 
 	__io.py - 
 		FUNCTION(S):
 			getAssetPath -> : getassetpath
@@ -1898,6 +2133,14 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+b5ee8c3:
+	refactor: Remove unused workflow decorator and enhance activation/deactivation methods in UI components
+		.docs/inventory.md
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/UI/pages/__playbackBase.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/jAGQt/widgets/page/__page.py
+
 003bf8e:
 	refactor: Enhance workflow integration and improve bit manipulation utilities
 		src/eNuts/UI/pages/__kgRecorder.py
@@ -1910,6 +2153,7 @@ src/utilities/io:
 		src/jAGFx/types/interface/communication/relay/__proxy.py
 		src/jAGQt/widgets/page/__page.py
 		src/utilities/__bitOperation.py
+		src/utilities/__init__.py
 
 d4a3d6d:
 	refactor: Update workflow decorator and improve type annotations in Shell class
@@ -1955,12 +2199,16 @@ b5805eb:
 		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py -> src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
 		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py -> src/eNuts/services/relays/deviceDiscovery/__deviceManager copy.py
 		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/eNuts/services/proxies/deviceManager/__init__.py -> src/eNuts/services/relays/deviceDiscovery/__init__.py
 		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py
 		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py
 		src/eNuts/services/proxies/deviceManager/messages/__deviceListInitialized.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceListInitialized.py
 		src/eNuts/services/proxies/deviceManager/messages/__deviceMessage.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceMessage.py
+		src/eNuts/services/proxies/deviceManager/messages/__init__.py -> src/eNuts/services/relays/deviceDiscovery/messages/__init__.py
+		src/eNuts/services/proxies/streamer/__init__.py -> src/eNuts/services/relays/streamer/__init__.py
 		src/eNuts/services/proxies/streamer/__streamManager.py -> src/eNuts/services/relays/streamer/__streamManager.py
 		src/eNuts/services/proxies/streamer/__streamer.py -> src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/proxies/streamer/messages/__init__.py -> src/eNuts/services/relays/streamer/messages/__init__.py
 		src/eNuts/services/proxies/streamer/messages/__startDeviceStream.py -> src/eNuts/services/relays/streamer/messages/__startDeviceStream.py
 		src/jAGFx/IPC/relay/__client.py
 		src/jAGFx/IPC/relay/__proxy.py
@@ -1973,17 +2221,14 @@ ba103ff:
 		.docs/inventory.md
 		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py
 		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py
+		src/jAGFx/IPC/__init__.py
 		src/jAGFx/IPC/__relayManager.py
 		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__init__.py
 		src/jAGFx/IPC/relay/__messageHandlers.py
 		src/jAGFx/IPC/relay/__proxy.py
 		src/jAGFx/IPC/relay/__relay.py
 		src/jAGFx/services/__subscription.py
 		src/jAGFx/types/interface/communication/relay/__proxy.py
-
-14b78f2:
-	Cleanup: Remove ControlBridge and related IPC control files
-		src/fluxCore/device/__device.py
-		src/jAGFx/IPC/control/__bridge.py
 
 ```
