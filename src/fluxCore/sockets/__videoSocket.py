@@ -15,17 +15,10 @@ from .__socket import SocketBase
 
 # ==================================================================================
 class VideoSocket(SocketBase, iVideoSocket):
-    """Video frame socket. ``packetType`` is the concrete ``iImagePacket`` class
-    used to build frames (PEP 695 TypeVars are not callable at runtime).
-    """
-
     def __init__(
-        self,
-        sckt: socket,
-        loop: AbstractEventLoop | None = None,
-        packetType: type[iImagePacket] = TensorPacket,
+        self, sckt: socket, packetType: type[iImagePacket] = TensorPacket,
     ) -> None:
-        super().__init__(sckt, loop)
+        super().__init__(sckt)
         self._packetType: type[iImagePacket] = packetType
 
     async def asyncReceiveSingleFrame(self) -> iImagePacket:
@@ -36,7 +29,6 @@ class VideoSocket(SocketBase, iVideoSocket):
 
     def receiveSingleFrame(self) -> iImagePacket:
         lResult = ReadSingleFrame(self._socket)
-        if lResult is None:
-            raise ConnectionError("Video stream closed or broken")
+        if lResult is None: raise ConnectionError("Video stream closed or broken")
         pts, isConfig, isKeyFrame, payload = lResult
         return self._packetType(payload, pts, isConfig, isKeyFrame)

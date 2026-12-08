@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 
 # ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
-from fluxCore.types.interface.device import iDevice
+from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
@@ -38,6 +38,7 @@ class KGRecorder(PlaybackBase):
             title, description, icon, commandBarOn, id, *args, **kwargs
         )
         self._deviceChangingTask: Task | None = None
+        self._currentStreamer: iStreamer | None = None
 
     @property
     def settings(self):
@@ -68,13 +69,17 @@ class KGRecorder(PlaybackBase):
         cboDevices: QComboBox = self._cboDevices
         currentData: str = cboDevices.currentData()
         currentKey: str = currentData if currentData else self.settings.value(_CFG_PERSIST_DEVICE, None)
-        debug(f"Devices List Initialized: -> selected: {currentKey}")
+        trace(
+            f"Devices List Initialized count={len(devices)} : -> selected: {currentKey}"
+        )
         cboDevices.blockSignals(True)
         try:
-            cboDevices.clear()
+            if cboDevices.count() > 0:
+                cboDevices.clear()
 
             device: iDevice 
-            for device in devices:                
+            for device in devices:
+                trace(f"adding device to cbo {device.id}: {device.name}")
                 cboDevices.addItem(device.name, userData=device.id)
 
         finally:
@@ -97,16 +102,31 @@ class KGRecorder(PlaybackBase):
             if task.cancelled(): 
                 trace(f"Changed target to {key}")
                 return
-            
+
+            streamer: iStreamer = self._currentStreamer
+            if streamer is not None: streamer.unbind(self)
+
+            streamer: iStreamer = task.result()
+            streamer.bind(
+                self,
+                {
+                    "DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized
+                }
+            )
+            self._currentStreamer = task.result()
             trace(f"Changed device to {key}")
         
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
 
+    async def _onDeviceStreamInitialized(self, device: iSCRCPY):
+        trace(f"DEVICE INITIALIZED {device.encode()}")
+
     async def _deviceChanging(self, key: str):
         trace(f"Device changing... {key}")
-        streamer: iStreamer = self.mainwindow.services.getStreamer(key)
+        streamer: iStreamer = self.mainwindow.services.getStreamer(key)        
+        return streamer
     
     @workflowMethod
     def InitializeUI(self) -> None:

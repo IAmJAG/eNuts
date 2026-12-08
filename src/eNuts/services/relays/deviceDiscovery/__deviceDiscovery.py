@@ -11,8 +11,8 @@ from multiprocessing.synchronize import Event as syncEvent
 from adbutils import AdbDevice
 
 # ====================================================================================================
-from fluxCore.device import SCRCPYDevice
-from fluxCore.types.interface.device import iDevice
+from fluxCore.device import SCRCPY
+from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.IPC.relay import Client
 from jAGFx.types.interface.communication import iMessage
 from jAGFx.types.interface.communication.messages import iMessage
@@ -65,7 +65,11 @@ class DeviceDiscovery(Client):
         async def _getDevices() -> dict[str, iDevice]:
             found: dict[str, AdbDevice] = await ADBDevices()
             devices: dict[str, iDevice] = {}
-            for serial in found: devices[serial] = SCRCPYDevice(ident=serial)
+
+            for serial in found: 
+                device: iSCRCPY = SCRCPY(serial=serial)                
+                await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
+                devices[serial] = device                
             return devices
 
         try:

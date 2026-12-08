@@ -23,7 +23,7 @@ from jAGFx.services import AsyncService
 
 # ==================================================================================
 from ..configurations.scrcpy import SCRCPYConfig
-from ..devices import SCRCPY
+from ..device import SCRCPY
 from ..packets import TensorPacket
 from ..sockets import ControlSocket, VideoSocket
 from ..types.interface.device import iDevice

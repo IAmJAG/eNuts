@@ -4,7 +4,7 @@
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
-from ..device import iDevice
+from . import iDevice
 
 
 # ==================================================================================
@@ -16,3 +16,10 @@ class iSCRCPY(iDevice, Protocol):
     def manufacturer(self) -> str: ...
     @property
     def model(self) -> str: ...
+
+    def update(
+        self, 
+        name: str | None = None, width: int | None = None, height: int | None = None,
+        codecId: str | None = None, manufacturer: str | None = None,
+        model: str | None = None
+    ): ...

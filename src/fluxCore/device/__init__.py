@@ -1,6 +1,6 @@
 # ==================================================================================
 from .__device import Device
-from .__SCRCPYDevice import SCRCPYDevice
+from .__scrcpy import SCRCPY
 
 # ==================================================================================
-__all__ = ["Device", "SCRCPYDevice"]
+__all__ = ["Device", "SCRCPY"]

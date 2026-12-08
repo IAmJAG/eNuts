@@ -4,7 +4,6 @@ from .__asyncADB import (
     ADBDevices,
     ADBShell,
     Devices,
-    SCRCPYDevices,
     dirInfo,
     pushFile,
 )
@@ -15,7 +14,6 @@ __all__ = [
     "ADBDevices",
     "ADBShell",
     "Devices",
-    "SCRCPYDevices",
     "dirInfo",
     "pushFile",
 ]

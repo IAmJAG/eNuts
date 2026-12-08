@@ -9,25 +9,44 @@ from multiprocessing.synchronize import Event as syncEvent
 from adbutils import AdbDevice
 
 # ==================================================================================
-from jAGFx.IPC.relay import Proxy
+from fluxCore.device import SCRCPY
+from fluxCore.types.interface.device import iSCRCPY
+from jAGFx.IPC.message import Error
+from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Proxy
 from utilities.asyncADB import ADBDevice
 
 # ==================================================================================
 from ....types.interface.services import iStreamer
+from .messages import DeviceStreamInitialized
 
 
 # ==================================================================================
-class StreamerProxy(iStreamer, Proxy):
+class StreamerProxy(iStreamer, Proxy, SCRCPY):
     def __init__(
         self, clientId: str, process: Process, shutdownEvent: syncEvent,
         inQueue: Queue, outQueue: Queue,
     ):
         Proxy.__init__(self, clientId, process, shutdownEvent, inQueue, outQueue)
-        self._device: AdbDevice = createTask(ADBDevice, clientId)
+        SCRCPY.__init__(self, serial=clientId)
+
+        self._device: AdbDevice = createTask(ADBDevice, clientId)        
+
+        MESSAGE_HANDLER_MAP[Error] = self._error
+        MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
 
     @property
     def device(self) -> AdbDevice:
         return self._device
     
     # region [MESSAGE HANDLERS]    
+    async def _error(self, message: Error) -> bool:
+        raise message.payload
+
+    async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
+        device: iSCRCPY = message.payload        
+        self.update(device)
+        self.raiseEvent("DEVICE_STREAM_INITIALIZED", self)        
+        return True
+
+    
     # endregion

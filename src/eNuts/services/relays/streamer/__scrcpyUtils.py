@@ -1,6 +1,6 @@
 # ==================================================================================
 from asyncio import sleep as asyncSleep
-from time import sleep
+from socket import socket
 
 # ==================================================================================
 from adbutils import AdbConnection, AdbDevice, AdbError, Network
@@ -54,7 +54,6 @@ async def deployServer(
     if strmServer is None: raise Coun
     return strmServer
 
-
 # ====================================================================================================
 async def pushSCRCPYServer(
     device: AdbDevice, androidPath: str = G_SCRCPY_ANDROID_PATH, serverPath: str = G_SCRCPY_SERVER_PATH,
@@ -93,3 +92,31 @@ async def isSCRCPYServerDeployed(
 
     except AdbError:
         return False
+
+# ====================================================================================================
+async def getSCRCPYADBSocket(device: AdbDevice, scid: str, timeout: int = 3000) -> socket:
+    sSocket: socket = None
+    if scid is None:
+        name = "scrcpy"
+
+    else:
+        scid = int(scid)
+        name = f"scrcpy_{scid:08x}"
+
+    verbose(f"scid={scid!r} name={name!r} timeout={timeout}")
+
+    # retry every 100ms
+    for i in range(timeout // 100):
+        try:
+            sSocket: socket = device.create_connection(Network.LOCAL_ABSTRACT, name)
+            verbose(f"connected name={name!r} attempt={i}")
+            break
+
+        except AdbError as ex:
+            if i == 0 or i == (timeout // 100) - 1: verbose(f"missed name={name!r} attempt={i} err={ex!r}")
+            await asyncSleep(0.01)
+
+    else:
+        raise ConnectionError("Failed to connect scrcpy-server after 3 seconds")
+
+    return sSocket

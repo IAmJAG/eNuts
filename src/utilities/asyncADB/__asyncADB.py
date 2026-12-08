@@ -8,9 +8,7 @@ from adbutils.errors import AdbError
 
 # ==================================================================================================
 from fluxCore.device import Device
-from fluxCore.emitters import SCRCPYEmitter
 from fluxCore.types.interface.device import iDevice
-from fluxCore.types.interface.emitters import iSCRCPYEmitter
 
 
 # ==================================================================================================
@@ -73,23 +71,3 @@ async def Devices()-> dict[str, iDevice]:
 
     return devices
 
-# ==================================================================================================
-async def SCRCPYDevices() -> dict[str, iSCRCPYEmitter]:
-    adbDevices: dict[str, AdbDevice] = await ADBDevices()
-    scrcpyDevices: dict[str, iDevice] = {}
-    for d in adbDevices.values():
-        serial: str = d.serial
-        try:
-            model: str = await ADBShell(d, "getprop ro.product.model")
-            manufacturer: str = await ADBShell(d, "getprop ro.product.manufacturer")
-
-        except AdbError:
-            raise
-
-        display = (model or "").strip() or (manufacturer or "").strip() or serial
-
-        # Global emitter handle for this serial (not started yet).
-        emitter: iSCRCPYEmitter = SCRCPYEmitter(serial, display)
-        scrcpyDevices[serial] = emitter
-
-    return scrcpyDevices

@@ -1,24 +1,20 @@
 # ==================================================================================
-# src/fluxCore/types/sockets/__socket.py
-# ==================================================================================
 from asyncio import AbstractEventLoop, get_running_loop
 from socket import socket
 
-from ..types.interface.sockets import iSocket
-
 # ==================================================================================
+from ..types.interface.sockets import iSocket
 from ..utilities import AsyncReadExact
 
 
 # ==================================================================================
 class SocketBase(iSocket):
-    def __init__(self, sckt: socket, loop: AbstractEventLoop | None = None) -> None:
+    def __init__(self, sckt: socket) -> None:
         sckt.setblocking(False)
         self._socket: socket = sckt
-        self._loop: AbstractEventLoop = loop or get_running_loop()
+        self._loop: AbstractEventLoop = get_running_loop()
 
-    def close(self) -> None:
-        self._socket.close()
+    def close(self) -> None: self._socket.close()
 
     async def receive(self, numBytes: int) -> bytes:
         return await AsyncReadExact(self._socket, numBytes, self._loop)

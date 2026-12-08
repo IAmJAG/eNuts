@@ -2,38 +2,58 @@
 from __future__ import annotations
 
 # ====================================================================================================
-from asyncio import Task
+from asyncio import Task, wait_for
+from asyncio import TimeoutError as AsyncTimeoutError
+from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
+from socket import socket
 
 # ====================================================================================================
 from adbutils import AdbConnection, AdbDevice
-
-from fluxCore.configurations.scrcpy import SCRCPYConfig
+from av import InvalidDataError, VideoCodecContext
 
 # ====================================================================================================
+from fluxCore.configurations.scrcpy import SCRCPYConfig
+from fluxCore.device import SCRCPY
+from fluxCore.packets import TensorPacket
+from fluxCore.sockets import ControlSocket, VideoSocket
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
-from jAGFx.IPC.message import Handshake
+from fluxCore.types.interface.device import iDevice, iSCRCPY
+from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
+from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import Client
-from jAGFx.types.interface.communication.relay import iClient, iProxy
+from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevice
 
 # ====================================================================================================
+from ....types.interface.services import iStreamer
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
-from .__scrcpyUtils import deployServer
+from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
 from .__streamerProxy import StreamerProxy
+from .messages import DeviceStreamInitialized
 
+# ==================================================================================
+C_METADATA_TIMEOUT_S: float = 15.0
+# ==================================================================================
 
 # ====================================================================================================
-class Streamer(Client):
+class Streamer(iStreamer, Client, SCRCPY):
     def __init__(
         self, clientId: str, shutdownEvent: syncEvent, 
         inQueue: Queue, outQueue: Queue, cfg: iSCRCPYConfig | None = None
     ):
         debug("ENTER")
         Client.__init__(self, clientId, shutdownEvent, inQueue, outQueue)
+        SCRCPY.__init__(self, serial=clientId)
+
         self._options: iSCRCPYConfig = cfg or SCRCPYConfig()
+        self._vSocket: iVideoSocket | None = None
+        self._cSocket: iControlSocket | None = None
+        self._streamServer: AdbConnection | None = None
+        self._codecContext: VideoCodecContext | None = None
+        
         debug("EXIT")
 
     @classmethod
@@ -46,8 +66,13 @@ class Streamer(Client):
     #region [SCRCPY]
     async def _initialize(self):        
         device: AdbDevice = await ADBDevice(self.clientId)
+
         if device is None:
-            raise DeviceUnavailableException(self.clientId)
+            trace(f"Device {self.clientId} not found.")
+            ex: Exception = DeviceUnavailableException(self.clientId)
+            err: Error = Error(ex=ex)            
+            await self.dispatch(err)
+            raise ex
 
         cfg: iSCRCPYConfig = self._options
         tunnelForward = bool(cfg.tunnelForward)
@@ -55,11 +80,134 @@ class Streamer(Client):
 
         streamServer: AdbConnection = await deployServer(device, cfg, 3000)
         if streamServer is None:
-            trace(f"Stream server failed {self.clientId}")
-            self.raiseEvent("ERROR", SCRCPYServerDepoymentException(device.serial))
+            trace(f"{self.clientId} stream deploy server failed.")
+            ex: Exception = SCRCPYServerDepoymentException(self.clientId)
+            err: Error = Error(ex=ex)
+            await self.dispatch(err)
+            raise ex
 
-        trace(f"Initialize Streamer {self.clientId}")
+        trace(f"Initialize {self.clientId} Streamer")
+                
+        await asyncSleep(0.05)
+        try:
+            vSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)
+            self._vSocket = VideoSocket(vSCKT, packetType=TensorPacket)
+            trace(f"initialize video socket id={self.clientId!r} ok")
 
+            if wantControl:                
+                cSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)                
+                self._cSocket = ControlSocket(cSCKT)
+                trace(f"initialize control socket id={self.clientId!r} ok")
+
+            await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
+
+        except Exception:
+            ex: Exception = Exception(f"[{self.clientId}] Socket or metadata failure")
+            err: Error = Error(ex=ex)
+            await self.dispatch(err)
+            raise ex
+
+    async def _updateMetadata(
+        self, sckt: iVideoSocket, timeout: float = C_METADATA_TIMEOUT_S, tunnelForward: bool = True
+    ) -> None:        
+        trace(f"metadata begin id={self.clientId!r} timeout={timeout:.1f}s tunnelForward={tunnelForward}")
+        try:
+            if tunnelForward:
+                dummy = await self._recvExact(sckt, 1, "dummy", timeout)
+                trace(f"metadata dummy id={self.clientId!r} byte={dummy[0]!r}")
+
+            deviceName: bytes = await self._recvExact(sckt, 64, "deviceName", timeout)
+            if deviceName and deviceName[0] == 0x00:
+                deviceName = deviceName[1:] + await self._recvExact(sckt, 1, "deviceName.pad", timeout)
+
+            codecIdRaw: bytes = await self._recvExact(sckt, 4, "codecId", timeout)
+            widthRaw: bytes = await self._recvExact(sckt, 4, "width", timeout)
+            heightRaw: bytes = await self._recvExact(sckt, 4, "height", timeout)
+
+        except ConnectionError:
+            ex: Exception = Exception(f"[{self.clientId}] socket or metadata failure")
+            err: Error = Error(ex=ex)
+            await self.dispatch(err)
+            raise
+
+        codecId: str = (codecIdRaw.decode("ascii", errors="replace").strip("\x00") or "h264")
+        width: int = int.from_bytes(widthRaw, "big")
+        height: int = int.from_bytes(heightRaw, "big")
+        name: str = deviceName.split(b"\x00", 1)[0].decode("utf-8", errors="replace")
+        
+        self._name = name
+
+        self.update(codecId=codecId, width=width, height=height)
+        headerBytes = (1 if tunnelForward else 0) + len(deviceName) + 12
+        trace(
+            f"metadata :\n"
+            f"\tid={self.clientId!r}\n"
+            f"\tname={name!r}\n"
+            f"\tcodec={codecId!r}\n"
+            f"\tdimension={width}x{height}\n"
+            f"\theader={headerBytes}B"
+        )
+
+        device: iSCRCPY = self.toSCRCPY(self)
+        await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
+        dsi: DeviceStreamInitialized = DeviceStreamInitialized(device=device)        
+        await self.dispatch(dsi)
+
+    @classmethod
+    def toSCRCPY(cls, streamer: iStreamer) -> iSCRCPY:
+        return cls.toDevice(streamer)
+
+    @classmethod
+    def toDevice(self, device: iDevice | iSCRCPY) -> iDevice | None:
+        scrcpy: iSCRCPY = SCRCPY(serial=str(device.id))        
+        return scrcpy
+
+    async def _recvExact(
+        self, sckt: iVideoSocket, numBytes: int, phase: str, timeout: float
+    ) -> bytes:
+        try:
+            return await wait_for(sckt.receive(numBytes), timeout=timeout)
+        
+        except AsyncTimeoutError as ex:
+            raise ConnectionError(
+                f"metadata {phase}: timed out after {timeout:.1f}s "
+                f"waiting for {numBytes}B id={self.clientId!r} "
+                f"(scrcpy server did not write the expected header; inspect device/encoder)"
+            ) from ex
+
+    async def work(self, *args, **kwargs):
+        sckt: iVideoSocket = self._vSocket
+        if sckt is None:
+            raise Exception("Video socket not define")
+                    
+        n = 0
+        try:
+            while self.isRunning:
+                try:
+                    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
+                    n += 1
+                    if n <= 3 or n % 30 == 0:
+                        trace(
+                            f"frame id={self.id!r} n={n} bytes={len(frame.payload)} "
+                            f"config={frame.isConfig} key={frame.isKeyFrame}"
+                        )
+                    await self.raiseEvent("ON_FRAME", frame)
+
+                except CancelledError:                    
+                    raise
+
+                except InvalidDataError:
+                    await asyncWait(0)
+                    continue
+
+                except Exception as ex:
+                    await self._raiseError("work", str(ex))
+                    raise
+
+                await asyncWait(0)
+
+        finally:
+            pass
     #endregion
 
     #region [MESSAGE HANDLERS]
@@ -70,9 +218,7 @@ class Streamer(Client):
             return await hsTask
         
         except Exception as ex:  # noqa: BLE001
-            error("Failed to initialzie SCRCPY", ex)
-
-        
+            error("Failed to initialzie SCRCPY", ex)        
     #endregion
     
 # ====================================================================================================

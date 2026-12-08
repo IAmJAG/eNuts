@@ -118,9 +118,22 @@ class Proxy(iProxy, Relay):
                 debug(f"State changed from {oldValue.name} to {value.name}")
                 self.raiseEvent("STATE_CHANGED", value, oldValue)
 
+    def subscribe(self, event, callback):
+        warning("invalid subscription, please use bind")
+
+    def _subscribe(self, event, callback):
+        if event not in self._callbacks:
+            self._callbacks[event] = []
+
+        if callback in self._callbacks[event]:
+            warning(f"Callback for event '{event}' already exists.")
+            return
+
+        self._callbacks[event].append(callback)
+
     def raiseEvent(self, event, *args, **kwargs):
-        # GUARD, do not raise event if there is none that subscribed
-        # the only way to subscribe is thru bind
+        # GUARD, do not raise event if there are no subscriber
+        # this will make it the only way to subscribe is thru bind
         if self._probesMask > 0:
             super().raiseEvent(event, *args, **kwargs)
 
@@ -130,7 +143,7 @@ class Proxy(iProxy, Relay):
 
         for event, callback in map.items():
             self._eventMap[flag][event] = callback
-            self.subscribe(event, callback)
+            self._subscribe(event, callback)
 
     def _unbindEvents(self, flag: int):        
         if flag not in self._eventMap: return
@@ -141,7 +154,6 @@ class Proxy(iProxy, Relay):
     def bind(self, obj: object, eventMap: dict[str, Callable]):
         mask: int = self._probesMask
         flag: int = findNextBitFlag(mask)
-
         self._bindEvents(flag, eventMap)
         
         setattr(obj, _PROBE_FLAG_ATTR_NAME, flag)

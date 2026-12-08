@@ -23,8 +23,13 @@ class Device(Serializable, iDevice):
 
         self.Properties.extend(["id", "name", "width", "height"])
 
-    def updateInfo(self): 
-        warning("updateInfo not implemented.")       
+    def updateInfo(self, props: list = []): 
+        warning("updateInfo not implemented.")
+
+    def update(self, name: str | None = None, width: int | None = None, height: int | None = None):
+        self._name = name or self._name
+        self._width = width or self._width
+        self._height = height or self.height
 
     @property
     def id(self) -> str:
@@ -32,19 +37,15 @@ class Device(Serializable, iDevice):
 
     @property
     def name(self) -> str | None:
-        if self._name is None: 
-            self.updateInfo()
+        if self._name is None: self.updateInfo(["name"])
         return self._name
 
     @property
     def width(self) -> int: 
-        if self._width is None: 
-            self.updateInfo()
-
+        if self._width is None: self.updateInfo("width")
         return self._width
     
     @property
     def height(self) -> int: 
-        if self._height is None: 
-            self.updateInfo()
+        if self._height is None: self.updateInfo("height")
         return self._height
