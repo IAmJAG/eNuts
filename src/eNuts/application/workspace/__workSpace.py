@@ -242,7 +242,7 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         self._currentPage = page
 
         title = page.Title if page is not None else key
-        trace(f"key={key!r} title={title!r} index={index}")
+        debug(f"Page changed key={key!r} title={title!r} index={index}")
         return True
 
     @property

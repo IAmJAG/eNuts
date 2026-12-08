@@ -21,14 +21,22 @@ async def ADBDevice(serial: str) -> AdbDevice | None:
 
     except AdbError:
         return None
-
+    
+# ==================================================================================================
+async def dirInfo(device: AdbDevice, path: str):
+    return await to_thread(device.sync.list, path)
 
 # ==================================================================================================
-async def ADBDevices() -> Dict[str, AdbDevice]:
-    deviceList: List[AdbDevice] = await to_thread(adb.device_list)
-    devices: List[AdbDevice] = list(deviceList)
+async def pushFile(device: AdbDevice, serverPath: str, androidPath: str):
+    await to_thread(device.sync.push, serverPath, androidPath)
+
+# ==================================================================================================
+async def ADBDevices() -> dict[str, AdbDevice]:
+    deviceList: list[AdbDevice] = await to_thread(adb.device_list)
+    devices: list[AdbDevice] = list(deviceList)
     return {d.serial: d for d in (devices or [])}
 
+# ==================================================================================================
 async def ADBShell(device: AdbDevice, cmd: str) -> str:
     try:
         return await to_thread(device.shell, cmd)
@@ -40,9 +48,10 @@ async def ADBShell(device: AdbDevice, cmd: str) -> str:
         
         raise ex
 
-async def Devices()-> Dict[str, iDevice]:
-    adbDevices: Dict[str, AdbDevice] = await ADBDevices()
-    devices: Dict[str, iDevice] = {}
+# ==================================================================================================
+async def Devices()-> dict[str, iDevice]:
+    adbDevices: dict[str, AdbDevice] = await ADBDevices()
+    devices: dict[str, iDevice] = {}
     for serial, device in adbDevices.items():
         serial: str = device.serial
         try:
@@ -64,9 +73,10 @@ async def Devices()-> Dict[str, iDevice]:
 
     return devices
 
-async def SCRCPYDevices() -> Dict[str, iSCRCPYEmitter]:
-    adbDevices: Dict[str, AdbDevice] = await ADBDevices()
-    scrcpyDevices: Dict[str, iDevice] = {}
+# ==================================================================================================
+async def SCRCPYDevices() -> dict[str, iSCRCPYEmitter]:
+    adbDevices: dict[str, AdbDevice] = await ADBDevices()
+    scrcpyDevices: dict[str, iDevice] = {}
     for d in adbDevices.values():
         serial: str = d.serial
         try:

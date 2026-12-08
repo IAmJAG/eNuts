@@ -47,7 +47,7 @@ class DeviceDiscovery(Client):
     @classmethod
     def createProxy(
         cls, clientId: str, process: Process, shutdownEvent: syncEvent,
-        inQueue: Queue, outQueue: Queue,
+        inQueue: Queue, outQueue: Queue
     ) -> iProxy:
         return DeviceManager(clientId, process, shutdownEvent, outQueue, inQueue)
 
@@ -74,7 +74,7 @@ class DeviceDiscovery(Client):
             await self.dispatch(msgStarted)
 
             connectedDevices: dict[str, iDevice] = await _getDevices()
-            trace(
+            debug(
                 "initial discovery: \n"
                 f"\tcount={len(connectedDevices)}\n"
                 f"\tids={[f"{key}\n" for key in connectedDevices.keys()]}\n"

@@ -5,10 +5,10 @@ from __future__ import annotations
 from asyncio import Task
 from asyncio import wait_for as waitFor
 from asyncio.threads import to_thread
+from collections.abc import Awaitable, Callable
 from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
-from typing import Awaitable, Callable
 from uuid import uuid4
 
 # ====================================================================================================
@@ -45,7 +45,7 @@ class Relay(iRelay, Subscription):
         raise NotImplementedError()
 
     async def receive(self, message: iMessage) -> bool:
-        trace(f"Message [{type(message).__name__}] received")
+        debug(f"Message [{type(message).__name__}] received")
         handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
 
         if not handled:
@@ -59,7 +59,7 @@ class Relay(iRelay, Subscription):
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
 
-        trace(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
+        debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
         outQueue.put(message)
 
     async def startup(self, watch: Callable[..., Awaitable]):

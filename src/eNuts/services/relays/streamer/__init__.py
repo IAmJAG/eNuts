@@ -1,6 +1,6 @@
 # ==================================================================================
 from .__streamer import Streamer
-from .__streamManager import streamerMessageHandler, streamStarter
+from .__streamerProxy import StreamerProxy
 
 # ==================================================================================
-__all__ = ["Streamer", "streamStarter", "streamerMessageHandler"]
+__all__ = ["Streamer", "StreamerProxy"]

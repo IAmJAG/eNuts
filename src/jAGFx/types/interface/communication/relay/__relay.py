@@ -1,9 +1,11 @@
 # ==================================================================================
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+
 # ==================================================================================
 from multiprocessing import Queue
-from typing import Awaitable, Callable, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from .....globals.ipc import CLIENT_BEAT_EXPIRY

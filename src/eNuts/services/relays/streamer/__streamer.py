@@ -1,46 +1,79 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
+from asyncio import Task
 from multiprocessing import Process, Queue
+from multiprocessing.queues import Queue
+from multiprocessing.synchronize import Event as syncEvent
 
-# ==================================================================================
+# ====================================================================================================
+from adbutils import AdbConnection, AdbDevice
+
 from fluxCore.configurations.scrcpy import SCRCPYConfig
-from jAGFx.IPC.relay import Proxy
-from jAGFx.types import eProxyState
-from jAGFx.types.interface.communication.messages import iMessage
-from jAGFx.types.interface.communication.relay import iProxy
 
-# ==================================================================================
-from ....types.interface.services import iStreamer
-from .messages import startDeviceStream
+# ====================================================================================================
+from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
+from jAGFx.IPC.message import Handshake
+from jAGFx.IPC.relay import Client
+from jAGFx.types.interface.communication.relay import iClient, iProxy
+from utilities.asyncADB import ADBDevice
+
+# ====================================================================================================
+from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
+from .__scrcpyUtils import deployServer
+from .__streamerProxy import StreamerProxy
 
 
-# ==================================================================================
-class Streamer(iStreamer, Proxy):
-    STREAMER_PROXIES: dict[str, iProxy]
-    def __init__(self, clientId: str, process: Process, outQueue: Queue | None = None):
-        Proxy.__init__(self, clientId=clientId, process=process, outQueue=outQueue)
-        self._running: bool = False
-        self._deviceId: str = clientId
+# ====================================================================================================
+class Streamer(Client):
+    def __init__(
+        self, clientId: str, shutdownEvent: syncEvent, 
+        inQueue: Queue, outQueue: Queue, cfg: iSCRCPYConfig | None = None
+    ):
+        debug("ENTER")
+        Client.__init__(self, clientId, shutdownEvent, inQueue, outQueue)
+        self._options: iSCRCPYConfig = cfg or SCRCPYConfig()
+        debug("EXIT")
 
-    async def processMessage(self, msg: iMessage, handled: bool = False):        
-        if handled: return        
-        await Proxy.processMessage(self, message=msg, handled=handled)
+    @classmethod
+    def createProxy(
+        cls, clientId: str, process: Process, shutdownEvent: syncEvent,
+        inQueue: Queue, outQueue: Queue, *args, **kwargs
+    ) -> iProxy:
+        return StreamerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
     
-    @property
-    def isRunning(self) -> bool: 
-        return self.proxyState in [eProxyState.ACTIVE, eProxyState.DORMANT]
-    
-    @property
-    def deviceId(self) -> str:
-        return self._deviceId
+    #region [SCRCPY]
+    async def _initialize(self):        
+        device: AdbDevice = await ADBDevice(self.clientId)
+        if device is None:
+            raise DeviceUnavailableException(self.clientId)
 
-    def start(self, options: SCRCPYConfig) -> None:
-        trace(f"Starting device stream for device [{self.deviceId}]", color="red")
-        options = options or SCRCPYConfig()
-        startStream: startDeviceStream = startDeviceStream(
-            ownerId=self.deviceId, options=options
-        )
-        self.send(startStream)
+        cfg: iSCRCPYConfig = self._options
+        tunnelForward = bool(cfg.tunnelForward)
+        wantControl = bool(cfg.control)
+
+        streamServer: AdbConnection = await deployServer(device, cfg, 3000)
+        if streamServer is None:
+            trace(f"Stream server failed {self.clientId}")
+            self.raiseEvent("ERROR", SCRCPYServerDepoymentException(device.serial))
+
+        trace(f"Initialize Streamer {self.clientId}")
+
+    #endregion
+
+    #region [MESSAGE HANDLERS]
+    async def _handshake(self, message: Handshake):        
+        hsTask: Task = createTask(super()._handshake, message)
+        try:
+            await self._initialize()
+            return await hsTask
+        
+        except Exception as ex:  # noqa: BLE001
+            error("Failed to initialzie SCRCPY", ex)
+
+        
+    #endregion
     
+# ====================================================================================================
+__all__ = ["Streamer"]

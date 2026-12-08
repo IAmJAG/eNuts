@@ -22,8 +22,11 @@ from .messages import (
 
 # ==================================================================================
 class DeviceManager(iDeviceManager, Proxy):
-    def __init__(self, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue):    
-        Proxy.__init__(self, clientId=clientId, process=process, shutdownEvent=shutdownEvent, inQueue=inQueue, outQueue=outQueue)
+    def __init__(
+        self, clientId: str, process: Process, shutdownEvent: syncEvent,
+        inQueue: Queue, outQueue: Queue
+    ):    
+        Proxy.__init__(self, clientId, process, shutdownEvent, inQueue, outQueue)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
         MESSAGE_HANDLER_MAP[DeviceListInitialized] = self._deviceListInitialized
         MESSAGE_HANDLER_MAP[DeviceAdded] = self._deviceAdded
@@ -54,7 +57,7 @@ class DeviceManager(iDeviceManager, Proxy):
     async def _deviceListInitialized(self, message: DeviceListInitialized) -> bool:        
         newDevices: list[iDevice] = list(message.devices.values())
         for device in newDevices: self.addDevice(device)
-        trace(f"Initial device list acquired... {message}", color="purple")
+        debug(f"Initial device list acquired... {message}", color="purple")
         self.raiseEvent("DEVICE_LIST_INITIALIZED", newDevices)
         return True
 

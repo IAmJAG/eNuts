@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
+from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from jAGFx.types.interface.communication import iRelayManager
-from jAGFx.types.interface.communication.relay import iProxy
 
 # ==================================================================================
 from ..services import iDeviceManager, iStreamer
@@ -17,5 +17,4 @@ from ..services import iDeviceManager, iStreamer
 class iENUTSServices(iRelayManager, Protocol):
     @property
     def deviceManager(self) -> iDeviceManager: ...
-    @property
-    def streamers(self) -> set[iStreamer]: ...
+    def getStreamer(self, clientId: str, cfg: iSCRCPYConfig) -> iStreamer: ...

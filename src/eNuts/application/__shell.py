@@ -11,9 +11,7 @@ from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
-from ..services.relays.deviceDiscovery import DeviceDiscovery, DeviceManager
 from ..types.interface.application import iENUTSServices, iShell
-from ..types.interface.services import iDeviceManager
 from .__applicationInformation import ApplicationInformation
 from .__ENUTSServices import eNutsServices
 from .workspace import WorkSpace

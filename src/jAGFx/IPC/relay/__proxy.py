@@ -4,11 +4,11 @@ from __future__ import annotations
 # ==================================================================================
 from asyncio import Task
 from asyncio import sleep as asyncSleep
+from collections.abc import Awaitable, Callable
 from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from threading import RLock
 from time import monotonic_ns
-from typing import Awaitable, Callable
 
 # ==================================================================================
 from jAGFx.workflow import workflow
@@ -62,8 +62,7 @@ class Proxy(iProxy, Relay):
                 if task.cancelled() or task is not self._expiryTask:
                     return
 
-                if monotonic_ns() < expiry:
-                    return
+                if monotonic_ns() < expiry: return
 
                 self.proxyState = eProxyState.DORMANT
                 debug("Heartbeat expired", color="red")
@@ -71,11 +70,14 @@ class Proxy(iProxy, Relay):
             newTask: Task = createTask(asyncSleep, safeExpiry)
             newTask.add_done_callback(_expire)
             self._expiryTask = newTask
-            self.proxyState = eProxyState.ACTIVE
+            self.proxyState = eProxyState.ACTIVE            
 
 #region [MESSAGE HANDLERS]
-    async def _heartbeat(self, message: iMessage) -> bool:
+    async def _heartbeat(self, message: Heartbeat) -> bool:
         await self.beat(float(message.payload))
+
+        message.payload ="ECHO"
+        await self.dispatch(message)
         return True
 
     async def _handshake(self, message: iMessage) -> bool:
@@ -86,12 +88,11 @@ class Proxy(iProxy, Relay):
     
     @property
     def isActive(self) -> bool:         
-        return self.proxyState == eProxyState.ACTIVE and self._probesMask > 0
+        return self.proxyState == eProxyState.ACTIVE
 
     async def receive(self, message: iMessage) -> bool:
         if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
             return await super().receive(message=message)
-
         return True
 
     async def startup(self, watch: Callable[..., Awaitable]):
@@ -116,6 +117,12 @@ class Proxy(iProxy, Relay):
                 self._proxyState = value
                 debug(f"State changed from {oldValue.name} to {value.name}")
                 self.raiseEvent("STATE_CHANGED", value, oldValue)
+
+    def raiseEvent(self, event, *args, **kwargs):
+        # GUARD, do not raise event if there is none that subscribed
+        # the only way to subscribe is thru bind
+        if self._probesMask > 0:
+            super().raiseEvent(event, *args, **kwargs)
 
     def _bindEvents(self, flag: int, map: dict[str, Callable]): 
         if flag not in self._eventMap:

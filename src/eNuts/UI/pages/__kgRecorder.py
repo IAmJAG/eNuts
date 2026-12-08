@@ -3,21 +3,27 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
+from asyncio import sleep as asyncSleep
 
 # ==================================================================================
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 
 # ==================================================================================
+from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.types.interface.device import iDevice
 from jAGFx.workflow import workflow, workflowMethod
 
 # ==================================================================================
 from ...types.interface.application import iShell
-from ...types.interface.services import iDeviceManager
+from ...types.interface.services import iDeviceManager, iStreamer
 
 # ==================================================================================
 from .__playbackBase import PlaybackBase
+
+# ==================================================================================
+_CFG_PERSIST_DEVICE: str = "KG_DEVICE"
+# ==================================================================================
 
 
 # ==================================================================================
@@ -29,36 +35,78 @@ class KGRecorder(PlaybackBase):
         commandBarOn: bool = True, id: str | None = None, *args, **kwargs,
     ) -> None:
         super().__init__(
-            title=title, description=description, icon=icon,
-            commandBarOn=commandBarOn, id=id, *args, **kwargs,  # noqa: B026
+            title, description, icon, commandBarOn, id, *args, **kwargs
         )
+        self._deviceChangingTask: Task | None = None
 
-        self._setDeviceTask: Task | None = None    
+    @property
+    def settings(self):
+        mainWindow: iShell = self.mainwindow
+        return mainWindow.settings
+
+    @property
+    def mainwindow(self) -> iShell:
+        return super().mainwindow
+
+    @property
+    def deviceManager(self) -> iDeviceManager:
+        return self.mainwindow.services.deviceManager
 
     def deactivate(self):
-        trace(f"{self.Name} deactivation not implemented yet" )
+        verbose(f"{self.Name} deactivation not implemented yet" )
+        self.deviceManager.unbind(self)
     
     def activate(self):        
-        trace(f"{self.Name} activated")
-        mainWindow: iShell = self.mainwindow
-        deviceManager: iDeviceManager = mainWindow.services.deviceManager
+        verbose(f"{self.Name} activated")
+        self.deviceManager.bind(
+            self, {
+                "DEVICE_LIST_INITIALIZED": self._onDevicesInitialized
+            }
+        )      
+
+    def _onDevicesInitialized(self, devices: list[iDevice]):
         cboDevices: QComboBox = self._cboDevices
-        currentKey: str = cboDevices.currentData()
-
-        trace("Devices: ")
-
+        currentData: str = cboDevices.currentData()
+        currentKey: str = currentData if currentData else self.settings.value(_CFG_PERSIST_DEVICE, None)
+        debug(f"Devices List Initialized: -> selected: {currentKey}")
         cboDevices.blockSignals(True)
         try:
             cboDevices.clear()
 
-            for key, value in deviceManager.devices.items():
-                cboDevices.addItem(value.name, userData=key)
-
-            index = cboDevices.findData(currentKey)
-            cboDevices.setCurrentIndex(index if index >= 0 else 0)
+            device: iDevice 
+            for device in devices:                
+                cboDevices.addItem(device.name, userData=device.id)
 
         finally:
             cboDevices.blockSignals(False)
+            index = cboDevices.findData(currentKey)
+            cboDevices.setCurrentIndex(max(index, 0))
+
+    def _onCBODeviceChange(self, text: str):
+        cboDevice: QComboBox = self._cboDevices        
+        index: int = cboDevice.findText(text)
+        key: str = cboDevice.itemData(index)
+        self.settings.setValue(_CFG_PERSIST_DEVICE, key)
+
+        changingTask: Task = self._deviceChangingTask
+        if changingTask is not None and not changingTask.done():
+            trace(f"Changed chosen device to{key}")
+            changingTask.cancel()
+
+        def _onDone(task: Task):
+            if task.cancelled(): 
+                trace(f"Changed target to {key}")
+                return
+            
+            trace(f"Changed device to {key}")
+        
+        changingTask = createTask(self._deviceChanging, key)
+        changingTask.add_done_callback(_onDone)
+        self._deviceChangingTask = changingTask
+
+    async def _deviceChanging(self, key: str):
+        trace(f"Device changing... {key}")
+        streamer: iStreamer = self.mainwindow.services.getStreamer(key)
     
     @workflowMethod
     def InitializeUI(self) -> None:
@@ -68,6 +116,7 @@ class KGRecorder(PlaybackBase):
         self.Layout.setDirection(QBoxLayout.Direction.LeftToRight)
         
         cboDevices: QComboBox = QComboBox(placeholderText="[select device]")
+        cboDevices.currentTextChanged.connect(self._onCBODeviceChange)
 
         sideLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
         sideLayout.setContentsMargins(0, 0, 0, 0)        

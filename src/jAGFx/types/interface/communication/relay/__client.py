@@ -14,13 +14,13 @@ from .__relay import iRelay
 # ====================================================================================================
 @runtime_checkable
 class iClient(iRelay, Protocol):
-    @staticmethod
+    @classmethod
     def processEntry(
-        clientId: str, shutdownEvent: syncEvent,
+        cls, clientId: str, shutdownEvent: syncEvent,
         inQueue: Queue, outQueue: Queue, args, kwargs,
     ) -> iClient: ...
 
-    @staticmethod
+    @classmethod
     def createProxy(cls, clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue) -> iProxy: ...
 
     @property

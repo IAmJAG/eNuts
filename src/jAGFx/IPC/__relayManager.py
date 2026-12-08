@@ -30,7 +30,7 @@ from .message import Handshake
 class RelayManager(Subscription, iRelayManager):
     def __init__(self, name: str, applicationShutdownEvent: asyncEvent | None = None) -> None:
         super().__init__()
-        trace(f"[{type(self).__name__}] initialize start", color="blue")
+        debug(f"[{type(self).__name__}] initialize start", color="blue")
         self._clients: dict[str, iProxy] = dict[str, iProxy]()
 
         self._inQueue: Queue = Queue()
@@ -42,7 +42,7 @@ class RelayManager(Subscription, iRelayManager):
         self._shutdownEvent: syncEvent = Event()
 
         self._stopTask: Task | None = None
-        trace(f"[{type(self).__name__}] initialize done", color="blue")
+        debug(f"[{type(self).__name__}] initialize done", color="blue")
 
     async def _stopAsync(self, timeout: float = C_DEFAULT_STOP_TIMEOUT, forced: bool = False) -> None:
         if not self._clients and self._receiverTask is None: return
@@ -58,7 +58,7 @@ class RelayManager(Subscription, iRelayManager):
                 try:
                     await task
 
-                except (CancelledError, Exception):
+                except (CancelledError, Exception):  # noqa: BLE001, S110
                     pass
 
             await self._stopProcesses(timeout, forced)
@@ -69,7 +69,7 @@ class RelayManager(Subscription, iRelayManager):
             self.raiseEvent("ON_STOPPED")
 
     async def _stopProcesses(self, timeout: float, forced: bool) -> None:
-        for _, client in self.clients.items():
+        for client in self.clients.values():
             process = client.process
 
             if process is None: continue
@@ -127,7 +127,7 @@ class RelayManager(Subscription, iRelayManager):
             self, clientId: str, clientType: type[iClient], shutdownEvent: syncEvent,
             clientQueue: Queue, sharedQueue: Queue, *args, **kwargs,
         ) -> Process:
-        trace(f"Spawning process -> target: {clientType.processEntry.__name__}", color="blue")
+        debug(f"Spawning process -> target: {clientType.processEntry.__name__}", color="blue")
         process: Process = Process(
             target=clientType.processEntry,
             args=(clientId, shutdownEvent, clientQueue, sharedQueue) + args,
@@ -149,7 +149,7 @@ class RelayManager(Subscription, iRelayManager):
                     message: iMessage = await to_thread(queue.get, True, 0.1)
 
                 except Empty: continue
-                
+
                 await self._handleMessage(message)
 
         except Exception:
@@ -162,7 +162,7 @@ class RelayManager(Subscription, iRelayManager):
             await asyncCloseQueue(queue)
 
     async def _closeQueues(self) -> None:
-        for _, client in self.clients.items():
+        for client in self.clients.values():
             closeQueue(client.outQueue)
 
         closeQueue(self._inQueue)
@@ -209,7 +209,7 @@ class RelayManager(Subscription, iRelayManager):
         self._startReceiver()
 
         clientQueue = Queue()
-        trace("Created client queue", color="blue")
+        debug("Created client queue", color="blue")
 
         proxy: iProxy | None = None
         try:
@@ -223,12 +223,12 @@ class RelayManager(Subscription, iRelayManager):
                 args=args, kwargs=kwargs,
             )
             process.start()
-            trace(f"Process spawned/started: [{process.ident}] ", color="blue")
+            debug(f"Process spawned/started: [{process.ident}] ", color="blue")
 
             proxy: iProxy = clientType.createProxy(
                 clientId=clientId, process=process, shutdownEvent=shutdownEvent,
                 inQueue=clientQueue, outQueue=sharedQueue,
-                *args, **kwargs
+                *args, **kwargs  # noqa: B026
             )
             self.clients[clientId] = proxy
             return proxy
@@ -266,7 +266,7 @@ class RelayManager(Subscription, iRelayManager):
                         asyncTotalClose(queue)
                         cleanUpTask["closeQueue"] = True
 
-                    except Exception: pass
+                    except Exception: pass  # noqa: BLE001, S110
 
                     if shutdownEvent is not None and not shutdownEvent.is_set():
                         debug("invoking shutdown...")
