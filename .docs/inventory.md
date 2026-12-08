@@ -122,10 +122,15 @@ eNuts/
 │   │   │       │       ├── __deviceMessage.py
 │   │   │       │       └── __init__.py
 │   │   │       └── streamer/
+│   │   │           ├── __exceptions.py
 │   │   │           ├── __init__.py
-│   │   │           ├── __streamManager.py
+│   │   │           ├── __scrcpyUtils.py
+│   │   │           ├── __streamManager copy.py
 │   │   │           ├── __streamer.py
+│   │   │           ├── __streamerProxy.py
+│   │   │           ├── __streamerx.py
 │   │   │           └── messages/
+│   │   │               ├── __deviceStreamInitialized.py
 │   │   │               ├── __init__.py
 │   │   │               └── __startDeviceStream.py
 │   │   └── types/
@@ -182,10 +187,7 @@ eNuts/
 │   │   │       ├── __SCRCPYConfig.py
 │   │   │       └── __init__.py
 │   │   ├── device/
-│   │   │   ├── __SCRCPYDevice.py
 │   │   │   ├── __device.py
-│   │   │   └── __init__.py
-│   │   ├── devices/
 │   │   │   ├── __init__.py
 │   │   │   └── __scrcpy.py
 │   │   ├── emitters/
@@ -253,8 +255,6 @@ eNuts/
 │   │   │       │       └── __init__.py
 │   │   │       ├── device/
 │   │   │       │   ├── __device.py
-│   │   │       │   └── __init__.py
-│   │   │       ├── devices/
 │   │   │       │   ├── __init__.py
 │   │   │       │   └── __scrcpy.py
 │   │   │       ├── emitters/
@@ -313,6 +313,7 @@ eNuts/
 │   │   │   ├── __init__.py
 │   │   │   ├── __relayManager.py
 │   │   │   ├── message/
+│   │   │   │   ├── __error.py
 │   │   │   │   ├── __handshake.py
 │   │   │   │   ├── __heartBeat.py
 │   │   │   │   ├── __information.py
@@ -721,8 +722,20 @@ src/eNuts/services/relays/deviceDiscovery/messages:
 	__init__.py - 
 
 src/eNuts/services/relays/streamer:
+	__exceptions.py - 
+		CLASSE(S):
+			DeviceUnavailableException -> : deviceunavailableexception
+			SCRCPYPushException -> : scrcpypushexception
+			SCRCPYStreamException -> : scrcpystreamexception
+			SCRCPYServerDepoymentException -> : scrcpyserverdepoymentexception
 	__init__.py - 
-	__streamManager.py - 
+	__scrcpyUtils.py - 
+		FUNCTION(S):
+			deployServer -> : deployserver
+			pushSCRCPYServer -> : pushscrcpyserver
+			isSCRCPYServerDeployed -> : isscrcpyserverdeployed
+			getSCRCPYADBSocket -> : getscrcpyadbsocket
+	__streamManager copy.py - 
 		FUNCTION(S):
 			streamStarter -> : streamstarter
 			streamerMessageHandler -> : streamermessagehandler
@@ -734,8 +747,19 @@ src/eNuts/services/relays/streamer:
 	__streamer.py - 
 		CLASSE(S):
 			Streamer -> : streamer
+		CONSTANTS(S)/GLOBAL(S)
+			C_METADATA_TIMEOUT_S -> : c_metadata_timeout_s
+	__streamerProxy.py - 
+		CLASSE(S):
+			StreamerProxy -> : streamerproxy
+	__streamerx.py - 
+		CLASSE(S):
+			Streamer -> : streamer
 
 src/eNuts/services/relays/streamer/messages:
+	__deviceStreamInitialized.py - 
+		CLASSE(S):
+			DeviceStreamInitialized -> : devicestreaminitialized
 	__init__.py - 
 	__startDeviceStream.py - 
 		CLASSE(S):
@@ -818,6 +842,8 @@ src/eNuts/UI/pages:
 	__kgRecorder.py - 
 		CLASSE(S):
 			KGRecorder -> : kgrecorder
+		CONSTANTS(S)/GLOBAL(S)
+			_CFG_PERSIST_DEVICE -> : _cfg_persist_device
 	__playbackBase.py - 
 		CLASSE(S):
 			PlaybackBase -> : playbackbase
@@ -934,15 +960,9 @@ src/fluxCore/configurations/scrcpy:
 	__init__.py - 
 
 src/fluxCore/device:
-	__SCRCPYDevice.py - 
-		CLASSE(S):
-			SCRCPYDevice -> : scrcpydevice
 	__device.py - 
 		CLASSE(S):
 			Device -> : device
-	__init__.py - 
-
-src/fluxCore/devices:
 	__init__.py - 
 	__scrcpy.py - 
 		CLASSE(S):
@@ -1154,9 +1174,6 @@ src/fluxCore/types/interface/device:
 	__device.py - 
 		CLASSE(S):
 			iDevice -> : idevice
-	__init__.py - 
-
-src/fluxCore/types/interface/devices:
 	__init__.py - 
 	__scrcpy.py - 
 		CLASSE(S):
@@ -1390,6 +1407,9 @@ src/jAGFx/IPC:
 			RelayManager -> : relaymanager
 
 src/jAGFx/IPC/message:
+	__error.py - 
+		CLASSE(S):
+			Error -> : error
 	__handshake.py - 
 		CLASSE(S):
 			Handshake -> : handshake
@@ -2101,10 +2121,11 @@ src/utilities/asyncADB:
 	__asyncADB.py - 
 		FUNCTION(S):
 			ADBDevice -> : adbdevice
+			dirInfo -> : dirinfo
+			pushFile -> : pushfile
 			ADBDevices -> : adbdevices
 			ADBShell -> : adbshell
 			Devices -> : devices
-			SCRCPYDevices -> : scrcpydevices
 	__init__.py - 
 
 src/utilities/io:
@@ -2133,6 +2154,87 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+774b2a7:
+	Refactor SCRCPY Device Integration
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/streamer/__scrcpyUtils.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamInitialized.py
+		src/eNuts/services/relays/streamer/messages/__init__.py
+		src/fluxCore/device/__SCRCPYDevice.py
+		src/fluxCore/device/__device.py
+		src/fluxCore/device/__init__.py
+		src/fluxCore/device/__scrcpy.py
+		src/fluxCore/devices/__init__.py
+		src/fluxCore/devices/__scrcpy.py
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+		src/fluxCore/sockets/__socket.py
+		src/fluxCore/sockets/__videoSocket.py
+		src/fluxCore/types/interface/device/__device.py
+		src/fluxCore/types/interface/device/__init__.py
+		src/fluxCore/types/interface/devices/__scrcpy.py -> src/fluxCore/types/interface/device/__scrcpy.py
+		src/fluxCore/types/interface/devices/__init__.py
+		src/fluxCore/types/interface/packets/__packet.py
+		src/fluxCore/utilities/__socket.py
+		src/jAGFx/IPC/message/__error.py
+		src/jAGFx/IPC/message/__init__.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/utilities/asyncADB/__asyncADB.py
+		src/utilities/asyncADB/__init__.py
+
+ebcc352:
+	Refactor eNutsServices and Streamer Implementation
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/application/__shell.py
+		src/eNuts/application/workspace/__workSpace.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/eNuts/services/relays/streamer/__exceptions.py
+		src/eNuts/services/relays/streamer/__init__.py
+		src/eNuts/services/relays/streamer/__scrcpyUtils.py
+		src/eNuts/services/relays/streamer/__streamManager.py -> src/eNuts/services/relays/streamer/__streamManager copy.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/streamer/__streamerx.py
+		src/eNuts/types/interface/application/__ENUTSServices.py
+		src/eNuts/types/interface/application/__shell.py
+		src/eNuts/types/interface/services/__streamer.py
+		src/fluxCore/types/interface/configuration/scrcpy/__SCRCPYConfig.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/types/interface/communication/relay/__client.py
+		src/jAGFx/types/interface/communication/relay/__relay.py
+		src/utilities/asyncADB/__asyncADB.py
+		src/utilities/asyncADB/__init__.py
+
+5e5869b:
+	refactor: Add command bar support to navigation pages and improve logging verbosity
+		src/eNuts/UI/navigation/__navigation.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGQt/widgets/page/__page.py
+
+ece6972:
+	refactor: Enhance workflow system with new architecture documentation and implementation details
+		.docs/inventory.md
+		.docs/jAGFx/workflow/implementation.md
+		.docs/jAGFx/workflow/requirement.md
+		.docs/jAGFx/workflow/workflow.md
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/UI/pages/__playbackBase.py
+		src/eNuts/UI/windows/__mainWindow.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/types/interface/communication/relay/__proxy.py
+
 92c4f66:
 	Refactor inventory exclusion lists: streamline file extensions and filenames
 		.docs/inventory.md
@@ -2173,52 +2275,6 @@ ed77641:
 7431e5f:
 	refactor: Update import path for __asyncio in IGNORE_MODULES
 		src/utilities/__asyncio.py
-		src/utilities/__frame.py
-
-fda6a2b:
-	Refactor logging configuration: Update TRACE level and add TRACE color support in loggers
-		.gitignore
-		src/eNuts/apps/main.py
-		src/jAGFx/logging/__logging.py
-		src/jAGFx/logging/__utilities.py
-		src/jAGFx/logging/formatters/__defaultFormatter.py
-
-b5805eb:
-	Delete outdated log file eNuts.apps.main.20261206.log to maintain repository cleanliness and reduce clutter.
-
-8b3086d:
-	Refactor Device Discovery and Device Manager
-		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceManager copy.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py
-		src/jAGFx/IPC/relay/__proxy.py
-
-8077d38:
-	feat(deviceDiscovery): Implement device discovery service with message handling
-		.docs/inventory.md
-		.gitignore
-		src/eNuts/application/__shell.py
-		src/eNuts/services/proxies/deviceManager/__deviceManager.py
-		src/eNuts/services/proxies/deviceManager/__deviceDiscovery.py -> src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/proxies/deviceManager/__deviceManager copy.py -> src/eNuts/services/relays/deviceDiscovery/__deviceManager copy.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
-		src/eNuts/services/proxies/deviceManager/__init__.py -> src/eNuts/services/relays/deviceDiscovery/__init__.py
-		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py
-		src/eNuts/services/proxies/deviceManager/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py
-		src/eNuts/services/proxies/deviceManager/messages/__deviceListInitialized.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceListInitialized.py
-		src/eNuts/services/proxies/deviceManager/messages/__deviceMessage.py -> src/eNuts/services/relays/deviceDiscovery/messages/__deviceMessage.py
-		src/eNuts/services/proxies/deviceManager/messages/__init__.py -> src/eNuts/services/relays/deviceDiscovery/messages/__init__.py
-		src/eNuts/services/proxies/streamer/__init__.py -> src/eNuts/services/relays/streamer/__init__.py
-		src/eNuts/services/proxies/streamer/__streamManager.py -> src/eNuts/services/relays/streamer/__streamManager.py
-		src/eNuts/services/proxies/streamer/__streamer.py -> src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/proxies/streamer/messages/__init__.py -> src/eNuts/services/relays/streamer/messages/__init__.py
-		src/eNuts/services/proxies/streamer/messages/__startDeviceStream.py -> src/eNuts/services/relays/streamer/messages/__startDeviceStream.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/logging/__logging.py
 		src/utilities/__frame.py
 
 ```
