@@ -1,7 +1,0 @@
-[20261209 153135][TRACE   ] [DeviceDiscovery] [_runner] processEntry Creating client class='DeviceDiscovery' id='deviceManager'
-[20261209 153135][TRACE   ] [DeviceDiscovery] [_runner] processEntry client constructed class='DeviceDiscovery' id='deviceManager' self=1897980685264
-[20261209 153135][TRACE   ] [DeviceDiscovery] [_] Relay.workflow `_` ENTER id='deviceManager' self=1897980685264
-[20261209 153135][TRACE   ] [DeviceDiscovery] [startup] Client.startup dispatch Handshake id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload=None
-[20261209 153135][TRACE   ] [DeviceDiscovery] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload=None
-[20261209 153135][TRACE   ] [DeviceDiscovery] [receive] Relay.receive Handshake id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload='ACKNOWLEDGED' handler=<bound method DeviceDiscovery._handshake of <eNuts.services.relays.deviceDiscovery.__deviceDiscovery.DeviceDiscovery object at 0x000001B9E876EBD0>>
-[20261209 153135][TRACE   ] [DeviceDiscovery] [_handshake] Client._handshake ENTER id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload='ACKNOWLEDGED'
