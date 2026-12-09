@@ -19,24 +19,15 @@ class Terminate(Message):
         isTerminal: bool | None = False,
         error: BaseException | ErrorPayload | None = None,
     ) -> None:
-        # ownerId is stamped by own()/ownDispatch from the logical CLIENT_ID
-        # Live exceptions are converted to ErrorPayload so the queue stays picklable.
         payload: ErrorPayload | None
-        if error is None:
-            payload = None
-        elif isinstance(error, ErrorPayload):
-            payload = error
-        else:
-            payload = errorPayloadFromException(inner=error)
+        if error is None: payload = None
+        elif isinstance(error, ErrorPayload): payload = error
+        else: payload = errorPayloadFromException(inner=error)
 
         super().__init__(
-            ownerId=None,
-            payload=payload,
-            correlationId=correlationId,
-            messageId=messageId,
-            isTerminal=isTerminal,
+            ownerId=None, payload=payload, correlationId=correlationId,
+            messageId=messageId, isTerminal=isTerminal,
         )
-
 
 # ==================================================================================
 __all__ = ["Terminate"]

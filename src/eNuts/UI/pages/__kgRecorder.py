@@ -69,13 +69,10 @@ class KGRecorder(PlaybackBase):
         cboDevices: QComboBox = self._cboDevices
         currentData: str = cboDevices.currentData()
         currentKey: str = currentData if currentData else self.settings.value(_CFG_PERSIST_DEVICE, None)
-        trace(
-            f"Devices List Initialized count={len(devices)} : -> selected: {currentKey}"
-        )
+        trace(f"Devices List Initialized count={len(devices)} : -> selected: {currentKey}")
         cboDevices.blockSignals(True)
         try:
-            if cboDevices.count() > 0:
-                cboDevices.clear()
+            if cboDevices.count() > 0: cboDevices.clear()
 
             device: iDevice 
             for device in devices:
@@ -95,7 +92,7 @@ class KGRecorder(PlaybackBase):
 
         trace(f"Changed chosen device to {text}-{key}")
         changingTask: Task = self._deviceChangingTask
-        if changingTask is not None and not changingTask.done():            
+        if changingTask is not None and not changingTask.done():
             changingTask.cancel()
 
         def _onDone(task: Task):
@@ -109,9 +106,7 @@ class KGRecorder(PlaybackBase):
             streamer: iStreamer = task.result()
             streamer.bind(
                 self,
-                {
-                    "DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized
-                }
+                {"DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized}
             )
             self._currentStreamer = task.result()
             trace(f"Changed device to {key}")

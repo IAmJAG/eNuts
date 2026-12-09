@@ -37,8 +37,6 @@ class TensorServerClient(Client):
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)
-        # handshake echo marks the first message roundtrip, this can be use to stablish the client logic
-        trace("HANDSHAKE SERVER ECHO XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
         return True
     #endregion
             

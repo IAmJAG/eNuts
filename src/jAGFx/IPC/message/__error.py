@@ -17,15 +17,9 @@ from .__message import Message
 
 # ==================================================================================
 class ErrorPayload(Serializable):
-    """Picklable error body for IPC. No live Exception objects on the wire."""
-
     def __init__(
-        self,
-        message: str = "",
-        typeName: str = "",
-        tracePath: list[str] | None = None,
-        origin: dict[str, Any] | None = None,
-        sources: list[dict[str, Any]] | None = None,
+        self, message: str = "", typeName: str = "", tracePath: list[str] | None = None,
+        origin: dict[str, Any] | None = None, sources: list[dict[str, Any]] | None = None,
     ) -> None:
         super().__init__()
         self._message: str = message or ""
@@ -33,9 +27,7 @@ class ErrorPayload(Serializable):
         self._tracePath: list[str] = list(tracePath or [])
         self._origin: dict[str, Any] = dict(origin or {})
         self._sources: list[dict[str, Any]] = list(sources or [])
-        self.Properties.extend(
-            ["message", "typeName", "tracePath", "origin", "sources"]
-        )
+        self.Properties.extend(["message", "typeName", "tracePath", "origin", "sources"])
 
     @property
     def message(self) -> str:
@@ -61,22 +53,14 @@ class ErrorPayload(Serializable):
         """Compatible with utilities.__frame.formatTrace."""
         label = (
             f"{self._typeName}: {self._message}"
-            if self._typeName
-            else self._message
+            if self._typeName else self._message
         )
         return {
-            "Message": label,
-            "Origin": self._origin
-            or {"Process": "", "ThreadId": -1, "ThreadName": ""},
+            "Message": label, "Origin": self._origin or {"Process": "", "ThreadId": -1, "ThreadName": ""},
             "Sources": self._sources
-            or [
-                {
-                    "File": path,
-                    "LineNo": -1,
-                    "Package": "",
-                    "Module": "",
-                    "Class": "",
-                    "Member": "",
+            or [{
+                    "File": path, "LineNo": -1, "Package": "",
+                    "Module": "", "Class": "", "Member": "",
                 }
                 for path in self._tracePath
             ],
@@ -88,8 +72,7 @@ class ErrorPayload(Serializable):
             if self._typeName
             else self._message
         )
-        if not self._tracePath:
-            return head
+        if not self._tracePath: return head
         return head + "\n" + "\n".join(f"\t{path}" for path in self._tracePath)
 
     def __repr__(self) -> str:
@@ -98,12 +81,8 @@ class ErrorPayload(Serializable):
             f"frames={len(self._tracePath)})"
         )
 
-
 # ==================================================================================
-def errorPayloadFromException(
-    message: str | None = None,
-    inner: BaseException | None = None,
-) -> ErrorPayload:
+def errorPayloadFromException(message: str | None = None, inner: BaseException | None = None) -> ErrorPayload:
     """
     Build a picklable ErrorPayload from an optional message and live exception.
 

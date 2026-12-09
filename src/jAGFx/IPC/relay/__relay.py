@@ -22,7 +22,7 @@ from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iRelay
 from ..__exceptions import UnhandledMessageException
 from ..__helper import asyncTotalClose
-from ..message import Handshake
+from ..message import Error, ReceiverStarted, ReceiverStopped
 from .__messageHandlers import MESSAGE_HANDLER_MAP
 
 
@@ -46,12 +46,6 @@ class Relay(iRelay, Subscription):
 
     async def receive(self, message: iMessage) -> bool:
         debug(f"Message [{type(message).__name__}] received")
-        if type(message).__name__ == "Handshake":
-            trace(
-                f"Relay.receive Handshake id={self.clientId!r} "
-                f"msgId={message.messageId!s} payload={message.payload!r} "
-                f"handler={MESSAGE_HANDLER_MAP.get(type(message))!r}"
-            )
         handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
 
         if not handled:
@@ -86,26 +80,28 @@ class Relay(iRelay, Subscription):
 
     @workflowMethod
     async def _(self):
-        debug(f"ENTER id={self.clientId!r} self={id(self)}")
+        debug(f"ENTER id={self.clientId!r}")
         async def _theWatch():
             def isShuttingdown() -> bool: ...
             isShuttingdown = self._shutdownEvent.is_set
 
             inQueue: Queue = self._inQueue
             try:
-                self.raiseEvent("STARTED", self.clientId)
+                await self.dispatch(ReceiverStarted())
                 while not isShuttingdown():
                     try:
                         msg: iMessage = await to_thread(inQueue.get, True, 0.01)
                         await self.receive(msg)
 
-                    except Empty: continue
-
-                    except Exception as ex:
-                        self.raiseEvent("ERROR", self.clientId, ex)
+                    except Empty:
                         continue
 
-            except BaseException:
+                    except Exception as ex:
+                        err: Error = Error("Reciever exeption", inner=ex)
+                        await self.dispatch(err)
+                        raise ex
+
+            except BaseException as ex:
                 raise
 
             finally:
@@ -115,7 +111,7 @@ class Relay(iRelay, Subscription):
                         await waitFor(task, 0.02)
                         task.cancel()
 
-                self.raiseEvent("STOPPED", self.clientId)
+                await self.dispatch(ReceiverStopped())
 
         await self.startup(_theWatch)
         debug(f"EXIT id={self.clientId!r}")

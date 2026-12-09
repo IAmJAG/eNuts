@@ -12,12 +12,7 @@ from .message import Message
 
 # ==================================================================================
 __all__ = [
-    "asyncCloseQueue",
-    "asyncDrainQueue",    
-    "asyncTotalClose",
-    "closeQueue",
-    "drainQueue",
-    "totalClose",
-    "Message",
-    "RelayManager",
+    "asyncCloseQueue", "asyncDrainQueue",  "asyncTotalClose",
+    "closeQueue", "drainQueue", "totalClose",
+    "Message", "RelayManager"
 ]

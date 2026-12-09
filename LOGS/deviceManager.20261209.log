@@ -1,25 +1,15 @@
-[20261209 162134][TRACE   ] [DeviceDiscovery] [_runner] processEntry Creating client class='DeviceDiscovery' id='deviceManager'
-[20261209 162134][TRACE   ] [DeviceDiscovery] [_runner] processEntry client constructed class='DeviceDiscovery' id='deviceManager' self=2015497660192
-[20261209 162134][TRACE   ] [DeviceDiscovery] [_] Relay.workflow `_` ENTER id='deviceManager' self=2015497660192
-[20261209 162134][TRACE   ] [DeviceDiscovery] [startup] Client.startup dispatch Handshake id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload=None
-[20261209 162134][TRACE   ] [DeviceDiscovery] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload=None
-[20261209 162134][TRACE   ] [DeviceDiscovery] [receive] Relay.receive Handshake id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload='ACKNOWLEDGED' handler=<bound method DeviceDiscovery._handshake of <eNuts.services.relays.deviceDiscovery.__deviceDiscovery.DeviceDiscovery object at 0x000001D54505A720>>
-[20261209 162134][TRACE   ] [DeviceDiscovery] [_handshake] Client._handshake ENTER id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload='ACKNOWLEDGED'
-[20261209 164236][TRACE   ] [DeviceDiscovery] [_runner] processEntry Creating client class='DeviceDiscovery' id='deviceManager'
-[20261209 164236][TRACE   ] [DeviceDiscovery] [_runner] processEntry client constructed class='DeviceDiscovery' id='deviceManager' self=2476816049952
-[20261209 164236][TRACE   ] [DeviceDiscovery] [_] Relay.workflow `_` ENTER id='deviceManager' self=2476816049952
-[20261209 164236][TRACE   ] [DeviceDiscovery] [startup] Client.startup dispatch Handshake id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload=None
-[20261209 164236][TRACE   ] [DeviceDiscovery] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload=None
-[20261209 164236][TRACE   ] [DeviceDiscovery] [receive] Relay.receive Handshake id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload='ACKNOWLEDGED' handler=<bound method DeviceDiscovery._handshake of <eNuts.services.relays.deviceDiscovery.__deviceDiscovery.DeviceDiscovery object at 0x00000240ADBDA720>>
-[20261209 164236][TRACE   ] [DeviceDiscovery] [_handshake] Client._handshake ENTER id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload='ACKNOWLEDGED'
-[20261209 164509][TRACE   ] [DeviceDiscovery] [_runner] Creating client class='DeviceDiscovery' id='deviceManager'
-[20261209 164509][TRACE   ] [DeviceDiscovery] [_runner] client constructed class='DeviceDiscovery'
-[20261209 164509][TRACE   ] [DeviceDiscovery] [_] Relay.workflow `_` ENTER id='deviceManager' self=1634656251312
-[20261209 164509][TRACE   ] [DeviceDiscovery] [startup] Client.startup dispatch Handshake id='deviceManager'
-[20261209 164509][TRACE   ] [DeviceDiscovery] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload=None
-[20261209 164509][TRACE   ] [DeviceDiscovery] [receive] Relay.receive Handshake id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload='ACKNOWLEDGED' handler=<bound method DeviceDiscovery._handshake of <eNuts.services.relays.deviceDiscovery.__deviceDiscovery.DeviceDiscovery object at 0x0000017C991AEDB0>>
-[20261209 164509][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
-[20261209 164705][TRACE   ] [DeviceDiscovery] [_] Relay.workflow `_` ENTER id='deviceManager' self=1543506110240
-[20261209 164705][TRACE   ] [DeviceDiscovery] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload=None
-[20261209 164705][TRACE   ] [DeviceDiscovery] [receive] Relay.receive Handshake id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload='ACKNOWLEDGED' handler=<bound method DeviceDiscovery._handshake of <eNuts.services.relays.deviceDiscovery.__deviceDiscovery.DeviceDiscovery object at 0x0000016760222720>>
-[20261209 164705][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 192255][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 192405][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 192559][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 192714][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 192822][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 193302][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 193511][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 193924][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 194006][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 194026][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 233643][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 233729][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 233820][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 233857][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'
+[20261209 234852][TRACE   ] [DeviceDiscovery] [_handshake] ENTER id='deviceManager'

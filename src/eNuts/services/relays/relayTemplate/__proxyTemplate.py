@@ -6,7 +6,6 @@ from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
-from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.relay import Proxy
 from jAGFx.types.interface.communication.relay import iProxy
 
@@ -21,3 +20,6 @@ class proxyTemplate(iProxy, Proxy): # iProxy usually a contract of the custome p
 
 # region [MESSAGE HANDLERS]
 # endregion
+
+# ====================================================================================================
+__all__ = ["proxyTemplate"]

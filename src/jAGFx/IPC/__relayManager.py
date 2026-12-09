@@ -148,7 +148,8 @@ class RelayManager(Subscription, iRelayManager):
                 try:
                     message: iMessage = await to_thread(queue.get, True, 0.1)
 
-                except Empty: continue
+                except Empty:
+                    continue
 
                 await self._handleMessage(message)
 
@@ -330,7 +331,6 @@ class RelayManager(Subscription, iRelayManager):
         stopTask: Task | None = self.stop()
         if stopTask is not None:
             await stopTask
-
 
 # ==================================================================================
 __all__ = ["RelayManager"]

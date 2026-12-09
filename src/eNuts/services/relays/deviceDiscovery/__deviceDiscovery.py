@@ -66,7 +66,7 @@ class DeviceDiscovery(Client):
             found: dict[str, AdbDevice] = await ADBDevices()
             devices: dict[str, iDevice] = {}
 
-            for serial in found: 
+            for serial in found:
                 device: iSCRCPY = SCRCPY(serial=serial)                
                 await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
                 devices[serial] = device                

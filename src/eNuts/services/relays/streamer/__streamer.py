@@ -111,7 +111,6 @@ class Streamer(iStreamer, Client, SCRCPY):
 
             self._streamServer = streamServer
 
-
         except Exception as ex:            
             err: Error = Error("Socket initialization failed", inner=ex)
             await self.dispatch(err)
@@ -190,9 +189,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         sckt: iVideoSocket = self._vSocket
         if sckt is None:
-            err: Error = Error(
-                "Video socket not define", inner=Exception("Video socket not define")
-            )
+            err: Error = Error("Video socket not define", inner=Exception("Video socket not define"))
             await self.dispatch(err)                    
         
         try:
@@ -201,7 +198,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
                     trace(
                         f"frame id={self.id!r} bytes={len(frame.payload)} "
-                        f"config={frame.isConfig} key={frame.isKeyFrame}"
+                        f"config={frame.isConfig} key={frame.isKeyFrame} "
                     )                        
                     self.raiseEvent("ON_FRAME", frame)
 
@@ -226,12 +223,13 @@ class Streamer(iStreamer, Client, SCRCPY):
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: Handshake):        
         verbose(
-            f"ENTER id={self.clientId!r} self={id(self)} "
-            f"msgId={message.messageId!s} payload={message.payload!r} "
+            f"ENTER id={self.clientId!r} msgId={message.messageId!s} "
+            f"payload={message.payload!r} "
         )
+
         hsTask: Task = createTask(super()._handshake, message)
         try:
-            initTask: Task = createTask(self._initialize)
+            createTask(self._initialize)
             verbose(f"scheduled _initialize id={self.clientId!r} ")
             return await hsTask
 

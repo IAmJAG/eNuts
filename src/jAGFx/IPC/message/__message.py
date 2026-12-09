@@ -14,8 +14,7 @@ from ...types.interface.communication import iMessage
 # ==================================================================================
 class Message(iMessage, Serializable):
     def __init__(
-        self, 
-        ownerId: UUID | str, payload: iSerializable, correlationId: UUID, 
+        self,  ownerId: UUID | str, payload: iSerializable, correlationId: UUID, 
         messageId: UUID, isTerminal: bool,
     ) -> None:
         super().__init__()
@@ -28,12 +27,10 @@ class Message(iMessage, Serializable):
         self._isTerminal: bool = isTerminal        
         self._timestamp: int = monotonic_ns()
 
-        self.Properties.extend(
-            [
-                "ownerId", "payload", "correlationId",
-                "messageId", "isTerminal", "timestamp",
-            ]
-        )
+        self.Properties.extend([
+            "ownerId", "payload", "correlationId",
+            "messageId", "isTerminal", "timestamp",
+        ])
 
     @property
     def payload(self) -> iSerializable:

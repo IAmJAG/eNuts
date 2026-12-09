@@ -76,22 +76,15 @@ class Proxy(iProxy, Relay):
 #region [MESSAGE HANDLERS]
     async def _heartbeat(self, message: Heartbeat) -> bool:
         await self.beat(float(message.payload))
-
         message.payload ="ECHO"
         await self.dispatch(message)
         return True
 
     async def _handshake(self, message: iMessage) -> bool:
-        trace(
-            f"Proxy._handshake ENTER id={self.clientId!r} "
-            f"msgId={message.messageId!s} payload_before={message.payload!r}"
-        )
-        message.payload = "ACKNOWLEDGED"
-        trace(
-            f"Proxy._handshake dispatch ACK id={self.clientId!r} "
-            f"msgId={message.messageId!s} payload={message.payload!r}"
-        )
+        debug(f"ENTER id={self.clientId!r} ")
+        message.payload = "ACKNOWLEDGED"        
         await self.dispatch(message)
+        debug(f"dispatch ACK id={self.clientId!r} ")
         return True
 #endregion
     
@@ -106,15 +99,9 @@ class Proxy(iProxy, Relay):
         msgType = type(message)
         try:
             handler = getProxyHandler(self.clientId, msgType)
+
         except KeyError as ex:
             raise UnhandledMessageException(message) from ex
-
-        if msgType.__name__ == "Handshake":
-            trace(
-                f"Proxy.receive Handshake id={self.clientId!r} "
-                f"msgId={message.messageId!s} payload={message.payload!r} "
-                f"handler={handler!r}"
-            )
 
         handled: bool = await handler(message)
         if not handled:

@@ -35,10 +35,9 @@ class templateClient(Client):
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)
-        # handshake echo marks the first message roundtrip, this can be use to stablish the client logic
         trace("Handshake ECHO recieved")
         return True
     #endregion
             
 # ====================================================================================================
-__all__ = ["DeviceDiscovery"]
+__all__ = ["templateClient"]
