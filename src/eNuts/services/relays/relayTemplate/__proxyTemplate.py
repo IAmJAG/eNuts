@@ -7,7 +7,7 @@ from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Proxy
+from jAGFx.IPC.relay import Proxy
 from jAGFx.types.interface.communication.relay import iProxy
 
 
