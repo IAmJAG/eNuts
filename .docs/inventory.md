@@ -2179,6 +2179,13 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+d392e9c:
+	refactor: Remove unused log files and obsolete streamer components
+		.docs/inventory.md
+		src/eNuts/services/relays/streamer/__streamManager copy.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerx.py
+
 2ff50c6:
 	refactor: Update emulator logging for improved error tracking and device initialization
 
@@ -2303,17 +2310,5 @@ ebcc352:
 		src/jAGFx/IPC/relay/__proxy.py
 		src/jAGFx/IPC/relay/__relay.py
 		src/jAGQt/widgets/page/__page.py
-
-ece6972:
-	refactor: Enhance workflow system with new architecture documentation and implementation details
-		.docs/inventory.md
-		.docs/jAGFx/workflow/implementation.md
-		.docs/jAGFx/workflow/requirement.md
-		.docs/jAGFx/workflow/workflow.md
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/UI/windows/__mainWindow.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
 
 ```
