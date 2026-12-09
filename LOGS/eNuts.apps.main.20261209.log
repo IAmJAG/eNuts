@@ -1,0 +1,18 @@
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5554
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 145445][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to NICK 000-emulator-5554
+[20261209 145445][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5554
+[20261209 145446][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5554
+[20261209 145449][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5554', 'name': 'NICK 000', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'NICK 000', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] [emulator-5554] remote Error
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		ConnectionError: Failed to connect scrcpy-server after 3 seconds:
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5554
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Thread: 24488 -> MainThread
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Sources:
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:100
+[20261209 145450][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__scrcpyUtils.py:118

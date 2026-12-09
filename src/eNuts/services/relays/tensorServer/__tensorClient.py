@@ -18,15 +18,13 @@ from .__tensorProxy import TensorServerProxy
 # ====================================================================================================
 class TensorServerClient(Client):
     def __init__(
-        self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue,
-        tensorServerQueue: Queue
+        self, clientId: str, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue
     ):
         debug("ENTER")
         Client.__init__(
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
-        self._tensorServerQueue: Queue = tensorServerQueue
         debug("EXIT")
 
     @classmethod

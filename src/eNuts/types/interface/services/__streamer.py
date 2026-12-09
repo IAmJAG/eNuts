@@ -8,7 +8,6 @@ from typing import Protocol, runtime_checkable
 from adbutils import AdbDevice
 
 # ==================================================================================
-from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from jAGFx.types.interface.communication.relay import iProxy
 
 
