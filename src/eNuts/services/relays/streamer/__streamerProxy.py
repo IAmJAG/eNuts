@@ -45,8 +45,10 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
         device: iSCRCPY = message.payload        
         self.update(device)
-        self.raiseEvent("DEVICE_STREAM_INITIALIZED", self)        
-        return True
+        self.raiseEvent("DEVICE_STREAM_INITIALIZED", self)
 
-    
+        # ECHO
+        message.payload = "ECHO"
+        await self.dispatch(message)
+        return True
     # endregion

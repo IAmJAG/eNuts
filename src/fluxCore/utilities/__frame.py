@@ -4,10 +4,6 @@ from socket import socket
 from struct import unpack
 
 # ==================================================================================
-from av import VideoCodecContext
-from av.codec.hwaccel import HWAccel
-
-# ==================================================================================
 from .__socket import AsyncReadExact, ReadExact
 
 # ==================================================================================
@@ -45,9 +41,9 @@ def ReadSingleFrame(sckt: socket) -> tuple[int, bool, bool, bytes]:
 async def AsyncReadSingleFrame(sckt: socket, loop: AbstractEventLoop) -> tuple[int, bool, bool, bytes] | None:
     try:
         lHeader = await AsyncReadExact(sckt, 12, loop)
-
-    except ConnectionError:
-        return None
+    
+    except ConnectionError as ex:
+        raise ex
     
     lPts, lIsConfig, lIsKeyFrame, lSize = _parseFrameHeader(lHeader)
     lPayload = await AsyncReadExact(sckt, lSize, loop) if lSize else b""

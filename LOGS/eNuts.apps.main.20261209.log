@@ -1,0 +1,21 @@
+[20261209 113533][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=2 : -> selected: emulator-5566
+[20261209 113533][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 113533][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5566: jAG Play
+[20261209 113533][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to jAG Play-emulator-5566
+[20261209 113533][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5566
+[20261209 113533][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5566
+[20261209 113536][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-16'
+[20261209 113536][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
+[20261209 113536][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\IPC\__relayManager.py", line 149, in _receiver
+[20261209 113536][ERROR   ] [Handle] [_run] 	    message: iMessage = await to_thread(queue.get, True, 0.1)
+[20261209 113536][ERROR   ] [Handle] [_run] 	                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 113536][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\threads.py", line 24, in to_thread
+[20261209 113536][ERROR   ] [Handle] [_run] 	    return await loop.run_in_executor(None, func_call)
+[20261209 113536][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 113536][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\venv\.REFLEX\Lib\site-packages\qasync\__init__.py", line 142, in run
+[20261209 113536][ERROR   ] [Handle] [_run] 	    r = callback(*args, **kwargs)
+[20261209 113536][ERROR   ] [Handle] [_run] 	        ^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 113536][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\multiprocessing\queues.py", line 119, in get
+[20261209 113536][ERROR   ] [Handle] [_run] 	    return _ForkingPickler.loads(res)
+[20261209 113536][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 113536][ERROR   ] [Handle] [_run] 	TypeError: CompoundException.__init__() missing 1 required positional argument: 'inner'

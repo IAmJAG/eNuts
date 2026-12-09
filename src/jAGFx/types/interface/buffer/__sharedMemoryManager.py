@@ -1,0 +1,26 @@
+# ==================================================================================
+from multiprocessing.shared_memory import SharedMemory
+from uuid import uuid4
+
+# ==================================================================================
+from psutil import virtual_memory
+from psutil._ntuples import svmem
+
+# ==================================================================================
+from .__sharedMemorySlot import iSharedMemorySlot
+
+
+# ==================================================================================
+class SharedMemoryManager:
+    @property
+    def slots(self) -> tuple[iSharedMemorySlot, ...]: ...
+    @property
+    def totalCapacity(self) -> int: ...
+    @property
+    def count(self) -> int: ...
+    @property
+    def slotCapacity(self) -> int: ...
+    def nextSlot(self) -> iSharedMemorySlot: ...
+    def close(self) -> None: ...
+    def unlink(self) -> None: ...
+    def grow(self) -> bool: ...

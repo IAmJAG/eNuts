@@ -6,7 +6,7 @@ from asyncio import AbstractEventLoop
 from socket import socket
 
 # ==================================================================================
-from ..packets import TensorPacket
+from ..packets import ImagePacket
 from ..types.interface.packets import iImagePacket
 from ..types.interface.sockets import iVideoSocket
 from ..utilities import AsyncReadSingleFrame, ReadSingleFrame
@@ -15,20 +15,27 @@ from .__socket import SocketBase
 
 # ==================================================================================
 class VideoSocket(SocketBase, iVideoSocket):
-    def __init__(
-        self, sckt: socket, packetType: type[iImagePacket] = TensorPacket,
-    ) -> None:
+    def __init__(self, sckt: socket,) -> None:
         super().__init__(sckt)
-        self._packetType: type[iImagePacket] = packetType
 
     async def asyncReceiveSingleFrame(self) -> iImagePacket:
-        lResult = await AsyncReadSingleFrame(self._socket, self._loop)
-        if lResult is None: raise ConnectionError("Video stream closed or broken")
-        pts, isConfig, isKeyFrame, payload = lResult
-        return self._packetType(payload, pts, isConfig, isKeyFrame)
+        result = await AsyncReadSingleFrame(self._socket, self._loop)
+        if result is None: 
+            raise ConnectionError("Video stream closed or broken")
+
+        try:            
+            pts, isConfig, isKeyFrame, payload = result
+            return ImagePacket(payload, pts, isConfig, isKeyFrame)
+        
+        except KeyError as ex:
+            raise ex
+
+        except Exception as ex:
+            raise ex
+            
 
     def receiveSingleFrame(self) -> iImagePacket:
-        lResult = ReadSingleFrame(self._socket)
-        if lResult is None: raise ConnectionError("Video stream closed or broken")
-        pts, isConfig, isKeyFrame, payload = lResult
-        return self._packetType(payload, pts, isConfig, isKeyFrame)
+        result = ReadSingleFrame(self._socket)
+        if result is None: raise ConnectionError("Video stream closed or broken")
+        pts, isConfig, isKeyFrame, payload = result
+        return ImagePacket(payload, pts, isConfig, isKeyFrame)

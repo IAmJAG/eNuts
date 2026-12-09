@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ====================================================================================================
-from asyncio import Task, wait_for
+from asyncio import CancelledError, Task, wait_for
 from asyncio import TimeoutError as AsyncTimeoutError
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
@@ -21,9 +21,10 @@ from fluxCore.packets import TensorPacket
 from fluxCore.sockets import ControlSocket, VideoSocket
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
+from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
 from jAGFx.IPC.message import Error, Handshake
-from jAGFx.IPC.relay import Client
+from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevice
 
@@ -53,7 +54,8 @@ class Streamer(iStreamer, Client, SCRCPY):
         self._cSocket: iControlSocket | None = None
         self._streamServer: AdbConnection | None = None
         self._codecContext: VideoCodecContext | None = None
-        
+
+        MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         debug("EXIT")
 
     @classmethod
@@ -69,8 +71,10 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         if device is None:
             trace(f"Device {self.clientId} not found.")
-            ex: Exception = DeviceUnavailableException(self.clientId)
-            err: Error = Error(ex=ex)            
+            err: Error = Error(
+                message=f"Device {self.clientId} not found.",
+                inner=DeviceUnavailableException(self.clientId),
+            )
             await self.dispatch(err)
             raise ex
 
@@ -81,8 +85,10 @@ class Streamer(iStreamer, Client, SCRCPY):
         streamServer: AdbConnection = await deployServer(device, cfg, 3000)
         if streamServer is None:
             trace(f"{self.clientId} stream deploy server failed.")
-            ex: Exception = SCRCPYServerDepoymentException(self.clientId)
-            err: Error = Error(ex=ex)
+            err: Error = Error(
+                message=f"{self.clientId} stream deploy server failed.",
+                inner=SCRCPYServerDepoymentException(self.clientId),
+            )
             await self.dispatch(err)
             raise ex
 
@@ -91,7 +97,7 @@ class Streamer(iStreamer, Client, SCRCPY):
         await asyncSleep(0.05)
         try:
             vSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)
-            self._vSocket = VideoSocket(vSCKT, packetType=TensorPacket)
+            self._vSocket = VideoSocket(vSCKT)
             trace(f"initialize video socket id={self.clientId!r} ok")
 
             if wantControl:                
@@ -101,9 +107,10 @@ class Streamer(iStreamer, Client, SCRCPY):
 
             await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
 
+
         except Exception:
             ex: Exception = Exception(f"[{self.clientId}] Socket or metadata failure")
-            err: Error = Error(ex=ex)
+            err: Error = Error("Socket initialization failed", inner=ex)
             await self.dispatch(err)
             raise ex
 
@@ -124,9 +131,8 @@ class Streamer(iStreamer, Client, SCRCPY):
             widthRaw: bytes = await self._recvExact(sckt, 4, "width", timeout)
             heightRaw: bytes = await self._recvExact(sckt, 4, "height", timeout)
 
-        except ConnectionError:
-            ex: Exception = Exception(f"[{self.clientId}] socket or metadata failure")
-            err: Error = Error(ex=ex)
+        except ConnectionError as ex:
+            err: Error = Error(f"[{self.clientId}] socket or metadata failure", inner=ex)
             await self.dispatch(err)
             raise
 
@@ -175,23 +181,26 @@ class Streamer(iStreamer, Client, SCRCPY):
                 f"(scrcpy server did not write the expected header; inspect device/encoder)"
             ) from ex
 
-    async def work(self, *args, **kwargs):
+    async def work(self):
+        def isShuttingdown() -> bool: ...
+        isShuttingdown = self._shutdownEvent.is_set
+
         sckt: iVideoSocket = self._vSocket
         if sckt is None:
-            raise Exception("Video socket not define")
-                    
-        n = 0
+            err: Error = Error(
+                "Video socket not define", inner=Exception("Video socket not define")
+            )
+            await self.dispatch(err)                    
+        
         try:
-            while self.isRunning:
+            while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
-                    n += 1
-                    if n <= 3 or n % 30 == 0:
-                        trace(
-                            f"frame id={self.id!r} n={n} bytes={len(frame.payload)} "
-                            f"config={frame.isConfig} key={frame.isKeyFrame}"
-                        )
-                    await self.raiseEvent("ON_FRAME", frame)
+                    trace(
+                        f"frame id={self.id!r} bytes={len(frame.payload)} "
+                        f"config={frame.isConfig} key={frame.isKeyFrame}"
+                    )                        
+                    self.raiseEvent("ON_FRAME", frame)
 
                 except CancelledError:                    
                     raise
@@ -201,7 +210,8 @@ class Streamer(iStreamer, Client, SCRCPY):
                     continue
 
                 except Exception as ex:
-                    await self._raiseError("work", str(ex))
+                    err: Error = Error(message="Worker failed", inner=ex)
+                    await self.dispatch(err)
                     raise
 
                 await asyncWait(0)
@@ -214,11 +224,16 @@ class Streamer(iStreamer, Client, SCRCPY):
     async def _handshake(self, message: Handshake):        
         hsTask: Task = createTask(super()._handshake, message)
         try:
-            await self._initialize()
+            createTask(self._initialize)            
             return await hsTask
         
         except Exception as ex:  # noqa: BLE001
             error("Failed to initialzie SCRCPY", ex)        
+
+    async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
+        if message.payload == "ECHO":
+            createTask(self.work)
+        return True
     #endregion
     
 # ====================================================================================================

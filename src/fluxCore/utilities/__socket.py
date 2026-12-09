@@ -17,14 +17,14 @@ def ReadExact(sckt: socket, numBytes: int) -> bytes:
     return bytes(lData)
 
 async def AsyncReadExact( sckt: socket, numBytes: int, loop: AbstractEventLoop) -> bytes:
-    lData = bytearray()
-    while len(lData) < numBytes:
-        lChunk = await loop.sock_recv(sckt, numBytes - len(lData))
-        if not lChunk:
+    data = bytearray()
+    while len(chunk) < numBytes:
+        chunk = await loop.sock_recv(sckt, numBytes - len(chunk))
+        if not chunk:
             raise ConnectionError("Socket disconnected before exact data received")
-        lData.extend(lChunk)
+        data.extend(chunk)
 
-    return bytes(lData)
+    return bytes(chunk)
 
 def ReadAll(sckt: socket, maxBytes: int | None = None) -> bytes:
     lData = bytearray()

@@ -156,8 +156,10 @@ class RelayManager(Subscription, iRelayManager):
             self.stop(forced=True)
             raise
 
-        finally:
-            if not isShuttingdown(): shutdownEvent.set()
+        finally:            
+            if not isShuttingdown(): 
+                shutdownEvent.set()
+
             await asyncDrainQueue(queue)
             await asyncCloseQueue(queue)
 

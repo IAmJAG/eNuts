@@ -190,6 +190,7 @@ eNuts/
 │   │   │   ├── __device.py
 │   │   │   ├── __init__.py
 │   │   │   └── __scrcpy.py
+│   │   ├── devices/
 │   │   ├── emitters/
 │   │   │   ├── __SCRCPYEmitter.py
 │   │   │   └── __init__.py
@@ -202,6 +203,7 @@ eNuts/
 │   │   │   └── scrcpy.py
 │   │   ├── packets/
 │   │   │   ├── __SCRCPYPacket.py
+│   │   │   ├── __imagePacket.py
 │   │   │   ├── __init__.py
 │   │   │   ├── __packet.py
 │   │   │   └── __tensorPacket.py
@@ -257,6 +259,7 @@ eNuts/
 │   │   │       │   ├── __device.py
 │   │   │       │   ├── __init__.py
 │   │   │       │   └── __scrcpy.py
+│   │   │       ├── devices/
 │   │   │       ├── emitters/
 │   │   │       │   ├── __SCRCPYEmitter.py
 │   │   │       │   ├── __emitter.py
@@ -312,6 +315,10 @@ eNuts/
 │   │   │   ├── __helper.py
 │   │   │   ├── __init__.py
 │   │   │   ├── __relayManager.py
+│   │   │   ├── buffer/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __sharedMemoryManager.py
+│   │   │   │   └── __sharedMemorySlot.py
 │   │   │   ├── message/
 │   │   │   │   ├── __error.py
 │   │   │   │   ├── __handshake.py
@@ -394,8 +401,13 @@ eNuts/
 │   │   │   ├── __color.py
 │   │   │   ├── __eProxyState.py
 │   │   │   ├── __init__.py
+│   │   │   ├── __sharedMemoryState.py
 │   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
+│   │   │       ├── buffer/
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── __sharedMemoryManager.py
+│   │   │       │   └── __sharedMemorySlot.py
 │   │   │       ├── communication/
 │   │   │       │   ├── __init__.py
 │   │   │       │   ├── __relayManager.py
@@ -1002,6 +1014,9 @@ src/fluxCore/packets:
 	__SCRCPYPacket.py - 
 		CLASSE(S):
 			SCRCPYPacket -> : scrcpypacket
+	__imagePacket.py - 
+		CLASSE(S):
+			ImagePacket -> : imagepacket
 	__init__.py - 
 	__packet.py - 
 		CLASSE(S):
@@ -1406,9 +1421,19 @@ src/jAGFx/IPC:
 		CLASSE(S):
 			RelayManager -> : relaymanager
 
+src/jAGFx/IPC/buffer:
+	__init__.py - 
+	__sharedMemoryManager.py - 
+		CLASSE(S):
+			SharedMemoryManager -> : sharedmemorymanager
+	__sharedMemorySlot.py - 
+		CLASSE(S):
+			SharedMemorySlot -> : sharedmemoryslot
+
 src/jAGFx/IPC/message:
 	__error.py - 
 		CLASSE(S):
+			CompoundException -> : compoundexception
 			Error -> : error
 	__handshake.py - 
 		CLASSE(S):
@@ -1595,6 +1620,9 @@ src/jAGFx/types:
 		CLASSE(S):
 			eProxyState -> : eproxystate
 	__init__.py - 
+	__sharedMemoryState.py - 
+		CLASSE(S):
+			eSharedMemoryState -> : esharedmemorystate
 	__typeChecks.py - 
 		FUNCTION(S):
 			isNoOpMethod -> : isnoopmethod
@@ -1605,6 +1633,15 @@ src/jAGFx/types:
 			_isStandardType -> : _isstandardtype
 			_isGenericType -> : _isgenerictype
 			Is -> : is
+
+src/jAGFx/types/interface/buffer:
+	__init__.py - 
+	__sharedMemoryManager.py - 
+		CLASSE(S):
+			SharedMemoryManager -> : sharedmemorymanager
+	__sharedMemorySlot.py - 
+		CLASSE(S):
+			iSharedMemorySlot -> : isharedmemoryslot
 
 src/jAGFx/types/interface/communication:
 	__init__.py - 
@@ -2154,6 +2191,10 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+f400e75:
+	refactor: Update inventory structure and enhance SCRCPY device integration
+		.docs/inventory.md
+
 774b2a7:
 	Refactor SCRCPY Device Integration
 		src/eNuts/UI/pages/__kgRecorder.py
@@ -2271,10 +2312,5 @@ ed77641:
 		src/eNuts/application/__ENUTSServices.py
 		src/eNuts/application/__shell.py
 		src/jAGQt/window/windowBase/__windowBase.py
-
-7431e5f:
-	refactor: Update import path for __asyncio in IGNORE_MODULES
-		src/utilities/__asyncio.py
-		src/utilities/__frame.py
 
 ```

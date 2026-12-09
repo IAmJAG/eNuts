@@ -93,9 +93,9 @@ class KGRecorder(PlaybackBase):
         key: str = cboDevice.itemData(index)
         self.settings.setValue(_CFG_PERSIST_DEVICE, key)
 
+        trace(f"Changed chosen device to {text}-{key}")
         changingTask: Task = self._deviceChangingTask
-        if changingTask is not None and not changingTask.done():
-            trace(f"Changed chosen device to{key}")
+        if changingTask is not None and not changingTask.done():            
             changingTask.cancel()
 
         def _onDone(task: Task):
@@ -125,7 +125,7 @@ class KGRecorder(PlaybackBase):
 
     async def _deviceChanging(self, key: str):
         trace(f"Device changing... {key}")
-        streamer: iStreamer = self.mainwindow.services.getStreamer(key)        
+        streamer: iStreamer = self.mainwindow.services.getStreamer(key)
         return streamer
     
     @workflowMethod
