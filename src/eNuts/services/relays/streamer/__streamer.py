@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ====================================================================================================
-from asyncio import CancelledError, Task, wait_for
+from asyncio import CancelledError, Task, current_task, wait_for
 from asyncio import TimeoutError as AsyncTimeoutError
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
@@ -67,7 +67,12 @@ class Streamer(iStreamer, Client, SCRCPY):
         return StreamerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
     
     #region [SCRCPY]
-    async def _initialize(self):        
+    async def _initialize(self):
+        lTask = current_task()
+        trace(
+            f"_initialize ENTER id={self.clientId!r} "
+            f"self={id(self)} task={lTask.get_name() if lTask else None!r}"
+        )
         device: AdbDevice = await ADBDevice(self.clientId)
 
         if device is None:
@@ -223,16 +228,30 @@ class Streamer(iStreamer, Client, SCRCPY):
     #endregion
 
     #region [MESSAGE HANDLERS]
-    async def _handshake(self, message: Handshake):        
+    async def _handshake(self, message: Handshake):
+        lTask = current_task()
+        trace(
+            f"_handshake ENTER id={self.clientId!r} self={id(self)} "
+            f"msgId={message.messageId!s} payload={message.payload!r} "
+            f"task={lTask.get_name() if lTask else None!r}"
+        )
         hsTask: Task = createTask(super()._handshake, message)
         try:
-            createTask(self._initialize)            
+            initTask: Task = createTask(self._initialize)
+            trace(
+                f"_handshake scheduled _initialize id={self.clientId!r} "
+                f"initTask={initTask.get_name()!r} msgId={message.messageId!s}"
+            )
             return await hsTask
-        
+
         except Exception as ex:  # noqa: BLE001
-            error("Failed to initialzie SCRCPY", ex)        
+            error("Failed to initialzie SCRCPY", ex)
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
+        trace(
+            f"_deviceStreamInitialized ENTER id={self.clientId!r} "
+            f"payload={message.payload!r} msgId={message.messageId!s}"
+        )
         if message.payload == "ECHO": createTask(self._worker)
         return True
     #endregion

@@ -1,0 +1,5 @@
+[20261209 153140][TRACE   ] [TensorServerClient] [_runner] processEntry Creating client class='TensorServerClient' id='tensorProcess'
+[20261209 153140][TRACE   ] [TensorServerClient] [_runner] processEntry client constructed class='TensorServerClient' id='tensorProcess' self=2334654114768
+[20261209 153140][TRACE   ] [TensorServerClient] [_] Relay.workflow `_` ENTER id='tensorProcess' self=2334654114768
+[20261209 153140][TRACE   ] [TensorServerClient] [startup] Client.startup dispatch Handshake id='tensorProcess' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload=None
+[20261209 153140][TRACE   ] [TensorServerClient] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload=None

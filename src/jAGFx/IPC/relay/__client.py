@@ -56,6 +56,10 @@ class Client(iClient, Relay):
 
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: Handshake):
+        trace(
+            f"Client._handshake ENTER id={self.clientId!r} "
+            f"msgId={message.messageId!s} payload={message.payload!r}"
+        )
         self._tasks[_TASK_BEAT] = createTask(self.beat)
         return True
     #endregion
@@ -68,7 +72,12 @@ class Client(iClient, Relay):
             addFileHandler(_logFileName, LOG_LEVEL)
 
             debug(f"Creating client... {clientId}", color="red")
+            trace(f"processEntry Creating client class={cls.__name__!r} id={clientId!r}")
             client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue, *args, **kwargs)
+            trace(
+                f"processEntry client constructed class={cls.__name__!r} "
+                f"id={clientId!r} self={id(client)}"
+            )
 
             await toThread(event.wait)
         try:
@@ -87,6 +96,10 @@ class Client(iClient, Relay):
         task: Task = createTask(watch)
 
         handShake: Handshake = Handshake()
+        trace(
+            f"Client.startup dispatch Handshake id={self.clientId!r} "
+            f"msgId={handShake.messageId!s} payload={handShake.payload!r}"
+        )
         await self.dispatch(handShake)
         await task
         debug("EXIT", color="blue")

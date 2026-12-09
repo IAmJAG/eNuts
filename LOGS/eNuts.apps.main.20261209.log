@@ -1,18 +1,35 @@
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5554
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
-[20261209 145445][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
-[20261209 145445][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to NICK 000-emulator-5554
-[20261209 145445][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5554
-[20261209 145446][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5554
-[20261209 145449][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5554', 'name': 'NICK 000', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'NICK 000', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] [emulator-5554] remote Error
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		ConnectionError: Failed to connect scrcpy-server after 3 seconds:
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5554
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Thread: 24488 -> MainThread
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 		Sources:
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:100
-[20261209 145450][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__scrcpyUtils.py:118
+[20261209 153135][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload=None
+[20261209 153135][TRACE   ] [DeviceManager] [receive] Relay.receive Handshake id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.deviceDiscovery.__deviceManager.DeviceManager object at 0x0000018CF6B1F020>>
+[20261209 153135][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake ENTER id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload_before=None
+[20261209 153135][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake dispatch ACK id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload='ACKNOWLEDGED'
+[20261209 153135][TRACE   ] [DeviceManager] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=d3a502f8-d20c-4692-bfdf-90fdde451082 payload='ACKNOWLEDGED'
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5560
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 153136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 153136][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261209 153136][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261209 153136][TRACE   ] [eNutsServices] [getStreamer] getStreamer id='emulator-5560' alreadyInClients=False clients=['deviceManager']
+[20261209 153136][TRACE   ] [eNutsServices] [getStreamer] getStreamer starting Streamer process id='emulator-5560'
+[20261209 153136][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261209 153140][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='tensorProcess' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload=None
+[20261209 153140][TRACE   ] [TensorServerProxy] [receive] Relay.receive Handshake id='tensorProcess' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x0000018C974C0EF0>>
+[20261209 153140][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload_before=None
+[20261209 153140][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload='ACKNOWLEDGED'
+[20261209 153140][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload='ACKNOWLEDGED'
+[20261209 153140][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload=None
+[20261209 153140][TRACE   ] [StreamerProxy] [receive] Relay.receive Handshake id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x0000018C974C0EF0>>
+[20261209 153140][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload_before=None
+[20261209 153140][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload='ACKNOWLEDGED'
+[20261209 153140][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload='ACKNOWLEDGED'
+[20261209 153141][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] [emulator-5560] remote Error
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 		ConnectionError: Failed to connect scrcpy-server after 3 seconds:
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5560
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 		Thread: 22596 -> MainThread
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 		Sources:
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:105
+[20261209 153141][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__scrcpyUtils.py:118

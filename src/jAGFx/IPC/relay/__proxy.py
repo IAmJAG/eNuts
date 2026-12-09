@@ -81,7 +81,15 @@ class Proxy(iProxy, Relay):
         return True
 
     async def _handshake(self, message: iMessage) -> bool:
+        trace(
+            f"Proxy._handshake ENTER id={self.clientId!r} "
+            f"msgId={message.messageId!s} payload_before={message.payload!r}"
+        )
         message.payload = "ACKNOWLEDGED"
+        trace(
+            f"Proxy._handshake dispatch ACK id={self.clientId!r} "
+            f"msgId={message.messageId!s} payload={message.payload!r}"
+        )
         await self.dispatch(message)
         return True
 #endregion

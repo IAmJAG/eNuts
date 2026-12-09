@@ -1,0 +1,42 @@
+[20261209 153140][TRACE   ] [Streamer] [_runner] processEntry Creating client class='Streamer' id='emulator-5560'
+[20261209 153140][TRACE   ] [Streamer] [_runner] processEntry client constructed class='Streamer' id='emulator-5560' self=1418525849360
+[20261209 153140][TRACE   ] [Streamer] [_] Relay.workflow `_` ENTER id='emulator-5560' self=1418525849360
+[20261209 153140][TRACE   ] [Streamer] [startup] Client.startup dispatch Handshake id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload=None
+[20261209 153140][TRACE   ] [Streamer] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload=None
+[20261209 153140][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x0000014A46BAB710>>
+[20261209 153140][TRACE   ] [Streamer] [_handshake] _handshake ENTER id='emulator-5560' self=1418525849360 msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload='ACKNOWLEDGED' task='Task-3'
+[20261209 153140][TRACE   ] [Streamer] [_handshake] _handshake scheduled _initialize id='emulator-5560' initTask='Task-5' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4
+[20261209 153140][TRACE   ] [Streamer] [_handshake] Client._handshake ENTER id='emulator-5560' msgId=e61811b3-6f24-40a9-a7c7-9e9bc40ecfb4 payload='ACKNOWLEDGED'
+[20261209 153140][TRACE   ] [Streamer] [_initialize] _initialize ENTER id='emulator-5560' self=1418525849360 task='Task-5'
+[20261209 153140][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x0000014A46BAB710>>
+[20261209 153140][TRACE   ] [Streamer] [_handshake] _handshake ENTER id='emulator-5560' self=1418525849360 msgId=b5474d87-a419-4cec-a672-1982840373c0 payload='ACKNOWLEDGED' task='Task-3'
+[20261209 153140][TRACE   ] [Streamer] [_handshake] _handshake scheduled _initialize id='emulator-5560' initTask='Task-8' msgId=b5474d87-a419-4cec-a672-1982840373c0
+[20261209 153140][TRACE   ] [Streamer] [_handshake] Client._handshake ENTER id='emulator-5560' msgId=b5474d87-a419-4cec-a672-1982840373c0 payload='ACKNOWLEDGED'
+[20261209 153140][TRACE   ] [Streamer] [_initialize] _initialize ENTER id='emulator-5560' self=1418525849360 task='Task-8'
+[20261209 153140][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 153140][TRACE   ] [Streamer] [_initialize] Initialize emulator-5560 Streamer
+[20261209 153140][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 153140][TRACE   ] [Streamer] [_initialize] Initialize emulator-5560 Streamer
+[20261209 153141][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5560' ok
+[20261209 153141][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5560' ok
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5560' timeout=15.0s tunnelForward=True
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] metadata dummy id='emulator-5560' byte=0
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] metadata :
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] 		id='emulator-5560'
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] 		name='Gabilo Jay'
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] 		codec='h264'
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] 		dimension=1280x720
+[20261209 153141][TRACE   ] [Streamer] [_updateMetadata] 		header=77B
+[20261209 153141][TRACE   ] [Streamer] [_deviceStreamInitialized] _deviceStreamInitialized ENTER id='emulator-5560' payload='ECHO' msgId=b07344da-a94d-4a5d-8997-97ab54208097
+[20261209 153141][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=33 config=True key=False
+[20261209 153141][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=45326 config=False key=True
+[20261209 153141][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-5'
+[20261209 153141][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
+[20261209 153141][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 122, in _initialize
+[20261209 153141][ERROR   ] [Handle] [_run] 	    raise ex
+[20261209 153141][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 105, in _initialize
+[20261209 153141][ERROR   ] [Handle] [_run] 	    vSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)
+[20261209 153141][ERROR   ] [Handle] [_run] 	                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 153141][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__scrcpyUtils.py", line 118, in getSCRCPYADBSocket
+[20261209 153141][ERROR   ] [Handle] [_run] 	    raise ConnectionError("Failed to connect scrcpy-server after 3 seconds")
+[20261209 153141][ERROR   ] [Handle] [_run] 	ConnectionError: Failed to connect scrcpy-server after 3 seconds

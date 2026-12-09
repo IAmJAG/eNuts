@@ -174,10 +174,15 @@ class RelayManager(Subscription, iRelayManager):
 
     async def _handleMessage(self, message: iMessage) -> None:
         clientId: str = message.ownerId
+        if type(message).__name__ == "Handshake":
+            trace(
+                f"RelayManager._handleMessage Handshake ownerId={clientId!r} "
+                f"msgId={message.messageId!s} payload={message.payload!r}"
+            )
         if clientId not in self.clients:
             raise ProxyNotFoundException(clientId, f"Proxy not found: {type(message).__name__}")
 
-        proxy: iProxy = self.clients[clientId]        
+        proxy: iProxy = self.clients[clientId]
         await proxy.receive(message)
     
     @property
