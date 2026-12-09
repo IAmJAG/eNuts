@@ -24,6 +24,7 @@ from .__helper import (
     drainQueue,
 )
 from .message import Handshake
+from .relay import clearProxyHandlers
 
 
 # ==================================================================================
@@ -89,10 +90,12 @@ class RelayManager(Subscription, iRelayManager):
 
             closeQueue(client.outQueue)
             process.close()
+            clearProxyHandlers(client.clientId)
         self.clients.clear()
 
     def _resourceCleanup(self, clientId: str) -> None:
         proxy: iProxy = self.clients.pop(clientId, None)
+        clearProxyHandlers(clientId)
         if proxy is not None:
             process: Process | None = proxy.process
 
@@ -175,8 +178,20 @@ class RelayManager(Subscription, iRelayManager):
 
     async def _handleMessage(self, message: iMessage) -> None:
         clientId: str = message.ownerId
+        if type(message).__name__ == "Handshake":
+            trace(
+                f"RelayManager._handleMessage Handshake ownerId={clientId!r} "
+                f"msgId={message.messageId!s} payload={message.payload!r}"
+            )
         if clientId not in self.clients:
-            raise ProxyNotFoundException(clientId, f"Proxy not found: {type(message).__name__}")
+            # Startup race (message arrived before clients registration) or
+            # late message after proxy cleanup during shutdown. Do not tear
+            # down the receiver for a single orphaned message.
+            warning(
+                f"Proxy not found for clientId={clientId!r} "
+                f"message={type(message).__name__}; dropping"
+            )
+            return
 
         proxy: iProxy = self.clients[clientId]
         await proxy.receive(message)
@@ -225,14 +240,15 @@ class RelayManager(Subscription, iRelayManager):
                 clientQueue=clientQueue, sharedQueue=sharedQueue,
                 args=args, kwargs=kwargs,
             )
-            process.start()
-            debug(f"Process spawned/started: [{process.ident}] ", color="blue")
-
-            proxy: iProxy = clientType.createProxy(
+            # Register proxy BEFORE process.start() so any Handshake/Heartbeat
+            # emitted by the child is routable (eliminates ProxyNotFound race).
+            proxy = clientType.createProxy(
                 clientId=clientId, process=process, shutdownEvent=shutdownEvent,
                 inQueue=clientQueue, outQueue=sharedQueue
             )
             self.clients[clientId] = proxy
+            process.start()
+            debug(f"Process spawned/started: [{process.ident}] ", color="blue")
             return proxy
 
         except Exception:

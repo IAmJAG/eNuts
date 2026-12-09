@@ -1,7 +1,5 @@
-## Requirement
+## Requirements
 
-Parent-process TRACE when a Handshake is routed from the shared queue to the owning proxy.
-
-## Acceptance
-
-- Each routed Handshake logs `ownerId`, `msgId`, and `payload`.
+- Child process messages must be routable as soon as the process is started.
+- A single orphaned message (unknown clientId) must not abort the shared receiver loop.
+- Proxy-side message handlers must be cleared when a proxy is stopped or cleaned up.
