@@ -1,60 +1,22 @@
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=7 : -> selected: emulator-5566
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
-[20261209 120714][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5566: jAG Play
-[20261209 120714][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to jAG Play-emulator-5566
-[20261209 120714][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5566
-[20261209 120714][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5566
-[20261209 120717][ERROR   ] [StreamerProxy] [_error] [emulator-5566] remote Error
-[20261209 120717][ERROR   ] [StreamerProxy] [_error] 		Exception: [emulator-5566] Socket or metadata failure:
-[20261209 120717][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5566
-[20261209 120717][ERROR   ] [StreamerProxy] [_error] 		Thread: 7200 -> MainThread
-[20261209 120717][ERROR   ] [StreamerProxy] [_error] 		Sources:
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=7 : -> selected: emulator-5566
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
-[20261209 122034][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5566: jAG Play
-[20261209 122034][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to jAG Play-emulator-5566
-[20261209 122034][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5566
-[20261209 122034][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5566
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] [emulator-5566] remote Error
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 		UnboundLocalError: cannot access local variable 'chunk' where it is not associated with a value:
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5566
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 		Thread: 25236 -> MainThread
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 		Sources:
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:108
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:122
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:174
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\tasks.py:515
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\sockets\__socket.py:20
-[20261209 122037][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py:21
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=7 : -> selected: emulator-5566
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
-[20261209 122210][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5566: jAG Play
-[20261209 122210][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to jAG Play-emulator-5566
-[20261209 122210][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5566
-[20261209 122210][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5566
-[20261209 122213][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5566', 'name': 'jAG Play', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'jAG Play', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] [emulator-5566] remote Error
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 		ConnectionError: Worker failed:
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5566
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 		Thread: 21812 -> MainThread
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 		Sources:
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:197
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\sockets\__videoSocket.py:22
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py:46
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py:43
-[20261209 122213][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py:25
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=7 : -> selected: emulator-5566
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 122253][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5566: jAG Play
+[20261209 122253][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to jAG Play-emulator-5566
+[20261209 122253][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5566
+[20261209 122253][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5566
+[20261209 122256][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5566', 'name': 'jAG Play', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'jAG Play', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] [emulator-5566] remote Error
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 		ConnectionError: Worker failed:
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 		Process: emulator-5566
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 		Thread: 3560 -> MainThread
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 		Sources:
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py:197
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\sockets\__videoSocket.py:22
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py:46
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py:43
+[20261209 122256][ERROR   ] [StreamerProxy] [_error] 			D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py:25

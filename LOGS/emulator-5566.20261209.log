@@ -1,61 +1,29 @@
-[20261209 120717][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
-[20261209 120717][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
-[20261209 120717][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
-[20261209 120717][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
-[20261209 120717][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
-[20261209 122037][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
-[20261209 122037][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
-[20261209 122037][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
-[20261209 122037][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
-[20261209 122037][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
-[20261209 122037][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-5'
-[20261209 122037][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 114, in _initialize
-[20261209 122037][ERROR   ] [Handle] [_run] 	    raise ex
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 108, in _initialize
-[20261209 122037][ERROR   ] [Handle] [_run] 	    await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 122, in _updateMetadata
-[20261209 122037][ERROR   ] [Handle] [_run] 	    dummy = await self._recvExact(sckt, 1, "dummy", timeout)
-[20261209 122037][ERROR   ] [Handle] [_run] 	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 174, in _recvExact
-[20261209 122037][ERROR   ] [Handle] [_run] 	    return await wait_for(sckt.receive(numBytes), timeout=timeout)
-[20261209 122037][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\tasks.py", line 515, in wait_for
-[20261209 122037][ERROR   ] [Handle] [_run] 	    return await fut
-[20261209 122037][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\sockets\__socket.py", line 20, in receive
-[20261209 122037][ERROR   ] [Handle] [_run] 	    return await AsyncReadExact(self._socket, numBytes, self._loop)
-[20261209 122037][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122037][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py", line 21, in AsyncReadExact
-[20261209 122037][ERROR   ] [Handle] [_run] 	    while len(chunk) < numBytes:
-[20261209 122037][ERROR   ] [Handle] [_run] 	              ^^^^^
-[20261209 122037][ERROR   ] [Handle] [_run] 	UnboundLocalError: cannot access local variable 'chunk' where it is not associated with a value
-[20261209 122212][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
-[20261209 122212][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
-[20261209 122213][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
-[20261209 122213][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] metadata dummy id='emulator-5566' byte=0
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] metadata :
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] 		id='emulator-5566'
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] 		name='jAG Play'
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] 		codec='h264'
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] 		dimension=1280x720
-[20261209 122213][TRACE   ] [Streamer] [_updateMetadata] 		header=77B
-[20261209 122213][TRACE   ] [Streamer] [work] frame id='emulator-5566' bytes=33 config=True key=False
-[20261209 122213][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-7'
-[20261209 122213][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
-[20261209 122213][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 197, in work
-[20261209 122213][ERROR   ] [Handle] [_run] 	    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
-[20261209 122213][ERROR   ] [Handle] [_run] 	                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122213][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\sockets\__videoSocket.py", line 22, in asyncReceiveSingleFrame
-[20261209 122213][ERROR   ] [Handle] [_run] 	    result = await AsyncReadSingleFrame(self._socket, self._loop)
-[20261209 122213][ERROR   ] [Handle] [_run] 	             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122213][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py", line 46, in AsyncReadSingleFrame
-[20261209 122213][ERROR   ] [Handle] [_run] 	    raise ex
-[20261209 122213][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py", line 43, in AsyncReadSingleFrame
-[20261209 122213][ERROR   ] [Handle] [_run] 	    lHeader = await AsyncReadExact(sckt, 12, loop)
-[20261209 122213][ERROR   ] [Handle] [_run] 	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[20261209 122213][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py", line 25, in AsyncReadExact
-[20261209 122213][ERROR   ] [Handle] [_run] 	    raise ConnectionError("Socket disconnected before exact data received")
-[20261209 122213][ERROR   ] [Handle] [_run] 	ConnectionError: Socket disconnected before exact data received
+[20261209 122256][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 122256][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
+[20261209 122256][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
+[20261209 122256][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] metadata dummy id='emulator-5566' byte=0
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] metadata :
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] 		id='emulator-5566'
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] 		name='jAG Play'
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] 		codec='h264'
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] 		dimension=1280x720
+[20261209 122256][TRACE   ] [Streamer] [_updateMetadata] 		header=77B
+[20261209 122256][TRACE   ] [Streamer] [work] frame id='emulator-5566' bytes=33 config=True key=False
+[20261209 122256][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-7'
+[20261209 122256][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
+[20261209 122256][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\streamer\__streamer.py", line 197, in work
+[20261209 122256][ERROR   ] [Handle] [_run] 	    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
+[20261209 122256][ERROR   ] [Handle] [_run] 	                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 122256][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\sockets\__videoSocket.py", line 22, in asyncReceiveSingleFrame
+[20261209 122256][ERROR   ] [Handle] [_run] 	    result = await AsyncReadSingleFrame(self._socket, self._loop)
+[20261209 122256][ERROR   ] [Handle] [_run] 	             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 122256][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py", line 46, in AsyncReadSingleFrame
+[20261209 122256][ERROR   ] [Handle] [_run] 	    raise ex
+[20261209 122256][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__frame.py", line 43, in AsyncReadSingleFrame
+[20261209 122256][ERROR   ] [Handle] [_run] 	    lHeader = await AsyncReadExact(sckt, 12, loop)
+[20261209 122256][ERROR   ] [Handle] [_run] 	              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261209 122256][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\utilities\__socket.py", line 25, in AsyncReadExact
+[20261209 122256][ERROR   ] [Handle] [_run] 	    raise ConnectionError("Socket disconnected before exact data received")
+[20261209 122256][ERROR   ] [Handle] [_run] 	ConnectionError: Socket disconnected before exact data received
