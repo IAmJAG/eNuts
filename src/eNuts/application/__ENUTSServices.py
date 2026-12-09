@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 # ==================================================================================
+from multiprocessing.queues import Queue
+
+# ==================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from jAGFx.IPC import RelayManager
@@ -9,11 +12,13 @@ from jAGFx.IPC import RelayManager
 # ==================================================================================
 from ..services.relays.deviceDiscovery import DeviceDiscovery
 from ..services.relays.streamer import Streamer
+from ..services.relays.tensorServer import TensorServerClient, TensorServerProxy
 from ..types.interface.application import iENUTSServices
 from ..types.interface.services import iDeviceManager, iStreamer
 
 # ==================================================================================
-DEVICE_MANAGER_CLIENT_ID: str = "deviceManager"
+CLIENT_DEVICE_MANAGER: str = "deviceManager"
+CLIENT_TENSOR_SERVER: str ="tensorProcess"
 # ==================================================================================
 
 # ==================================================================================
@@ -24,17 +29,25 @@ class eNutsServices(iENUTSServices, RelayManager):
 
     @property
     def deviceManager(self) -> iDeviceManager:
-        if DEVICE_MANAGER_CLIENT_ID not in self.clients:
-            debug(f"Starting device manager with clientId '{DEVICE_MANAGER_CLIENT_ID}'")
-            self._deviceManager = self.start(DEVICE_MANAGER_CLIENT_ID, DeviceDiscovery)
+        if CLIENT_DEVICE_MANAGER not in self.clients:
+            debug(f"Starting device manager with clientId '{CLIENT_DEVICE_MANAGER}'")
+            self._deviceManager = self.start(CLIENT_DEVICE_MANAGER, DeviceDiscovery)
 
-        return self.clients[DEVICE_MANAGER_CLIENT_ID]
+        return self.clients[CLIENT_DEVICE_MANAGER]
 
     def getStreamer(self, clientId: str, cfg: iSCRCPYConfig | None = None) -> iStreamer: 
-        cfg = cfg or SCRCPYConfig()
-        if clientId not in self.clients:
+        cfg = cfg or SCRCPYConfig()        
+        
+        if clientId not in self.clients:   
+            tensorServer: TensorServerProxy = self.clients.pop(CLIENT_TENSOR_SERVER, None)
+            if tensorServer is None:
+                tensorServer = self.start(CLIENT_TENSOR_SERVER, TensorServerClient)
+
+            serverQueue: Queue = tensorServer.inQueue
+
             if clientId not in self.deviceManager.devices:
                 raise KeyError(f"Device with clientId '{clientId}' not found in devices")
-            self._deviceStreams[clientId] = self.start(clientId, Streamer, cfg=cfg)
+            
+            self._deviceStreams[clientId] = self.start(clientId, Streamer, serverQueue, cfg=cfg)
         
         return self.clients[clientId]

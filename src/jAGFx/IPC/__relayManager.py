@@ -229,8 +229,7 @@ class RelayManager(Subscription, iRelayManager):
 
             proxy: iProxy = clientType.createProxy(
                 clientId=clientId, process=process, shutdownEvent=shutdownEvent,
-                inQueue=clientQueue, outQueue=sharedQueue,
-                *args, **kwargs  # noqa: B026
+                inQueue=clientQueue, outQueue=sharedQueue
             )
             self.clients[clientId] = proxy
             return proxy

@@ -79,9 +79,7 @@ async def pushSCRCPYServer(
     )
 
 # ====================================================================================================
-async def isSCRCPYServerDeployed(
-    device: AdbDevice, path: str = G_SCRCPY_ANDROID_PATH, JARName: str = G_SCRCPY_JAR_NAME,
-):
+async def isSCRCPYServerDeployed(device: AdbDevice, path: str = G_SCRCPY_ANDROID_PATH, JARName: str = G_SCRCPY_JAR_NAME):
     try:
         pathInfo = await dirInfo(device, path)
         for info in pathInfo:

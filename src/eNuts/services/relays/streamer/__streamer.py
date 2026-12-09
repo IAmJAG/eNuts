@@ -17,7 +17,6 @@ from av import InvalidDataError, VideoCodecContext
 # ====================================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.device import SCRCPY
-from fluxCore.packets import TensorPacket
 from fluxCore.sockets import ControlSocket, VideoSocket
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
@@ -43,7 +42,8 @@ C_METADATA_TIMEOUT_S: float = 15.0
 class Streamer(iStreamer, Client, SCRCPY):
     def __init__(
         self, clientId: str, shutdownEvent: syncEvent, 
-        inQueue: Queue, outQueue: Queue, cfg: iSCRCPYConfig | None = None
+        inQueue: Queue, outQueue: Queue, serverQueue: Queue,
+        cfg: iSCRCPYConfig | None = None
     ):
         debug("ENTER")
         Client.__init__(self, clientId, shutdownEvent, inQueue, outQueue)
@@ -54,6 +54,7 @@ class Streamer(iStreamer, Client, SCRCPY):
         self._cSocket: iControlSocket | None = None
         self._streamServer: AdbConnection | None = None
         self._codecContext: VideoCodecContext | None = None
+        self._serverQueue: Queue = serverQueue
 
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         debug("EXIT")
@@ -182,7 +183,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 f"(scrcpy server did not write the expected header; inspect device/encoder)"
             ) from ex
 
-    async def work(self):
+    async def _worker(self):
         def isShuttingdown() -> bool: ...
         isShuttingdown = self._shutdownEvent.is_set
 
@@ -232,8 +233,7 @@ class Streamer(iStreamer, Client, SCRCPY):
             error("Failed to initialzie SCRCPY", ex)        
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
-        if message.payload == "ECHO":
-            createTask(self.work)
+        if message.payload == "ECHO": createTask(self._worker)
         return True
     #endregion
     
