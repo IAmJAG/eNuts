@@ -108,8 +108,7 @@ class Streamer(iStreamer, Client, SCRCPY):
             await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
 
 
-        except Exception:
-            ex: Exception = Exception(f"[{self.clientId}] Socket or metadata failure")
+        except Exception as ex:            
             err: Error = Error("Socket initialization failed", inner=ex)
             await self.dispatch(err)
             raise ex

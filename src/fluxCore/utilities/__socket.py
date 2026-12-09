@@ -17,7 +17,8 @@ def ReadExact(sckt: socket, numBytes: int) -> bytes:
     return bytes(lData)
 
 async def AsyncReadExact( sckt: socket, numBytes: int, loop: AbstractEventLoop) -> bytes:
-    data = bytearray()
+    data: bytearray = bytearray()
+    chunk: bytes = b""
     while len(chunk) < numBytes:
         chunk = await loop.sock_recv(sckt, numBytes - len(chunk))
         if not chunk:
