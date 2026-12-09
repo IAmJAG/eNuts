@@ -337,6 +337,8 @@ eNuts/
 │   │   │   │   ├── __information.py
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __message.py
+│   │   │   │   ├── __receiverStarted.py
+│   │   │   │   ├── __receiverStopped.py
 │   │   │   │   └── __terminate.py
 │   │   │   └── relay/
 │   │   │       ├── __client.py
@@ -1477,6 +1479,12 @@ src/jAGFx/IPC/message:
 	__message.py - 
 		CLASSE(S):
 			Message -> : message
+	__receiverStarted.py - 
+		CLASSE(S):
+			ReceiverStarted -> : receiverstarted
+	__receiverStopped.py - 
+		CLASSE(S):
+			ReceiverStopped -> : receiverstopped
 	__terminate.py - 
 		CLASSE(S):
 			Terminate -> : terminate
@@ -2224,6 +2232,48 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+ce1a9e5:
+	fix: improve proxy handling and message routing in RelayManager
+
+20eb419:
+	Refactor logging and improve code readability
+		.docs/inventory.md
+		.gitignore
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/relayTemplate/__clienTemplate.py
+		src/eNuts/services/relays/relayTemplate/__proxyTemplate.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/tensorServer/__tensorClient.py
+		src/jAGFx/IPC/__init__.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/message/__error.py
+		src/jAGFx/IPC/message/__handshake.py
+		src/jAGFx/IPC/message/__heartBeat.py
+		src/jAGFx/IPC/message/__information.py
+		src/jAGFx/IPC/message/__init__.py
+		src/jAGFx/IPC/message/__message.py
+		src/jAGFx/IPC/message/__receiverStarted.py
+		src/jAGFx/IPC/message/__receiverStopped.py
+		src/jAGFx/IPC/message/__terminate.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+
+52d85e0:
+	fix(eNutsServices): get tensorProcess proxy instead of pop
+		.docs/eNuts/application/ENUTSServices.md
+		.docs/eNuts/application/implementation.md
+		.docs/eNuts/application/requirement.md
+		src/eNuts/application/__ENUTSServices.py
+
+fa6bfc0:
+	fix(IPC): register proxy before process.start; soft-drop unknown client messages
+		.docs/jAGFx/IPC/implementation.md
+		.docs/jAGFx/IPC/relayManager.md
+		.docs/jAGFx/IPC/requirement.md
+		src/jAGFx/IPC/__relayManager.py
+
 582b8be:
 	fix: update .gitignore to correctly include log files
 		src/eNuts/application/__ENUTSServices.py
@@ -2252,21 +2302,5 @@ f4c7f0b:
 2e4b950:
 	fix: DeviceManager register handlers via setProxyHandler(clientId)
 		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
-
-4ae022c:
-	fix: StreamerProxy register handlers via setProxyHandler(clientId)
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-
-b62bfab:
-	fix: proxyTemplate drop shared MESSAGE_HANDLER_MAP import
-		src/eNuts/services/relays/relayTemplate/__proxyTemplate.py
-
-feae676:
-	fix: TensorServerProxy drop shared MESSAGE_HANDLER_MAP import
-		src/eNuts/services/relays/tensorServer/__tensorProxy.py
-
-67aebf2:
-	fix: export PROXY_HANDLER_MAP helpers from relay package
-		src/jAGFx/IPC/relay/__init__.py
 
 ```
