@@ -44,7 +44,7 @@ class eNutsServices(iENUTSServices, RelayManager):
         )
 
         if clientId not in self.clients:
-            tensorServer: TensorServerProxy = self.clients.pop(CLIENT_TENSOR_SERVER, None)
+            tensorServer: TensorServerProxy | None = self.clients.get(CLIENT_TENSOR_SERVER)
             if tensorServer is None:
                 tensorServer = self.start(CLIENT_TENSOR_SERVER, TensorServerClient)
 

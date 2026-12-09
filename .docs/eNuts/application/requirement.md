@@ -1,8 +1,10 @@
-## Requirement
+## Requirements
 
-Log whether `getStreamer` starts a new Streamer or returns an existing client, to separate UI/service double-call from in-process double `_initialize`.
+- `tensorProcess` remains in `self.clients` for its entire process lifetime.
+- `getStreamer` must obtain the tensor proxy without unregistering it.
+- Starting a Streamer must not break Heartbeat routing for the tensor (or any other) proxy.
 
 ## Acceptance
 
-- TRACE shows `alreadyInClients` and the clients map keys on each `getStreamer` call.
-- TRACE marks the `start(Streamer)` path only when a new process is spawned.
+- After `getStreamer` starts a Streamer, `CLIENT_TENSOR_SERVER in self.clients` is still true when the tensor was already running.
+- No `ProxyNotFoundException` for `('tensorProcess', 'Proxy not found: Heartbeat')` caused by registry removal in `getStreamer`.
