@@ -6,7 +6,7 @@ from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
-from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Proxy
+from jAGFx.IPC.relay import Proxy
 
 # ==================================================================================
 from ....types.interface.services import iTensorServerProxy

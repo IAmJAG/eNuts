@@ -20,7 +20,8 @@ from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
 from ..message import Handshake, Heartbeat, Terminate
-from .__messageHandlers import MESSAGE_HANDLER_MAP
+from ..__exceptions import UnhandledMessageException
+from .__messageHandlers import clearProxyHandlers, getProxyHandler, setProxyHandler
 from .__relay import Relay
 
 # ==================================================================================
@@ -38,8 +39,8 @@ class Proxy(iProxy, Relay):
         self._expiryTask: Task | None = None
         self._beatLock: RLock = RLock()
         
-        MESSAGE_HANDLER_MAP[Heartbeat] = self._heartbeat
-        MESSAGE_HANDLER_MAP[Handshake] = self._handshake
+        setProxyHandler(clientId, Heartbeat, self._heartbeat)
+        setProxyHandler(clientId, Handshake, self._handshake)
 
         self._probesMask: int = 0
         self._eventMap: dict[int, dict[str, Callable]] = dict[int, dict[str, Callable]]()
@@ -99,9 +100,29 @@ class Proxy(iProxy, Relay):
         return self.proxyState == eProxyState.ACTIVE
 
     async def receive(self, message: iMessage) -> bool:
-        if self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat)):
-            return await super().receive(message=message)
-        return True
+        if not (self.isActive or isinstance(message, (Handshake, Terminate, Heartbeat))):
+            return True
+
+        msgType = type(message)
+        try:
+            handler = getProxyHandler(self.clientId, msgType)
+        except KeyError as ex:
+            raise UnhandledMessageException(message) from ex
+
+        if msgType.__name__ == "Handshake":
+            trace(
+                f"Proxy.receive Handshake id={self.clientId!r} "
+                f"msgId={message.messageId!s} payload={message.payload!r} "
+                f"handler={handler!r}"
+            )
+
+        handled: bool = await handler(message)
+        if not handled:
+            raise UnhandledMessageException(message)
+        return handled
+
+    def clearHandlers(self) -> None:
+        clearProxyHandlers(self.clientId)
 
     async def startup(self, watch: Callable[..., Awaitable]):
         task: Task = createTask(watch)
