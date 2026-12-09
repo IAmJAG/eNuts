@@ -1,0 +1,29 @@
+[20261209 162139][TRACE   ] [TensorServerClient] [_runner] processEntry Creating client class='TensorServerClient' id='tensorProcess'
+[20261209 162139][TRACE   ] [TensorServerClient] [_runner] processEntry client constructed class='TensorServerClient' id='tensorProcess' self=2472717202496
+[20261209 162139][TRACE   ] [TensorServerClient] [_] Relay.workflow `_` ENTER id='tensorProcess' self=2472717202496
+[20261209 162139][TRACE   ] [TensorServerClient] [startup] Client.startup dispatch Handshake id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload=None
+[20261209 162139][TRACE   ] [TensorServerClient] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload=None
+[20261209 162139][TRACE   ] [TensorServerClient] [receive] Relay.receive Handshake id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload='ACKNOWLEDGED' handler=<bound method TensorServerClient._handshake of <eNuts.services.relays.tensorServer.__tensorClient.TensorServerClient object at 0x0000023FB96E3440>>
+[20261209 162139][TRACE   ] [TensorServerClient] [_handshake] Client._handshake ENTER id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload='ACKNOWLEDGED'
+[20261209 162139][TRACE   ] [TensorServerClient] [_handshake] HANDSHAKE SERVER ECHO XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[20261209 164241][TRACE   ] [TensorServerClient] [_runner] processEntry Creating client class='TensorServerClient' id='tensorProcess'
+[20261209 164241][TRACE   ] [TensorServerClient] [_runner] processEntry client constructed class='TensorServerClient' id='tensorProcess' self=1824178695600
+[20261209 164241][TRACE   ] [TensorServerClient] [_] Relay.workflow `_` ENTER id='tensorProcess' self=1824178695600
+[20261209 164241][TRACE   ] [TensorServerClient] [startup] Client.startup dispatch Handshake id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload=None
+[20261209 164241][TRACE   ] [TensorServerClient] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload=None
+[20261209 164241][TRACE   ] [TensorServerClient] [receive] Relay.receive Handshake id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload='ACKNOWLEDGED' handler=<bound method TensorServerClient._handshake of <eNuts.services.relays.tensorServer.__tensorClient.TensorServerClient object at 0x000001A8B985EDB0>>
+[20261209 164241][TRACE   ] [TensorServerClient] [_handshake] Client._handshake ENTER id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload='ACKNOWLEDGED'
+[20261209 164241][TRACE   ] [TensorServerClient] [_handshake] HANDSHAKE SERVER ECHO XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[20261209 164513][TRACE   ] [TensorServerClient] [_runner] Creating client class='TensorServerClient' id='tensorProcess'
+[20261209 164513][TRACE   ] [TensorServerClient] [_runner] client constructed class='TensorServerClient'
+[20261209 164513][TRACE   ] [TensorServerClient] [_] Relay.workflow `_` ENTER id='tensorProcess' self=1842239514400
+[20261209 164513][TRACE   ] [TensorServerClient] [startup] Client.startup dispatch Handshake id='tensorProcess'
+[20261209 164513][TRACE   ] [TensorServerClient] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload=None
+[20261209 164513][TRACE   ] [TensorServerClient] [receive] Relay.receive Handshake id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload='ACKNOWLEDGED' handler=<bound method TensorServerClient._handshake of <eNuts.services.relays.tensorServer.__tensorClient.TensorServerClient object at 0x000001ACEE082720>>
+[20261209 164513][TRACE   ] [TensorServerClient] [_handshake] ENTER id='tensorProcess'
+[20261209 164513][TRACE   ] [TensorServerClient] [_handshake] HANDSHAKE SERVER ECHO XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+[20261209 164710][TRACE   ] [TensorServerClient] [_] Relay.workflow `_` ENTER id='tensorProcess' self=2746263516944
+[20261209 164710][TRACE   ] [TensorServerClient] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload=None
+[20261209 164710][TRACE   ] [TensorServerClient] [receive] Relay.receive Handshake id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload='ACKNOWLEDGED' handler=<bound method TensorServerClient._handshake of <eNuts.services.relays.tensorServer.__tensorClient.TensorServerClient object at 0x0000027F6A0FB710>>
+[20261209 164710][TRACE   ] [TensorServerClient] [_handshake] ENTER id='tensorProcess'
+[20261209 164710][TRACE   ] [TensorServerClient] [_handshake] HANDSHAKE SERVER ECHO XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

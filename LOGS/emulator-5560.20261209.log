@@ -1,0 +1,179 @@
+[20261209 162139][TRACE   ] [Streamer] [_runner] processEntry Creating client class='Streamer' id='emulator-5560'
+[20261209 162139][TRACE   ] [Streamer] [_runner] processEntry client constructed class='Streamer' id='emulator-5560' self=2035905811360
+[20261209 162139][TRACE   ] [Streamer] [_] Relay.workflow `_` ENTER id='emulator-5560' self=2035905811360
+[20261209 162139][TRACE   ] [Streamer] [startup] Client.startup dispatch Handshake id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload=None
+[20261209 162139][TRACE   ] [Streamer] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload=None
+[20261209 162139][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x000001DA057153A0>>
+[20261209 162139][TRACE   ] [Streamer] [_handshake] _handshake ENTER id='emulator-5560' self=2035905811360 msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload='ACKNOWLEDGED' task='Task-3'
+[20261209 162139][TRACE   ] [Streamer] [_handshake] _handshake scheduled _initialize id='emulator-5560' initTask='Task-5' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2
+[20261209 162139][TRACE   ] [Streamer] [_handshake] Client._handshake ENTER id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload='ACKNOWLEDGED'
+[20261209 162139][TRACE   ] [Streamer] [_initialize] _initialize ENTER id='emulator-5560' self=2035905811360 task='Task-5'
+[20261209 162139][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 162139][TRACE   ] [Streamer] [_initialize] Initialize emulator-5560 Streamer
+[20261209 162139][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5560' ok
+[20261209 162139][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5560' ok
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5560' timeout=15.0s tunnelForward=True
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] metadata dummy id='emulator-5560' byte=0
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] metadata :
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] 		id='emulator-5560'
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] 		name='Gabilo Jay'
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] 		codec='h264'
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] 		dimension=1280x720
+[20261209 162139][TRACE   ] [Streamer] [_updateMetadata] 		header=77B
+[20261209 162140][TRACE   ] [Streamer] [_deviceStreamInitialized] _deviceStreamInitialized ENTER id='emulator-5560' payload='ECHO' msgId=7c213937-627c-4a77-b750-abd50755fde2
+[20261209 162140][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=33 config=True key=False
+[20261209 162140][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=48964 config=False key=True
+[20261209 162140][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=445 config=False key=False
+[20261209 162141][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=683 config=False key=False
+[20261209 162141][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=4028 config=False key=False
+[20261209 162141][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6180 config=False key=False
+[20261209 162142][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=13618 config=False key=False
+[20261209 162142][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20118 config=False key=False
+[20261209 162143][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=4420 config=False key=False
+[20261209 162143][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18625 config=False key=False
+[20261209 162143][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8483 config=False key=False
+[20261209 162144][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=40016 config=False key=False
+[20261209 162144][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=4946 config=False key=False
+[20261209 162144][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=23391 config=False key=False
+[20261209 162145][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=11352 config=False key=False
+[20261209 162145][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19521 config=False key=False
+[20261209 162146][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8056 config=False key=False
+[20261209 162146][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18282 config=False key=False
+[20261209 162146][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=15555 config=False key=False
+[20261209 162147][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17172 config=False key=False
+[20261209 162147][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18331 config=False key=False
+[20261209 162147][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18866 config=False key=False
+[20261209 162148][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18134 config=False key=False
+[20261209 162148][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=22588 config=False key=False
+[20261209 162149][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=5998 config=False key=False
+[20261209 162149][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16931 config=False key=False
+[20261209 162149][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=15824 config=False key=False
+[20261209 162150][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21041 config=False key=False
+[20261209 162150][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7107 config=False key=False
+[20261209 162151][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18048 config=False key=False
+[20261209 162151][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21319 config=False key=False
+[20261209 162151][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=10040 config=False key=False
+[20261209 162152][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=22386 config=False key=False
+[20261209 162152][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=5906 config=False key=False
+[20261209 162153][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17466 config=False key=False
+[20261209 162153][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19953 config=False key=False
+[20261209 162153][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8130 config=False key=False
+[20261209 162154][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17890 config=False key=False
+[20261209 162154][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17638 config=False key=False
+[20261209 162155][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19572 config=False key=False
+[20261209 162155][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=10998 config=False key=False
+[20261209 162155][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19319 config=False key=False
+[20261209 162156][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6086 config=False key=False
+[20261209 162156][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18341 config=False key=False
+[20261209 162156][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19126 config=False key=False
+[20261209 162157][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19377 config=False key=False
+[20261209 162157][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6796 config=False key=False
+[20261209 162158][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20452 config=False key=False
+[20261209 162158][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8420 config=False key=False
+[20261209 162158][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21661 config=False key=False
+[20261209 162159][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6432 config=False key=False
+[20261209 162159][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19358 config=False key=False
+[20261209 162200][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7304 config=False key=False
+[20261209 162200][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20351 config=False key=False
+[20261209 162200][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8392 config=False key=False
+[20261209 162201][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=23796 config=False key=False
+[20261209 162201][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7947 config=False key=False
+[20261209 162202][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20524 config=False key=False
+[20261209 162202][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6702 config=False key=False
+[20261209 162202][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20789 config=False key=False
+[20261209 162203][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8042 config=False key=False
+[20261209 162203][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19150 config=False key=False
+[20261209 162204][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20110 config=False key=False
+[20261209 162204][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6077 config=False key=False
+[20261209 162204][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19540 config=False key=False
+[20261209 162205][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8128 config=False key=False
+[20261209 162205][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=24312 config=False key=False
+[20261209 162206][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=5719 config=False key=False
+[20261209 162206][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20285 config=False key=False
+[20261209 162206][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8173 config=False key=False
+[20261209 162207][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18789 config=False key=False
+[20261209 162207][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16154 config=False key=False
+[20261209 162207][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16638 config=False key=False
+[20261209 162208][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20881 config=False key=False
+[20261209 162208][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=11663 config=False key=False
+[20261209 162209][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=22111 config=False key=False
+[20261209 162209][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7063 config=False key=False
+[20261209 162209][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19237 config=False key=False
+[20261209 162210][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19544 config=False key=False
+[20261209 162210][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=9479 config=False key=False
+[20261209 162211][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18148 config=False key=False
+[20261209 162211][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17192 config=False key=False
+[20261209 162211][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19498 config=False key=False
+[20261209 162212][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=10867 config=False key=False
+[20261209 162212][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19131 config=False key=False
+[20261209 162212][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17266 config=False key=False
+[20261209 162213][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16949 config=False key=False
+[20261209 162213][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19587 config=False key=False
+[20261209 162214][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=5511 config=False key=False
+[20261209 162214][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20085 config=False key=False
+[20261209 162214][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8109 config=False key=False
+[20261209 162215][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19922 config=False key=False
+[20261209 162215][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=13641 config=False key=False
+[20261209 162216][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21275 config=False key=False
+[20261209 162216][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7190 config=False key=False
+[20261209 162216][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17647 config=False key=False
+[20261209 162217][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8186 config=False key=False
+[20261209 162217][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=22942 config=False key=False
+[20261209 162218][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6354 config=False key=False
+[20261209 162218][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=17403 config=False key=False
+[20261209 162218][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=24765 config=False key=False
+[20261209 162219][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=7718 config=False key=False
+[20261209 162219][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21543 config=False key=False
+[20261209 162220][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6519 config=False key=False
+[20261209 162220][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20382 config=False key=False
+[20261209 162220][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8629 config=False key=False
+[20261209 162221][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18143 config=False key=False
+[20261209 162221][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18163 config=False key=False
+[20261209 162222][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19059 config=False key=False
+[20261209 162222][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16555 config=False key=False
+[20261209 162222][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20484 config=False key=False
+[20261209 162223][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6121 config=False key=False
+[20261209 162223][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18836 config=False key=False
+[20261209 162223][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19079 config=False key=False
+[20261209 162224][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16759 config=False key=False
+[20261209 162224][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19900 config=False key=False
+[20261209 162225][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6386 config=False key=False
+[20261209 162225][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=21249 config=False key=False
+[20261209 162225][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=8240 config=False key=False
+[20261209 162226][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=20537 config=False key=False
+[20261209 162226][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6920 config=False key=False
+[20261209 162227][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=19945 config=False key=False
+[20261209 162227][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=6951 config=False key=False
+[20261209 162227][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=18930 config=False key=False
+[20261209 162228][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=16972 config=False key=False
+[20261209 164241][TRACE   ] [Streamer] [_runner] processEntry Creating client class='Streamer' id='emulator-5560'
+[20261209 164241][TRACE   ] [Streamer] [_runner] processEntry client constructed class='Streamer' id='emulator-5560' self=1680690041424
+[20261209 164241][TRACE   ] [Streamer] [_] Relay.workflow `_` ENTER id='emulator-5560' self=1680690041424
+[20261209 164241][TRACE   ] [Streamer] [startup] Client.startup dispatch Handshake id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload=None
+[20261209 164241][TRACE   ] [Streamer] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload=None
+[20261209 164241][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x0000018750EED250>>
+[20261209 164241][TRACE   ] [Streamer] [_handshake] Client._handshake ENTER id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload='ACKNOWLEDGED'
+[20261209 164241][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 164242][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=33 config=True key=False
+[20261209 164242][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=50307 config=False key=True
+[20261209 164513][TRACE   ] [Streamer] [_runner] Creating client class='Streamer' id='emulator-5560'
+[20261209 164513][TRACE   ] [Streamer] [_runner] client constructed class='Streamer'
+[20261209 164513][TRACE   ] [Streamer] [_] Relay.workflow `_` ENTER id='emulator-5560' self=2508906827792
+[20261209 164513][TRACE   ] [Streamer] [startup] Client.startup dispatch Handshake id='emulator-5560'
+[20261209 164513][TRACE   ] [Streamer] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload=None
+[20261209 164513][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x0000024826801010>>
+[20261209 164513][TRACE   ] [Streamer] [_handshake] ENTER id='emulator-5560'
+[20261209 164513][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 164514][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=33 config=True key=False
+[20261209 164514][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=49343 config=False key=True
+[20261209 164514][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=285 config=False key=False
+[20261209 164515][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=2215 config=False key=False
+[20261209 164515][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=4766 config=False key=False
+[20261209 164515][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=4918 config=False key=False
+[20261209 164516][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=13853 config=False key=False
+[20261209 164710][TRACE   ] [Streamer] [_] Relay.workflow `_` ENTER id='emulator-5560' self=1947338959776
+[20261209 164710][TRACE   ] [Streamer] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload=None
+[20261209 164710][TRACE   ] [Streamer] [receive] Relay.receive Handshake id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload='ACKNOWLEDGED' handler=<bound method Streamer._handshake of <eNuts.services.relays.streamer.__streamer.Streamer object at 0x000001C566726BA0>>
+[20261209 164710][TRACE   ] [Streamer] [_handshake] ENTER id='emulator-5560'
+[20261209 164710][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 164710][TRACE   ] [Streamer] [_worker] frame id='emulator-5560' bytes=33 config=True key=False

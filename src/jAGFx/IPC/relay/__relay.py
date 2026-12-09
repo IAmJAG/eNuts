@@ -65,12 +65,7 @@ class Relay(iRelay, Subscription):
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
 
-        debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")
-        if type(message).__name__ == "Handshake":
-            trace(
-                f"Relay.dispatch Handshake id={self.clientId!r} "
-                f"msgId={message.messageId!s} payload={message.payload!r}"
-            )
+        debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")        
         outQueue.put(message)
 
     async def startup(self, watch: Callable[..., Awaitable]):
@@ -91,7 +86,7 @@ class Relay(iRelay, Subscription):
 
     @workflowMethod
     async def _(self):
-        trace(f"Relay.workflow `_` ENTER id={self.clientId!r} self={id(self)}")
+        debug(f"ENTER id={self.clientId!r} self={id(self)}")
         async def _theWatch():
             def isShuttingdown() -> bool: ...
             isShuttingdown = self._shutdownEvent.is_set
@@ -123,7 +118,7 @@ class Relay(iRelay, Subscription):
                 self.raiseEvent("STOPPED", self.clientId)
 
         await self.startup(_theWatch)
-        trace(f"Relay.workflow `_` EXIT id={self.clientId!r}")
+        debug(f"EXIT id={self.clientId!r}")
 
 # ====================================================================================================
 __all__ = ["Relay"]

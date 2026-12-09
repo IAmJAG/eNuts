@@ -62,21 +62,17 @@ class Streamer(iStreamer, Client, SCRCPY):
     @classmethod
     def createProxy(
         cls, clientId: str, process: Process, shutdownEvent: syncEvent,
-        inQueue: Queue, outQueue: Queue, *args, **kwargs
+        inQueue: Queue, outQueue: Queue
     ) -> iProxy:
         return StreamerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
     
     #region [SCRCPY]
     async def _initialize(self):
-        lTask = current_task()
-        trace(
-            f"_initialize ENTER id={self.clientId!r} "
-            f"self={id(self)} task={lTask.get_name() if lTask else None!r}"
-        )
+        verbose(f"ENTER id={self.clientId!r} ")
         device: AdbDevice = await ADBDevice(self.clientId)
 
         if device is None:
-            trace(f"Device {self.clientId} not found.")
+            verbose(f"Device {self.clientId} not found.")
             err: Error = Error(
                 message=f"Device {self.clientId} not found.",
                 inner=DeviceUnavailableException(self.clientId),
@@ -85,12 +81,12 @@ class Streamer(iStreamer, Client, SCRCPY):
             raise ex
 
         cfg: iSCRCPYConfig = self._options
-        tunnelForward = bool(cfg.tunnelForward)
-        wantControl = bool(cfg.control)
+        tunnelForward: bool = bool(cfg.tunnelForward)
+        wantControl: bool = bool(cfg.control)
 
         streamServer: AdbConnection = await deployServer(device, cfg, 3000)
         if streamServer is None:
-            trace(f"{self.clientId} stream deploy server failed.")
+            verbose(f"{self.clientId} stream deploy server failed.")
             err: Error = Error(
                 message=f"{self.clientId} stream deploy server failed.",
                 inner=SCRCPYServerDepoymentException(self.clientId),
@@ -98,18 +94,18 @@ class Streamer(iStreamer, Client, SCRCPY):
             await self.dispatch(err)
             raise ex
 
-        trace(f"Initialize {self.clientId} Streamer")
+        verbose(f"Initialize {self.clientId} Streamer")
                 
         await asyncSleep(0.05)
         try:
             vSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)
             self._vSocket = VideoSocket(vSCKT)
-            trace(f"initialize video socket id={self.clientId!r} ok")
+            verbose(f"initialize video socket id={self.clientId!r} ok")
 
             if wantControl:                
                 cSCKT: socket = await getSCRCPYADBSocket(device, cfg.scid, 3000)                
                 self._cSocket = ControlSocket(cSCKT)
-                trace(f"initialize control socket id={self.clientId!r} ok")
+                verbose(f"initialize control socket id={self.clientId!r} ok")
 
             await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
 
@@ -124,11 +120,11 @@ class Streamer(iStreamer, Client, SCRCPY):
     async def _updateMetadata(
         self, sckt: iVideoSocket, timeout: float = C_METADATA_TIMEOUT_S, tunnelForward: bool = True
     ) -> None:        
-        trace(f"metadata begin id={self.clientId!r} timeout={timeout:.1f}s tunnelForward={tunnelForward}")
+        verbose(f"metadata begin id={self.clientId!r} timeout={timeout:.1f}s tunnelForward={tunnelForward}")
         try:
             if tunnelForward:
                 dummy = await self._recvExact(sckt, 1, "dummy", timeout)
-                trace(f"metadata dummy id={self.clientId!r} byte={dummy[0]!r}")
+                verbose(f"metadata dummy id={self.clientId!r} byte={dummy[0]!r}")
 
             deviceName: bytes = await self._recvExact(sckt, 64, "deviceName", timeout)
             if deviceName and deviceName[0] == 0x00:
@@ -152,7 +148,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         self.update(codecId=codecId, width=width, height=height)
         headerBytes = (1 if tunnelForward else 0) + len(deviceName) + 12
-        trace(
+        verbose(
             f"metadata :\n"
             f"\tid={self.clientId!r}\n"
             f"\tname={name!r}\n"
@@ -228,30 +224,22 @@ class Streamer(iStreamer, Client, SCRCPY):
     #endregion
 
     #region [MESSAGE HANDLERS]
-    async def _handshake(self, message: Handshake):
-        lTask = current_task()
-        trace(
-            f"_handshake ENTER id={self.clientId!r} self={id(self)} "
+    async def _handshake(self, message: Handshake):        
+        verbose(
+            f"ENTER id={self.clientId!r} self={id(self)} "
             f"msgId={message.messageId!s} payload={message.payload!r} "
-            f"task={lTask.get_name() if lTask else None!r}"
         )
         hsTask: Task = createTask(super()._handshake, message)
         try:
             initTask: Task = createTask(self._initialize)
-            trace(
-                f"_handshake scheduled _initialize id={self.clientId!r} "
-                f"initTask={initTask.get_name()!r} msgId={message.messageId!s}"
-            )
+            verbose(f"scheduled _initialize id={self.clientId!r} ")
             return await hsTask
 
         except Exception as ex:  # noqa: BLE001
             error("Failed to initialzie SCRCPY", ex)
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
-        trace(
-            f"_deviceStreamInitialized ENTER id={self.clientId!r} "
-            f"payload={message.payload!r} msgId={message.messageId!s}"
-        )
+        verbose(f"_deviceStreamInitialized ENTER id={self.clientId!r} ")
         if message.payload == "ECHO": createTask(self._worker)
         return True
     #endregion

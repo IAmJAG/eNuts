@@ -123,10 +123,7 @@ class DeviceDiscovery(Client):
 
         finally:
             msgEnded: DeviceDiscoveryEnded = DeviceDiscoveryEnded()
-            verbose(
-                "Device discovery ended; dispatching DeviceDiscoveryEnded",
-                color="purple",
-            )
+            verbose("Device discovery ended; dispatching DeviceDiscoveryEnded", color="purple")
             await self.dispatch(msgEnded)
     
 # ====================================================================================================

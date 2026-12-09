@@ -1,23 +1,6 @@
 # ==================================================================================
-# src/eNuts/types/interface/UI/mwMixin/__applicationInfo.py
-# ==================================================================================
-import os
-
-# ==================================================================================
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QWidget
-
-# ==================================================================================
-from jAGFx.types.interface.configuration import (
-    iApplicationConfiguration,
-    iConfiguration,
-)
-from jAGQt.types.interface.window import iMainWindowBase
-from utilities.io import getICONPath
-
-# ==================================================================================
-from ..configuration import eNutsConfiguration
-from ..types.interface.configuration import iENUTSConfiguration
 
 
 # ==================================================================================

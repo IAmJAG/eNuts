@@ -56,10 +56,7 @@ class Client(iClient, Relay):
 
     #region [MESSAGE HANDLERS]
     async def _handshake(self, message: Handshake):
-        trace(
-            f"Client._handshake ENTER id={self.clientId!r} "
-            f"msgId={message.messageId!s} payload={message.payload!r}"
-        )
+        trace(f"ENTER id={self.clientId!r} ")
         self._tasks[_TASK_BEAT] = createTask(self.beat)
         return True
     #endregion
@@ -70,16 +67,12 @@ class Client(iClient, Relay):
             setupLogging("", LOG_LEVEL)
             suppressedLogger(THIRD_PARTY_LOGGERS, THIRD_PARTY_LOG_LEVEL)
             addFileHandler(_logFileName, LOG_LEVEL)
-
-            debug(f"Creating client... {clientId}", color="red")
-            trace(f"processEntry Creating client class={cls.__name__!r} id={clientId!r}")
+            
+            debug(f"Creating client class={cls.__name__!r} id={clientId!r}")
             client: iClient = cls(clientId, shutdownEvent, inQueue, outQueue, *args, **kwargs)
-            trace(
-                f"processEntry client constructed class={cls.__name__!r} "
-                f"id={clientId!r} self={id(client)}"
-            )
-
+            debug(f"client constructed class={cls.__name__!r}")            
             await toThread(event.wait)
+
         try:
             logFilename = clientId or f"{cls.__name__}_{current_process().ident!s}"
             asyncioRun(_runner(logFilename, shutdownEvent, *args, **kwargs))
@@ -96,10 +89,7 @@ class Client(iClient, Relay):
         task: Task = createTask(watch)
 
         handShake: Handshake = Handshake()
-        trace(
-            f"Client.startup dispatch Handshake id={self.clientId!r} "
-            f"msgId={handShake.messageId!s} payload={handShake.payload!r}"
-        )
+        verbose(f"dispatch Handshake id={self.clientId!r}")
         await self.dispatch(handShake)
         await task
         debug("EXIT", color="blue")

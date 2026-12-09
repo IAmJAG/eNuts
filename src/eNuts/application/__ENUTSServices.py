@@ -38,7 +38,7 @@ class eNutsServices(iENUTSServices, RelayManager):
     def getStreamer(self, clientId: str, cfg: iSCRCPYConfig | None = None) -> iStreamer: 
         cfg = cfg or SCRCPYConfig()
         lExists = clientId in self.clients
-        trace(
+        verbose(
             f"getStreamer id={clientId!r} alreadyInClients={lExists} "
             f"clients={list(self.clients.keys())!r}"
         )
@@ -53,7 +53,7 @@ class eNutsServices(iENUTSServices, RelayManager):
             if clientId not in self.deviceManager.devices:
                 raise KeyError(f"Device with clientId '{clientId}' not found in devices")
 
-            trace(f"getStreamer starting Streamer process id={clientId!r}")
+            verbose(f"getStreamer starting Streamer process id={clientId!r}")
             self._deviceStreams[clientId] = self.start(clientId, Streamer, serverQueue, cfg=cfg)
 
         return self.clients[clientId]

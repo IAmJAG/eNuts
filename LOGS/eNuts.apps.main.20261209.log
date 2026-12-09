@@ -1,0 +1,106 @@
+[20261209 162134][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload=None
+[20261209 162134][TRACE   ] [DeviceManager] [receive] Proxy.receive Handshake id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.deviceDiscovery.__deviceManager.DeviceManager object at 0x000001A89816F020>>
+[20261209 162134][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake ENTER id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload_before=None
+[20261209 162134][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake dispatch ACK id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload='ACKNOWLEDGED'
+[20261209 162134][TRACE   ] [DeviceManager] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=24995102-ca9d-46e5-aa1e-866a1273dc6a payload='ACKNOWLEDGED'
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5560
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 162136][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 162136][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261209 162136][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261209 162136][TRACE   ] [eNutsServices] [getStreamer] getStreamer id='emulator-5560' alreadyInClients=False clients=['deviceManager']
+[20261209 162136][TRACE   ] [eNutsServices] [getStreamer] getStreamer starting Streamer process id='emulator-5560'
+[20261209 162136][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261209 162139][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload=None
+[20261209 162139][TRACE   ] [TensorServerProxy] [receive] Proxy.receive Handshake id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.tensorServer.__tensorProxy.TensorServerProxy object at 0x000001A8B7B271A0>>
+[20261209 162139][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake ENTER id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload_before=None
+[20261209 162139][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake dispatch ACK id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload='ACKNOWLEDGED'
+[20261209 162139][TRACE   ] [TensorServerProxy] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=29e01f53-2847-4e36-bee6-c9614a6457f4 payload='ACKNOWLEDGED'
+[20261209 162139][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload=None
+[20261209 162139][TRACE   ] [StreamerProxy] [receive] Proxy.receive Handshake id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x000001A8B7B27410>>
+[20261209 162139][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload_before=None
+[20261209 162139][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload='ACKNOWLEDGED'
+[20261209 162139][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=74b09e6e-be34-4e5c-8b3b-59a07b3708f2 payload='ACKNOWLEDGED'
+[20261209 162140][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 164236][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload=None
+[20261209 164236][TRACE   ] [DeviceManager] [receive] Proxy.receive Handshake id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.deviceDiscovery.__deviceManager.DeviceManager object at 0x000002ABBC891910>>
+[20261209 164236][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake ENTER id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload_before=None
+[20261209 164236][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake dispatch ACK id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload='ACKNOWLEDGED'
+[20261209 164236][TRACE   ] [DeviceManager] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=5c3dec32-059e-429b-a25e-61bc0679a800 payload='ACKNOWLEDGED'
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5560
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 164237][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 164237][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261209 164237][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261209 164237][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261209 164241][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload=None
+[20261209 164241][TRACE   ] [TensorServerProxy] [receive] Proxy.receive Handshake id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.tensorServer.__tensorProxy.TensorServerProxy object at 0x000002ABBC892450>>
+[20261209 164241][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake ENTER id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload_before=None
+[20261209 164241][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake dispatch ACK id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload='ACKNOWLEDGED'
+[20261209 164241][TRACE   ] [TensorServerProxy] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=e7ba87e3-3ee6-4a51-87a8-2dfef0eeb3ae payload='ACKNOWLEDGED'
+[20261209 164241][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload=None
+[20261209 164241][TRACE   ] [StreamerProxy] [receive] Proxy.receive Handshake id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x000002ABDAAC20C0>>
+[20261209 164241][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload_before=None
+[20261209 164241][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload='ACKNOWLEDGED'
+[20261209 164241][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=da085356-0d38-4f07-8544-a16065a06584 payload='ACKNOWLEDGED'
+[20261209 164242][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 164509][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload=None
+[20261209 164509][TRACE   ] [DeviceManager] [receive] Proxy.receive Handshake id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.deviceDiscovery.__deviceManager.DeviceManager object at 0x00000279EF308C50>>
+[20261209 164509][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake ENTER id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload_before=None
+[20261209 164509][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake dispatch ACK id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload='ACKNOWLEDGED'
+[20261209 164509][TRACE   ] [DeviceManager] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=e41ca18f-00cb-468a-921b-20627660b7dd payload='ACKNOWLEDGED'
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5560
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 164510][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 164510][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261209 164510][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261209 164510][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261209 164513][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload=None
+[20261209 164513][TRACE   ] [TensorServerProxy] [receive] Proxy.receive Handshake id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.tensorServer.__tensorProxy.TensorServerProxy object at 0x00000279EF5E12E0>>
+[20261209 164513][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake ENTER id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload_before=None
+[20261209 164513][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake dispatch ACK id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload='ACKNOWLEDGED'
+[20261209 164513][TRACE   ] [TensorServerProxy] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=e2bce6ab-030e-4877-b6c5-0d1f5c3d9e57 payload='ACKNOWLEDGED'
+[20261209 164513][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload=None
+[20261209 164513][TRACE   ] [StreamerProxy] [receive] Proxy.receive Handshake id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x000002798E9F70E0>>
+[20261209 164513][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload_before=None
+[20261209 164513][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload='ACKNOWLEDGED'
+[20261209 164513][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=0ec4cc65-a070-4365-b518-b857e01281d5 payload='ACKNOWLEDGED'
+[20261209 164514][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261209 164705][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload=None
+[20261209 164705][TRACE   ] [DeviceManager] [receive] Proxy.receive Handshake id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.deviceDiscovery.__deviceManager.DeviceManager object at 0x0000028D25E87020>>
+[20261209 164705][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake ENTER id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload_before=None
+[20261209 164705][TRACE   ] [DeviceManager] [_handshake] Proxy._handshake dispatch ACK id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload='ACKNOWLEDGED'
+[20261209 164705][TRACE   ] [DeviceManager] [dispatch] Relay.dispatch Handshake id='deviceManager' msgId=b48ab647-6687-4c75-aa0c-4dc78e6ce4c5 payload='ACKNOWLEDGED'
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5560
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261209 164706][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261209 164706][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261209 164706][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261209 164706][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261209 164710][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload=None
+[20261209 164710][TRACE   ] [TensorServerProxy] [receive] Proxy.receive Handshake id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.tensorServer.__tensorProxy.TensorServerProxy object at 0x0000028D455F3140>>
+[20261209 164710][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake ENTER id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload_before=None
+[20261209 164710][TRACE   ] [TensorServerProxy] [_handshake] Proxy._handshake dispatch ACK id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload='ACKNOWLEDGED'
+[20261209 164710][TRACE   ] [TensorServerProxy] [dispatch] Relay.dispatch Handshake id='tensorProcess' msgId=a6b2f123-048e-471e-a4ac-e3e1a4289bab payload='ACKNOWLEDGED'
+[20261209 164710][TRACE   ] [eNutsServices] [_handleMessage] RelayManager._handleMessage Handshake ownerId='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload=None
+[20261209 164710][TRACE   ] [StreamerProxy] [receive] Proxy.receive Handshake id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload=None handler=<bound method Proxy._handshake of <eNuts.services.relays.streamer.__streamerProxy.StreamerProxy object at 0x0000028D455F0EF0>>
+[20261209 164710][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake ENTER id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload_before=None
+[20261209 164710][TRACE   ] [StreamerProxy] [_handshake] Proxy._handshake dispatch ACK id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload='ACKNOWLEDGED'
+[20261209 164710][TRACE   ] [StreamerProxy] [dispatch] Relay.dispatch Handshake id='emulator-5560' msgId=e78af9d3-a030-4cf5-bfdc-5b793879d707 payload='ACKNOWLEDGED'
+[20261209 164710][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
