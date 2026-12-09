@@ -2193,6 +2193,18 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+4f37555:
+	refactor: Implement Error and ErrorPayload for picklable IPC messaging
+		.docs/inventory.md
+		.docs/jAGFx/IPC/message/error.md
+		.docs/jAGFx/IPC/message/implementation.md
+		.docs/jAGFx/IPC/message/requirement.md
+		.docs/jAGFx/IPC/message/terminate.md
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/jAGFx/IPC/message/__error.py
+		src/jAGFx/IPC/message/__init__.py
+		src/jAGFx/IPC/message/__terminate.py
+
 8daa3f4:
 	refactor: Enhance SCRCPY device integration and memory management
 		.docs/inventory.md
@@ -2332,9 +2344,5 @@ b5ee8c3:
 		src/jAGQt/widgets/page/__page.py
 		src/utilities/__bitOperation.py
 		src/utilities/__init__.py
-
-d4a3d6d:
-	refactor: Update workflow decorator and improve type annotations in Shell class
-		src/eNuts/application/__shell.py
 
 ```
