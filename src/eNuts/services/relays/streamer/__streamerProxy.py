@@ -12,7 +12,7 @@ from adbutils import AdbDevice
 from fluxCore.device import SCRCPY
 from fluxCore.types.interface.device import iSCRCPY
 from jAGFx.IPC.message import Error
-from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Proxy
+from jAGFx.IPC.relay import Proxy, setProxyHandler
 from utilities.asyncADB import ADBDevice
 
 # ==================================================================================
@@ -31,8 +31,8 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
 
         self._device: AdbDevice = createTask(ADBDevice, clientId)        
 
-        MESSAGE_HANDLER_MAP[Error] = self._error
-        MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
+        setProxyHandler(clientId, Error, self._error)
+        setProxyHandler(clientId, DeviceStreamInitialized, self._deviceStreamInitialized)
 
     @property
     def device(self) -> AdbDevice:
