@@ -107,6 +107,8 @@ class Streamer(iStreamer, Client, SCRCPY):
 
             await self._updateMetadata(self._vSocket, tunnelForward=tunnelForward)
 
+            self._streamServer = streamServer
+
 
         except Exception as ex:            
             err: Error = Error("Socket initialization failed", inner=ex)

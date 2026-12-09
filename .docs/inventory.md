@@ -125,10 +125,8 @@ eNuts/
 │   │   │           ├── __exceptions.py
 │   │   │           ├── __init__.py
 │   │   │           ├── __scrcpyUtils.py
-│   │   │           ├── __streamManager copy.py
 │   │   │           ├── __streamer.py
 │   │   │           ├── __streamerProxy.py
-│   │   │           ├── __streamerx.py
 │   │   │           └── messages/
 │   │   │               ├── __deviceStreamInitialized.py
 │   │   │               ├── __init__.py
@@ -747,15 +745,6 @@ src/eNuts/services/relays/streamer:
 			pushSCRCPYServer -> : pushscrcpyserver
 			isSCRCPYServerDeployed -> : isscrcpyserverdeployed
 			getSCRCPYADBSocket -> : getscrcpyadbsocket
-	__streamManager copy.py - 
-		FUNCTION(S):
-			streamStarter -> : streamstarter
-			streamerMessageHandler -> : streamermessagehandler
-			_initializeDevice -> : _initializedevice
-		CONSTANTS(S)/GLOBAL(S)
-			STREAMER_ID -> : streamer_id
-			Handler -> : handler
-			scrcpy -> : scrcpy
 	__streamer.py - 
 		CLASSE(S):
 			Streamer -> : streamer
@@ -764,9 +753,6 @@ src/eNuts/services/relays/streamer:
 	__streamerProxy.py - 
 		CLASSE(S):
 			StreamerProxy -> : streamerproxy
-	__streamerx.py - 
-		CLASSE(S):
-			Streamer -> : streamer
 
 src/eNuts/services/relays/streamer/messages:
 	__deviceStreamInitialized.py - 
@@ -2193,6 +2179,18 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+2ff50c6:
+	refactor: Update emulator logging for improved error tracking and device initialization
+
+7ec4186:
+	refactor: Improve error handling and socket read functionality in streamer and socket utilities
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/fluxCore/utilities/__socket.py
+
+12729ad:
+	refactor: Update inventory documentation and log files for improved clarity
+		.docs/inventory.md
+
 4f37555:
 	refactor: Implement Error and ErrorPayload for picklable IPC messaging
 		.docs/inventory.md
@@ -2317,32 +2315,5 @@ ece6972:
 		src/eNuts/UI/windows/__mainWindow.py
 		src/jAGFx/IPC/relay/__proxy.py
 		src/jAGFx/types/interface/communication/relay/__proxy.py
-
-92c4f66:
-	Refactor inventory exclusion lists: streamline file extensions and filenames
-		.docs/inventory.md
-		.scripts/updateInventory.py
-
-b5ee8c3:
-	refactor: Remove unused workflow decorator and enhance activation/deactivation methods in UI components
-		.docs/inventory.md
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/application/workspace/__workSpace.py
-		src/jAGQt/widgets/page/__page.py
-
-003bf8e:
-	refactor: Enhance workflow integration and improve bit manipulation utilities
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/UI/pages/__playbackBase.py
-		src/eNuts/UI/windows/__mainWindow.py
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/application/__shell.py
-		src/eNuts/application/workspace/__workSpace.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/types/interface/communication/relay/__proxy.py
-		src/jAGQt/widgets/page/__page.py
-		src/utilities/__bitOperation.py
-		src/utilities/__init__.py
 
 ```
