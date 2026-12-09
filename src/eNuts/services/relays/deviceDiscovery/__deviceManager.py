@@ -7,7 +7,7 @@ from multiprocessing.synchronize import Event as syncEvent
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Proxy
+from jAGFx.IPC.relay import Proxy, setProxyHandler
 
 # ==================================================================================
 from ....types.interface.services import iDeviceManager
@@ -28,11 +28,11 @@ class DeviceManager(iDeviceManager, Proxy):
     ):    
         Proxy.__init__(self, clientId, process, shutdownEvent, inQueue, outQueue)
         self._devices: dict[str, iDevice] = dict[str, iDevice]()
-        MESSAGE_HANDLER_MAP[DeviceListInitialized] = self._deviceListInitialized
-        MESSAGE_HANDLER_MAP[DeviceAdded] = self._deviceAdded
-        MESSAGE_HANDLER_MAP[DeviceRemoved] = self._deviceRemoved
-        MESSAGE_HANDLER_MAP[DeviceDiscoveryStarted] = self._deviceDiscoveryStarted
-        MESSAGE_HANDLER_MAP[DeviceDiscoveryEnded] = self._deviceDiscoveryEnded
+        setProxyHandler(clientId, DeviceListInitialized, self._deviceListInitialized)
+        setProxyHandler(clientId, DeviceAdded, self._deviceAdded)
+        setProxyHandler(clientId, DeviceRemoved, self._deviceRemoved)
+        setProxyHandler(clientId, DeviceDiscoveryStarted, self._deviceDiscoveryStarted)
+        setProxyHandler(clientId, DeviceDiscoveryEnded, self._deviceDiscoveryEnded)
 
     @property
     def devices(self) -> dict[str, iDevice]:
