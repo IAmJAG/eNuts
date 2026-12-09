@@ -3,3 +3,13 @@
 [20261209 113536][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
 [20261209 113536][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
 [20261209 113536][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
+[20261209 114831][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 114831][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
+[20261209 114831][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
+[20261209 114831][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
+[20261209 114831][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True
+[20261209 120409][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261209 120409][TRACE   ] [Streamer] [_initialize] Initialize emulator-5566 Streamer
+[20261209 120409][TRACE   ] [Streamer] [_initialize] initialize video socket id='emulator-5566' ok
+[20261209 120409][TRACE   ] [Streamer] [_initialize] initialize control socket id='emulator-5566' ok
+[20261209 120409][TRACE   ] [Streamer] [_updateMetadata] metadata begin id='emulator-5566' timeout=15.0s tunnelForward=True

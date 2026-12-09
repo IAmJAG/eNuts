@@ -38,9 +38,13 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     def device(self) -> AdbDevice:
         return self._device
     
-    # region [MESSAGE HANDLERS]    
+    # region [MESSAGE HANDLERS]
     async def _error(self, message: Error) -> bool:
-        raise message.payload
+        # Payload is ErrorPayload (picklable), not a live Exception.
+        payload = message.payload
+        error(f"[{self.clientId}] remote Error", err=payload)
+        self.raiseEvent("ERROR", self.clientId, payload)
+        return True
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
         device: iSCRCPY = message.payload        

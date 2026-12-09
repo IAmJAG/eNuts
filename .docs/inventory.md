@@ -1433,8 +1433,10 @@ src/jAGFx/IPC/buffer:
 src/jAGFx/IPC/message:
 	__error.py - 
 		CLASSE(S):
-			CompoundException -> : compoundexception
+			ErrorPayload -> : errorpayload
 			Error -> : error
+		FUNCTION(S):
+			errorPayloadFromException -> : errorpayloadfromexception
 	__handshake.py - 
 		CLASSE(S):
 			Handshake -> : handshake
@@ -2191,6 +2193,34 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+8daa3f4:
+	refactor: Enhance SCRCPY device integration and memory management
+		.docs/inventory.md
+		.gitignore
+		src/eNuts/UI/pages/__annotator.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/fluxCore/packets/__SCRCPYPacket.py
+		src/fluxCore/packets/__imagePacket.py
+		src/fluxCore/packets/__init__.py
+		src/fluxCore/packets/__packet.py
+		src/fluxCore/sockets/__videoSocket.py
+		src/fluxCore/types/interface/packets/__imagePacket.py
+		src/fluxCore/types/interface/packets/__packet.py
+		src/fluxCore/utilities/__frame.py
+		src/fluxCore/utilities/__socket.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/buffer/__init__.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
+		src/jAGFx/IPC/message/__error.py
+		src/jAGFx/types/__init__.py
+		src/jAGFx/types/__sharedMemoryState.py
+		src/jAGFx/types/interface/buffer/__init__.py
+		src/jAGFx/types/interface/buffer/__sharedMemoryManager.py
+		src/jAGFx/types/interface/buffer/__sharedMemorySlot.py
+
 f400e75:
 	refactor: Update inventory structure and enhance SCRCPY device integration
 		.docs/inventory.md
@@ -2306,11 +2336,5 @@ b5ee8c3:
 d4a3d6d:
 	refactor: Update workflow decorator and improve type annotations in Shell class
 		src/eNuts/application/__shell.py
-
-ed77641:
-	refactor: Clean up imports and streamline eNutsServices and Shell initialization
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/application/__shell.py
-		src/jAGQt/window/windowBase/__windowBase.py
 
 ```
