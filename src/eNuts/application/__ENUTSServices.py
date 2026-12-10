@@ -48,7 +48,7 @@ class eNutsServices(iENUTSServices, RelayManager):
             if tensorServer is None:
                 tensorServer = self.start(CLIENT_TENSOR_SERVER, TensorServerClient)
 
-            serverQueue: Queue = tensorServer.inQueue
+            serverQueue: Queue = tensorServer.outQueue
 
             if clientId not in self.deviceManager.devices:
                 raise KeyError(f"Device with clientId '{clientId}' not found in devices")
