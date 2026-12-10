@@ -8,5 +8,6 @@ from enum import Enum, auto
 # ==================================================================================
 class eSharedMemoryState(Enum):
     IDLE = auto()
+    READY = auto() 
     WRITING = auto()
     READING = auto()

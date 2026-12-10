@@ -1,6 +1,11 @@
 # ==================================================================================
 from .__deviceStreamInitialized import DeviceStreamInitialized
-from .__startDeviceStream import startDeviceStream
+from .__deviceStreamStarted import DeviceStreamStarted
+from .__deviceStreamStopped import DeviceStreamStopped
+from .__streamPacketInfo import StreamPacketInfo
 
 # ==================================================================================
-__all__ = ["startDeviceStream", "DeviceStreamInitialized"]
+__all__ = [
+    "DeviceStreamInitialized", "DeviceStreamStopped", "DeviceStreamStarted", 
+    "StreamPacketInfo",
+]

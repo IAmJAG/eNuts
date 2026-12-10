@@ -3,66 +3,62 @@ from __future__ import annotations
 
 # ==================================================================================
 from multiprocessing.shared_memory import SharedMemory
+from time import monotonic_ns
 
 # ==================================================================================
+from ...services import Subscription
 from ...types import eSharedMemoryState
-from ...types.interface.buffer import iSharedMemorySlot
+from ...types.interface.communication.buffer import iSharedMemorySlot
 
 
 # ==================================================================================
-class SharedMemorySlot(iSharedMemorySlot):
-    def __init__(self, name: str, capacity: int) -> None:        
-        self._state: eSharedMemoryState = eSharedMemoryState.IDLE
-        self._memory: SharedMemory = SharedMemory(name=name, create=True, size=capacity)
+class SharedMemorySlot(iSharedMemorySlot, Subscription):
+    def __init__(self, name: str, capacity: int) -> None:  
+        super().__init__()      
+        self._state: eSharedMemoryState = eSharedMemoryState.IDLE        
+        
+        self._length = 0
+        self._name = name
+
+        self._timestamp: int = monotonic_ns()
         self._capacity = capacity
-        self._length = 0        
+
+    @property
+    def capacity(self) -> int: 
+        return self._capacity 
+
+    @capacity.setter
+    def capacity(self, value: int):
+        self._capacity = value
+
+    @property
+    def timestamp(self) -> int: 
+        return self._timestamp
 
     @property
     def name(self) -> str:
-        return self._memory.name   
-
-    @property
-    def allocation(self) -> SharedMemory:
-        return self._memory
+        return self._name
 
     @property
     def state(self) -> eSharedMemoryState:
         return self._state
     
     @property
-    def isClosed(self) -> bool:
-        return self._memory is None
-    
-    def write(self, payload: bytes) -> None:
-        if len(payload) > self.capacity:
-            raise ValueError("Payload exceeds allocation capacity")
+    def length(self) -> int:
+        return self._length
 
+    def updateTimestamp(self) -> iSharedMemorySlot:
+        self._timestamp = monotonic_ns()
+        return self
+
+    def write(self, payload: bytes) -> None:
         lenght: int = len(payload)
-        self._memory.buf[:lenght] = payload
-        self.length = lenght
+        self._length = lenght
+        self.raiseEvent("PAYLOAD_UPDATE", self, lenght, payload)
 
     def read(self) -> bytes:
-        return bytes(self._memory.buf[: self.length])
-
-    def resize(self, newCapacity: int) -> None:
-        if newCapacity <= 0: raise ValueError("Capacity must be positive")
-
-        memory: SharedMemory = self._memory
-        name: str = memory.name
-
-        memory.unlink()  # remove the name
-        memory.close()   # close memory handle       
-
-        memory = SharedMemory(name=name, create=True, size=newCapacity)
-
-        self._memory = memory
-        self.capacity = newCapacity
-
-    def close(self) -> None:
-        self._memory.close()
-        self._memory = None
-
-    def unlink(self) -> None:
-        if self._memory is not None:
-            self._memory.unlink()
-            self.close()
+        memory: SharedMemory = SharedMemory(self.name, create=False)
+        length: int = self.length
+        return memory.buf[:length]
+        
+    

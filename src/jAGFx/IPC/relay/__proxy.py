@@ -20,7 +20,7 @@ from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
 from ..__exceptions import UnhandledMessageException
-from ..message import Handshake, Heartbeat, Terminate
+from ..message import Handshake, Heartbeat, ReceiverStarted, ReceiverStopped, Terminate
 from .__messageHandlers import clearProxyHandlers, getProxyHandler, setProxyHandler
 from .__relay import Relay
 
@@ -41,6 +41,8 @@ class Proxy(iProxy, Relay):
         
         setProxyHandler(clientId, Heartbeat, self._heartbeat)
         setProxyHandler(clientId, Handshake, self._handshake)
+        setProxyHandler(clientId, ReceiverStarted, self._receiverStarted)
+        setProxyHandler(clientId, ReceiverStopped, self._receiverStopped)
 
         self._probesMask: int = 0
         self._eventMap: dict[int, dict[str, Callable]] = dict[int, dict[str, Callable]]()
@@ -85,6 +87,14 @@ class Proxy(iProxy, Relay):
         message.payload = "ACKNOWLEDGED"        
         await self.dispatch(message)
         debug(f"dispatch ACK id={self.clientId!r} ")
+        return True
+
+    async def _receiverStarted(self, message: ReceiverStarted) -> bool:
+        self.raiseEvent("RECEIVER_STARTED", self)
+        return True
+
+    async def _receiverStopped(self, message: ReceiverStopped) -> bool:
+        self.raiseEvent("RECEIVER_STOPPED", self)
         return True
 #endregion
     

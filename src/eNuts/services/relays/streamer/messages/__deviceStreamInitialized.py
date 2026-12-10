@@ -5,7 +5,6 @@ from __future__ import annotations
 from uuid import UUID
 
 # ==================================================================================
-from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.message import Message
 

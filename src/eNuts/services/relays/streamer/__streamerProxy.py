@@ -17,7 +17,7 @@ from utilities.asyncADB import ADBDevice
 
 # ==================================================================================
 from ....types.interface.services import iStreamer
-from .messages import DeviceStreamInitialized
+from .messages import DeviceStreamInitialized, DeviceStreamStarted, DeviceStreamStopped
 
 
 # ==================================================================================
@@ -29,10 +29,12 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         Proxy.__init__(self, clientId, process, shutdownEvent, inQueue, outQueue)
         SCRCPY.__init__(self, serial=clientId)
 
-        self._device: AdbDevice = createTask(ADBDevice, clientId)        
+        self._device: AdbDevice = createTask(ADBDevice, clientId)
 
         setProxyHandler(clientId, Error, self._error)
         setProxyHandler(clientId, DeviceStreamInitialized, self._deviceStreamInitialized)
+        setProxyHandler(clientId, DeviceStreamStarted, self._deviceStreamStarted)
+        setProxyHandler(clientId, DeviceStreamStopped, self._deviceStreamStopped)
 
     @property
     def device(self) -> AdbDevice:
@@ -54,5 +56,15 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         # ECHO
         message.payload = "ECHO"
         await self.dispatch(message)
+        return True
+
+    async def _deviceStreamStarted(self, message: DeviceStreamStarted):
+        debug(f"[{self.clientId}] Device stream started")
+        self.raiseEvent("STREAM_STARTED", message.payload)
+        return True
+
+    async def _deviceStreamStopped(self, message: DeviceStreamStopped):
+        debug(f"[{self.clientId}] Device stream stopped")
+        self.raiseEvent("STREAM_STOPPED", message.payload)
         return True
     # endregion

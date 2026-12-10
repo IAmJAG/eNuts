@@ -1,4 +1,7 @@
 # ==================================================================================
+from __future__ import annotations
+
+# ==================================================================================
 from typing import Protocol, runtime_checkable
 
 
@@ -12,4 +15,6 @@ class iPacket(Protocol):
     def createdAtNS(self) -> int: ...
     @property
     def payload(self) -> bytes: ...
-    
+    def toBytes() -> bytes: ...
+    @classmethod
+    def fromBytes(cls, data: bytes) -> iPacket: ...

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ====================================================================================================
-from asyncio import CancelledError, Task, current_task, wait_for
+from asyncio import CancelledError, Task, wait_for
 from asyncio import TimeoutError as AsyncTimeoutError
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
@@ -22,8 +22,13 @@ from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
+from jAGFx.IPC.buffer import SharedMemoryManager
 from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
+from jAGFx.types.interface.communication.buffer import (
+    iSharedMemoryManager,
+    iSharedMemorySlot,
+)
 from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevice
 
@@ -32,11 +37,16 @@ from ....types.interface.services import iStreamer
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
 from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
 from .__streamerProxy import StreamerProxy
-from .messages import DeviceStreamInitialized
+from .messages import (
+    DeviceStreamInitialized,
+    DeviceStreamStarted,
+    DeviceStreamStopped,
+    StreamPacketInfo,
+)
 
-# ==================================================================================
+# ====================================================================================================
 C_METADATA_TIMEOUT_S: float = 15.0
-# ==================================================================================
+# ====================================================================================================
 
 # ====================================================================================================
 class Streamer(iStreamer, Client, SCRCPY):
@@ -170,9 +180,7 @@ class Streamer(iStreamer, Client, SCRCPY):
         scrcpy: iSCRCPY = SCRCPY(serial=str(device.id))        
         return scrcpy
 
-    async def _recvExact(
-        self, sckt: iVideoSocket, numBytes: int, phase: str, timeout: float
-    ) -> bytes:
+    async def _recvExact(self, sckt: iVideoSocket, numBytes: int, phase: str, timeout: float) -> bytes:
         try:
             return await wait_for(sckt.receive(numBytes), timeout=timeout)
         
@@ -189,18 +197,31 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         sckt: iVideoSocket = self._vSocket
         if sckt is None:
-            err: Error = Error("Video socket not define", inner=Exception("Video socket not define"))
-            await self.dispatch(err)                    
+            ex: Exception = Exception("Video socket not define")
+            err: Error = Error("Video socket not define", inner=ex)
+            await self.dispatch(err)
+            raise ex
         
         try:
+            clientId: str = self.clientId
+            memManager: iSharedMemoryManager = SharedMemoryManager(5, 200, 0.20, 5, 0.9, clientId)
+
+            await self.dispatch(DeviceStreamStarted(device=clientId))
             while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
+                
                     trace(
                         f"frame id={self.id!r} bytes={len(frame.payload)} "
                         f"config={frame.isConfig} key={frame.isKeyFrame} "
-                    )                        
-                    self.raiseEvent("ON_FRAME", frame)
+                    )
+
+                    slot: iSharedMemorySlot = memManager.nextSlot()
+                    if slot is None:
+                        raise Exception("Unable to allocate memory")
+                    
+                    slot.write(frame.toBytes())
+                    self._serverQueue.put(StreamPacketInfo(memInfo=slot))
 
                 except CancelledError:                    
                     raise
@@ -217,7 +238,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 await asyncWait(0)
 
         finally:
-            pass
+            await self.dispatch(DeviceStreamStopped(device=clientId))            
     #endregion
 
     #region [MESSAGE HANDLERS]
