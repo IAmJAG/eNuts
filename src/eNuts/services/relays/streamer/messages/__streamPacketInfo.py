@@ -7,13 +7,14 @@ from uuid import UUID
 # ==================================================================================
 from jAGFx.IPC.message import Message
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
+from jAGFx.types.interface.serializer import iSerializable
 
 
 # ==================================================================================
 class StreamPacketInfo(Message):
     def __init__(
         self, ownerId: UUID | str | None = None, correlationId: UUID | None = None,
-        messageId: UUID | None = None, memInfo: iSharedMemorySlot | None = None
+        messageId: UUID | None = None, memInfo: dict | None = None
     ) -> None:
         super().__init__(
             ownerId=ownerId, payload=memInfo, correlationId=correlationId,

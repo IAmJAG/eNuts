@@ -37,9 +37,9 @@ class eNutsServices(iENUTSServices, RelayManager):
 
     def getStreamer(self, clientId: str, cfg: iSCRCPYConfig | None = None) -> iStreamer: 
         cfg = cfg or SCRCPYConfig()
-        lExists = clientId in self.clients
+        exist = clientId in self.clients
         verbose(
-            f"getStreamer id={clientId!r} alreadyInClients={lExists} "
+            f"getStreamer id={clientId!r} alreadyInClients={exist} "
             f"clients={list(self.clients.keys())!r}"
         )
 
@@ -48,7 +48,7 @@ class eNutsServices(iENUTSServices, RelayManager):
             if tensorServer is None:
                 tensorServer = self.start(CLIENT_TENSOR_SERVER, TensorServerClient)
 
-            serverQueue: Queue = tensorServer.inQueue
+            serverQueue: Queue = tensorServer.outQueue
 
             if clientId not in self.deviceManager.devices:
                 raise KeyError(f"Device with clientId '{clientId}' not found in devices")

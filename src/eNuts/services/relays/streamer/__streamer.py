@@ -22,13 +22,13 @@ from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
-from jAGFx.IPC.buffer import SharedMemoryManager
 from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.buffer import (
     iSharedMemoryManager,
     iSharedMemorySlot,
 )
+from jAGFx.types.interface.communication.messages import iMessage
 from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevice
 
@@ -37,6 +37,7 @@ from ....types.interface.services import iStreamer
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
 from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
 from .__streamerProxy import StreamerProxy
+from .__streamerSMM import streamerSharedMemoryManager
 from .messages import (
     DeviceStreamInitialized,
     DeviceStreamStarted,
@@ -204,24 +205,26 @@ class Streamer(iStreamer, Client, SCRCPY):
         
         try:
             clientId: str = self.clientId
-            memManager: iSharedMemoryManager = SharedMemoryManager(5, 200, 0.20, 5, 0.9, clientId)
+
+            async def _serverDispatch(message: iMessage):
+                self._serverQueue.put(message)
+
+            memManager: iSharedMemoryManager = streamerSharedMemoryManager(
+                5, 200, 0.20, 5, 0.9, clientId, _serverDispatch
+            )
 
             await self.dispatch(DeviceStreamStarted(device=clientId))
             while not isShuttingdown():
                 try:
-                    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
-                
+                    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()                
                     trace(
                         f"frame id={self.id!r} bytes={len(frame.payload)} "
                         f"config={frame.isConfig} key={frame.isKeyFrame} "
                     )
 
                     slot: iSharedMemorySlot = memManager.nextSlot()
-                    if slot is None:
-                        raise Exception("Unable to allocate memory")
-                    
+                    if slot is None: raise Exception("Unable to allocate memory")
                     slot.write(frame.toBytes())
-                    self._serverQueue.put(StreamPacketInfo(memInfo=slot))
 
                 except CancelledError:                    
                     raise

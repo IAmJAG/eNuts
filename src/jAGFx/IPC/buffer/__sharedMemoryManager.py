@@ -71,12 +71,11 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
         slot.subscribe("PAYLOAD_UPDATE", self._onPayloadUpdate)
         self._slots[name] = slot        
 
-    def _onPayloadUpdate(self, slot: iSharedMemorySlot, length: int, payload: bytes):        
+    async def _onPayloadUpdate(self, slot: iSharedMemorySlot, length: int, payload: bytes):        
         name: str = slot.name
 
         memory: SharedMemory = self._memorySlots.get(name, None)
-        if memory is None:
-            raise IndexError(f"{name} not found! info and slot not sync.")
+        if memory is None: raise IndexError(f"{name} not found! info and slot not sync.")
 
         capacity: int = self._capacity
         newCap = max(length, capacity)
@@ -85,13 +84,12 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
             capacity = newCap
             # Release and re-allocate
             self.release(name)
-            del memory
-            memory = None            
             memory = self.allocate(name, capacity)
 
         memory.buf[:length] = payload
-        self._slots[name] = slot.updateTimestamp()
-        self._memorySlots[name] = memory        
+        self._slots[name] = slot.update(capacity)
+        self._memorySlots[name] = memory
+        self._capacity = capacity        
 
     def reAllocate(self, name: str, capacity, create: bool = True) -> SharedMemory:
         self.release(name=name)
@@ -107,7 +105,7 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
         if memory is None: return
         memory.unlink()
         memory.close()
-        del memory
+        self._memorySlots[name] = None
 
     def write(self, payload: bytes):
         slot: iSharedMemorySlot = self.nextSlot()        

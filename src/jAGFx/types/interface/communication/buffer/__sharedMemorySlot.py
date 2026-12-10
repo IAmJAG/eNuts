@@ -7,12 +7,13 @@ from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from .... import eSharedMemoryState
+from ...serializer import iSerializable
 from ...services import iSubscription
 
 
 # ==================================================================================
 @runtime_checkable
-class iSharedMemorySlot(iSubscription, Protocol):
+class iSharedMemorySlot(iSubscription, iSerializable, Protocol):
     @property
     def capacity(self) -> int: ...
     @property
@@ -23,7 +24,7 @@ class iSharedMemorySlot(iSubscription, Protocol):
     def state(self) -> eSharedMemoryState: ...    
     @property
     def length(self) -> int: ...
-    def updateTimestamp(self) -> iSharedMemorySlot: ...
+    def update(self, capacity: int) -> iSharedMemorySlot: ...
     def write(self, payload: bytes) -> None: ...
     def read(self) -> bytes: ...
     

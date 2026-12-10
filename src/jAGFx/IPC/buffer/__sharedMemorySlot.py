@@ -5,6 +5,8 @@ from __future__ import annotations
 from multiprocessing.shared_memory import SharedMemory
 from time import monotonic_ns
 
+from ...serializer import Serializable
+
 # ==================================================================================
 from ...services import Subscription
 from ...types import eSharedMemoryState
@@ -12,9 +14,10 @@ from ...types.interface.communication.buffer import iSharedMemorySlot
 
 
 # ==================================================================================
-class SharedMemorySlot(iSharedMemorySlot, Subscription):
+class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
     def __init__(self, name: str, capacity: int) -> None:  
-        super().__init__()      
+        Subscription.__init__(self)      
+        Serializable.__init__(self)      
         self._state: eSharedMemoryState = eSharedMemoryState.IDLE        
         
         self._length = 0
@@ -22,6 +25,7 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription):
 
         self._timestamp: int = monotonic_ns()
         self._capacity = capacity
+        self.Properties.extend(["capacity", "timestamp", "name", "state", "length"])
 
     @property
     def capacity(self) -> int: 
@@ -46,9 +50,10 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription):
     @property
     def length(self) -> int:
         return self._length
-
-    def updateTimestamp(self) -> iSharedMemorySlot:
+    
+    def update(self, capacity: int) -> iSharedMemorySlot:
         self._timestamp = monotonic_ns()
+        self._capacity = capacity
         return self
 
     def write(self, payload: bytes) -> None:
