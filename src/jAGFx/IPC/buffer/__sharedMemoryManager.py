@@ -84,8 +84,10 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
         if newCap > capacity:
             capacity = newCap
             # Release and re-allocate
-            self.release(name)    
-            memory = self.reAllocate(name, capacity)
+            self.release(name)
+            del memory
+            memory = None            
+            memory = self.allocate(name, capacity)
 
         memory.buf[:length] = payload
         self._slots[name] = slot.updateTimestamp()
