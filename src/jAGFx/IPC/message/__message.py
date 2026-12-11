@@ -14,7 +14,7 @@ from ...types.interface.communication import iMessage
 # ==================================================================================
 class Message(iMessage, Serializable):
     def __init__(
-        self,  ownerId: UUID | str, payload: iSerializable, correlationId: UUID, 
+        self, payload: iSerializable, ownerId: UUID | str, correlationId: UUID, 
         messageId: UUID, isTerminal: bool,
     ) -> None:
         super().__init__()

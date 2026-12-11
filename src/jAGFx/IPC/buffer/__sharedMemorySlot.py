@@ -23,7 +23,8 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
         self._name = name
 
         self._timestamp: int = monotonic_ns()
-        self._capacity = capacity
+        self._capacity: int = capacity
+        self._segment: SharedMemory | None = None
         self.Properties.extend(["capacity", "timestamp", "name", "state", "length"])
 
     @property
@@ -37,6 +38,10 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
     @property
     def timestamp(self) -> int: 
         return self._timestamp
+
+    @timestamp.setter
+    def timestamp(self, value: int): 
+        self._timestamp = value
 
     @property
     def name(self) -> str:
@@ -58,18 +63,31 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
     def length(self, value: int):
         self._length = value
     
-    def update(self, capacity: int, length: int) -> iSharedMemorySlot:
-        self._timestamp = monotonic_ns()
-        self._capacity = capacity
-        self._length = length
+    def _update(self, capacity: int, length: int) -> iSharedMemorySlot:
+        self.timestamp = monotonic_ns()
+        self.capacity = capacity
+        self.length = length
+        self.state = eSharedMemoryState.READY
         return self
 
-    def write(self, payload: bytes) -> None:
-        self.raiseEvent("PAYLOAD_UPDATE", self,payload)       
+    def write(self, payload: bytes) -> None:                
+        self.raiseEvent("PAYLOAD_UPDATE", self.name, payload)
+
+        length: int = len(payload)
+        capacity: int = length if length > self.capacity else self.capacity
+
+        return self._update(capacity, length)
 
     def read(self) -> bytes:
-        memory: SharedMemory = SharedMemory(self.name, create=False)
+        name: str = self.name
+        segment: SharedMemory = self._segment
+
+        if segment is None:
+            segment: SharedMemory = SharedMemory(name, create=False)
+
         length: int = self.length
-        return memory.buf[:length]
+        self._segment = segment
+
+        return segment.buf[:length]
         
     

@@ -34,14 +34,11 @@ class Subscription(iSubscription):
         if event not in self._callbacks: return
         if self._suppressEvent: return
 
-        async def _asyncRunner(_callback: Callable, *_args, **_kwargs) -> None:
-            if iscoroutinefunction(_callback):
-                return createTask(_callback, *_args, **_kwargs)
-
-            _callback(*_args, **_kwargs)
-
         for callback in tuple(self._callbacks[event]):
-            createTask(_asyncRunner, callback, *args, **kwargs)
+            if iscoroutinefunction(callback):                
+                createTask(callback, *args, **kwargs)
+
+            callback(*args, **kwargs)
 
     def setSuppressEvent(self, value: bool = True) -> None:
         self._suppressEvent = value

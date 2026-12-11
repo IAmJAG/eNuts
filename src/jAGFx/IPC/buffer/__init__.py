@@ -1,6 +1,5 @@
 # ==================================================================================
-from .__sharedMemoryConsumer import iSharedMemoryConsumer
-from .__sharedMemoryManager import iSharedMemoryManager
+from .__sharedMemoryManagerx import iSharedMemoryManager
 from .__sharedMemorySlot import iSharedMemorySlot
 
 # ==================================================================================
