@@ -6,21 +6,17 @@ from uuid import UUID
 
 # ==================================================================================
 from jAGFx.IPC.message import Message
-from jAGFx.types import eSharedMemoryState
+from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 
 
 # ==================================================================================
-class SlotStateChanged(Message):
+class SlotUpdate(Message):
     def __init__(
-        self, slotName: str, state: eSharedMemoryState, ownerId: UUID | str | None = None,
+        self, slot: iSharedMemorySlot, ownerId: UUID | str | None = None,
         correlationId: UUID | None = None, messageId: UUID | None = None,
     ) -> None:
-        
-        payload: object = object()
-        setattr(payload, "name", slotName)
-        setattr(payload, "state", state)
-
+        encodeSlot: dict = slot.encode()
         super().__init__(
-            ownerId=ownerId, payload=payload, correlationId=correlationId,
+            ownerId=ownerId, payload=encodeSlot, correlationId=correlationId,
             messageId=messageId, isTerminal=True,
         )

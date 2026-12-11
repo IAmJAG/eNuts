@@ -53,16 +53,19 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
     @property
     def length(self) -> int:
         return self._length
+
+    @length.setter
+    def length(self, value: int):
+        self._length = value
     
-    def update(self, capacity: int) -> iSharedMemorySlot:
+    def update(self, capacity: int, length: int) -> iSharedMemorySlot:
         self._timestamp = monotonic_ns()
         self._capacity = capacity
+        self._length = length
         return self
 
     def write(self, payload: bytes) -> None:
-        lenght: int = len(payload)
-        self._length = lenght
-        self.raiseEvent("PAYLOAD_UPDATE", self, lenght, payload)
+        self.raiseEvent("PAYLOAD_UPDATE", self,payload)       
 
     def read(self) -> bytes:
         memory: SharedMemory = SharedMemory(self.name, create=False)

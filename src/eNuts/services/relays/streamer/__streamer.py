@@ -208,7 +208,6 @@ class Streamer(iStreamer, Client, SCRCPY):
         
         try:
             clientId: str = self.clientId
-
             memManager: iSharedMemoryManager = streamerSharedMemoryManager(
                 5, 200, 0.20, 5, 0.9, clientId, self.serverDispatch
             )

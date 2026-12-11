@@ -52,8 +52,8 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
         return len(self._slots)
 
     @property
-    def slots(self) -> tuple[iSharedMemorySlot, ...]:
-        return tuple(self._slots)
+    def slots(self) -> dict[str, iSharedMemorySlot]:
+        return self._slots
 
     @property
     def slotCapacity(self) -> int:
@@ -71,8 +71,8 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
         slot.subscribe("PAYLOAD_UPDATE", self._onPayloadUpdate)
         self._slots[name] = slot        
 
-    async def _onPayloadUpdate(self, slot: iSharedMemorySlot, length: int, payload: bytes):        
-        name: str = slot.name
+    async def _onPayloadUpdate(self, name: str, payload: bytes):
+        length: int = len(payload)
 
         memory: SharedMemory = self._memorySlots.get(name, None)
         if memory is None: raise IndexError(f"{name} not found! info and slot not sync.")
@@ -87,9 +87,9 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
             memory = self.allocate(name, capacity)
 
         memory.buf[:length] = payload
-        self._slots[name] = slot.update(capacity)
+        self._slots[name] = self.slots[name].update(capacity, length)
         self._memorySlots[name] = memory
-        self._capacity = capacity        
+        self._capacity = capacity
 
     def reAllocate(self, name: str, capacity, create: bool = True) -> SharedMemory:
         self.release(name=name)

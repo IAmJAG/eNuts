@@ -2,11 +2,16 @@
 from .__deviceStreamInitialized import DeviceStreamInitialized
 from .__deviceStreamStarted import DeviceStreamStarted
 from .__deviceStreamStopped import DeviceStreamStopped
-from .__slotStateChanged import SlotStateChanged
+from .__slotRequestToWrite import RequestToWrite
+from .__slotUpdate import SlotUpdate
 from .__streamPacketInfo import StreamPacketInfo
 
 # ==================================================================================
 __all__ = [
-    "DeviceStreamInitialized", "DeviceStreamStopped", "DeviceStreamStarted", 
-    "StreamPacketInfo", "SlotStateChanged"
+    "DeviceStreamInitialized",
+    "DeviceStreamStopped",
+    "DeviceStreamStarted",
+    "StreamPacketInfo",
+    "SlotUpdate",
+    "RequestToWrite",
 ]
