@@ -61,7 +61,7 @@ class SharedMemoryManager(iSharedMemoryManager, Subscription):
 
     def _generateSlotName(self, index):
         prefix: str = self._namePrefix
-        return f"{prefix}_{index:2d}"        
+        return f"{prefix}_{index:02d}"
 
     def createSlot(self, name: int, capacity: int  = 250, create: bool = True):
         if name in self._slots: raise IndexError(f"{name} already exist")

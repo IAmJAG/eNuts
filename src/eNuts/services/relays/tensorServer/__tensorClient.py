@@ -10,6 +10,7 @@ from multiprocessing.synchronize import Event as syncEvent
 # ====================================================================================================
 from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
+from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from jAGFx.types.interface.communication.messages import iMessage
 from jAGFx.types.interface.communication.relay import iProxy
 
@@ -51,8 +52,8 @@ class TensorServerClient(Client):
         return True
 
     async def _streamPacketInfo(self, message: StreamPacketInfo) -> bool:
-        # info: iSharedMemorySlot = message.payload
-        # trace(f"PACKET INFO RECEIVED: {dumps(info)}")
+        info: iSharedMemorySlot = message.payload
+        trace(f"PACKET INFO RECEIVED: {dumps(info)}")
         return True
     #endregion
             

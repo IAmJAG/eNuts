@@ -21,6 +21,8 @@ from av import InvalidDataError, VideoCodecContext
 # ==================================================================================
 from jAGFx.services import AsyncService
 
+from ...utilities.pyav import createCodecContext
+
 # ==================================================================================
 from ..configurations.scrcpy import SCRCPYConfig
 from ..device import SCRCPY
@@ -29,7 +31,6 @@ from ..sockets import ControlSocket, VideoSocket
 from ..types.interface.device import iDevice
 from ..types.interface.packets import iImagePacket
 from ..types.interface.sockets import iControlSocket, iVideoSocket
-from ..utilities.pyav import createCodecContext
 from ..utilities.scrcpy import deployServer, getSCRCPYADBSocket
 
 # ==================================================================================

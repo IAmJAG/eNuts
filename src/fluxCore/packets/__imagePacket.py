@@ -34,7 +34,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     FLAG_KEYFRAME: int = 0x02    
     def __init__(
         self, data: bytes, pts: int, isConfig: bool, isKeyFrame: bool,
-        codec: Optional(str)
+        codec: str = "h264"
     ):
         Packet.__init__(self, data)
         self._isKeyFrame: bool = isKeyFrame
@@ -45,7 +45,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         self._codec: str = codec or "h264"
 
     @staticmethod
-    def _getGPUIndex(self) -> int:
+    def _getGPUIndex() -> int:
         minUtilGPUIndex: int = 0
         minUtilGPU: int = 0
         for index, cnt in GPU_REGISTER.items():
