@@ -5,12 +5,13 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
+from .__sharedMemoryManager import iSharedMemoryManager
 from .__sharedMemorySlot import iSharedMemorySlot
 
 
 # ==================================================================================
 @runtime_checkable
-class iSharedMemoryClient(Protocol):
+class iSharedMemoryClient(iSharedMemoryManager, Protocol):
     @property
     def slots(self) -> dict[str, iSharedMemorySlot]: ...
     @property

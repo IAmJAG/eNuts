@@ -2270,6 +2270,16 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+82845e2:
+	feat: add iSharedMemoryClient and iSharedMemoryProxy protocols; update shared memory management interfaces
+		.docs/inventory.md
+		src/jAGFx/IPC/buffer/__init__.py
+		src/jAGFx/types/interface/communication/buffer/__init__.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemoryClient.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemoryProxy.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
+
 4bd99d2:
 	feat: introduce RequestToWrite and SlotUpdate messages; refactor shared memory management
 		src/eNuts/services/relays/streamer/__streamer.py
@@ -2345,9 +2355,5 @@ ac6f573:
 		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
 		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
 		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
-
-8345879:
-	fix: ensure proper memory management during reallocation in SharedMemoryManager
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
 
 ```
