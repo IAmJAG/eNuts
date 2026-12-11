@@ -7,6 +7,7 @@ from multiprocessing.shared_memory import SharedMemory
 # ==================================================================================
 from jAGFx.IPC.buffer import SharedMemoryManager
 from jAGFx.IPC.relay import setProxyHandler
+from jAGFx.types import eSharedMemoryState
 from jAGFx.types.interface.communication.buffer import (
     iSharedMemoryManager,
     iSharedMemorySlot,
@@ -28,7 +29,11 @@ class streamerSharedMemoryManager(SharedMemoryManager):
 
     def dispatch(self, message: iMessage): ...
 
+    async def _syncSlotState(self, slot: iSharedMemorySlot):
+        slot.state = eSharedMemoryState.WRITING        
+
     async def _onPayloadUpdate(self, slot: iSharedMemorySlot, length: int, payload: bytes):
+        
         await super()._onPayloadUpdate(slot, length, payload)
         dictSlot: dict = slot.encode()
         info: StreamPacketInfo = StreamPacketInfo(memInfo=dictSlot)

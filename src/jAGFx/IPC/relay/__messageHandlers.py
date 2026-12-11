@@ -46,10 +46,12 @@ def setProxyHandler(
     PROXY_HANDLER_MAP[clientId][messageType] = handler
 
 
-def getProxyHandler(
-    clientId: str, messageType: type[iMessage]
-) -> Callable[[iMessage], Awaitable]:
-    return PROXY_HANDLER_MAP[clientId][messageType]
+def getProxyHandler(clientId: str, messageType: type[iMessage]) -> Callable[[iMessage], Awaitable]:
+    try:
+        return PROXY_HANDLER_MAP[clientId][messageType]
+
+    except KeyError as ex:
+        warning("Unhandled message", ex)
 
 
 def clearProxyHandlers(clientId: str) -> None:

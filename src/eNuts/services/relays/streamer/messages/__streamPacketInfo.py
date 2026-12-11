@@ -6,8 +6,8 @@ from uuid import UUID
 
 # ==================================================================================
 from jAGFx.IPC.message import Message
+from jAGFx.serializer import jsonDecode
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
-from jAGFx.types.interface.serializer import iSerializable
 
 
 # ==================================================================================
@@ -20,6 +20,7 @@ class StreamPacketInfo(Message):
             ownerId=ownerId, payload=memInfo, correlationId=correlationId,
             messageId=messageId, isTerminal=True,
         )
+        self.payload = jsonDecode(self.payload)
 
     @property
     def SharedMemoryInfo(self) -> iSharedMemorySlot:

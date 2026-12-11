@@ -107,15 +107,17 @@ class Proxy(iProxy, Relay):
             return True
 
         msgType = type(message)
-        try:
-            handler = getProxyHandler(self.clientId, msgType)
+        try: 
+            handler = getProxyHandler(self.clientId, msgType)            
 
-        except KeyError as ex:
-            raise UnhandledMessageException(message) from ex
+        except Exception as ex:
+            warning("Unhandled message", ex)
 
-        handled: bool = await handler(message)
-        if not handled:
-            raise UnhandledMessageException(message)
+        finally:            
+            handled: bool = False if handler is None else await handler(message)
+            if not handled: 
+                warning("Unhandled message", UnhandledMessageException(message))
+        
         return handled
 
     def clearHandlers(self) -> None:
