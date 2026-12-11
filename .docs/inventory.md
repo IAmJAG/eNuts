@@ -139,6 +139,8 @@ eNuts/
 │   │   │       │       ├── __deviceStreamStarted.py
 │   │   │       │       ├── __deviceStreamStopped.py
 │   │   │       │       ├── __init__.py
+│   │   │       │       ├── __slotRequestToWrite.py
+│   │   │       │       ├── __slotUpdate.py
 │   │   │       │       └── __streamPacketInfo.py
 │   │   │       └── tensorServer/
 │   │   │           ├── __init__.py
@@ -421,7 +423,9 @@ eNuts/
 │   │   │       │   ├── __relayManager.py
 │   │   │       │   ├── buffer/
 │   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── __sharedMemoryClient.py
 │   │   │       │   │   ├── __sharedMemoryManager.py
+│   │   │       │   │   ├── __sharedMemoryProxy.py
 │   │   │       │   │   └── __sharedMemorySlot.py
 │   │   │       │   ├── messages/
 │   │   │       │   │   ├── __init__.py
@@ -800,6 +804,12 @@ src/eNuts/services/relays/streamer/messages:
 		CLASSE(S):
 			DeviceStreamStopped -> : devicestreamstopped
 	__init__.py - 
+	__slotRequestToWrite.py - 
+		CLASSE(S):
+			RequestToWrite -> : requesttowrite
+	__slotUpdate.py - 
+		CLASSE(S):
+			SlotUpdate -> : slotupdate
 	__streamPacketInfo.py - 
 		CLASSE(S):
 			StreamPacketInfo -> : streampacketinfo
@@ -1699,9 +1709,15 @@ src/jAGFx/types/interface/communication:
 
 src/jAGFx/types/interface/communication/buffer:
 	__init__.py - 
+	__sharedMemoryClient.py - 
+		CLASSE(S):
+			iSharedMemoryClient -> : isharedmemoryclient
 	__sharedMemoryManager.py - 
 		CLASSE(S):
 			iSharedMemoryManager -> : isharedmemorymanager
+	__sharedMemoryProxy.py - 
+		CLASSE(S):
+			iSharedMemoryProxy -> : isharedmemoryproxy
 	__sharedMemorySlot.py - 
 		CLASSE(S):
 			iSharedMemorySlot -> : isharedmemoryslot
@@ -2254,6 +2270,59 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+4bd99d2:
+	feat: introduce RequestToWrite and SlotUpdate messages; refactor shared memory management
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerSMM.py
+		src/eNuts/services/relays/streamer/messages/__init__.py
+		src/eNuts/services/relays/streamer/messages/__slotRequestToWrite.py
+		src/eNuts/services/relays/streamer/messages/__slotStateChanged.py -> src/eNuts/services/relays/streamer/messages/__slotUpdate.py
+		src/eNuts/services/relays/tensorServer/__tensorClient.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
+
+8e45bf6:
+	feat: implement error handling in TensorServerProxy with async message processing
+		src/eNuts/services/relays/tensorServer/__tensorProxy.py
+
+855b130:
+	feat: add SlotStateChanged message and enhance shared memory slot state management
+		src/eNuts/services/relays/streamer/__streamerSMM.py
+		src/eNuts/services/relays/streamer/messages/__init__.py
+		src/eNuts/services/relays/streamer/messages/__slotStateChanged.py
+		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
+		src/jAGFx/IPC/relay/__messageHandlers.py
+		src/jAGFx/IPC/relay/__proxy.py
+
+9bd402a:
+	fix: correct formatting in SharedMemoryManager slot name generation and update codec default in ImagePacket
+		src/eNuts/services/relays/tensorServer/__tensorClient.py
+		src/fluxCore/emitters/__SCRCPYEmitter.py
+		src/fluxCore/packets/__imagePacket.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+
+ca16e3d:
+	feat: enhance streaming functionality with new message types and shared memory management
+		.docs/inventory.md
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerSMM.py
+		src/eNuts/services/relays/tensorServer/__tensorClient.py
+		src/fluxCore/packets/__AVConversion.py
+		src/fluxCore/packets/__SCRCPYPacket.py
+		src/fluxCore/packets/__imagePacket.py
+		src/fluxCore/packets/__init__.py
+		src/fluxCore/packets/__tensorPacket.py
+		src/fluxCore/types/interface/packets/__imagePacket.py
+		src/fluxCore/utilities/__socket.py
+		src/fluxCore/utilities/pyav/__pyAV.py
+		src/jAGFx/IPC/__relayManager.py
+		src/poc.py
+		src/fluxCore/utilities/pyav/__init__.py -> src/utilities/pyav/__init__.py
+		src/utilities/pyav/__pyAV.py
+
 ac6f573:
 	fix: update queue reference in eNutsServices to use outQueue for TensorServerClient
 		src/eNuts/application/__ENUTSServices.py
@@ -2280,64 +2349,5 @@ ac6f573:
 8345879:
 	fix: ensure proper memory management during reallocation in SharedMemoryManager
 		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-
-a75ad6c:
-	feat: enhance streaming functionality with new message types and shared memory management
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/streamer/messages/__deviceStreamInitialized.py
-		src/eNuts/services/relays/streamer/messages/__startDeviceStream.py -> src/eNuts/services/relays/streamer/messages/__deviceStreamStarted.py
-		src/eNuts/services/relays/streamer/messages/__deviceStreamStopped.py
-		src/eNuts/services/relays/streamer/messages/__init__.py
-		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
-		src/eNuts/services/relays/tensorServer/__tensorProxy.py
-		src/fluxCore/packets/__imagePacket.py
-		src/fluxCore/packets/__packet.py
-		src/fluxCore/types/interface/packets/__imagePacket.py
-		src/fluxCore/types/interface/packets/__packet.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/types/__sharedMemoryState.py
-		src/jAGFx/types/interface/buffer/__init__.py -> src/jAGFx/types/interface/communication/buffer/__init__.py
-		src/jAGFx/types/interface/buffer/__sharedMemoryManager.py -> src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
-		src/jAGFx/types/interface/buffer/__sharedMemorySlot.py -> src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
-
-6f956ef:
-	fix: update .gitignore to properly exclude log files
-		.gitignore
-
-f93a238:
-	fix: clean up log files and update .gitignore to exclude log patterns
-		.docs/inventory.md
-		.gitignore
-
-ce1a9e5:
-	fix: improve proxy handling and message routing in RelayManager
-
-20eb419:
-	Refactor logging and improve code readability
-		.docs/inventory.md
-		.gitignore
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/relays/relayTemplate/__clienTemplate.py
-		src/eNuts/services/relays/relayTemplate/__proxyTemplate.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/tensorServer/__tensorClient.py
-		src/jAGFx/IPC/__init__.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/message/__error.py
-		src/jAGFx/IPC/message/__handshake.py
-		src/jAGFx/IPC/message/__heartBeat.py
-		src/jAGFx/IPC/message/__information.py
-		src/jAGFx/IPC/message/__init__.py
-		src/jAGFx/IPC/message/__message.py
-		src/jAGFx/IPC/message/__receiverStarted.py
-		src/jAGFx/IPC/message/__receiverStopped.py
-		src/jAGFx/IPC/message/__terminate.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
 
 ```

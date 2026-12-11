@@ -1,6 +1,11 @@
 # ==================================================================================
-from .__sharedMemoryManager import SharedMemoryManager
-from .__sharedMemorySlot import SharedMemorySlot
+from .__sharedMemoryConsumer import iSharedMemoryConsumer
+from .__sharedMemoryManager import iSharedMemoryManager
+from .__sharedMemorySlot import iSharedMemorySlot
 
 # ==================================================================================
-__all__ = ["SharedMemorySlot", "SharedMemoryManager"]
+__all__ = [
+    "iSharedMemorySlot",
+    "iSharedMemoryManager",
+    "iSharedMemoryConsumer",
+]

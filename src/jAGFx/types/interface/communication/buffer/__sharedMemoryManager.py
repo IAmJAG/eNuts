@@ -1,28 +1,26 @@
 # ==================================================================================
-from multiprocessing.shared_memory import SharedMemory
-from uuid import uuid4
+from __future__ import annotations
 
 # ==================================================================================
-from psutil import virtual_memory
-from psutil._ntuples import svmem
+from typing import Protocol, runtime_checkable
 
 # ==================================================================================
 from .__sharedMemorySlot import iSharedMemorySlot
 
 
 # ==================================================================================
-class iSharedMemoryManager:
+@runtime_checkable
+class iSharedMemoryManager(Protocol):
     @property
     def slots(self) -> dict[str, iSharedMemorySlot]: ...
     @property
     def totalCapacity(self) -> int: ...
     @property
-    def count(self) -> int: ...
-    @property
     def slotCapacity(self) -> int: ...
-    def nextSlot(self) -> iSharedMemorySlot: ...
-    def close(self) -> None: ...
-    def unlink(self) -> None: ...
-    def grow(self) -> bool: ...
-    def updateCapacity(self, newCap: int): ...
+
+    def read(self, name: str | None = None, latest: bool = True) -> bytes: ...
+
+    # usually used from client write to get the idle or oldest slot
+    # usually used from read to get the latest, if latest is true, oldest if the latest is false
+    def nextSlot(self) -> iSharedMemorySlot: ... 
     
