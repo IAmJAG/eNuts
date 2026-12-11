@@ -8,13 +8,13 @@ from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
-from jAGFx.IPC.relay import Client
-from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
+from fluxCore.types.interface.device import iDevice
+from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.messages import iMessage
 from jAGFx.types.interface.communication.relay import iProxy
 
 # ====================================================================================================
-from ..streamer.messages import StreamPacketInfo
+from ..streamer.messages import DeviceStreamInitialized, StreamPacketInfo
 from .__tensorProxy import TensorServerProxy
 
 
@@ -28,6 +28,8 @@ class TensorServerClient(Client):
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
+        MESSAGE_HANDLER_MAP[StreamPacketInfo] = self._streamPacketInfo
+        MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         debug("EXIT")
 
     @classmethod
@@ -38,14 +40,20 @@ class TensorServerClient(Client):
         return TensorServerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
 
     #region [MESSAGE HANDLERS]
+    async def _deviceStreamInitialized(self, message: iMessage):
+        device: iDevice = message.payload
+        trace(f"DEVICE INITIALIZED {device.encode()}")
+        await self.dispatch(message, False)
+        return True
+
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)
         return True
 
-    async def _streamPacketInfo(self, message: StreamPacketInfo):
-        info: iSharedMemorySlot = message.payload
-        trace(f"PACKET INFO RECEIVED: {dumps(info)}")
-
+    async def _streamPacketInfo(self, message: StreamPacketInfo) -> bool:
+        # info: iSharedMemorySlot = message.payload
+        # trace(f"PACKET INFO RECEIVED: {dumps(info)}")
+        return True
     #endregion
             
 # ====================================================================================================

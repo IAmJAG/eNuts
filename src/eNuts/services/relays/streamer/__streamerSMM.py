@@ -6,6 +6,7 @@ from multiprocessing.shared_memory import SharedMemory
 
 # ==================================================================================
 from jAGFx.IPC.buffer import SharedMemoryManager
+from jAGFx.IPC.relay import setProxyHandler
 from jAGFx.types.interface.communication.buffer import (
     iSharedMemoryManager,
     iSharedMemorySlot,
@@ -19,11 +20,10 @@ from .messages import StreamPacketInfo
 # ==================================================================================
 class streamerSharedMemoryManager(SharedMemoryManager):
     def __init__(
-        self,  slots: int, capacity: int, growthFactor: float, 
-        maxGrowCount: int, maxMemoryUtilization: float, namePrefix: str,
-        dispatch: callable
+        self, slots: int, capacity: int, growthFactor: float,  maxGrowCount: int,
+        maxMemoryUtilization: float, namePrefix: str, dispatch: callable
     ) -> None:
-        super().__init__(slots, capacity, growthFactor, maxGrowCount, maxMemoryUtilization, namePrefix)
+        super().__init__(slots, capacity, growthFactor, maxGrowCount, maxMemoryUtilization, namePrefix)                
         self.dispatch = dispatch
 
     def dispatch(self, message: iMessage): ...

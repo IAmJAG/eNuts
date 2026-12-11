@@ -1,5 +1,5 @@
 # ==================================================================================
-from .__pyAV import createCodecContext
+from .__pyAV import createCodecContext, getCUDADevices, getGPUDevices
 
 # ==================================================================================
-__all__ = ["createCodecContext"]
+__all__ = ["createCodecContext", "getGPUDevices", "getCUDADevices"]

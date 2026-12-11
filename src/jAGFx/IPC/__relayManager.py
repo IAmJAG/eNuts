@@ -180,7 +180,7 @@ class RelayManager(Subscription, iRelayManager):
         clientId: str = message.ownerId
         if type(message).__name__ == "Handshake":
             trace(
-                f"RelayManager._handleMessage Handshake ownerId={clientId!r} "
+                f"Handshake ownerId={clientId!r} "
                 f"msgId={message.messageId!s} payload={message.payload!r}"
             )
         if clientId not in self.clients:
@@ -257,7 +257,6 @@ class RelayManager(Subscription, iRelayManager):
 
     def _startReceiver(self) -> None:
         receiverTask: Task = self._receiverTask
-
         if receiverTask is None or receiverTask.done():            
             shutdownEvent: syncEvent = self._shutdownEvent            
 

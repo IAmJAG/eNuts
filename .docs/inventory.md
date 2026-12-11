@@ -133,10 +133,13 @@ eNuts/
 │   │   │       │   ├── __scrcpyUtils.py
 │   │   │       │   ├── __streamer.py
 │   │   │       │   ├── __streamerProxy.py
+│   │   │       │   ├── __streamerSMM.py
 │   │   │       │   └── messages/
 │   │   │       │       ├── __deviceStreamInitialized.py
+│   │   │       │       ├── __deviceStreamStarted.py
+│   │   │       │       ├── __deviceStreamStopped.py
 │   │   │       │       ├── __init__.py
-│   │   │       │       └── __startDeviceStream.py
+│   │   │       │       └── __streamPacketInfo.py
 │   │   │       └── tensorServer/
 │   │   │           ├── __init__.py
 │   │   │           ├── __tensorClient.py
@@ -213,11 +216,10 @@ eNuts/
 │   │   ├── globals/
 │   │   │   └── scrcpy.py
 │   │   ├── packets/
-│   │   │   ├── __SCRCPYPacket.py
+│   │   │   ├── __AVConversion.py
 │   │   │   ├── __imagePacket.py
 │   │   │   ├── __init__.py
-│   │   │   ├── __packet.py
-│   │   │   └── __tensorPacket.py
+│   │   │   └── __packet.py
 │   │   ├── policy/
 │   │   │   ├── __DCPolicy.py
 │   │   │   ├── __dcPolicyCore.py
@@ -314,9 +316,6 @@ eNuts/
 │   │       ├── __init__.py
 │   │       ├── __socket.py
 │   │       ├── __torch.py
-│   │       ├── pyav/
-│   │       │   ├── __init__.py
-│   │       │   └── __pyAV.py
 │   │       └── scrcpy/
 │   │           ├── __init__.py
 │   │           └── __scrcpy.py
@@ -417,13 +416,13 @@ eNuts/
 │   │   │   ├── __sharedMemoryState.py
 │   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
-│   │   │       ├── buffer/
-│   │   │       │   ├── __init__.py
-│   │   │       │   ├── __sharedMemoryManager.py
-│   │   │       │   └── __sharedMemorySlot.py
 │   │   │       ├── communication/
 │   │   │       │   ├── __init__.py
 │   │   │       │   ├── __relayManager.py
+│   │   │       │   ├── buffer/
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── __sharedMemoryManager.py
+│   │   │       │   │   └── __sharedMemorySlot.py
 │   │   │       │   ├── messages/
 │   │   │       │   │   ├── __init__.py
 │   │   │       │   │   └── __message.py
@@ -575,6 +574,7 @@ eNuts/
 │   │           ├── __init__.py
 │   │           └── __windowBase.py
 │   ├── main.py
+│   ├── poc.py
 │   └── utilities/
 │       ├── __asyncio.py
 │       ├── __bitOperation.py
@@ -588,9 +588,12 @@ eNuts/
 │       ├── asyncADB/
 │       │   ├── __asyncADB.py
 │       │   └── __init__.py
-│       └── io/
+│       ├── io/
+│       │   ├── __init__.py
+│       │   └── __io.py
+│       └── pyav/
 │           ├── __init__.py
-│           └── __io.py
+│           └── __pyAV.py
 └── typings/
     └── __builtins__.pyi
 ```
@@ -652,6 +655,7 @@ src:
 			program -> : program
 		CONSTANTS(S)/GLOBAL(S)
 			LOG_LEVEL -> : log_level
+	poc.py - 
 
 src/eNuts/application:
 	__ENUTSServices.py - 
@@ -781,15 +785,24 @@ src/eNuts/services/relays/streamer:
 	__streamerProxy.py - 
 		CLASSE(S):
 			StreamerProxy -> : streamerproxy
+	__streamerSMM.py - 
+		CLASSE(S):
+			streamerSharedMemoryManager -> : streamersharedmemorymanager
 
 src/eNuts/services/relays/streamer/messages:
 	__deviceStreamInitialized.py - 
 		CLASSE(S):
 			DeviceStreamInitialized -> : devicestreaminitialized
-	__init__.py - 
-	__startDeviceStream.py - 
+	__deviceStreamStarted.py - 
 		CLASSE(S):
-			startDeviceStream -> : startdevicestream
+			DeviceStreamStarted -> : devicestreamstarted
+	__deviceStreamStopped.py - 
+		CLASSE(S):
+			DeviceStreamStopped -> : devicestreamstopped
+	__init__.py - 
+	__streamPacketInfo.py - 
+		CLASSE(S):
+			StreamPacketInfo -> : streampacketinfo
 
 src/eNuts/services/relays/tensorServer:
 	__init__.py - 
@@ -1040,19 +1053,26 @@ src/fluxCore/globals:
 			G_SCRCPY_BITRATEMAP -> : g_scrcpy_bitratemap
 
 src/fluxCore/packets:
-	__SCRCPYPacket.py - 
-		CLASSE(S):
-			SCRCPYPacket -> : scrcpypacket
+	__AVConversion.py - 
+		FUNCTION(S):
+			ToCUDATensor -> : tocudatensor
+			toNDArray -> : tondarray
+			toPILImage -> : topilimage
+			toQImage -> : toqimage
+			_CPUFrameToCUDATensor -> : _cpuframetocudatensor
+			_GPUFrameToCUDATensor -> : _gpuframetocudatensor
+			_isHWFrame -> : _ishwframe
+		CONSTANTS(S)/GLOBAL(S)
+			IMAGE_FORMAT_MAP -> : image_format_map
 	__imagePacket.py - 
 		CLASSE(S):
 			ImagePacket -> : imagepacket
+		CONSTANTS(S)/GLOBAL(S)
+			GPU_REGISTER -> : gpu_register
 	__init__.py - 
 	__packet.py - 
 		CLASSE(S):
 			Packet -> : packet
-	__tensorPacket.py - 
-		CLASSE(S):
-			TensorPacket -> : tensorpacket
 
 src/fluxCore/policy:
 	__DCPolicy.py - 
@@ -1340,12 +1360,6 @@ src/fluxCore/utilities:
 			G_NORMALIZE_STD -> : g_normalize_std
 			G_FRAME_SIZE -> : g_frame_size
 			G_PARAM_DIM -> : g_param_dim
-
-src/fluxCore/utilities/pyav:
-	__init__.py - 
-	__pyAV.py - 
-		FUNCTION(S):
-			createCodecContext -> : createcodeccontext
 
 src/fluxCore/utilities/scrcpy:
 	__init__.py - 
@@ -1675,15 +1689,6 @@ src/jAGFx/types:
 			_isGenericType -> : _isgenerictype
 			Is -> : is
 
-src/jAGFx/types/interface/buffer:
-	__init__.py - 
-	__sharedMemoryManager.py - 
-		CLASSE(S):
-			SharedMemoryManager -> : sharedmemorymanager
-	__sharedMemorySlot.py - 
-		CLASSE(S):
-			iSharedMemorySlot -> : isharedmemoryslot
-
 src/jAGFx/types/interface/communication:
 	__init__.py - 
 	__relayManager.py - 
@@ -1691,6 +1696,15 @@ src/jAGFx/types/interface/communication:
 			iRelayManager -> : irelaymanager
 		CONSTANTS(S)/GLOBAL(S)
 			Handler -> : handler
+
+src/jAGFx/types/interface/communication/buffer:
+	__init__.py - 
+	__sharedMemoryManager.py - 
+		CLASSE(S):
+			iSharedMemoryManager -> : isharedmemorymanager
+	__sharedMemorySlot.py - 
+		CLASSE(S):
+			iSharedMemorySlot -> : isharedmemoryslot
 
 src/jAGFx/types/interface/communication/messages:
 	__init__.py - 
@@ -2225,6 +2239,14 @@ src/utilities/io:
 			STYLEDIR -> : styledir
 			ICONDIR -> : icondir
 
+src/utilities/pyav:
+	__init__.py - 
+	__pyAV.py - 
+		FUNCTION(S):
+			getGPUDevices -> : getgpudevices
+			getCUDADevices -> : getcudadevices
+			createCodecContext -> : createcodeccontext
+
 ```
 
 ---
@@ -2232,6 +2254,64 @@ src/utilities/io:
 ## Change Summary
 
 ```text
+ac6f573:
+	fix: update queue reference in eNutsServices to use outQueue for TensorServerClient
+		src/eNuts/application/__ENUTSServices.py
+
+336ba85:
+	fix: correct queue reference in eNutsServices for TensorServerClient
+		src/eNuts/application/__ENUTSServices.py
+
+8fb7943:
+	feat: add streaming packet info handling to TensorServerClient
+		src/eNuts/services/relays/tensorServer/__tensorClient.py
+		src/eNuts/services/relays/tensorServer/__tensorProxy.py
+
+34da4f6:
+	feat: implement custom shared memory manager for enhanced message dispatching
+		src/eNuts/application/__ENUTSServices.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerSMM.py
+		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
+
+8345879:
+	fix: ensure proper memory management during reallocation in SharedMemoryManager
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+
+a75ad6c:
+	feat: enhance streaming functionality with new message types and shared memory management
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamInitialized.py
+		src/eNuts/services/relays/streamer/messages/__startDeviceStream.py -> src/eNuts/services/relays/streamer/messages/__deviceStreamStarted.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamStopped.py
+		src/eNuts/services/relays/streamer/messages/__init__.py
+		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
+		src/eNuts/services/relays/tensorServer/__tensorProxy.py
+		src/fluxCore/packets/__imagePacket.py
+		src/fluxCore/packets/__packet.py
+		src/fluxCore/types/interface/packets/__imagePacket.py
+		src/fluxCore/types/interface/packets/__packet.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/types/__sharedMemoryState.py
+		src/jAGFx/types/interface/buffer/__init__.py -> src/jAGFx/types/interface/communication/buffer/__init__.py
+		src/jAGFx/types/interface/buffer/__sharedMemoryManager.py -> src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
+		src/jAGFx/types/interface/buffer/__sharedMemorySlot.py -> src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
+
+6f956ef:
+	fix: update .gitignore to properly exclude log files
+		.gitignore
+
+f93a238:
+	fix: clean up log files and update .gitignore to exclude log patterns
+		.docs/inventory.md
+		.gitignore
+
 ce1a9e5:
 	fix: improve proxy handling and message routing in RelayManager
 
@@ -2259,48 +2339,5 @@ ce1a9e5:
 		src/jAGFx/IPC/message/__terminate.py
 		src/jAGFx/IPC/relay/__proxy.py
 		src/jAGFx/IPC/relay/__relay.py
-
-52d85e0:
-	fix(eNutsServices): get tensorProcess proxy instead of pop
-		.docs/eNuts/application/ENUTSServices.md
-		.docs/eNuts/application/implementation.md
-		.docs/eNuts/application/requirement.md
-		src/eNuts/application/__ENUTSServices.py
-
-fa6bfc0:
-	fix(IPC): register proxy before process.start; soft-drop unknown client messages
-		.docs/jAGFx/IPC/implementation.md
-		.docs/jAGFx/IPC/relayManager.md
-		.docs/jAGFx/IPC/requirement.md
-		src/jAGFx/IPC/__relayManager.py
-
-582b8be:
-	fix: update .gitignore to correctly include log files
-		src/eNuts/application/__ENUTSServices.py
-		src/eNuts/configuration/__information.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-
-40ff1bd:
-	Merge branch 'development' of https://github.com/IAmJAG/eNuts into development
-
-05d515e:
-	chore: remove outdated log files for deviceManager, eNuts apps, emulator-5560, and tensorProcess
-
-93be339:
-	fix: Proxy.receive uses getProxyHandler(clientId)
-		src/jAGFx/IPC/relay/__proxy.py
-
-f4c7f0b:
-	fix: Proxy.receive uses getProxyHandler(clientId); RelayManager clears proxy handlers
-		src/jAGFx/IPC/relay/__proxy.py
-
-2e4b950:
-	fix: DeviceManager register handlers via setProxyHandler(clientId)
-		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
 
 ```

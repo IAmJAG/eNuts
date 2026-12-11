@@ -169,8 +169,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         device: iSCRCPY = self.toSCRCPY(self)
         await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
-        dsi: DeviceStreamInitialized = DeviceStreamInitialized(device=device)        
-        await self.dispatch(dsi)
+        await self.serverDispatch(DeviceStreamInitialized(device=device))        
 
     @classmethod
     def toSCRCPY(cls, streamer: iStreamer) -> iSCRCPY:
@@ -192,6 +191,10 @@ class Streamer(iStreamer, Client, SCRCPY):
                 f"(scrcpy server did not write the expected header; inspect device/encoder)"
             ) from ex
 
+    async def serverDispatch(self, message: iMessage, own: bool = True):
+        if own: message.ownerId = self.clientId
+        self._serverQueue.put(message)
+
     async def _worker(self):
         def isShuttingdown() -> bool: ...
         isShuttingdown = self._shutdownEvent.is_set
@@ -206,24 +209,23 @@ class Streamer(iStreamer, Client, SCRCPY):
         try:
             clientId: str = self.clientId
 
-            async def _serverDispatch(message: iMessage):
-                self._serverQueue.put(message)
-
             memManager: iSharedMemoryManager = streamerSharedMemoryManager(
-                5, 200, 0.20, 5, 0.9, clientId, _serverDispatch
+                5, 200, 0.20, 5, 0.9, clientId, self.serverDispatch
             )
 
             await self.dispatch(DeviceStreamStarted(device=clientId))
             while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()                
-                    trace(
-                        f"frame id={self.id!r} bytes={len(frame.payload)} "
-                        f"config={frame.isConfig} key={frame.isKeyFrame} "
-                    )
+
+                    # trace(
+                    #     f"frame id={self.id!r} bytes={len(frame.payload)} "
+                    #     f"config={frame.isConfig} key={frame.isKeyFrame} "
+                    # )
 
                     slot: iSharedMemorySlot = memManager.nextSlot()
                     if slot is None: raise Exception("Unable to allocate memory")
+                    
                     slot.write(frame.toBytes())
 
                 except CancelledError:                    

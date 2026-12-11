@@ -2,27 +2,75 @@
 from __future__ import annotations
 
 # ==================================================================================
+from fractions import Fraction
 from struct import Struct
+from typing import Optional, get_args
 
 # ==================================================================================
-from av import CodecContext
+from av import Packet as AVPacket
+from av import VideoCodecContext, VideoFrame
+from numpy import ndarray
+from torch import Tensor
+
+# ==================================================================================
+from jAGFx.workflow import workflow, workflowMethod
+from utilities.pyav import createCodecContext, getCUDADevices
 
 # ==================================================================================
 from ..types import DECODEFORMAT
 from ..types.interface.packets import iImagePacket
+from .__AVConversion import IMAGE_FORMAT_MAP
 from .__packet import Packet
 
+# ==================================================================================
+GPU_REGISTER: dict[int, int] = {cuda['index']: 0 for cuda in getCUDADevices()}
+# ==================================================================================
 
 # ==================================================================================
+@workflow
 class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     HEADER: Struct = Struct("!QqIB")
     FLAG_CONFIG: int = 0x01
-    FLAG_KEYFRAME: int = 0x02
-    def __init__(self, data: bytes, pts: int, isConfig: bool, isKeyFrame: bool):
+    FLAG_KEYFRAME: int = 0x02    
+    def __init__(
+        self, data: bytes, pts: int, isConfig: bool, isKeyFrame: bool,
+        codec: Optional(str)
+    ):
         Packet.__init__(self, data)
         self._isKeyFrame: bool = isKeyFrame
         self._isConfig: bool = isConfig
         self._pts: int = pts
+        self._decoder: Optional(VideoCodecContext) = None
+        self._outType: Optional(type[T]) = None
+        self._codec: str = codec or "h264"
+
+    @staticmethod
+    def _getGPUIndex(self) -> int:
+        minUtilGPUIndex: int = 0
+        minUtilGPU: int = 0
+        for index, cnt in GPU_REGISTER.items():
+            if minUtilGPU < cnt:
+                minUtilGPUIndex = index
+
+        return minUtilGPUIndex                
+
+    @workflowMethod
+    def _initializeDecoder(self):
+        if self._decoder is not None: return        
+        TType: type[T] = ndarray
+        if hasattr(self, "__orig_class__"):
+            args = get_args(self.__orig_class__)
+            if args: TType = args[0]
+
+        self._outType = TType
+
+        GPUIndex: int = self._getGPUIndex()        
+        codec: str = self._codec
+        self._decoder = createCodecContext(
+            codec,
+            GPUReady=TType is Tensor,
+            GPUID=GPUIndex
+        )
         
     @property
     def isKeyFrame(self) -> bool:
@@ -48,8 +96,33 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     def pts(self, value: int) -> None:
         self._pts = value
 
-    def decode(self, decoder: CodecContext) -> T:
-        raise NotImplementedError("Image Packet decoder not implemented yet")
+    def decode(self) -> T:
+        decoder: VideoCodecContext = self._decoder
+        if decoder is None: raise RuntimeError("decoder is not initialized.")
+
+        payload: bytes = self.payload
+        if self.isConfig:
+            decoder.extradata = payload
+            return None
+
+        packet: AVPacket = AVPacket(payload)
+        packet.pts = self._pts
+        packet.time_base = Fraction(1, 1_000_000_000)
+        packet.is_keyframe = self._isKeyFrame
+
+        vFrames: list[VideoFrame] = decoder.decode(packet)
+        if not vFrames or len(vFrames) == 0: return None
+        if len(vFrames) > 1: raise RuntimeError("decode() decoded more than one frame.")
+
+        vFrame: VideoFrame = vFrames[0]
+        self.width = vFrame.width
+        self.height = vFrame.height
+
+        TType: type[T] = self._outType
+        if TType not in IMAGE_FORMAT_MAP:
+            raise TypeError(f"Image type[{TType.__name__}] conversion not define.")
+
+        return IMAGE_FORMAT_MAP[TType](vFrame)        
 
     def toBytes(self) -> bytes:
         flags = (self.FLAG_CONFIG if self._isConfig else 0) | (
@@ -73,7 +146,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         packet = cls.__new__(cls)
 
         packet._createdAt = createdAt
-        packet._pts = pts
+        packet._pts = pts  
         packet._isConfig = bool(flags & cls.FLAG_CONFIG)
         packet._isKeyFrame = bool(flags & cls.FLAG_KEYFRAME)
         packet._payload = bytes(data[offset:end])
