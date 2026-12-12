@@ -46,7 +46,7 @@ class TensorServerClient(Client):
     async def _deviceStreamInitialized(self, message: iMessage):
         device: iSCRCPY = message.payload
         self._decoder = createCodecContext(device.codecId, False)
-        debug(f"Decoder for {device.codecId} initialized")
+        debug(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
         await self.dispatch(message, False)
         return True
 

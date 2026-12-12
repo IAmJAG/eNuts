@@ -27,7 +27,7 @@ from ...globals.services import LOG_LEVEL
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iClient, iProxy
 from ..__exceptions import UnhandledMessageException
-from ..message import Handshake, Heartbeat, Un
+from ..message import Handshake, Heartbeat
 from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__proxy import Proxy
 from .__relay import Relay

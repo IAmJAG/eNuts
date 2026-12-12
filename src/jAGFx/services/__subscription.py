@@ -37,12 +37,12 @@ class Subscription(iSubscription):
         for callback in tuple(self._callbacks[event]):
             if iscoroutinefunction(callback):                
                 createTask(callback, *args, **kwargs)
-
-            callback(*args, **kwargs)
+                
+            else:
+                callback(*args, **kwargs)
 
     def setSuppressEvent(self, value: bool = True) -> None:
         self._suppressEvent = value
-
 
 # ====================================================================================================
 __all__ = ["Subscription"]

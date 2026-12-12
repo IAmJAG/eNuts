@@ -37,7 +37,6 @@ from ....types.interface.services import iStreamer
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
 from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
 from .__streamerProxy import StreamerProxy
-from .__streamerSMM import streamerSharedMemoryManager
 from .messages import (
     DeviceStreamInitialized,
     DeviceStreamStarted,
@@ -208,9 +207,9 @@ class Streamer(iStreamer, Client, SCRCPY):
         
         try:
             clientId: str = self.clientId
-            memManager: iSharedMemoryManager = streamerSharedMemoryManager(
-                5, 200, 0.20, 5, 0.9, clientId, self.serverDispatch
-            )
+            # memManager: iSharedMemoryManager = streamerSharedMemoryManager(
+            #     5, 200, 0.20, 5, 0.9, clientId, self.serverDispatch
+            # )
 
             await self.dispatch(DeviceStreamStarted(device=clientId))
             while not isShuttingdown():
@@ -222,10 +221,10 @@ class Streamer(iStreamer, Client, SCRCPY):
                     #     f"config={frame.isConfig} key={frame.isKeyFrame} "
                     # )
 
-                    slot: iSharedMemorySlot = memManager.nextSlot()
-                    if slot is None: raise Exception("Unable to allocate memory")
+                    # # slot: iSharedMemorySlot = memManager.nextSlot()
+                    # if slot is None: raise Exception("Unable to allocate memory")
                     
-                    slot.write(frame.toBytes())
+                    # slot.write(frame.toBytes())
 
                 except CancelledError:                    
                     raise
