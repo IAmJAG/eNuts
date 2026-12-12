@@ -12,7 +12,7 @@ from jAGFx.IPC import RelayManager
 # ==================================================================================
 from ..services.relays.deviceDiscovery import DeviceDiscovery
 from ..services.relays.streamer import Streamer
-from ..services.relays.tensorServer import TensorServerClient, TensorServerProxy
+from ..services.relays.tensorService import TensorServerClient, TensorServerProxy
 from ..types.interface.application import iENUTSServices
 from ..types.interface.services import iDeviceManager, iStreamer
 

@@ -22,6 +22,7 @@ from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
+from jAGFx.IPC.buffer import SharedMemoryManager
 from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.buffer import (
@@ -207,24 +208,25 @@ class Streamer(iStreamer, Client, SCRCPY):
         
         try:
             clientId: str = self.clientId
-            # memManager: iSharedMemoryManager = streamerSharedMemoryManager(
-            #     5, 200, 0.20, 5, 0.9, clientId, self.serverDispatch
-            # )
+            # def __init__(
+            #         self, clientId: str, slots: int, capacity: int, growthFactor: float,
+            #         maxGrowCap: int, maxMemoryUtilization: float, 
+            #         dispatcher: Callable[[iMessage], None]
+            #     ) -> None:
+            memManager: iSharedMemoryManager = SharedMemoryManager(
+                clientId, 8, 1024, 0.05, 10, 0.8, self.serverDispatch
+            )
 
             await self.dispatch(DeviceStreamStarted(device=clientId))
             while not isShuttingdown():
                 try:
-                    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()                
+                    frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
+                    trace(
+                        f"frame id={self.id!r} bytes={len(frame.payload)} "
+                        f"config={frame.isConfig} key={frame.isKeyFrame} "
+                    )
 
-                    # trace(
-                    #     f"frame id={self.id!r} bytes={len(frame.payload)} "
-                    #     f"config={frame.isConfig} key={frame.isKeyFrame} "
-                    # )
-
-                    # # slot: iSharedMemorySlot = memManager.nextSlot()
-                    # if slot is None: raise Exception("Unable to allocate memory")
-                    
-                    # slot.write(frame.toBytes())
+                    memManager.write(frame.toBytes())
 
                 except CancelledError:                    
                     raise

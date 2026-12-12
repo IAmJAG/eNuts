@@ -1,6 +1,8 @@
 # ==================================================================================
 from __future__ import annotations
 
+from typing import Optional
+
 # ==================================================================================
 from uuid import UUID
 
@@ -13,8 +15,8 @@ from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 # ==================================================================================
 class SlotCreated(Message):
     def __init__(
-            self, slot: iSharedMemorySlot, ownerId: UUID | str,
-            correlationId: UUID, messageId: UUID
+            self, slot: iSharedMemorySlot, ownerId: Optional(UUID | str)  = None,
+            correlationId: UUID | None = None, messageId: Optional(UUID) = None
         ) -> None:
         slotDict: dict = slot.encode()
         super().__init__(

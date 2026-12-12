@@ -132,24 +132,20 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         header = self.HEADER.pack(self._createdAt, self._pts, len(self._payload), flags)
 
         return header + self._payload
-
-    @classmethod
-    def fromBytes(cls, data: bytes) -> iImagePacket:
-        createdAt, pts, payloadSize, flags = cls.HEADER.unpack_from(data)
-
-        offset = cls.HEADER.size
+    
+    def fromBytes(self, data: bytes) -> iImagePacket:
+        createdAt, pts, payloadSize, flags = self.HEADER.unpack_from(data)
+        
+        offset = self.HEADER.size
         end = offset + payloadSize
 
         if end > len(data):
             raise ValueError("Incomplete image packet")
 
-        packet = cls.__new__(cls)
-
-        packet._createdAt = createdAt
-        packet._pts = pts  
-        packet._isConfig = bool(flags & cls.FLAG_CONFIG)
-        packet._isKeyFrame = bool(flags & cls.FLAG_KEYFRAME)
-        packet._payload = bytes(data[offset:end])
-
-        return packet
+        self._createdAt = createdAt
+        self._pts = pts  
+        self._isConfig = bool(flags & self.FLAG_CONFIG)
+        self._isKeyFrame = bool(flags & self.FLAG_KEYFRAME)
+        self._payload = bytes(data[offset:end])
+        return self
     

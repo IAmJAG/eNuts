@@ -81,21 +81,25 @@ class SharedMemoryManager(iSharedMemoryManager):
         return self._slots
 
     @property
-    def slotCapacity(self) -> int:
+    def capacity(self) -> int:
         return self._capacity
 
-    @property
-    def totalCapacity(self) -> int:
-        return self.slotCapacity * len(self.slots)
-
+    @capacity.setter
+    def capacity(self, value: int):
+        self._capacity = value
+    
     def write(self, payload: bytes):            
-        try:            
+        try:
+            verbose("find next slot to write")
             slot: iSharedMemorySlot = self._nextSlot()
             slot.state = eSharedMemoryState.WRITING
+            verbose("writting to next slot")
             slot = slot.write(payload)
+            verbose("slot updated")
             return slot
         
         finally:            
+            verbose("Send the updated slot info")
             createTask(self.dispatch, SlotUpdated(slot))
     
     def destroy(self, name: str): 
@@ -117,7 +121,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         if segment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")
 
-        capacity: int = self.capacity
+        capacity: int = self.capacity 
         length: int = len(payload)        
 
         if length > capacity:

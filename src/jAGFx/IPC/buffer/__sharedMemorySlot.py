@@ -70,12 +70,15 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
         self.state = eSharedMemoryState.READY
         return self
 
-    def write(self, payload: bytes) -> None:
+    def write(self, payload: bytes) -> iSharedMemorySlot:        
         name: str = self.name
         length: int = len(payload)
         capacity: int = length if length > self.capacity else self.capacity        
 
-        self.raiseEvent("PAYLOAD_UPDATE", name, payload)        
+        verbose(f"WRITING TO {name} length: {length}; capacity: {capacity}")        
+        self.raiseEvent("PAYLOAD_UPDATE", name, payload)
+
+        verbose(f"UPDATED SEGMENT {name}")
         return self._update(capacity, length)
 
     def read(self) -> bytes:

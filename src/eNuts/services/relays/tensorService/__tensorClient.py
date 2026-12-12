@@ -12,6 +12,8 @@ from av import VideoCodecContext
 
 # ====================================================================================================
 from fluxCore.types.interface.device import iSCRCPY
+from jAGFx.IPC.buffer import SharedMemorySlot
+from jAGFx.IPC.buffer.messages import SlotUpdated
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from jAGFx.types.interface.communication.messages import iMessage
@@ -33,8 +35,8 @@ class TensorServerClient(Client):
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
-        MESSAGE_HANDLER_MAP[StreamPacketInfo] = self._streamPacketInfo
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
+        MESSAGE_HANDLER_MAP[SlotUpdated] = self._SlotUpdated
         self._decoder: VideoCodecContext | None = None
         debug("EXIT")
 
@@ -46,17 +48,17 @@ class TensorServerClient(Client):
     async def _deviceStreamInitialized(self, message: iMessage):
         device: iSCRCPY = message.payload
         self._decoder = createCodecContext(device.codecId, False)
-        debug(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
+        trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
         await self.dispatch(message, False)
+        return True
+
+    async def _SlotUpdated(self, message: SlotUpdated):
+        slot: iSharedMemorySlot = message.slot        
+        trace(f"Updated slot [{slot.name}] reached tensorClient")
         return True
 
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)
-        return True
-
-    async def _streamPacketInfo(self, message: StreamPacketInfo) -> bool:
-        info: iSharedMemorySlot = message.payload
-        trace(f"PACKET INFO RECEIVED: {dumps(info.encode())}")
         return True
     #endregion
             
