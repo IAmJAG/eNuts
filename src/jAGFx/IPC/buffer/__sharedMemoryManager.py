@@ -93,10 +93,15 @@ class SharedMemoryManager(iSharedMemoryManager):
             verbose("find next slot to write")
             slot: iSharedMemorySlot = self._nextSlot()
             slot.state = eSharedMemoryState.WRITING
+
+            prevTS: int = slot.timestamp
             verbose("writting to next slot")
-            slot = slot.write(payload)
+            slot = slot.write(payload)            
             verbose("slot updated")
-            return slot
+            
+            self.slots[slot.name] = slot
+            trace(f"AFTER WRITE STATE: {slot.state.name}, {slot.timestamp > prevTS}")
+            return self.slots[slot.name]
         
         finally:            
             verbose("Send the updated slot info")
@@ -121,16 +126,17 @@ class SharedMemoryManager(iSharedMemoryManager):
         if segment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")
 
-        capacity: int = self.capacity 
-        length: int = len(payload) + 1
+        length: int = len(payload)
+        capacity: int = max(length, self.capacity)
 
-        if length > capacity:
-            capacity = length
+        trace(f"Segment {segment.size}, {self.capacity}, {length}")
+        if capacity > segment.size:
+            trace("Payload is larger than the slot capacity, reallocating memory")            
             segment = self.reAllocate(name, capacity)
 
         try:
             segment.buf[:length] = payload
-            self._segments[name] = segment        
+            self._segments[name] = segment
             self.capacity = capacity
 
         except Exception as ex:
@@ -146,9 +152,10 @@ class SharedMemoryManager(iSharedMemoryManager):
 
         for slot in self._slots.values():
             isAbleForWriting: bool = slot.state in ableForWriting
-            if oldestTS < slot.timestamp or isAbleForWriting:
-                name = slot.name
+            if oldestTS > slot.timestamp or isAbleForWriting:                
+                name = slot.name                
                 if slot.state == eSharedMemoryState.IDLE: break
+                oldestTS = slot.timestamp
 
         return name
 
