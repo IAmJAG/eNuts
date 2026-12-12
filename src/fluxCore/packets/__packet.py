@@ -38,7 +38,7 @@ class Packet(iPacket):
         return header + self._payload
 
     @classmethod
-    def fromBytes(cls, data: bytes) -> "Packet":
+    def fromBytes(cls, data: bytes) -> Packet:
         createdAt, payloadSize = cls.HEADER.unpack_from(data)
 
         offset = cls.HEADER.size

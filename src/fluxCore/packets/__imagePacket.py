@@ -4,7 +4,7 @@ from __future__ import annotations
 # ==================================================================================
 from fractions import Fraction
 from struct import Struct
-from typing import Optional, get_args
+from typing import Optional, get_args, overload
 
 # ==================================================================================
 from av import Packet as AVPacket
@@ -32,8 +32,11 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     HEADER: Struct = Struct("!QqIB")
     FLAG_CONFIG: int = 0x01
     FLAG_KEYFRAME: int = 0x02    
+    @overload
+    def __init__(self): ...        
+
     def __init__(
-        self, data: bytes, pts: int, isConfig: bool, isKeyFrame: bool,
+        self, data: bytes | None = None, pts: int = 0, isConfig: bool = False, isKeyFrame: bool = False,
         codec: str = "h264"
     ):
         Packet.__init__(self, data)

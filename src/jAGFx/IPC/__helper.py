@@ -50,10 +50,10 @@ async def asyncCloseQueue(queue: Queue) -> None:
 
 # ==================================================================================
 __all__ = [
-    "totalClose",
+    "asyncCloseQueue",
+    "asyncDrainQueue",
+    "asyncTotalClose",
     "closeQueue",
     "drainQueue",
-    "asyncTotalClose",
-    "asyncDrainQueue",
-    "asyncCloseQueue",
+    "totalClose",
 ]

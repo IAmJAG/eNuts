@@ -90,9 +90,9 @@ class Relay(iRelay, Subscription):
                     except Exception as ex:
                         err: Error = Error("Reciever exeption", inner=ex)
                         await self.dispatch(err)
-                        raise ex
+                        raise 
 
-            except BaseException as ex:
+            except BaseException as ex:  # noqa: TRY203
                 raise
 
             finally:

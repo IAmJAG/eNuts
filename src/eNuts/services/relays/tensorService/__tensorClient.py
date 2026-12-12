@@ -2,18 +2,22 @@
 from __future__ import annotations
 
 # ====================================================================================================
+from asyncio.queues import Queue as asyncQueue
+from asyncio.queues import QueueEmpty
 from json import dumps
 from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
+from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
 from av import VideoCodecContext
 
 # ====================================================================================================
+from fluxCore.packets import ImagePacket
 from fluxCore.types.interface.device import iSCRCPY
-from jAGFx.IPC.buffer import SharedMemorySlot
-from jAGFx.IPC.buffer.messages import SlotUpdated
+from fluxCore.types.interface.packets import iImagePacket
+from jAGFx.IPC.buffer.messages import SlotStateChanged, SlotUpdated
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from jAGFx.types.interface.communication.messages import iMessage
@@ -35,6 +39,7 @@ class TensorServerClient(Client):
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
+        self._slotQueue: asyncQueue = asyncQueue()
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[SlotUpdated] = self._SlotUpdated
         self._decoder: VideoCodecContext | None = None
@@ -53,14 +58,51 @@ class TensorServerClient(Client):
         return True
 
     async def _SlotUpdated(self, message: SlotUpdated):
-        slot: iSharedMemorySlot = message.slot        
-        trace(f"Updated slot [{slot.name}, {slot.state.name}] reached tensorClient")
+        await self.pushSlot(message)
         return True
 
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)
+        createTask(self._slotProcess)
         return True
     #endregion
+
+    async def _slotProcess(self):
+        def isShuttingdown() -> bool: ...
+        isShuttingdown = self._shutdownEvent.is_set
+
+        slotQueue: asyncQueue = self._slotQueue
+        try:
+            while not isShuttingdown():
+                try:                    
+                    msg: SlotUpdated = await slotQueue.get()
+                    slot: iSharedMemorySlot = msg.slot                    
+                    if slot is not None:
+                        trace(f"Processing slot: {slot.name}")
+                        smName: str = slot.name
+                        length: int = slot.length
+                        sm: SharedMemory = SharedMemory(smName, create=False)
+                        imagePacket: iImagePacket = ImagePacket()
+                        imagePacket.fromBytes(sm[:length])
+                        trace(
+                            f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "
+                            f"dimension:{imagePacket.width}x{imagePacket.height}"
+                        )
+
+                except Exception:  # noqa: TRY203
+                    raise
+
+        finally:
+            while True:
+                try:
+                    await slotQueue.get_nowait()
+
+                except QueueEmpty:
+                    break
+
+
+    async def pushSlot(self, slot: iSharedMemorySlot):
+        await self._slotQueue.put(slot)
             
 # ====================================================================================================
 __all__ = ["TensorServerClient"]

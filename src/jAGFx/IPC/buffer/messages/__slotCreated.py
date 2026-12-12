@@ -28,7 +28,7 @@ class SlotCreated(Message):
     def payload(self):
         slot: iSharedMemorySlot = jsonDecode(super().payload)
         if not isinstance(slot, iSharedMemorySlot): 
-            raise RuntimeError("Invalid slot type")                
+            raise RuntimeError("Invalid slot type")  # noqa: TRY004
         return slot
 
     @property
