@@ -191,7 +191,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 f"(scrcpy server did not write the expected header; inspect device/encoder)"
             ) from ex
 
-    async def serverDispatch(self, message: iMessage, own: bool = True):
+    def serverDispatch(self, message: iMessage, own: bool = True):
         if own: message.ownerId = self.clientId
         self._serverQueue.put(message)
 

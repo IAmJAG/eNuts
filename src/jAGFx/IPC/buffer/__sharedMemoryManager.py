@@ -69,7 +69,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         self._maxGrowCap: int = maxGrowCap
         self._maxMemoryUtilization: float = maxMemoryUtilization
 
-    async def dispatch(self, message: iMessage): ...
+    def dispatch(self, message: iMessage): ...
 
     #region [CONTRACT]
     @property
@@ -105,7 +105,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         
         finally:            
             verbose("Send the updated slot info")
-            createTask(self.dispatch, SlotUpdated(slot))
+            self.dispatch, SlotUpdated(slot)
     
     def destroy(self, name: str): 
         segment: SharedMemory = self._segments.get(name, None)
@@ -143,21 +143,25 @@ class SharedMemoryManager(iSharedMemoryManager):
             error("Failed segment assignment", ex)
 
     def _findNextName(self) -> str | None:
-        name: str | None  = None        
-        oldestTS: int = 0
-        ableForWriting: list[str] = [
-            eSharedMemoryState.IDLE,
-            eSharedMemoryState.READY
-        ]
+        writable = (eSharedMemoryState.IDLE, eSharedMemoryState.READY)
+
+        bestName: str | None = None
+        bestTs: int | None = None  # None = no candidate yet
 
         for slot in self._slots.values():
-            isAbleForWriting: bool = slot.state in ableForWriting
-            if oldestTS > slot.timestamp or isAbleForWriting:                
-                name = slot.name                
-                if slot.state == eSharedMemoryState.IDLE: break
-                oldestTS = slot.timestamp
+            if slot.state not in writable:
+                continue
 
-        return name
+            # Optional: take a free slot immediately
+            if slot.state == eSharedMemoryState.IDLE:
+                return slot.name
+
+            ts = slot.timestamp
+            if bestTs is None or ts < bestTs:
+                bestTs = ts
+                bestName = slot.name
+
+        return bestName
 
     def _nextSlot(self) -> iSharedMemorySlot:
         nextName: str | None= self._findNextName()
