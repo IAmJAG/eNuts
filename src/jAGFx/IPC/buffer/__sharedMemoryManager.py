@@ -122,15 +122,19 @@ class SharedMemoryManager(iSharedMemoryManager):
             raise IndexError(f"{name} not found! info and slot not sync.")
 
         capacity: int = self.capacity 
-        length: int = len(payload)        
+        length: int = len(payload) + 1
 
         if length > capacity:
             capacity = length
             segment = self.reAllocate(name, capacity)
 
-        segment.buf[:length] = payload
-        self._segments[name] = segment        
-        self.capacity = capacity
+        try:
+            segment.buf[:length] = payload
+            self._segments[name] = segment        
+            self.capacity = capacity
+
+        except Exception as ex:
+            error("Failed segment assignment", ex)
 
     def _findNextName(self) -> str | None:
         name: str | None  = None        
@@ -166,7 +170,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         growCount: int = min(maxGrowth, max(count * factor, maxGrowth))
 
         newCount = count + growCount
-        projUtil = newCount * self.slotCapacity # protected utilization
+        projUtil = newCount * self.capacity # protected utilization
 
         memInfo: svmem = virtual_memory()
 
