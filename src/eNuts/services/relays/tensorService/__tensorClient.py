@@ -54,7 +54,7 @@ class TensorServerClient(Client):
 
     async def _SlotUpdated(self, message: SlotUpdated):
         slot: iSharedMemorySlot = message.slot        
-        trace(f"Updated slot [{slot.name}] reached tensorClient")
+        trace(f"Updated slot [{slot.name}, {slot.state.name}] reached tensorClient")
         return True
 
     async def _handshake(self, message: iMessage):

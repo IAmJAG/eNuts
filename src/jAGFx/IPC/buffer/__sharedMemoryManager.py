@@ -89,9 +89,9 @@ class SharedMemoryManager(iSharedMemoryManager):
         self._capacity = value
     
     def write(self, payload: bytes):            
+        slot: iSharedMemorySlot = self._nextSlot()
         try:
-            verbose("find next slot to write")
-            slot: iSharedMemorySlot = self._nextSlot()
+            verbose("find next slot to write")            
             slot.state = eSharedMemoryState.WRITING
 
             prevTS: int = slot.timestamp
@@ -100,12 +100,14 @@ class SharedMemoryManager(iSharedMemoryManager):
             verbose("slot updated")
             
             self.slots[slot.name] = slot
-            trace(f"AFTER WRITE STATE: {slot.state.name}, {slot.timestamp > prevTS}")
+            verbose(f"AFTER WRITE STATE: {slot.state.name}, {slot.timestamp > prevTS}")            
             return self.slots[slot.name]
         
         finally:            
             verbose("Send the updated slot info")
-            self.dispatch, SlotUpdated(slot)
+            slot.state = eSharedMemoryState.WRITING
+            self.dispatch(SlotUpdated(slot))
+            
     
     def destroy(self, name: str): 
         segment: SharedMemory = self._segments.get(name, None)
@@ -129,10 +131,10 @@ class SharedMemoryManager(iSharedMemoryManager):
         length: int = len(payload)
         capacity: int = max(length, self.capacity)
 
-        trace(f"Segment {segment.size}, {self.capacity}, {length}")
+        verbose(f"Segment {segment.size}, {self.capacity}, {length}")
         if capacity > segment.size:
             trace("Payload is larger than the slot capacity, reallocating memory")            
-            segment = self.reAllocate(name, capacity)
+            segment = self.reAllocate(name, int(capacity * 1.1))
 
         try:
             segment.buf[:length] = payload
@@ -166,33 +168,40 @@ class SharedMemoryManager(iSharedMemoryManager):
     def _nextSlot(self) -> iSharedMemorySlot:
         nextName: str | None= self._findNextName()
         if nextName is None:
-            if not self._grow():
+            if not self._grow():                
                 raise RuntimeError("Buffer can't grow")
+            
             nextName = self._findNextName()
 
         return self._slots[nextName]
 
     def _grow(self) -> bool:
-        factor: float = self._growthFactor
-        maxGrowth: int = self._maxGrowCap
-        maxMemUtil: float = self._maxMemoryUtilization
+        try:
+            factor: float = self._growthFactor
+            maxGrowth: int = self._maxGrowCap
+            maxMemUtil: float = self._maxMemoryUtilization
 
-        count: int = len(self.slots)
-        growCount: int = min(maxGrowth, max(count * factor, maxGrowth))
+            count: int = len(self.slots)
+            growCount: int = min(maxGrowth, max(count * factor, maxGrowth))
 
-        newCount = count + growCount
-        projUtil = newCount * self.capacity # protected utilization
+            newCount = count + growCount
+            projUtil = newCount * self.capacity # protected utilization
 
-        memInfo: svmem = virtual_memory()
+            memInfo: svmem = virtual_memory()
 
-        usedInPercent: float = memInfo.available / memInfo.total
-        projInPercent: float = projUtil / memInfo.total        
-        projTotalInPercent: float = projInPercent + usedInPercent
+            usedInPercent: float = memInfo.available / memInfo.total
+            projInPercent: float = projUtil / memInfo.total        
+            projTotalInPercent: float = projInPercent + usedInPercent
 
-        if projTotalInPercent > maxMemUtil: return False
+            if projTotalInPercent > maxMemUtil: return False
 
-        self._tempSlots = newCount
-        self._initializeSlots()
+            self._tempSlots = newCount
+            self._initializeSlots()
+            return True
+        
+        except Exception as ex:
+            error("Failed to grow!!!", ex)
+            return False
     
     def _createSlot(self, name: int, capacity: int):
         if name in self._slots: return 

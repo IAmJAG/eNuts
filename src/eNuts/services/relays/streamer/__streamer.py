@@ -169,7 +169,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         device: iSCRCPY = self.toSCRCPY(self)
         await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
-        await self.serverDispatch(DeviceStreamInitialized(device=device))        
+        self.serverDispatch(DeviceStreamInitialized(device=device))        
 
     @classmethod
     def toSCRCPY(cls, streamer: iStreamer) -> iSCRCPY:
@@ -221,10 +221,10 @@ class Streamer(iStreamer, Client, SCRCPY):
             while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
-                    trace(
-                        f"frame id={self.id!r} bytes={len(frame.payload)} "
-                        f"config={frame.isConfig} key={frame.isKeyFrame} "
-                    )
+                    # trace(
+                    #     f"frame id={self.id!r} bytes={len(frame.payload)} "
+                    #     f"config={frame.isConfig} key={frame.isKeyFrame} "
+                    # )
 
                     memManager.write(frame.toBytes())
 
