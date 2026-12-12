@@ -11,7 +11,7 @@ from multiprocessing.synchronize import Event as syncEvent
 from av import VideoCodecContext
 
 # ====================================================================================================
-from fluxCore.types.interface.device import iDevice, iSCRCPY
+from fluxCore.types.interface.device import iSCRCPY
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from jAGFx.types.interface.communication.messages import iMessage
@@ -35,7 +35,6 @@ class TensorServerClient(Client):
         )
         MESSAGE_HANDLER_MAP[StreamPacketInfo] = self._streamPacketInfo
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
-
         self._decoder: VideoCodecContext | None = None
         debug("EXIT")
 

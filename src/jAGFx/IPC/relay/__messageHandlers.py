@@ -35,17 +35,14 @@ MESSAGE_HANDLER_MAP[Heartbeat] = _heartbeat
 # Lookup always requires clientId so proxies cannot overwrite each other.
 PROXY_HANDLER_MAP: dict[str, dict[type[iMessage], Callable[[iMessage], Awaitable]]] = {}
 
-
+# ==================================================================================
 def setProxyHandler(
-    clientId: str,
-    messageType: type[iMessage],
-    handler: Callable[[iMessage], Awaitable],
+    clientId: str, messageType: type[iMessage], handler: Callable[[iMessage], Awaitable],
 ) -> None:
-    if clientId not in PROXY_HANDLER_MAP:
-        PROXY_HANDLER_MAP[clientId] = {}
+    if clientId not in PROXY_HANDLER_MAP: PROXY_HANDLER_MAP[clientId] = {}
     PROXY_HANDLER_MAP[clientId][messageType] = handler
 
-
+# ==================================================================================
 def getProxyHandler(clientId: str, messageType: type[iMessage]) -> Callable[[iMessage], Awaitable]:
     try:
         return PROXY_HANDLER_MAP[clientId][messageType]
@@ -53,7 +50,7 @@ def getProxyHandler(clientId: str, messageType: type[iMessage]) -> Callable[[iMe
     except KeyError as ex:
         warning("Unhandled message", ex)
 
-
+# ==================================================================================
 def clearProxyHandlers(clientId: str) -> None:
     PROXY_HANDLER_MAP.pop(clientId, None)
 

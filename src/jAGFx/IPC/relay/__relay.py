@@ -17,13 +17,10 @@ from jAGFx.workflow import workflow, workflowMethod
 
 # ====================================================================================================
 from ...globals.ipc import CLIENT_BEAT_EXPIRY
-from ...globals.message import MESSAGE_TIMEOUT
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iRelay
-from ..__exceptions import UnhandledMessageException
 from ..__helper import asyncTotalClose
 from ..message import Error, ReceiverStarted, ReceiverStopped
-from .__messageHandlers import MESSAGE_HANDLER_MAP
 
 
 # ====================================================================================================
@@ -45,13 +42,7 @@ class Relay(iRelay, Subscription):
         raise NotImplementedError()
 
     async def receive(self, message: iMessage) -> bool:
-        debug(f"Message [{type(message).__name__}] received")
-        handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
-
-        if not handled:
-            raise UnhandledMessageException(message)
-
-        return handled
+        ...
 
     async def dispatch(self, message: iMessage, own: bool = True) -> None:
         if own: message.ownerId = self.clientId

@@ -38,7 +38,6 @@ def _isSerializableType(lType: type) -> bool:
         getattr(lType, "decode", None)
     )
 
-
 # ==================================================================================
 def _decodeEnum(lType, obj):
     try:
@@ -48,7 +47,6 @@ def _decodeEnum(lType, obj):
 
     except Exception as ex:
         raise Exception(f"Error retrieving enum type {lType.__class__.__name__}") from ex
-
 
 # ==================================================================================
 def _decodeSerializeable(lType: type, obj: dict):
@@ -63,7 +61,6 @@ def _decodeSerializeable(lType: type, obj: dict):
     except Exception as ex:
         raise Exception(f"Error occur initializing {lType.__name__}: {ex!r}") from ex
 
-
 # ==================================================================================
 def _decodeFunction(lType, obj):
     lReturnType: type = get_type_hints(lType)
@@ -73,7 +70,6 @@ def _decodeFunction(lType, obj):
             lNewObj.decode(obj)
             return lNewObj
     return None
-
 
 # ==================================================================================
 def _decodeCustomType(obj: Dict):
@@ -109,7 +105,6 @@ def _decodeCustomType(obj: Dict):
 
     return None
 
-
 # ==================================================================================
 def jsonDecode(obj: Any):
     try:
@@ -143,7 +138,6 @@ def jsonDecode(obj: Any):
 
     except Exception as ex:
         raise ex
-
 
 def importClass(clsPth: str) -> Type | None:
     """Resolve 'package.module.Class' from sys.modules or via importlib."""

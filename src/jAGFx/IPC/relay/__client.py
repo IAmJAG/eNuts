@@ -26,7 +26,8 @@ from ...globals.ipc import CLIENT_BEAT_EXPIRY, CLIENT_BEAT_MARGIN
 from ...globals.services import LOG_LEVEL
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iClient, iProxy
-from ..message import Handshake, Heartbeat
+from ..__exceptions import UnhandledMessageException
+from ..message import Handshake, Heartbeat, Un
 from .__messageHandlers import MESSAGE_HANDLER_MAP
 from .__proxy import Proxy
 from .__relay import Relay
@@ -42,6 +43,15 @@ class Client(iClient, Relay):
         self._processId: int = current_process().ident        
         MESSAGE_HANDLER_MAP[Handshake] = self._handshake
         self._isActive: bool = False
+
+    async def receive(self, message: iMessage) -> bool:
+        debug(f"Message [{type(message).__name__}] received")
+        handled: bool =  await MESSAGE_HANDLER_MAP[type(message)](message)
+
+        if not handled:
+            raise UnhandledMessageException(message)
+
+        return handled
 
     async def beat(self, expiry: float = CLIENT_BEAT_EXPIRY, margin: float = CLIENT_BEAT_MARGIN) -> None:
         def isShuttingDown() -> bool: ...

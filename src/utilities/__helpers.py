@@ -26,3 +26,6 @@ THIRD_PARTY_LOGGERS: List[str] = [
 # ==================================================================================================
 def StripAnsi(text):   
     return ANSI_RE.sub("", text) if isinstance(text, str) else text
+
+def cap(minimum, maximum, value):
+    return max(min(maximum, value), minimum)

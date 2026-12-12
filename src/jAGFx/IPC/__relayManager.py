@@ -178,11 +178,6 @@ class RelayManager(Subscription, iRelayManager):
 
     async def _handleMessage(self, message: iMessage) -> None:
         clientId: str = message.ownerId
-        if type(message).__name__ == "Handshake":
-            trace(
-                f"Handshake ownerId={clientId!r} "
-                f"msgId={message.messageId!s} payload={message.payload!r}"
-            )
         if clientId not in self.clients:
             # Startup race (message arrived before clients registration) or
             # late message after proxy cleanup during shutdown. Do not tear

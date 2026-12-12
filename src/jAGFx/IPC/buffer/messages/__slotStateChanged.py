@@ -14,7 +14,7 @@ class SlotStateChanged(Message):
     def __init__(
             self, name: str, state: eSharedMemoryState, ownerId: UUID | str,
             correlationId: UUID, messageId: UUID
-        ) -> None:                
+        ) -> None:
         super().__init__(
             payload=(name, state), ownerId=ownerId, correlationId=correlationId,
             messageId=messageId, isTerminal=True,

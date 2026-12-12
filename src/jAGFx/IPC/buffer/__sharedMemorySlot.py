@@ -82,8 +82,7 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
         name: str = self.name
         segment: SharedMemory = self._segment
 
-        if segment is None:
-            segment: SharedMemory = SharedMemory(name, create=False)
+        if segment is None: segment: SharedMemory = SharedMemory(name, create=False)
 
         length: int = self.length
         self._segment = segment
