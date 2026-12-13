@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # ====================================================================================================
 from asyncio import Task
+from asyncio import gather as asyncGather
 from asyncio import wait_for as waitFor
 from asyncio.threads import to_thread
 from collections.abc import Awaitable, Callable
@@ -48,7 +49,7 @@ class Relay(iRelay, Subscription):
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
 
-        debug(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")        
+        verbose(f"[{self.clientId}] Dispatching [{type(message).__name__}] message, payload: {message.payload}")        
         outQueue.put(message)
 
     async def startup(self, watch: Callable[..., Awaitable]):
@@ -95,10 +96,17 @@ class Relay(iRelay, Subscription):
 
             finally:
                 await asyncTotalClose(inQueue)
-                for task in self._tasks.values():
-                    if task is not None and not task.done():
-                        await waitFor(task, 0.05)
-                        if not task.done(): task.cancel()
+                tasks: list[Task] = [
+                    task
+                    for task in self._tasks.values()
+                    if task is not None and not task.done()
+                ]
+
+                for task in tasks: 
+                    if not task.done(): task.cancel()
+
+                if tasks:
+                    await asyncGather(*tasks, return_exceptions=True)
 
                 await self.dispatch(ReceiverStopped(ownerId=self.clientId))
 

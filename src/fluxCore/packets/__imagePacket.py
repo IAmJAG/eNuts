@@ -27,7 +27,6 @@ GPU_REGISTER: dict[int, int] = {cuda['index']: 0 for cuda in getCUDADevices()}
 # ==================================================================================
 
 # ==================================================================================
-@workflow
 class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     HEADER: Struct = Struct("!QqIB")
     FLAG_CONFIG: int = 0x01
@@ -36,16 +35,13 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     def __init__(self): ...        
 
     def __init__(
-        self, data: bytes | None = None, pts: int = 0, isConfig: bool = False, isKeyFrame: bool = False,
-        codec: str = "h264"
+        self, data: bytes | None = None, pts: int = 0, isConfig: bool = False, isKeyFrame: bool = False
     ):
         Packet.__init__(self, data)
         self._isKeyFrame: bool = isKeyFrame
         self._isConfig: bool = isConfig
         self._pts: int = pts
-        self._decoder: Optional(VideoCodecContext) = None
         self._outType: Optional(type[T]) = None
-        self._codec: str = codec or "h264"
 
     @staticmethod
     def _getGPUIndex() -> int:
@@ -56,24 +52,6 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
                 minUtilGPUIndex = index
 
         return minUtilGPUIndex                
-
-    @workflowMethod
-    def _initializeDecoder(self):
-        if self._decoder is not None: return        
-        TType: type[T] = ndarray
-        if hasattr(self, "__orig_class__"):
-            args = get_args(self.__orig_class__)
-            if args: TType = args[0]
-
-        self._outType = TType
-
-        GPUIndex: int = self._getGPUIndex()        
-        codec: str = self._codec
-        self._decoder = createCodecContext(
-            codec,
-            GPUReady=TType is Tensor,
-            GPUID=GPUIndex
-        )
         
     @property
     def isKeyFrame(self) -> bool:
@@ -99,8 +77,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     def pts(self, value: int) -> None:
         self._pts = value
 
-    def decode(self) -> T:
-        decoder: VideoCodecContext = self._decoder
+    def decode(self, decoder: VideoCodecContext) -> T:        
         if decoder is None: raise RuntimeError("decoder is not initialized.")
 
         payload: bytes = self.payload

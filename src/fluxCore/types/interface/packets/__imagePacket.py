@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 # ==================================================================================
-from av import CodecContext
+from av import VideoCodecContext
 
 # ==================================================================================
 from ...__eDecodeFormat import DECODEFORMAT
@@ -21,7 +21,7 @@ class iImagePacket[T: DECODEFORMAT](iPacket, Protocol):
     def isConfig(self) -> bool: ...
     @property
     def pts(self) -> int: ...
-    def decode(self) -> T: ...   
+    def decode(self, decoder: VideoCodecContext) -> T: ...   
     def fromBytes(cls, data: bytes) -> iImagePacket: ...
         
     

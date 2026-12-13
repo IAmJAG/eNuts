@@ -12,6 +12,7 @@ from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
 from av import VideoCodecContext
+from numpy import ndarray
 
 # ====================================================================================================
 from fluxCore.packets import ImagePacket
@@ -56,6 +57,7 @@ class TensorServerClient(Client):
         self._decoder = createCodecContext(device.codecId, False)
         trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
         await self.dispatch(message)
+        createTask(self._slotProcess)
         return True
 
     async def _SlotUpdated(self, message: SlotUpdated):
@@ -63,8 +65,7 @@ class TensorServerClient(Client):
         return True
 
     async def _handshake(self, message: iMessage):
-        await super()._handshake(message)
-        createTask(self._slotProcess)
+        await super()._handshake(message)        
         return True
     #endregion
 
@@ -73,6 +74,7 @@ class TensorServerClient(Client):
         isShuttingdown = self._shutdownEvent.is_set
 
         slotQueue: asyncQueue = self._slotQueue
+        decoder: VideoCodecContext = self._decoder
         try:
             while not isShuttingdown():                
                 msg: SlotUpdated = await slotQueue.get()
@@ -83,18 +85,26 @@ class TensorServerClient(Client):
                     length: int = slot.length
                     try:
                         sm: SharedMemory = SharedMemory(smName, create=False)
-                        imagePacket: iImagePacket = ImagePacket()
+                        imagePacket: iImagePacket = ImagePacket[ndarray]()
                         imagePacket.fromBytes(sm.buf[:length])
+                        img: ndarray = imagePacket.decode(decoder)
+                        trace(f"IMAGE SHAPE: {img.shape}")
+
                         verbose(
                             f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "
                         )
 
-                    except Exception:  # noqa: TRY203
+                    except Exception as ex:
+                        error("Failed Image Packet", ex)
                         raise
 
                     finally:
                         fd: FinishedDecoding = FinishedDecoding(smName=smName, ownerId=msg.ownerId)
                         await self.dispatch(fd)
+
+        except Exception as ex:
+            error("Failed slot process", ex)
+            raise
                         
         finally:
             while True:

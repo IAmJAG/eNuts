@@ -122,7 +122,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         return len(self.slots)
 
     # region [MANAGER]
-    def _onPayloadUpdate(self, name: str, payload):
+    async def _onPayloadUpdate(self, name: str, payload):
         segment: SharedMemory = self._segments.get(name, None)
         if segment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")

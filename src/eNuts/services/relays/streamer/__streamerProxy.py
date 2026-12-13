@@ -75,7 +75,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
     
     async def _finishDecoding(self, message: FinishedDecoding):
-        trace(f"[{self.clientId}] Decoded".upper())
+        verbose(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
         await self.dispatch(message)
         return True
     # endregion
