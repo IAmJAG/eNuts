@@ -11,10 +11,10 @@ from jAGFx.IPC.relay import Proxy, setProxyHandler
 
 # ==================================================================================
 from ....types.interface.services import iDeviceManager
-from .messages import (
+from ...serviceMessasges.deviceDiscovery import (
     DeviceAdded,
-    DeviceDiscoveryEnded,
     DeviceDiscoveryStarted,
+    DeviceDiscoveryStopped,
     DeviceListInitialized,
     DeviceRemoved,
 )
@@ -32,7 +32,7 @@ class DeviceManager(iDeviceManager, Proxy):
         setProxyHandler(clientId, DeviceAdded, self._deviceAdded)
         setProxyHandler(clientId, DeviceRemoved, self._deviceRemoved)
         setProxyHandler(clientId, DeviceDiscoveryStarted, self._deviceDiscoveryStarted)
-        setProxyHandler(clientId, DeviceDiscoveryEnded, self._deviceDiscoveryEnded)
+        setProxyHandler(clientId, DeviceDiscoveryStopped, self._deviceDiscoveryStopped)
 
     @property
     def devices(self) -> dict[str, iDevice]:
@@ -50,7 +50,7 @@ class DeviceManager(iDeviceManager, Proxy):
         self.raiseEvent("DEVICE_DISCOVERY_STARTED")
         return True
 
-    async def _deviceDiscoveryEnded(self, message: DeviceDiscoveryEnded):
+    async def _deviceDiscoveryStopped(self, message: DeviceDiscoveryStopped):
         self.raiseEvent("DEVICE_DISCOVERY_ENDED")
         return True
     

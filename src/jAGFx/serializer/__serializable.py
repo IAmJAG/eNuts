@@ -3,7 +3,7 @@ import datetime
 
 # ==================================================================================
 from enum import Enum
-from typing import Any, Dict, List
+from typing import Any
 from uuid import UUID
 from weakref import ref as wref
 
@@ -26,9 +26,9 @@ class Serializable(iSerializable):
     def cleanUp(self):
         debug(f"Cleaning up {type(self).__name__}...")
 
-    def encode(self) -> Dict[str, object]:
-        lErrors: List[Exception] = list[Exception]()
-        lDict: Dict[str, object] = dict[str, object]()
+    def encode(self) -> dict[str, object]:
+        lErrors: list[Exception] = list[Exception]()
+        lDict: dict[str, object] = dict[str, object]()
 
         try:
             for attrbName in self.Properties:
@@ -69,7 +69,7 @@ class Serializable(iSerializable):
             raise Exception(f"Error encoding {type(self).__name__}") from ex
 
     def decode(self, dct: Any):
-        lErrors: List[Exception] = list[Exception]()
+        lErrors: list[Exception] = list[Exception]()
         for attrbName in self.Properties:
             if attrbName.startswith("_"): continue
             try:

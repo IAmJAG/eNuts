@@ -6,17 +6,17 @@ from uuid import UUID
 
 # ==================================================================================
 from fluxCore.types.interface.device import iDevice
-from jAGFx.IPC.message import Message
+from jAGFx.IPC.message import Started
 
 
 # ==================================================================================
-class DeviceStreamInitialized(Message):
+class DeviceStreamStarted(Started):
     def __init__(
-        self, ownerId: UUID | str | None = None, correlationId: UUID | None = None,
-        messageId: UUID | None = None, device: iDevice = None
+        self, device: iDevice | None = None, ownerId: UUID | str | None = None,
+        correlationId: UUID | None = None, messageId: UUID | None = None
     ) -> None:
         super().__init__(
-            ownerId=ownerId, payload=device, correlationId=correlationId,
+            payload=device, ownerId=ownerId, correlationId=correlationId,
             messageId=messageId, isTerminal=True,
         )
 

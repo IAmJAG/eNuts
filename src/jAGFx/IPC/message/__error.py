@@ -1,21 +1,22 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
 from multiprocessing import current_process
 from threading import current_thread
 from traceback import extract_tb
-from typing import Any, Optional
+from typing import Any, overload
 from uuid import UUID
 
-# ==================================================================================
-from jAGFx.serializer import Serializable
+# ====================================================================================================
+from ...serializer import Serializable
+from ...types.interface.serializer import iSerializable
 
-# ==================================================================================
+# ====================================================================================================
 from .__message import Message
 
 
-# ==================================================================================
+# ====================================================================================================
 class ErrorPayload(Serializable):
     def __init__(
         self, message: str = "", typeName: str = "", tracePath: list[str] | None = None,
@@ -81,14 +82,8 @@ class ErrorPayload(Serializable):
             f"frames={len(self._tracePath)})"
         )
 
-# ==================================================================================
+# ====================================================================================================
 def errorPayloadFromException(message: str | None = None, inner: BaseException | None = None) -> ErrorPayload:
-    """
-    Build a picklable ErrorPayload from an optional message and live exception.
-
-    Captures type name, text, process/thread origin, and a readable
-    ``file:lineno in name`` path. The live exception is not retained.
-    """
     typeName = type(inner).__name__ if inner is not None else ""
     text = message if message is not None else (str(inner) if inner is not None else "")
 
@@ -123,37 +118,46 @@ def errorPayloadFromException(message: str | None = None, inner: BaseException |
     )
 
 
-# ==================================================================================
+# ====================================================================================================
 class Error(Message):
-    """
-    Terminal IPC message carrying a picklable ErrorPayload.
+    @overload
+    def __init__(self) -> None: ...
 
-    Prefer ``Error(message=..., inner=ex)`` on the child; the constructor
-    converts the live exception into an ErrorPayload so Queue.put/get
-    never pickles a BaseException (avoids CompoundException unpickle failure).
-    """
+    @overload
+    def __init__(
+        self, message: str, ownerId: UUID | str, inner: BaseException | None = None,
+        correlationId: UUID | None = None, messageId: UUID | None = None,
+    ) -> None: ...
 
     def __init__(
-        self,
-        correlationId: Optional[UUID] = None,
+        self, message: str | None = None, inner: BaseException | None = None,
+        ownerId: UUID | str | None = None, correlationId: UUID | None = None,
         messageId: UUID | None = None,
-        message: str | None = None,
-        inner: BaseException | None = None,
-        payload: ErrorPayload | None = None,
     ) -> None:
-        body: ErrorPayload = (
-            payload
-            if payload is not None
-            else errorPayloadFromException(message=message, inner=inner)
-        )
+
+        if (message is None) != (ownerId is None):
+            raise TypeError("message and ownerId must be provided together.")
+
+        body: ErrorPayload | None = None
+
+        if message is not None:
+            body = errorPayloadFromException(
+                message=message,
+                inner=inner,
+            )
+
         super().__init__(
-            ownerId=None,
             payload=body,
+            ownerId=ownerId,
             correlationId=correlationId,
             messageId=messageId,
             isTerminal=True,
         )
 
+    def _validate(
+        self, payload: iSerializable | None, ownerId: UUID | str | None) -> None:
+        if (payload is None) != (ownerId is None):
+            raise TypeError("Error requires message and ownerId together.")
 
-# ==================================================================================
-__all__ = ["Error", "ErrorPayload", "errorPayloadFromException"]
+# ====================================================================================================
+__all__ = ["Error"]

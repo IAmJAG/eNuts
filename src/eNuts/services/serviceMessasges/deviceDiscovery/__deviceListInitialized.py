@@ -1,19 +1,19 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
 from uuid import UUID
 
-# ==================================================================================
+# ====================================================================================================
 from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.message import Message
 
 
-# ==================================================================================
+# ====================================================================================================
 class DeviceListInitialized(Message):
     def __init__(
-        self, ownerId: UUID | str | None = None,
-        devices: dict[str, iDevice] | None = None, correlationId: UUID | None = None,
+        self, devices: dict[str, iDevice] | None = None, ownerId: UUID | str | None = None,
+        correlationId: UUID | None = None,
         messageId: UUID | None = None, isTerminal: bool | None = True,
     ) -> None:
         super().__init__(

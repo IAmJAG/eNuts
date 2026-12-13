@@ -25,7 +25,7 @@ from jAGFx.types.interface.communication.relay import iProxy
 from utilities.pyav import createCodecContext
 
 # ====================================================================================================
-from ..streamer.messages import DeviceStreamInitialized, StreamPacketInfo
+from ...serviceMessasges.streamer import DeviceStreamInitialized
 from .__tensorProxy import TensorServerProxy
 
 
@@ -73,25 +73,28 @@ class TensorServerClient(Client):
 
         slotQueue: asyncQueue = self._slotQueue
         try:
-            while not isShuttingdown():
-                try:                    
-                    msg: SlotUpdated = await slotQueue.get()
-                    slot: iSharedMemorySlot = msg.slot                    
-                    if slot is not None:
-                        trace(f"Processing slot: {slot.name}")
-                        smName: str = slot.name
-                        length: int = slot.length
+            while not isShuttingdown():                
+                msg: SlotUpdated = await slotQueue.get()
+                slot: iSharedMemorySlot = msg.slot                    
+                if slot is not None:
+                    trace(f"Processing slot: {slot.name}")
+                    smName: str = slot.name
+                    length: int = slot.length
+                    try:
                         sm: SharedMemory = SharedMemory(smName, create=False)
                         imagePacket: iImagePacket = ImagePacket()
-                        imagePacket.fromBytes(sm[:length])
+                        imagePacket.fromBytes(sm.buf[:length])
                         trace(
                             f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "
-                            f"dimension:{imagePacket.width}x{imagePacket.height}"
                         )
 
-                except Exception:  # noqa: TRY203
-                    raise
+                    except Exception:  # noqa: TRY203
+                        raise
 
+                    finally:
+                        fd: FinishedDecoding = FinishedDecoding(smName=smName, ownerId=msg.ownerId)
+                        self.dispatch(fd, own=False)
+                        
         finally:
             while True:
                 try:

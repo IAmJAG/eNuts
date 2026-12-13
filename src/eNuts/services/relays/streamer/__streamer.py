@@ -35,15 +35,14 @@ from utilities.asyncADB import ADBDevice
 
 # ====================================================================================================
 from ....types.interface.services import iStreamer
-from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
-from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
-from .__streamerProxy import StreamerProxy
-from .messages import (
+from ...serviceMessasges.streamer import (
     DeviceStreamInitialized,
     DeviceStreamStarted,
     DeviceStreamStopped,
-    StreamPacketInfo,
 )
+from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
+from .__scrcpyUtils import deployServer, getSCRCPYADBSocket
+from .__streamerProxy import StreamerProxy
 
 # ====================================================================================================
 C_METADATA_TIMEOUT_S: float = 15.0
@@ -184,7 +183,7 @@ class Streamer(iStreamer, Client, SCRCPY):
         try:
             return await wait_for(sckt.receive(numBytes), timeout=timeout)
         
-        except AsyncTimeoutError as ex:
+        except TimeoutError as ex:
             raise ConnectionError(
                 f"metadata {phase}: timed out after {timeout:.1f}s "
                 f"waiting for {numBytes}B id={self.clientId!r} "

@@ -1,17 +1,17 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
 from asyncio import CancelledError, Task, to_thread
 from asyncio import Event as asyncEvent
 from multiprocessing import Event, Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 from queue import Empty
 
-# ==================================================================================
+# ====================================================================================================
 from jAGFx.services import C_DEFAULT_STOP_TIMEOUT, Subscription
 
-# ==================================================================================
+# ====================================================================================================
 from ..types.interface.communication import iRelayManager
 from ..types.interface.communication.messages import iMessage
 from ..types.interface.communication.relay import iClient, iProxy
@@ -27,7 +27,7 @@ from .message import Handshake
 from .relay import clearProxyHandlers
 
 
-# ==================================================================================
+# ====================================================================================================
 class RelayManager(Subscription, iRelayManager):
     def __init__(self, name: str, applicationShutdownEvent: asyncEvent | None = None) -> None:
         super().__init__()

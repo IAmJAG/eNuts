@@ -17,7 +17,11 @@ from utilities.asyncADB import ADBDevice
 
 # ==================================================================================
 from ....types.interface.services import iStreamer
-from .messages import DeviceStreamInitialized, DeviceStreamStarted, DeviceStreamStopped
+from ...serviceMessasges.streamer import (
+    DeviceStreamInitialized,
+    DeviceStreamStarted,
+    DeviceStreamStopped,
+)
 
 
 # ==================================================================================

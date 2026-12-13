@@ -19,15 +19,16 @@ from jAGFx.types.interface.communication.messages import iMessage
 from jAGFx.types.interface.communication.relay import iProxy
 from utilities.asyncADB import ADBDevices
 
-# ====================================================================================================
-from .__deviceManager import DeviceManager
-from .messages import (
+from ...serviceMessasges.deviceDiscovery import (
     DeviceAdded,
-    DeviceDiscoveryEnded,
     DeviceDiscoveryStarted,
+    DeviceDiscoveryStopped,
     DeviceListInitialized,
     DeviceRemoved,
 )
+
+# ====================================================================================================
+from .__deviceManager import DeviceManager
 
 # ====================================================================================================
 _POLL_INTERVAL: float = 2.0
@@ -81,7 +82,7 @@ class DeviceDiscovery(Client):
             debug(
                 "initial discovery: \n"
                 f"\tcount={len(connectedDevices)}\n"
-                f"\tids={[f"{key}\n" for key in connectedDevices.keys()]}\n"
+                f"\tids={[f"{key}\n" for key in connectedDevices]}\n"
             )
 
             msgDLI: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices)
@@ -122,8 +123,8 @@ class DeviceDiscovery(Client):
                     await asyncSleep(_POLL_INTERVAL)
 
         finally:
-            msgEnded: DeviceDiscoveryEnded = DeviceDiscoveryEnded()
-            verbose("Device discovery ended; dispatching DeviceDiscoveryEnded", color="purple")
+            msgEnded: DeviceDiscoveryStopped = DeviceDiscoveryStopped()
+            verbose("Device discovery stopped; dispatching DeviceDiscoveryStopped", color="purple")
             await self.dispatch(msgEnded)
     
 # ====================================================================================================

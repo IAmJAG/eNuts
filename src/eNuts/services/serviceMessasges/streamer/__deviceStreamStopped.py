@@ -5,18 +5,21 @@ from __future__ import annotations
 from uuid import UUID
 
 # ==================================================================================
+from fluxCore.types.interface.device import iDevice
 from jAGFx.IPC.message import Message
-from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 
 
 # ==================================================================================
-class SlotUpdate(Message):
+class DeviceStreamStopped(Message):
     def __init__(
-        self, slot: iSharedMemorySlot, ownerId: UUID | str | None = None,
-        correlationId: UUID | None = None, messageId: UUID | None = None,
+        self, device: iDevice | None = None, ownerId: UUID | str | None = None,
+        correlationId: UUID | None = None, messageId: UUID | None = None
     ) -> None:
-        encodeSlot: dict = slot.encode()
         super().__init__(
-            ownerId=ownerId, payload=encodeSlot, correlationId=correlationId,
+            payload=device, ownerId=ownerId, correlationId=correlationId,
             messageId=messageId, isTerminal=True,
         )
+
+    @property
+    def device(self) -> iDevice:
+        return self.payload

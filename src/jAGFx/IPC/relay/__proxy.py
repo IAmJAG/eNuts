@@ -20,7 +20,7 @@ from ...types import eProxyState
 from ...types.interface.communication.messages import iMessage
 from ...types.interface.communication.relay import iProxy
 from ..__exceptions import UnhandledMessageException
-from ..message import Handshake, Heartbeat, ReceiverStarted, ReceiverStopped, Terminate
+from ..message import Handshake, Heartbeat, Started, Stopped, Terminate
 from .__messageHandlers import clearProxyHandlers, getProxyHandler, setProxyHandler
 from .__relay import Relay
 
