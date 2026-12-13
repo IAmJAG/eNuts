@@ -11,6 +11,7 @@ from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
+import cv2 as cv
 from av import VideoCodecContext
 from numpy import ndarray
 
@@ -90,6 +91,9 @@ class TensorServerClient(Client):
                         img: ndarray = imagePacket.decode(decoder)
                         if img is not None:
                             trace(f"IMAGE SHAPE: {img.shape}")
+                            cvImage = cv.cvtColor(img, cv.COLOR_RGB2BGR)
+                            cv.imshow("eNuts - Decoded Frame", cvImage)
+                            cv.waitKey(1)
 
                         verbose(
                             f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "

@@ -76,6 +76,22 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     def pts(self, value: int) -> None:
         self._pts = value
 
+    def _getOutputType(self) -> type[T]:
+        genericType = getattr(self, "__orig_class__", None)
+        if genericType is None:
+            raise TypeError("ImagePacket must be instantiated with a concrete decode format.")
+
+        typeArgs = get_args(genericType)
+        if not typeArgs:
+            raise TypeError("ImagePacket generic type is not defined.")
+
+        outputType = typeArgs[0]
+
+        if outputType not in IMAGE_FORMAT_MAP:
+            raise TypeError(f"Image type[{outputType.__name__}] conversion not defined.")
+
+        return outputType
+
     def decode(self, decoder: VideoCodecContext) -> T:        
         if decoder is None: raise RuntimeError("decoder is not initialized.")
 
@@ -97,7 +113,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         self.width = vFrame.width
         self.height = vFrame.height
         
-        TType: type[T] = T
+        TType: type[T] = self._getOutputType()
         trace(f"TYPE: {type(T).__name__}")
         if TType not in IMAGE_FORMAT_MAP:
             raise TypeError(f"Image type[{TType.__name__}] conversion not define.")
