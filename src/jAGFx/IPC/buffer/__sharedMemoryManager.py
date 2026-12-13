@@ -106,7 +106,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         finally:            
             verbose("Send the updated slot info")
             slot.state = eSharedMemoryState.READING
-            self.dispatch(SlotUpdated(slot))            
+            self.dispatch(SlotUpdated(slot, ownerId=self.clientId))            
     
     def destroy(self, name: str): 
         segment: SharedMemory = self._segments.get(name, None)

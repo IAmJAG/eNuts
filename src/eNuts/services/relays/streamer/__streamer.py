@@ -216,7 +216,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 clientId, 8, 1024, 0.05, 10, 0.8, self.serverDispatch
             )
 
-            await self.dispatch(DeviceStreamStarted(device=clientId))
+            await self.dispatch(DeviceStreamStarted(ownerId=clientId))
             while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
@@ -242,7 +242,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 await asyncWait(0)
 
         finally:
-            await self.dispatch(DeviceStreamStopped(device=clientId))            
+            await self.dispatch(DeviceStreamStopped(device=clientId, ownerId=clientId))            
     #endregion
 
     #region [MESSAGE HANDLERS]

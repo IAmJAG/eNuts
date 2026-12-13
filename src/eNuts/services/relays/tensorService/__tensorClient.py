@@ -26,6 +26,7 @@ from utilities.pyav import createCodecContext
 
 # ====================================================================================================
 from ...serviceMessasges.streamer import DeviceStreamInitialized
+from ...serviceMessasges.tensor import FinishedDecoding
 from .__tensorProxy import TensorServerProxy
 
 
@@ -54,7 +55,7 @@ class TensorServerClient(Client):
         device: iSCRCPY = message.payload
         self._decoder = createCodecContext(device.codecId, False)
         trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
-        await self.dispatch(message, False)
+        await self.dispatch(message)
         return True
 
     async def _SlotUpdated(self, message: SlotUpdated):
@@ -77,14 +78,14 @@ class TensorServerClient(Client):
                 msg: SlotUpdated = await slotQueue.get()
                 slot: iSharedMemorySlot = msg.slot                    
                 if slot is not None:
-                    trace(f"Processing slot: {slot.name}")
+                    verbose(f"Processing slot: {slot.name}")
                     smName: str = slot.name
                     length: int = slot.length
                     try:
                         sm: SharedMemory = SharedMemory(smName, create=False)
                         imagePacket: iImagePacket = ImagePacket()
                         imagePacket.fromBytes(sm.buf[:length])
-                        trace(
+                        verbose(
                             f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "
                         )
 
@@ -93,7 +94,7 @@ class TensorServerClient(Client):
 
                     finally:
                         fd: FinishedDecoding = FinishedDecoding(smName=smName, ownerId=msg.ownerId)
-                        self.dispatch(fd, own=False)
+                        await self.dispatch(fd)
                         
         finally:
             while True:

@@ -97,10 +97,10 @@ class Relay(iRelay, Subscription):
                 await asyncTotalClose(inQueue)
                 for task in self._tasks.values():
                     if task is not None and not task.done():
-                        await waitFor(task, 1.02)
-                        task.cancel()
+                        await waitFor(task, 0.05)
+                        if not task.done(): task.cancel()
 
-                await self.dispatch(ReceiverStopped())
+                await self.dispatch(ReceiverStopped(ownerId=self.clientId))
 
         await self.startup(_theWatch)
         debug(f"EXIT id={self.clientId!r}")

@@ -62,7 +62,6 @@ class Client(iClient, Relay):
             heartbeat: Heartbeat = Heartbeat(beat=expiry, ownerId=self.clientId)
             debug(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
-            trace(f"Interval {interval}")
             await asyncSleep(interval)
 
     #region [MESSAGE HANDLERS]

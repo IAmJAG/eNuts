@@ -22,6 +22,7 @@ from ...serviceMessasges.streamer import (
     DeviceStreamStarted,
     DeviceStreamStopped,
 )
+from ...serviceMessasges.tensor import FinishedDecoding
 
 
 # ==================================================================================
@@ -39,6 +40,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         setProxyHandler(clientId, DeviceStreamInitialized, self._deviceStreamInitialized)
         setProxyHandler(clientId, DeviceStreamStarted, self._deviceStreamStarted)
         setProxyHandler(clientId, DeviceStreamStopped, self._deviceStreamStopped)
+        setProxyHandler(clientId, FinishedDecoding, self._finishDecoding)
 
     @property
     def device(self) -> AdbDevice:
@@ -70,5 +72,10 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     async def _deviceStreamStopped(self, message: DeviceStreamStopped):
         debug(f"[{self.clientId}] Device stream stopped")
         self.raiseEvent("STREAM_STOPPED", message.payload)
+        return True
+    
+    async def _finishDecoding(self, message: FinishedDecoding):
+        trace(f"[{self.clientId}] Decoded".upper())
+        await self.dispatch(message)
         return True
     # endregion
