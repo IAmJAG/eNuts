@@ -88,7 +88,8 @@ class TensorServerClient(Client):
                         imagePacket: iImagePacket = ImagePacket[ndarray]()
                         imagePacket.fromBytes(sm.buf[:length])
                         img: ndarray = imagePacket.decode(decoder)
-                        trace(f"IMAGE SHAPE: {img.shape}")
+                        if img is not None:
+                            trace(f"IMAGE SHAPE: {img.shape}")
 
                         verbose(
                             f"PACKET RECEIVED isConfig: {imagePacket.isConfig}; isKeyFrame: {imagePacket.isKeyFrame}; "

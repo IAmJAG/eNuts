@@ -40,8 +40,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         Packet.__init__(self, data)
         self._isKeyFrame: bool = isKeyFrame
         self._isConfig: bool = isConfig
-        self._pts: int = pts
-        self._outType: Optional(type[T]) = None
+        self._pts: int = pts        
 
     @staticmethod
     def _getGPUIndex() -> int:
@@ -97,8 +96,9 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         vFrame: VideoFrame = vFrames[0]
         self.width = vFrame.width
         self.height = vFrame.height
-
-        TType: type[T] = self._outType
+        
+        TType: type[T] = T
+        trace(f"TYPE: {type(T).__name__}")
         if TType not in IMAGE_FORMAT_MAP:
             raise TypeError(f"Image type[{TType.__name__}] conversion not define.")
 
