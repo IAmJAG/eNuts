@@ -74,7 +74,7 @@ class DeviceDiscovery(Client):
             return devices
 
         try:
-            msgStarted: DeviceDiscoveryStarted = DeviceDiscoveryStarted()
+            msgStarted: DeviceDiscoveryStarted = DeviceDiscoveryStarted(ownerId=self.clientId)
             verbose("Device discovery started; requesting initial ADB device list", color="purple")
             await self.dispatch(msgStarted)
 
@@ -85,7 +85,7 @@ class DeviceDiscovery(Client):
                 f"\tids={[f"{key}\n" for key in connectedDevices]}\n"
             )
 
-            msgDLI: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices)
+            msgDLI: DeviceListInitialized = DeviceListInitialized(devices=connectedDevices, ownerId=self.clientId)
             await self.dispatch(msgDLI)
 
             devices: dict[str, iDevice] = connectedDevices

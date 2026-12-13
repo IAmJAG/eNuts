@@ -44,9 +44,7 @@ class Relay(iRelay, Subscription):
     async def receive(self, message: iMessage) -> bool:
         ...
 
-    async def dispatch(self, message: iMessage, own: bool = True) -> None:
-        if own: message.ownerId = self.clientId
-
+    async def dispatch(self, message: iMessage) -> None:
         outQueue: Queue = self._outQueue
         if outQueue is None: raise RuntimeError("None outQueue")
 
@@ -78,7 +76,7 @@ class Relay(iRelay, Subscription):
 
             inQueue: Queue = self._inQueue
             try:
-                await self.dispatch(ReceiverStarted())
+                await self.dispatch(ReceiverStarted(ownerId=self.clientId))
                 while not isShuttingdown():
                     try:
                         msg: iMessage = await to_thread(inQueue.get, True, 0.01)
@@ -99,7 +97,7 @@ class Relay(iRelay, Subscription):
                 await asyncTotalClose(inQueue)
                 for task in self._tasks.values():
                     if task is not None and not task.done():
-                        await waitFor(task, 0.02)
+                        await waitFor(task, 1.02)
                         task.cancel()
 
                 await self.dispatch(ReceiverStopped())

@@ -3,8 +3,8 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
+from collections.abc import Callable
 from multiprocessing.shared_memory import SharedMemory
-from typing import Callable
 
 # ==================================================================================
 from psutil import virtual_memory
@@ -22,7 +22,7 @@ from ...types.interface.communication.buffer import (
 from ...types.interface.communication.messages import iMessage
 from ...workflow import workflow, workflowMethod
 from .__sharedMemorySlot import SharedMemorySlot
-from .messages import DestroySlot, SlotCreated, SlotStateChanged, SlotUpdated
+from .messages import SlotCreated, SlotStateChanged, SlotUpdated
 
 # ==================================================================================
 MINIMUM_SLOTS: int = 3
@@ -74,7 +74,7 @@ class SharedMemoryManager(iSharedMemoryManager):
     #region [CONTRACT]
     @property
     def clientId(self) -> str: 
-        self._clientId
+        return self._clientId
 
     @property
     def slots(self) -> dict[str, iSharedMemorySlot]:
@@ -105,9 +105,8 @@ class SharedMemoryManager(iSharedMemoryManager):
         
         finally:            
             verbose("Send the updated slot info")
-            slot.state = eSharedMemoryState.WRITING
-            self.dispatch(SlotUpdated(slot))
-            
+            slot.state = eSharedMemoryState.READING
+            self.dispatch(SlotUpdated(slot))            
     
     def destroy(self, name: str): 
         segment: SharedMemory = self._segments.get(name, None)
@@ -141,7 +140,7 @@ class SharedMemoryManager(iSharedMemoryManager):
             self._segments[name] = segment
             self.capacity = capacity
 
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001
             error("Failed segment assignment", ex)
 
     def _findNextName(self) -> str | None:
@@ -199,7 +198,7 @@ class SharedMemoryManager(iSharedMemoryManager):
             self._initializeSlots()
             return True
         
-        except Exception as ex:
+        except Exception as ex:  # noqa: BLE001
             error("Failed to grow!!!", ex)
             return False
     

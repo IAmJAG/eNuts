@@ -59,9 +59,10 @@ class Client(iClient, Relay):
 
         interval: float = max(0.05, expiry - margin)
         while not isShuttingDown():
-            heartbeat: Heartbeat = Heartbeat(expiry)
+            heartbeat: Heartbeat = Heartbeat(beat=expiry, ownerId=self.clientId)
             debug(f"[{self.processId}] Sending Heartbeat beat={expiry}", color="blue")
             await self.dispatch(heartbeat)
+            trace(f"Interval {interval}")
             await asyncSleep(interval)
 
     #region [MESSAGE HANDLERS]
@@ -98,7 +99,7 @@ class Client(iClient, Relay):
         debug("ENTER", color="blue")
         task: Task = createTask(watch)
 
-        handShake: Handshake = Handshake()
+        handShake: Handshake = Handshake(ownerId=self.clientId)
         verbose(f"dispatch Handshake id={self.clientId!r}")
         await self.dispatch(handShake)
         await task

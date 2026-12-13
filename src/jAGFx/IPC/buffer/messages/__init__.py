@@ -1,8 +1,5 @@
 # ==================================================================================
-from .__destroySlot import DestroySlot
-from .__slotCreated import SlotCreated
-from .__slotStateChanged import SlotStateChanged
-from .__slotUpdated import SlotUpdated
+from .__slotTransport import SlotCreated, SlotStateChanged, SlotUpdated
 
 # ==================================================================================
-__all__ = ["SlotCreated", "SlotStateChanged", "DestroySlot", "SlotUpdated"]
+__all__ = ["SlotCreated", "SlotStateChanged", "SlotUpdated"]

@@ -122,9 +122,9 @@ class Streamer(iStreamer, Client, SCRCPY):
             self._streamServer = streamServer
 
         except Exception as ex:            
-            err: Error = Error("Socket initialization failed", inner=ex)
+            err: Error = Error("Socket initialization failed", inner=ex, ownerId=self.clientId)
             await self.dispatch(err)
-            raise ex
+            raise 
 
     async def _updateMetadata(
         self, sckt: iVideoSocket, timeout: float = C_METADATA_TIMEOUT_S, tunnelForward: bool = True
@@ -168,7 +168,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         device: iSCRCPY = self.toSCRCPY(self)
         await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
-        self.serverDispatch(DeviceStreamInitialized(device=device))        
+        self.serverDispatch(DeviceStreamInitialized(device=device, ownerId=self.clientId))        
 
     @classmethod
     def toSCRCPY(cls, streamer: iStreamer) -> iSCRCPY:

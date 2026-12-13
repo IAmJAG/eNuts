@@ -15,9 +15,7 @@ class ReceiverStarted(Started):
         self, ownerId: UUID | str | None = None, correlationId: UUID | None = None,
         messageId: UUID | None = None
     ) -> None:
-        super().__init__(
-            payload=None, ownerId=ownerId, correlationId=correlationId, messageId=messageId
-        )
+        super().__init__(ownerId=ownerId, correlationId=correlationId, messageId=messageId)
 
 # ====================================================================================================
 __all__ = ["ReceiverStarted"]
