@@ -8,8 +8,8 @@ from .__bytesCacheSlot import BytesCacheSlot
 
 # ====================================================================================================
 class BytesCacheManager(cacheManagerBase):
-    def write(self, payload: bytes):
-        return super().write(payload)
+    async def write(self, payload: bytes):
+        return await super().write(payload)
     
     async def _updateSize(self, name: str, payload: bytes) -> tuple[int, int]:
         segment: SharedMemory = self._segments.get(name, None)

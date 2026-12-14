@@ -3,10 +3,14 @@ from __future__ import annotations
 
 # ====================================================================================================
 from multiprocessing import Process, Queue
+from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
 from adbutils import AdbDevice
+
+# ====================================================================================================
+from numpy import ndarray
 
 # ====================================================================================================
 from fluxCore.device import SCRCPY
@@ -14,6 +18,7 @@ from fluxCore.types.interface.device import iSCRCPY
 from jAGFx.IPC.cache.messages import SlotUpdated
 from jAGFx.IPC.message import Error
 from jAGFx.IPC.relay import Proxy, setProxyHandler
+from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from utilities.asyncADB import ADBDevice
 
 # ====================================================================================================
@@ -77,12 +82,15 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
     
     async def _finishDecoding(self, message: FinishedDecoding):
-        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())        
-        await self.dispatch(message)        
+        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())                
+        message.SharedMemoryName
+        await self.dispatch(message)                
         return True
 
     async def _slotUpdated(self, message: SlotUpdated):
-        trace(f"[{self.clientId}] {message.slot.encode()} Decoded".upper())        
-        
+        trace(f"[{self.clientId}] {message.slot.name} decoded".upper())
+        slot: iSharedMemorySlot = message.slot
+        sm: SharedMemory = SharedMemory(name=slot.name, create=False)
+        sm
         return True
     # endregion

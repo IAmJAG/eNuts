@@ -10,8 +10,8 @@ from .__NDArrayCacheSlot import NDArrayCacheSlot
 
 # ====================================================================================================
 class NDArrayCacheManager(cacheManagerBase):
-    def write(self, payload: ndarray):
-        return super().write(payload)
+    async def write(self, payload: ndarray):
+        return await super().write(payload)
     
     async def _updateSize(self, name: str, payload: memoryview) -> tuple[int, int]:         
         segment: SharedMemory = self._segments.get(name, None)

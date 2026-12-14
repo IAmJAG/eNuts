@@ -338,8 +338,7 @@ eNuts/
 │   │   │   │   └── messages/
 │   │   │   │       ├── __init__.py
 │   │   │   │       ├── __slotStateChanged.py
-│   │   │   │       ├── __slotTransport.py
-│   │   │   │       └── __slotUpdated.py
+│   │   │   │       └── __slotTransport.py
 │   │   │   ├── message/
 │   │   │   │   ├── __error.py
 │   │   │   │   ├── __handshake.py
@@ -1521,9 +1520,6 @@ src/jAGFx/IPC/cache/messages:
 			SlotCreated -> : slotcreated
 			SlotUpdated -> : slotupdated
 			SlotStateChanged -> : slotstatechanged
-	__slotUpdated.py - 
-		CLASSE(S):
-			SlotUpdated -> : slotupdated
 
 src/jAGFx/IPC/message:
 	__error.py - 
@@ -2322,6 +2318,44 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+2e3c961:
+	refactor: enhance IPC message handling and memory management in cache and streamer components
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/jAGFx/IPC/cache/__cacheManagerBase.py
+		src/jAGFx/IPC/cache/__cacheSlotBase.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+
+d4dd353:
+	Refactor scrcpy configuration and improve type handling
+		.docs/inventory.md
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/fluxCore/globals/scrcpy.py
+		src/fluxCore/packets/__imagePacket.py
+		src/fluxCore/sockets/__videoSocket.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py -> src/jAGFx/IPC/cache/__cacheManagerBase.py
+		src/jAGFx/IPC/buffer/__sharedMemorySlot.py -> src/jAGFx/IPC/cache/__cacheSlotBase.py
+		src/jAGFx/IPC/buffer/__init__.py -> src/jAGFx/IPC/cache/__init__.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
+		src/jAGFx/IPC/cache/cacheBytes/__init__.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+		src/jAGFx/IPC/cache/cacheNDArray/__init__.py
+		src/jAGFx/IPC/buffer/messages/__init__.py -> src/jAGFx/IPC/cache/messages/__init__.py
+		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py -> src/jAGFx/IPC/cache/messages/__slotStateChanged.py
+		src/jAGFx/IPC/buffer/messages/__slotTransport.py -> src/jAGFx/IPC/cache/messages/__slotTransport.py
+		src/jAGFx/IPC/buffer/messages/__slotUpdated.py -> src/jAGFx/IPC/cache/messages/__slotUpdated.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
+		src/utilities/__asyncio.py
+		src/utilities/generic/__generic.py
+		src/utilities/generic/__init__.py
+
 cb8f752:
 	refactor: add OpenCV integration for image display and enhance ImagePacket output type handling
 		src/eNuts/services/relays/tensorService/__tensorClient.py
@@ -2427,15 +2461,5 @@ e3f7ace:
 		src/eNuts/services/relays/streamer/__streamer.py
 		src/eNuts/services/relays/tensorService/__tensorClient.py
 		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-
-ebf3979:
-	refactor: change async methods to synchronous in Streamer and SharedMemoryManager classes
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-
-fde7312:
-	refactor: enhance shared memory slot write logic and capacity management
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
 
 ```

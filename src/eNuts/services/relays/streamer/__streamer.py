@@ -175,7 +175,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         device: iSCRCPY = self.toSCRCPY(self)
         await device._updateInfo(["width", "height", "model", "manufacturer", "name"])
-        self.serverDispatch(DeviceStreamInitialized(device=device, ownerId=self.clientId))        
+        await self.serverDispatch(DeviceStreamInitialized(device=device, ownerId=self.clientId))        
 
     @classmethod
     def toSCRCPY(cls, streamer: iStreamer) -> iSCRCPY:
@@ -197,7 +197,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 f"(scrcpy server did not write the expected header; inspect device/encoder)"
             ) from ex
 
-    def serverDispatch(self, message: iMessage, own: bool = True):
+    async def serverDispatch(self, message: iMessage, own: bool = True):
         if own: message.ownerId = self.clientId
         self._serverQueue.put(message)
 
@@ -228,7 +228,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                     #     f"config={frame.isConfig} key={frame.isKeyFrame} "
                     # )
 
-                    memManager.write(frame.toBytes())
+                    await memManager.write(frame.toBytes())
 
                 except CancelledError:                    
                     raise

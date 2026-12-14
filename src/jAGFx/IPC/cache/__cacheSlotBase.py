@@ -66,7 +66,15 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
     def _update(self, payload: bytes) -> iSharedMemorySlot:
         raise NotImplementedError()
 
-    def write(self, payload: bytes) -> iSharedMemorySlot:
+        # arr = np.ascontiguousarray(arr)  # required for a flat memoryview
+        # nbytes = arr.nbytes
+        # shm = SharedMemory(name=name, create=True, size=nbytes)
+        # # write into the shared buffer (no extra copy of the shm side)
+        # shm.buf[:nbytes] = arr.tobytes(order="C")
+        # # or: np.ndarray(arr.shape, dtype=arr.dtype, buffer=shm.buf)[:] = arr
+        # return shm
+
+    async def write(self, payload: bytes) -> iSharedMemorySlot:
         try:
             self.destroy()
             payload = self._update(payload)
@@ -78,16 +86,8 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
             raise
 
     def read(self) -> bytes:
-        name: str = self.name
-        segment: SharedMemory = self._segment
-
-        if segment is None: segment: SharedMemory = SharedMemory(name, create=False)
-
-        length: int = self.length
-        self._segment = segment
-
-        return segment.buf[:length]
-
+        raise NotImplementedError()
+    
     def destroy(self):
         segment: SharedMemory = self._segment
         if segment is None: return

@@ -66,7 +66,7 @@ class cacheManagerBase(iSharedMemoryManager):
         self._maxGrowCap: int = maxGrowCap
         self._maxMemoryUtilization: float = maxMemoryUtilization
 
-    def dispatch(self, message: iMessage): ...
+    async def dispatch(self, message: iMessage): ...
 
     #region [CONTRACT]
     @property
@@ -85,7 +85,7 @@ class cacheManagerBase(iSharedMemoryManager):
     def capacity(self, value: int):
         self._capacity = value
     
-    def write(self, payload: bytes):
+    async def write(self, payload: bytes):
         slot: iSharedMemorySlot = self._nextSlot()
         try:
             verbose("find next slot to write")            
@@ -93,7 +93,7 @@ class cacheManagerBase(iSharedMemoryManager):
 
             prevTS: int = slot.timestamp
             verbose("writting to next slot")
-            slot = slot.write(payload)            
+            slot = await slot.write(payload)            
             slot.capacity = self.capacity
             
             verbose("slot updated")
@@ -103,9 +103,13 @@ class cacheManagerBase(iSharedMemoryManager):
             return self.slots[slot.name]
         
         finally:            
-            verbose("Send the updated slot info")
-            slot.state = eSharedMemoryState.READING
-            createTask(self.dispatch, SlotUpdated(slot=slot, ownerId=self.clientId))
+            try:
+                verbose("Send the updated slot info")
+                slot.state = eSharedMemoryState.READING
+                await self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+
+            except Exception as ex:
+                error("Failed to dispatch slot update...", ex)
 
     def destroy(self, name: str):        
         slot: iSharedMemoryManager = self.slots.get(name, None)                

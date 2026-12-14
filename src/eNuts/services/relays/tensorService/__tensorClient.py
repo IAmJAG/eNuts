@@ -49,7 +49,7 @@ class TensorServerClient(Client):
         )
         self._slotQueue: asyncQueue = asyncQueue()
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
-        MESSAGE_HANDLER_MAP[SlotUpdated] = self._SlotUpdated
+        MESSAGE_HANDLER_MAP[SlotUpdated] = self._slotUpdated
         self._codec: str = 'h264'
         debug("EXIT")
 
@@ -59,14 +59,14 @@ class TensorServerClient(Client):
 
     #region [MESSAGE HANDLERS]
     async def _deviceStreamInitialized(self, message: iMessage):
-        device: iSCRCPY = message.payload
-        self._codec = self._codec
+        device: iSCRCPY = message.payload        
         trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
+        self._codec = self._codec
         await self.dispatch(message)
         createTask(self._slotProcess, deviceId=message.ownerId)
         return True
 
-    async def _SlotUpdated(self, message: SlotUpdated):
+    async def _slotUpdated(self, message: SlotUpdated):
         await self.pushSlot(message)
         return True
 
@@ -74,6 +74,9 @@ class TensorServerClient(Client):
         await super()._handshake(message)        
         return True
     #endregion
+
+    async def pushSlot(self, slot: iSharedMemorySlot):
+        await self._slotQueue.put(slot)
 
     async def _slotProcess(self, deviceId: str):
         def isShuttingdown() -> bool: ...
@@ -94,9 +97,9 @@ class TensorServerClient(Client):
                 try:
                     sm: SharedMemory = SharedMemory(smName, create=False)
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
-                    imagePacket.fromBytes(sm.buf[:length])                        
+                    imagePacket.fromBytes(sm.buf[:length])
                     img: ndarray = imagePacket.decode(decoder)
-                    memManager.write(img)
+                    return await memManager.write(img)
 
                 except Exception as ex:
                     error("Failed Image Packet", ex)
@@ -105,12 +108,10 @@ class TensorServerClient(Client):
         try:
             while not isShuttingdown():                
                 msg: SlotUpdated = await slotQueue.get()
-                xslot: iSharedMemorySlot = msg.slot 
-                slot: iSharedMemorySlot = NDArrayCacheSlot(xslot.name, xslot.capacity)
-                slot._copy(xslot)
+                slot: iSharedMemorySlot = msg.slot                
                 try:
-                    await _writeImage(slot)
-                    trace(f"STATE: {slot.state}, {memManager.slots[slot.name]}")
+                    nslot: iSharedMemorySlot = await _writeImage(slot)
+                    trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
 
                 finally:
                     fd: FinishedDecoding = FinishedDecoding(smName=slot.name, ownerId=msg.ownerId)
@@ -128,9 +129,7 @@ class TensorServerClient(Client):
 
                 except QueueEmpty:
                     break
-
-    async def pushSlot(self, slot: iSharedMemorySlot):
-        await self._slotQueue.put(slot)
+    
             
 # ====================================================================================================
 __all__ = ["TensorServerClient"]
