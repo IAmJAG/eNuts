@@ -16,6 +16,7 @@ eNuts/
 ├── .gitignore
 ├── .patches/
 │   ├── applied.json
+│   ├── kg-recorder-frame-pipeline.patch
 │   └── streamer-tensor-fix.patch
 ├── .scripts/
 │   ├── patch.py
@@ -2336,6 +2337,22 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+91c5cde:
+	refactor: replace trace logging with debug logging in streamer and tensor client components
+		.gitignore
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+
+040542f:
+	Refactor tensor service and streamer integration
+		.docs/inventory.md
+		.patches/applied.json
+		.patches/streamer-tensor-fix.patch
+		.scripts/patch.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+
 bd00101:
 	refactor: update IPC message handling and state management in streamer components
 		.docs/inventory.md
@@ -2426,15 +2443,5 @@ d4dd353:
 		src/utilities/__asyncio.py
 		src/utilities/generic/__generic.py
 		src/utilities/generic/__init__.py
-
-cb8f752:
-	refactor: add OpenCV integration for image display and enhance ImagePacket output type handling
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/fluxCore/packets/__imagePacket.py
-
-640dc73:
-	refactor: add null check for image shape logging and simplify ImagePacket attributes
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/fluxCore/packets/__imagePacket.py
 
 ```
