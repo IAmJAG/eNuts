@@ -15,13 +15,14 @@ from ..__cacheSlotBase import cacheSlotBase
 # ====================================================================================================
 class NDArrayCacheSlot(cacheSlotBase):    
     async def write(self, payload: ndarray) -> iSharedMemorySlot:
-        await super().write(payload)
-
         newLen: int = payload.nbytes
         newCap: int = max(newLen, self.capacity)
-
         self.length = newLen
-        if newCap > self.capacity: self.capacity = newCap
+        if newCap > self.capacity:
+            self.destroy()
+            self.capacity = newCap
+
+        await super().write(payload)
         self.state = eSharedMemoryState.READY
 
     @property
