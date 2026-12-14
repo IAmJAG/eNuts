@@ -91,6 +91,5 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         trace(f"[{self.clientId}] {message.slot.name} decoded".upper())
         slot: iSharedMemorySlot = message.slot
         sm: SharedMemory = SharedMemory(name=slot.name, create=False)
-        sm
         return True
     # endregion

@@ -3,19 +3,22 @@ from multiprocessing.shared_memory import SharedMemory
 from time import monotonic_ns
 
 # ====================================================================================================
+from ....types import eSharedMemoryState
+from ....types.interface.communication.buffer import iSharedMemorySlot
 from ..__cacheSlotBase import cacheSlotBase
 
 
 # ====================================================================================================
 class BytesCacheSlot(cacheSlotBase): 
-    def _update(self, payload: bytes) -> bytes:    
-        length: int = len(payload)
+    async def write(self, payload: bytes) -> iSharedMemorySlot:
+        await super().write(payload)
 
-        self.timestamp = monotonic_ns()
-        self.capacity = max(length, self.capacity)
-        self.length = length
-        return payload
+        newLen: int = len(payload)
+        newCap: int = max(newLen, self.capacity)
 
+        self.length = newLen
+        if newCap > self.capacity: self.capacity = newCap
+        self.state = eSharedMemoryState.READY
 
     @property
     def name(self) -> str:
@@ -25,7 +28,8 @@ class BytesCacheSlot(cacheSlotBase):
         name: str = self.name
         segment: SharedMemory = self._segment
 
-        if segment is None: segment: SharedMemory = SharedMemory(name, create=False)
+        if segment is None:
+            segment: SharedMemory = SharedMemory(name, create=False)
 
         length: int = self.length
         self._segment = segment

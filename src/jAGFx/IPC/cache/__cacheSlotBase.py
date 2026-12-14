@@ -76,13 +76,11 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
 
     async def write(self, payload: bytes) -> iSharedMemorySlot:
         try:
-            self.destroy()
-            payload = self._update(payload)
+            self.timestamp = monotonic_ns()
             self.raiseEvent("PAYLOAD_UPDATE", self.name, payload)            
-            self.state = eSharedMemoryState.READY
             return self
         
-        except Exception:
+        except Exception:            
             raise
 
     def read(self) -> bytes:

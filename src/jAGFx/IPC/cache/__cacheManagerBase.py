@@ -87,19 +87,9 @@ class cacheManagerBase(iSharedMemoryManager):
     
     async def write(self, payload: bytes):
         slot: iSharedMemorySlot = self._nextSlot()
-        try:
-            verbose("find next slot to write")            
-            slot.state = eSharedMemoryState.WRITING
-
-            prevTS: int = slot.timestamp
-            verbose("writting to next slot")
+        try:        
             slot = await slot.write(payload)            
-            slot.capacity = self.capacity
-            
-            verbose("slot updated")
-            
             self.slots[slot.name] = slot            
-            verbose(f"AFTER WRITE STATE: {slot.state.name}, {slot.timestamp > prevTS}")            
             return self.slots[slot.name]
         
         finally:            
@@ -126,26 +116,10 @@ class cacheManagerBase(iSharedMemoryManager):
     def __len__(self):
         return len(self.slots)
 
-    async def _updateSize(self, name: str, payload: bytes) -> tuple[int, int]:         
+    async def _updateSize(self, name: str, length: bytes) -> tuple[int, int]:         
         raise NotImplementedError()
         
-    # region [MANAGER]
-    async def _onPayloadUpdate(self, name: str, payload):
-        segment: SharedMemory = self._segments.get(name, None)
-        if segment is None:
-            raise IndexError(f"{name} not found! info and slot not sync.")
-
-        length, capacity = await self._updateSize(name, payload)
-        segment: SharedMemory = self._segments.get(name, None)
-
-        try:
-            segment.buf[:length] = payload
-            self._segments[name] = segment
-            self.capacity = capacity
-
-        except Exception as ex:  # noqa: BLE001
-            error("Failed segment assignment", ex)
-
+    # region [MANAGER]    
     def _findNextName(self) -> str | None:
         writable = (eSharedMemoryState.IDLE, eSharedMemoryState.READY)
 
@@ -224,6 +198,7 @@ class cacheManagerBase(iSharedMemoryManager):
         try:
             memory: SharedMemory = SharedMemory(name=name, create=True, size=capacity)
             self._segments[name] = memory
+            self.capacity = capacity
             return memory
 
         except FileExistsError as ex:

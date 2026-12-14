@@ -2318,6 +2318,19 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+0d491b7:
+	refactor: update IPC message handling and memory management in cache and streamer components
+		.docs/inventory.md
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/jAGFx/IPC/cache/__cacheManagerBase.py
+		src/jAGFx/IPC/cache/__cacheSlotBase.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
+		src/jAGFx/IPC/cache/messages/__slotUpdated.py
+
 2e3c961:
 	refactor: enhance IPC message handling and memory management in cache and streamer components
 		src/eNuts/services/relays/streamer/__streamerProxy.py
@@ -2455,11 +2468,5 @@ e3f7ace:
 		src/jAGFx/IPC/__init__.py
 		src/jAGFx/IPC/buffer/messages/__slotCreated.py
 		src/jAGFx/IPC/relay/__relay.py
-
-73d495b:
-	refactor: update server dispatch logic and enhance slot update trace in Streamer and SharedMemoryManager
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
 
 ```

@@ -1,7 +1,8 @@
 # ====================================================================================================
 from multiprocessing.shared_memory import SharedMemory
 
-from numpy import ndarray
+# ====================================================================================================
+from numpy import ascontiguousarray, ndarray
 
 # ====================================================================================================
 from ..__cacheManagerBase import cacheManagerBase
@@ -10,26 +11,26 @@ from .__NDArrayCacheSlot import NDArrayCacheSlot
 
 # ====================================================================================================
 class NDArrayCacheManager(cacheManagerBase):
-    async def write(self, payload: ndarray):
-        return await super().write(payload)
-    
-    async def _updateSize(self, name: str, payload: memoryview) -> tuple[int, int]:         
+    async def _onPayloadUpdate(self, name: str, payload: ndarray):        
         segment: SharedMemory = self._segments.get(name, None)
         if segment is None:
-            raise Exception(f"Shared Memory {name} not found")
+            raise IndexError(f"{name} not found! info and slot not sync.")
         
-        length: int = payload.nbytes
-        capacity: int = max(length, self.capacity)
+        arr = ascontiguousarray(payload)
+        arrLen: int = arr.nbytes
         
-        if capacity > segment.size:
-            debug(
-                "Payload is larger than the slot capacity, reallocating memory: \n"
-                f"\tCurrent allocated size: {segment.size}\n"
-                f"\tPayload size: {length}"
-            )
-            segment = self.reAllocate(name, int(capacity * 1.1))
+        newCap: int = max(self.capacity, arrLen)
+        if newCap < arr.nbytes:
+            self.destroy(name)               
+            self.reAllocate(name, newCap)
+            segment = self._segments.get(name, None)
 
-        return length, capacity
+        try:
+            segment.buf[:arrLen] = arr.tobytes(order="C")
+            self._segments[name] = segment
+
+        except Exception as ex:  # noqa: BLE001
+            error("Failed segment assignment", ex)
 
     def _getSlot(self, indexedName: str, capacity: int) -> NDArrayCacheSlot:
         return NDArrayCacheSlot(indexedName, capacity)

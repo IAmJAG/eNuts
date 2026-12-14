@@ -8,26 +8,28 @@ from .__bytesCacheSlot import BytesCacheSlot
 
 # ====================================================================================================
 class BytesCacheManager(cacheManagerBase):
-    async def write(self, payload: bytes):
+    async def write(self, payload: bytes):        
         return await super().write(payload)
-    
-    async def _updateSize(self, name: str, payload: bytes) -> tuple[int, int]:
+
+    async def _onPayloadUpdate(self, name: str, payload: bytes):
         segment: SharedMemory = self._segments.get(name, None)
         if segment is None:
-            raise Exception(f"Shared Memory {name} not found")
-        
-        length: int = len(payload)
-        capacity: int = max(length, self.capacity)
-        
-        if capacity > segment.size:
-            debug(
-                "Payload is larger than the slot capacity, reallocating memory: \n"
-                f"\tCurrent allocated size: {segment.size}\n"
-                f"\tPayload size: {length}"
-            )
-            segment = self.reAllocate(name, int(capacity * 1.1))
+            raise IndexError(f"{name} not found! info and slot not sync.")        
 
-        return length, capacity
+        length: int = len(payload)
+        newCap: int = max(length, self.capacity)
+
+        if newCap > segment.size:
+            self.destroy()
+            self.reAllocate(name, newCap)
+            segment = self._segments.get(name, None)
+
+        try:
+            segment.buf[:length] = payload
+            self._segments[name] = segment
+
+        except Exception as ex:  # noqa: BLE001
+            error("Failed segment assignment", ex)
 
     def _getSlot(self, indexedName: str, capacity: int) -> BytesCacheSlot:
         return BytesCacheSlot(indexedName, capacity)
