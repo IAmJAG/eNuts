@@ -14,7 +14,11 @@ eNuts/
 │   └── templates/
 │       └── documentTemplates.md
 ├── .gitignore
+├── .patches/
+│   ├── applied.json
+│   └── streamer-tensor-fix.patch
 ├── .scripts/
+│   ├── patch.py
 │   └── updateInventory.py
 ├── .test/
 │   ├── README.md
@@ -619,6 +623,20 @@ eNuts/
 
 ```text
 .scripts:
+	patch.py - 
+		FUNCTION(S):
+			timestamp -> : timestamp
+			fileHash -> : filehash
+			runGit -> : rungit
+			loadHistory -> : loadhistory
+			saveHistory -> : savehistory
+			applyPatch -> : applypatch
+			applyAll -> : applyall
+			showHistory -> : showhistory
+			main -> : main
+		CONSTANTS(S)/GLOBAL(S)
+			PATCH_DIR -> : patch_dir
+			HISTORY_FILE -> : history_file
 	updateInventory.py - 
 		FUNCTION(S):
 			_runGitCommand -> : _rungitcommand
@@ -2318,6 +2336,14 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+bd00101:
+	refactor: update IPC message handling and state management in streamer components
+		.docs/inventory.md
+		.gitignore
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+
 d35123b:
 	refactor: clean up decoding completion logging and state management in Streamer classes
 		src/eNuts/services/relays/streamer/__streamer.py
@@ -2410,17 +2436,5 @@ cb8f752:
 	refactor: add null check for image shape logging and simplify ImagePacket attributes
 		src/eNuts/services/relays/tensorService/__tensorClient.py
 		src/fluxCore/packets/__imagePacket.py
-
-84eb7b4:
-	refactor: enhance memory management and decoding processes in streamer and tensor components
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/fluxCore/packets/__imagePacket.py
-		src/fluxCore/types/interface/packets/__imagePacket.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py
-		src/jAGFx/IPC/buffer/messages/__slotUpdated.py
-		src/jAGFx/IPC/relay/__relay.py
 
 ```

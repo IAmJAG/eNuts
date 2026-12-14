@@ -3,7 +3,6 @@ from __future__ import annotations
 
 # ====================================================================================================
 from asyncio.queues import Queue as asyncQueue
-from asyncio.queues import QueueEmpty
 from json import dumps
 from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
@@ -47,12 +46,12 @@ class TensorServerClient(Client):
             self, clientId=clientId, shutdownEvent=shutdownEvent,
             inQueue=inQueue, outQueue=outQueue
         )
-        self._slotQueue: asyncQueue = asyncQueue()
+        self._slotQueues: dict[str, asyncQueue] = {}
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[SlotUpdated] = self._slotUpdated
         MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
 
-        self._codec: str = 'h264'
+        self._codecs: dict[str, str] = {}
         self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
         debug("EXIT")
 
@@ -62,11 +61,18 @@ class TensorServerClient(Client):
 
     #region [MESSAGE HANDLERS]
     async def _deviceStreamInitialized(self, message: iMessage):
-        device: iSCRCPY = message.payload        
-        trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
-        self._codec = self._codec
+        device: iSCRCPY = message.payload
+        deviceId: str = message.ownerId
+
+        if deviceId in self._slotQueues:
+            raise RuntimeError(f"Stream already initialized for device {deviceId}")
+
+        self._codecs[deviceId] = device.codecId
+        self._slotQueues[deviceId] = asyncQueue()
+
+        trace(f"Decoder for {deviceId} {device.codecId} codec initialized")
         await self.dispatch(message)
-        createTask(self._slotProcess, deviceId=message.ownerId)
+        createTask(self._slotProcess, deviceId=deviceId)
         return True
 
     async def _slotUpdated(self, message: SlotUpdated):
@@ -93,61 +99,75 @@ class TensorServerClient(Client):
         return True
     #endregion
 
-    async def pushSlot(self, slot: iSharedMemorySlot):
-        await self._slotQueue.put(slot)
+    async def pushSlot(self, message: SlotUpdated):
+        slotQueue: asyncQueue = self._slotQueues.get(message.ownerId)
+        if slotQueue is None:
+            raise KeyError(f"Slot queue not found for device {message.ownerId}")
+
+        await slotQueue.put(message)
 
     async def _slotProcess(self, deviceId: str):
         def isShuttingdown() -> bool: ...
         isShuttingdown = self._shutdownEvent.is_set
 
-        slotQueue: asyncQueue = self._slotQueue
+        slotQueue: asyncQueue = self._slotQueues.get(deviceId)
+        if slotQueue is None:
+            raise KeyError(f"Slot queue not found for device {deviceId}")
+
+        codecId: str = self._codecs.get(deviceId)
+        if not codecId:
+            raise KeyError(f"Codec not found for device {deviceId}")
+
         memManager: iSharedMemoryManager = NDArrayCacheManager(
             deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
         )
         self._ndarrayManagers[deviceId] = memManager
-        decoder: VideoCodecContext = createCodecContext(self._codec, False)
+        decoder: VideoCodecContext = createCodecContext(codecId, False)
 
-        async def _writeImage(slot: iSharedMemorySlot):        
+        async def _writeImage(slot: iSharedMemorySlot):
             if slot is not None:
                 verbose(f"Processing slot: {slot.name}")
                 slot.state = eSharedMemoryState.WRITING
-                smName: str = slot.name
-                length: int = slot.length
+                sm: SharedMemory = SharedMemory(slot.name, create=False)
                 try:
-                    sm: SharedMemory = SharedMemory(smName, create=False)
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
-                    imagePacket.fromBytes(sm.buf[:length])
-                    img: ndarray = imagePacket.decode(decoder)
+                    imagePacket.fromBytes(sm.buf[:slot.length])
+                    img: ndarray | None = imagePacket.decode(decoder)
+                    if img is None:
+                        return None
+
                     return await memManager.write(img)
 
                 except Exception as ex:
                     error("Failed Image Packet", ex)
                     raise
 
+                finally:
+                    sm.close()
+
         try:
-            while not isShuttingdown():                
+            while not isShuttingdown():
                 msg: SlotUpdated = await slotQueue.get()
-                slot: iSharedMemorySlot = msg.slot                
+                if msg.ownerId != deviceId:
+                    raise RuntimeError(
+                        f"Slot owner mismatch: worker={deviceId}, message={msg.ownerId}"
+                    )
+
+                slot: iSharedMemorySlot = msg.slot
                 try:
-                    nslot: iSharedMemorySlot = await _writeImage(slot)
-                    trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
+                    nslot: iSharedMemorySlot | None = await _writeImage(slot)
+                    if nslot is not None:
+                        trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
 
                 finally:
-                    fd: FinishedDecoding = FinishedDecoding(smName=slot.name, ownerId=msg.ownerId)
+                    fd: FinishedDecoding = FinishedDecoding(
+                        smName=slot.name, ownerId=deviceId
+                    )
                     await self.dispatch(fd)
-                                
 
         except Exception as ex:
-            error("Failed slot process", ex)
+            error(f"Failed slot process for device {deviceId}", ex)
             raise
-                        
-        finally:
-            while True:
-                try:
-                    await slotQueue.get_nowait()
-
-                except QueueEmpty:
-                    break
     
             
 # ====================================================================================================

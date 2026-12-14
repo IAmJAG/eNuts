@@ -1,0 +1,167 @@
+--- a/src/eNuts/services/relays/tensorService/__tensorClient.py
++++ b/src/eNuts/services/relays/tensorService/__tensorClient.py
+@@ -3,7 +3,6 @@
+ 
+ # ====================================================================================================
+ from asyncio.queues import Queue as asyncQueue
+-from asyncio.queues import QueueEmpty
+ from json import dumps
+ from multiprocessing import Process, Queue
+ from multiprocessing.queues import Queue
+@@ -47,12 +46,12 @@
+             self, clientId=clientId, shutdownEvent=shutdownEvent,
+             inQueue=inQueue, outQueue=outQueue
+         )
++        self._slotQueues: dict[str, asyncQueue] = {}
+-        self._slotQueue: asyncQueue = asyncQueue()
+         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
+         MESSAGE_HANDLER_MAP[SlotUpdated] = self._slotUpdated
+         MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
+ 
++        self._codecs: dict[str, str] = {}
+-        self._codec: str = 'h264'
+         self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
+         debug("EXIT")
+ 
+@@ -62,11 +61,18 @@
+ 
+     #region [MESSAGE HANDLERS]
+     async def _deviceStreamInitialized(self, message: iMessage):
++        device: iSCRCPY = message.payload
++        deviceId: str = message.ownerId
++
++        if deviceId in self._slotQueues:
++            raise RuntimeError(f"Stream already initialized for device {deviceId}")
++
++        self._codecs[deviceId] = device.codecId
++        self._slotQueues[deviceId] = asyncQueue()
++
++        trace(f"Decoder for {deviceId} {device.codecId} codec initialized")
+-        device: iSCRCPY = message.payload        
+-        trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
+-        self._codec = self._codec
+         await self.dispatch(message)
++        createTask(self._slotProcess, deviceId=deviceId)
+-        createTask(self._slotProcess, deviceId=message.ownerId)
+         return True
+ 
+     async def _slotUpdated(self, message: SlotUpdated):
+@@ -93,61 +99,75 @@
+         return True
+     #endregion
+ 
++    async def pushSlot(self, message: SlotUpdated):
++        slotQueue: asyncQueue = self._slotQueues.get(message.ownerId)
++        if slotQueue is None:
++            raise KeyError(f"Slot queue not found for device {message.ownerId}")
++
++        await slotQueue.put(message)
+-    async def pushSlot(self, slot: iSharedMemorySlot):
+-        await self._slotQueue.put(slot)
+ 
+     async def _slotProcess(self, deviceId: str):
+         def isShuttingdown() -> bool: ...
+         isShuttingdown = self._shutdownEvent.is_set
+ 
++        slotQueue: asyncQueue = self._slotQueues.get(deviceId)
++        if slotQueue is None:
++            raise KeyError(f"Slot queue not found for device {deviceId}")
++
++        codecId: str = self._codecs.get(deviceId)
++        if not codecId:
++            raise KeyError(f"Codec not found for device {deviceId}")
++
+-        slotQueue: asyncQueue = self._slotQueue
+         memManager: iSharedMemoryManager = NDArrayCacheManager(
+             deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
+         )
+         self._ndarrayManagers[deviceId] = memManager
++        decoder: VideoCodecContext = createCodecContext(codecId, False)
+-        decoder: VideoCodecContext = createCodecContext(self._codec, False)
+ 
++        async def _writeImage(slot: iSharedMemorySlot):
+-        async def _writeImage(slot: iSharedMemorySlot):        
+             if slot is not None:
+                 verbose(f"Processing slot: {slot.name}")
+                 slot.state = eSharedMemoryState.WRITING
++                sm: SharedMemory = SharedMemory(slot.name, create=False)
+-                smName: str = slot.name
+-                length: int = slot.length
+                 try:
+-                    sm: SharedMemory = SharedMemory(smName, create=False)
+                     imagePacket: iImagePacket = ImagePacket[ndarray]()
++                    imagePacket.fromBytes(sm.buf[:slot.length])
++                    img: ndarray | None = imagePacket.decode(decoder)
++                    if img is None:
++                        return None
++
+-                    imagePacket.fromBytes(sm.buf[:length])
+-                    img: ndarray = imagePacket.decode(decoder)
+                     return await memManager.write(img)
+ 
+                 except Exception as ex:
+                     error("Failed Image Packet", ex)
+                     raise
+ 
++                finally:
++                    sm.close()
++
+         try:
++            while not isShuttingdown():
+-            while not isShuttingdown():                
+                 msg: SlotUpdated = await slotQueue.get()
++                if msg.ownerId != deviceId:
++                    raise RuntimeError(
++                        f"Slot owner mismatch: worker={deviceId}, message={msg.ownerId}"
++                    )
++
++                slot: iSharedMemorySlot = msg.slot
+-                slot: iSharedMemorySlot = msg.slot                
+                 try:
++                    nslot: iSharedMemorySlot | None = await _writeImage(slot)
++                    if nslot is not None:
++                        trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
+-                    nslot: iSharedMemorySlot = await _writeImage(slot)
+-                    trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
+ 
+                 finally:
++                    fd: FinishedDecoding = FinishedDecoding(
++                        smName=slot.name, ownerId=deviceId
++                    )
+-                    fd: FinishedDecoding = FinishedDecoding(smName=slot.name, ownerId=msg.ownerId)
+                     await self.dispatch(fd)
+-                                
+ 
+         except Exception as ex:
++            error(f"Failed slot process for device {deviceId}", ex)
+-            error("Failed slot process", ex)
+             raise
+-                        
+-        finally:
+-            while True:
+-                try:
+-                    await slotQueue.get_nowait()
+-
+-                except QueueEmpty:
+-                    break
+     
+             
+ # ====================================================================================================
+--- a/src/eNuts/services/relays/streamer/__streamer.py
++++ b/src/eNuts/services/relays/streamer/__streamer.py
+@@ -185,5 +185,14 @@
+ 
+     @classmethod
+     def toDevice(self, device: iDevice | iSCRCPY) -> iDevice | None:
+-        scrcpy: iSCRCPY = SCRCPY(serial=str(device.id))        
++        scrcpy: SCRCPY = SCRCPY(serial=str(device.id))
++        if isinstance(device, iSCRCPY):
++            scrcpy.update(
++                device.name,
++                device.width,
++                device.height,
++                device.codecId,
++                device.manufacturer,
++                device.model,
++            )
+         return scrcpy

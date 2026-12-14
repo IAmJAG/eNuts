@@ -1,0 +1,21 @@
+{
+    "patches": {
+        "99f731443d9f195c2ac1261dcb835032741efa3ec8b8f799918bf87705f1d4e8": {
+            "filename": "streamer-tensor-fix.patch",
+            "sha256": "99f731443d9f195c2ac1261dcb835032741efa3ec8b8f799918bf87705f1d4e8",
+            "repository": "D:\\WS\\PyLab\\eNuts",
+            "status": "applied",
+            "applied_at": "2026-12-15T06:12:05.706305+08:00",
+            "reversed_at": null
+        }
+    },
+    "events": [
+        {
+            "filename": "streamer-tensor-fix.patch",
+            "sha256": "99f731443d9f195c2ac1261dcb835032741efa3ec8b8f799918bf87705f1d4e8",
+            "repository": "D:\\WS\\PyLab\\eNuts",
+            "action": "applied",
+            "timestamp": "2026-12-15T06:12:05.706305+08:00"
+        }
+    ]
+}

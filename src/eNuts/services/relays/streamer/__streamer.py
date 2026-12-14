@@ -185,7 +185,16 @@ class Streamer(iStreamer, Client, SCRCPY):
 
     @classmethod
     def toDevice(self, device: iDevice | iSCRCPY) -> iDevice | None:
-        scrcpy: iSCRCPY = SCRCPY(serial=str(device.id))        
+        scrcpy: SCRCPY = SCRCPY(serial=str(device.id))
+        if isinstance(device, iSCRCPY):
+            scrcpy.update(
+                device.name,
+                device.width,
+                device.height,
+                device.codecId,
+                device.manufacturer,
+                device.model,
+            )
         return scrcpy
 
     async def _recvExact(self, sckt: iVideoSocket, numBytes: int, phase: str, timeout: float) -> bytes:
