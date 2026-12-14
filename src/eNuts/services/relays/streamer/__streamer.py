@@ -27,6 +27,7 @@ from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
 from jAGFx.IPC.cache.cacheBytes import BytesCacheManager
+from jAGFx.IPC.cache.messages import SlotStateChanged
 from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types import eSharedMemoryState
@@ -74,6 +75,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[FinishedDecoding] = self._finishDecoding
+        MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
         debug("EXIT")
 
     @classmethod
@@ -273,6 +275,10 @@ class Streamer(iStreamer, Client, SCRCPY):
     async def _finishDecoding(self, message: FinishedDecoding):
         trace(f"FINISH DECODING... {message.SharedMemoryName}")
         self._memoryManager.slots[message.SharedMemoryName].state = eSharedMemoryState.READY        
+        return True
+
+    async def _slotStateChanged(self, message: SlotStateChanged):
+        await self.serverDispatch(message, own=False)
         return True
     #endregion
     

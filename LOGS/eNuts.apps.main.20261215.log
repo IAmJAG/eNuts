@@ -1,0 +1,66 @@
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] Devices List Initialized count=6 : -> selected: emulator-5556
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5554: NICK 000
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5556: NICK 100
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5558: jAY Gabilo
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5560: Gabilo Jay
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5562: JD Gabilo
+[20261215 053853][TRACE   ] [KGRecorder] [_onDevicesInitialized] adding device to cbo emulator-5564: jAG Plex
+[20261215 053853][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to NICK 100-emulator-5556
+[20261215 053853][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5556
+[20261215 053853][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5556
+[20261215 053857][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5556', 'name': 'NICK 100', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'NICK 100', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261215 053857][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_00 DECODED
+[20261215 053857][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_00 DECODED
+[20261215 053857][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_01 DECODED
+[20261215 053857][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_01 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_02 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_02 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_03 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_03 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_04 DECODED
+[20261215 053858][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_04 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_05 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_05 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_06 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_06 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_07 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_07 DECODED
+[20261215 053859][TRACE   ] [KGRecorder] [_onCBODeviceChange] Changed chosen device to Gabilo Jay-emulator-5560
+[20261215 053859][TRACE   ] [KGRecorder] [_deviceChanging] Device changing... emulator-5560
+[20261215 053859][TRACE   ] [KGRecorder] [_onDone] Changed device to emulator-5560
+[20261215 053859][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_00 DECODED
+[20261215 053859][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_00 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_01 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_01 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_02 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_02 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_03 DECODED
+[20261215 053900][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_03 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_04 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_04 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_05 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_05 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_06 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_06 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_07 DECODED
+[20261215 053901][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_07 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_00 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_00 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_01 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_01 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_02 DECODED
+[20261215 053902][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_02 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_03 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_03 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_04 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_04 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_05 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_05 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_06 DECODED
+[20261215 053903][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_06 DECODED
+[20261215 053904][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_07 DECODED
+[20261215 053904][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_07 DECODED
+[20261215 053904][TRACE   ] [KGRecorder] [_onDeviceStreamInitialized] DEVICE INITIALIZED {'id': 'emulator-5560', 'name': 'Gabilo Jay', 'width': 1280, 'height': 720, 'codecId': 'h264', 'manufacturer': 'jAG', 'model': 'Gabilo Jay', '__type__': 'eNuts.services.relays.streamer.StreamerProxy'}
+[20261215 053904][TRACE   ] [StreamerProxy] [_slotUpdated] [EMULATOR-5556] NDARRAY_EMULATOR-5556_00 DECODED
+[20261215 053904][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5560] BYTES_EMULATOR-5560_00 DECODED
+[20261215 053904][TRACE   ] [StreamerProxy] [_finishDecoding] [EMULATOR-5556] BYTES_EMULATOR-5556_00 DECODED

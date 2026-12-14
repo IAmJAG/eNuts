@@ -15,9 +15,10 @@ from numpy import ndarray
 # ====================================================================================================
 from fluxCore.device import SCRCPY
 from fluxCore.types.interface.device import iSCRCPY
-from jAGFx.IPC.cache.messages import SlotUpdated
+from jAGFx.IPC.cache.messages import SlotStateChanged, SlotUpdated
 from jAGFx.IPC.message import Error
 from jAGFx.IPC.relay import Proxy, setProxyHandler
+from jAGFx.types import eSharedMemoryState
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from utilities.asyncADB import ADBDevice
 
@@ -89,6 +90,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     async def _slotUpdated(self, message: SlotUpdated):
         trace(f"[{self.clientId}] {message.slot.name} decoded".upper())
         slot: iSharedMemorySlot = message.slot
-        sm: SharedMemory = SharedMemory(name=slot.name, create=False)
+        slot.state = eSharedMemoryState.READY
+        await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))
         return True
     # endregion

@@ -1,0 +1,92 @@
+[20261215 053857][TRACE   ] [TensorServerClient] [_handshake] ENTER id='tensorProcess'
+[20261215 053857][TRACE   ] [TensorServerClient] [_deviceStreamInitialized] Decoder for emulator-5556 h264 codec initialized
+[20261215 053857][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_00/ndarray_emulator-5556_00
+[20261215 053857][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_01/ndarray_emulator-5556_01
+[20261215 053858][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_02/ndarray_emulator-5556_02
+[20261215 053858][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_03/ndarray_emulator-5556_03
+[20261215 053858][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_04/ndarray_emulator-5556_04
+[20261215 053859][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_05/ndarray_emulator-5556_05
+[20261215 053859][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_06/ndarray_emulator-5556_06
+[20261215 053859][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_07/ndarray_emulator-5556_07
+[20261215 053859][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_00/ndarray_emulator-5556_00
+[20261215 053900][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_01/ndarray_emulator-5556_01
+[20261215 053900][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_02/ndarray_emulator-5556_02
+[20261215 053900][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_03/ndarray_emulator-5556_03
+[20261215 053901][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_04/ndarray_emulator-5556_04
+[20261215 053901][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_05/ndarray_emulator-5556_05
+[20261215 053901][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_06/ndarray_emulator-5556_06
+[20261215 053901][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_07/ndarray_emulator-5556_07
+[20261215 053902][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_00/ndarray_emulator-5556_00
+[20261215 053902][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_01/ndarray_emulator-5556_01
+[20261215 053902][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_02/ndarray_emulator-5556_02
+[20261215 053903][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_03/ndarray_emulator-5556_03
+[20261215 053903][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_04/ndarray_emulator-5556_04
+[20261215 053903][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_05/ndarray_emulator-5556_05
+[20261215 053903][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_06/ndarray_emulator-5556_06
+[20261215 053904][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5556_07/ndarray_emulator-5556_07
+[20261215 053904][TRACE   ] [TensorServerClient] [_deviceStreamInitialized] Decoder for emulator-5560 h264 codec initialized
+[20261215 053904][TRACE   ] [TensorServerClient] [_slotProcess] STATE: eSharedMemoryState.WRITING, bytes_emulator-5560_00/ndarray_emulator-5556_00
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] Failed Image Packet
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	Traceback (most recent call last):
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\tensorService\__tensorClient.py", line 120, in _writeImage
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    img: ndarray = imagePacket.decode(decoder)
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\packets\__imagePacket.py", line 93, in decode
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    vFrames: list[VideoFrame] = decoder.decode(packet)
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	                                ^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	  File "av/codec/context.py", line 541, in av.codec.context.CodecContext.decode
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    @cython.ccall
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	  File "av/codec/context.py", line 568, in av.codec.context.CodecContext.decode
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    err_check(res, "avcodec_send_packet()")
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	  File "av/error.py", line 354, in av.error.err_check
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    raise cls(code, message, filename, log)
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [__tensorClient] [_writeImage] 	av.error.InvalidDataError: [Errno 1094995529] Invalid data found when processing input: 'avcodec_send_packet()'
+[20261215 053904][ERROR   ] [Handle] [_run] asyncio task unhandled exception name='Task-30'
+[20261215 053904][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\tensorService\__tensorClient.py", line 120, in _writeImage
+[20261215 053904][ERROR   ] [Handle] [_run] 	    img: ndarray = imagePacket.decode(decoder)
+[20261215 053904][ERROR   ] [Handle] [_run] 	                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\fluxCore\packets\__imagePacket.py", line 93, in decode
+[20261215 053904][ERROR   ] [Handle] [_run] 	    vFrames: list[VideoFrame] = decoder.decode(packet)
+[20261215 053904][ERROR   ] [Handle] [_run] 	                                ^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "av/codec/context.py", line 541, in av.codec.context.CodecContext.decode
+[20261215 053904][ERROR   ] [Handle] [_run] 	    @cython.ccall
+[20261215 053904][ERROR   ] [Handle] [_run] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "av/codec/context.py", line 568, in av.codec.context.CodecContext.decode
+[20261215 053904][ERROR   ] [Handle] [_run] 	    err_check(res, "avcodec_send_packet()")
+[20261215 053904][ERROR   ] [Handle] [_run] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "av/error.py", line 354, in av.error.err_check
+[20261215 053904][ERROR   ] [Handle] [_run] 	    raise cls(code, message, filename, log)
+[20261215 053904][ERROR   ] [Handle] [_run] 	    ^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	av.error.InvalidDataError: [Errno 1094995529] Invalid data found when processing input: 'avcodec_send_packet()'
+[20261215 053904][ERROR   ] [Handle] [_run] 	During handling of the above exception, another exception occurred:
+[20261215 053904][ERROR   ] [Handle] [_run] 	Traceback (most recent call last):
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\runners.py", line 193, in run
+[20261215 053904][ERROR   ] [Handle] [_run] 	    return runner.run(main)
+[20261215 053904][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\runners.py", line 116, in run
+[20261215 053904][ERROR   ] [Handle] [_run] 	    return self._loop.run_until_complete(task)
+[20261215 053904][ERROR   ] [Handle] [_run] 	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\base_events.py", line 680, in run_until_complete
+[20261215 053904][ERROR   ] [Handle] [_run] 	    self.run_forever()
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\windows_events.py", line 322, in run_forever
+[20261215 053904][ERROR   ] [Handle] [_run] 	    super().run_forever()
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\base_events.py", line 647, in run_forever
+[20261215 053904][ERROR   ] [Handle] [_run] 	    self._run_once()
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\base_events.py", line 2001, in _run_once
+[20261215 053904][ERROR   ] [Handle] [_run] 	    handle._run()
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\asyncio\events.py", line 88, in _run
+[20261215 053904][ERROR   ] [Handle] [_run] 	    self._context.run(self._callback, *self._args)
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\tensorService\__tensorClient.py", line 132, in _slotProcess
+[20261215 053904][ERROR   ] [Handle] [_run] 	    nslot: iSharedMemorySlot = await _writeImage(slot)
+[20261215 053904][ERROR   ] [Handle] [_run] 	                               ^^^^^^^^^^^^^^^^^^^^^^^
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\eNuts\services\relays\tensorService\__tensorClient.py", line 124, in _writeImage
+[20261215 053904][ERROR   ] [Handle] [_run] 	    error("Failed Image Packet", ex)
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\logging\__logging.py", line 71, in error
+[20261215 053904][ERROR   ] [Handle] [_run] 	    _exitOnError(err)
+[20261215 053904][ERROR   ] [Handle] [_run] 	  File "D:\WS\PyLab\eNuts\src\jAGFx\logging\__logging.py", line 94, in _exitOnError
+[20261215 053904][ERROR   ] [Handle] [_run] 	    _exit(lExitCode)
+[20261215 053904][ERROR   ] [Handle] [_run] 	SystemExit: 1094995529

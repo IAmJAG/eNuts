@@ -20,7 +20,7 @@ from fluxCore.packets import ImagePacket
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager, NDArrayCacheSlot
-from jAGFx.IPC.cache.messages import SlotUpdated
+from jAGFx.IPC.cache.messages import SlotStateChanged, SlotUpdated
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types import eSharedMemoryState
 from jAGFx.types.interface.communication.buffer import (
@@ -50,7 +50,10 @@ class TensorServerClient(Client):
         self._slotQueue: asyncQueue = asyncQueue()
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[SlotUpdated] = self._slotUpdated
+        MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
+
         self._codec: str = 'h264'
+        self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
         debug("EXIT")
 
     @classmethod
@@ -73,6 +76,21 @@ class TensorServerClient(Client):
     async def _handshake(self, message: iMessage):
         await super()._handshake(message)        
         return True
+    
+    async def _slotStateChanged(self, message: SlotStateChanged):
+        slot: iSharedMemorySlot = message.slot
+
+        if slot.state != eSharedMemoryState.READY:
+            raise RuntimeError(f"Invalid slot acknowledgement state: {slot.state}")
+
+        manager: NDArrayCacheManager = self._ndarrayManagers.get(message.ownerId)
+        if manager is None:
+            raise KeyError(f"NDArray manager not found for device {message.ownerId}")
+
+        cachedSlot: iSharedMemorySlot = manager.slots.get(slot.name)
+        if cachedSlot is None: raise KeyError(f"NDArray slot not found: {slot.name}")
+        cachedSlot.state = eSharedMemoryState.READY
+        return True
     #endregion
 
     async def pushSlot(self, slot: iSharedMemorySlot):
@@ -86,6 +104,7 @@ class TensorServerClient(Client):
         memManager: iSharedMemoryManager = NDArrayCacheManager(
             deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
         )
+        self._ndarrayManagers[deviceId] = memManager
         decoder: VideoCodecContext = createCodecContext(self._codec, False)
 
         async def _writeImage(slot: iSharedMemorySlot):        

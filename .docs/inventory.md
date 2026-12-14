@@ -2318,6 +2318,22 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+d35123b:
+	refactor: clean up decoding completion logging and state management in Streamer classes
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+
+3b2bd26:
+	refactor: enhance cache management and IPC handling across components
+		.docs/inventory.md
+		src/jAGFx/IPC/cache/__cacheManagerBase.py
+		src/jAGFx/IPC/cache/__cacheSlotBase.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
+
 1872730:
 	refactor: optimize write method in NDArrayCacheSlot for better capacity management
 		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
@@ -2406,36 +2422,5 @@ cb8f752:
 		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py
 		src/jAGFx/IPC/buffer/messages/__slotUpdated.py
 		src/jAGFx/IPC/relay/__relay.py
-
-f3f6388:
-	refactor: enhance ownerId handling in streamer and IPC message classes
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/eNuts/services/serviceMessasges/streamer/__deviceStreamStarted.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/message/__receiverStopped.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__relay.py
-
-b5117c3:
-	refactor: enhance message structures and ownerId handling in device discovery and streamer components
-		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStarted.py
-		src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStopped.py
-		src/eNuts/services/serviceMessasges/streamer/__deviceStreamInitialized.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/buffer/messages/__destroySlot.py
-		src/jAGFx/IPC/buffer/messages/__init__.py
-		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py
-		src/jAGFx/IPC/buffer/messages/__slotCreated.py -> src/jAGFx/IPC/buffer/messages/__slotTransport.py
-		src/jAGFx/IPC/buffer/messages/__slotUpdated.py
-		src/jAGFx/IPC/message/__receiverStarted.py
-		src/jAGFx/IPC/message/__receiverStopped.py
-		src/jAGFx/IPC/relay/__client.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/IPC/relay/__relay.py
-		src/jAGFx/types/interface/communication/relay/__relay.py
 
 ```

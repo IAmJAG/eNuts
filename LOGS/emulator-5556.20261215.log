@@ -1,0 +1,27 @@
+[20261215 053857][TRACE   ] [Streamer] [_handshake] ENTER id='emulator-5556'
+[20261215 053857][TRACE   ] [__scrcpyUtils] [deployServer] cmd='CLASSPATH=/data/local/tmp/scrcpy-server.jar app_process / com.genymobile.scrcpy.Server 2.4 log_level=info scid=1 max_size=1080 max_fps=30 video_bit_rate=8000000 video_codec=h264 tunnel_forward=true send_frame_meta=true control=true audio=false cleanup=false' field_scid=1
+[20261215 053857][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_00
+[20261215 053857][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_01
+[20261215 053858][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_02
+[20261215 053858][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_03
+[20261215 053858][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_04
+[20261215 053859][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_05
+[20261215 053859][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_06
+[20261215 053859][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_07
+[20261215 053859][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_00
+[20261215 053900][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_01
+[20261215 053900][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_02
+[20261215 053900][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_03
+[20261215 053901][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_04
+[20261215 053901][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_05
+[20261215 053901][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_06
+[20261215 053901][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_07
+[20261215 053902][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_00
+[20261215 053902][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_01
+[20261215 053902][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_02
+[20261215 053903][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_03
+[20261215 053903][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_04
+[20261215 053903][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_05
+[20261215 053903][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_06
+[20261215 053904][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_07
+[20261215 053904][TRACE   ] [Streamer] [_finishDecoding] FINISH DECODING... bytes_emulator-5556_00
