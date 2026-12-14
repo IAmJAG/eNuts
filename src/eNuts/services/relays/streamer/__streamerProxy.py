@@ -88,7 +88,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
 
     async def _slotUpdated(self, message: SlotUpdated):
-        trace(f"[{self.clientId}] {message.slot.name} decoded".upper())
+        debug(f"[{self.clientId}] {message.slot.name} decoded".upper())
         slot: iSharedMemorySlot = message.slot
         slot.state = eSharedMemoryState.READY
         await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))

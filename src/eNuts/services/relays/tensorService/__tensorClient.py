@@ -70,7 +70,7 @@ class TensorServerClient(Client):
         self._codecs[deviceId] = device.codecId
         self._slotQueues[deviceId] = asyncQueue()
 
-        trace(f"Decoder for {deviceId} {device.codecId} codec initialized")
+        debug(f"Decoder for {deviceId} {device.codecId} codec initialized")
         await self.dispatch(message)
         createTask(self._slotProcess, deviceId=deviceId)
         return True
@@ -157,7 +157,7 @@ class TensorServerClient(Client):
                 try:
                     nslot: iSharedMemorySlot | None = await _writeImage(slot)
                     if nslot is not None:
-                        trace(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
+                        debug(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
 
                 finally:
                     fd: FinishedDecoding = FinishedDecoding(
