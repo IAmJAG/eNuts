@@ -1,19 +1,19 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
-from asyncio import Task
+# ====================================================================================================
 from collections.abc import Callable
 from multiprocessing.shared_memory import SharedMemory
 
-# ==================================================================================
+# ====================================================================================================
 from psutil import virtual_memory
 from psutil._ntuples import svmem
 
-# ==================================================================================
+# ====================================================================================================
 from utilities import cap
+from utilities.generic import getGenericType
 
-# ==================================================================================
+# ====================================================================================================
 from ...types import eSharedMemoryState
 from ...types.interface.communication.buffer import (
     iSharedMemoryManager,
@@ -21,10 +21,9 @@ from ...types.interface.communication.buffer import (
 )
 from ...types.interface.communication.messages import iMessage
 from ...workflow import workflow, workflowMethod
-from .__sharedMemorySlot import SharedMemorySlot
-from .messages import SlotCreated, SlotStateChanged, SlotUpdated
+from .messages import SlotUpdated
 
-# ==================================================================================
+# ====================================================================================================
 MINIMUM_SLOTS: int = 3
 MINIMUM_CAPACITY: int = 256 # bytes?
 
@@ -36,11 +35,11 @@ MINIMUM_GROWTH_CAP: int = 10
 
 MAXIMUM_MEMORY_UTILIZATION_CAP: float = 0.9 # 90%
 MINIMUM_MEMORY_UTILIZATION_CAP: float = 0.6 # 60%
-# ==================================================================================
+# ====================================================================================================
 
-# ==================================================================================
+# ====================================================================================================
 @workflow
-class SharedMemoryManager(iSharedMemoryManager):
+class cacheManagerBase(iSharedMemoryManager):
     def __init__(
         self, clientId: str, slots: int, capacity: int, growthFactor: float,
         maxGrowCap: int, maxMemoryUtilization: float, 
@@ -97,43 +96,45 @@ class SharedMemoryManager(iSharedMemoryManager):
             prevTS: int = slot.timestamp
             verbose("writting to next slot")
             slot = slot.write(payload)            
+            slot.capacity = self.capacity
+            
             verbose("slot updated")
             
-            self.slots[slot.name] = slot
+            self.slots[slot.name] = slot            
             verbose(f"AFTER WRITE STATE: {slot.state.name}, {slot.timestamp > prevTS}")            
             return self.slots[slot.name]
         
         finally:            
             verbose("Send the updated slot info")
             slot.state = eSharedMemoryState.READING
-            self.dispatch(SlotUpdated(slot, ownerId=self.clientId))            
-    
-    def destroy(self, name: str): 
+            self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+
+    def destroy(self, name: str):        
+        slot: iSharedMemoryManager = self.slots.get(name, None)                
+        if slot is None: return
+        slot.destroy()
+
         segment: SharedMemory = self._segments.get(name, None)
-        if segment is None: return
-        segment.close()        
+        if segment is None: return 
+        segment.close()
         segment.unlink()
-    
-    def receive(self, message: iMessage): 
-        raise NotImplementedError()    
+
     #endregion
 
     def __len__(self):
         return len(self.slots)
 
+    async def _updateSize(self, name: str, payload: bytes) -> tuple[int, int]:         
+        raise NotImplementedError()
+        
     # region [MANAGER]
     async def _onPayloadUpdate(self, name: str, payload):
         segment: SharedMemory = self._segments.get(name, None)
         if segment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")
 
-        length: int = len(payload)
-        capacity: int = max(length, self.capacity)
-
-        verbose(f"Segment {segment.size}, {self.capacity}, {length}")
-        if capacity > segment.size:
-            trace("Payload is larger than the slot capacity, reallocating memory")            
-            segment = self.reAllocate(name, int(capacity * 1.1))
+        length, capacity = await self._updateSize(name, payload)
+        segment: SharedMemory = self._segments.get(name, None)
 
         try:
             segment.buf[:length] = payload
@@ -150,8 +151,7 @@ class SharedMemoryManager(iSharedMemoryManager):
         bestTs: int | None = None  # None = no candidate yet
 
         for slot in self._slots.values():
-            if slot.state not in writable:
-                continue
+            if slot.state not in writable: continue
 
             # Optional: take a free slot immediately
             if slot.state == eSharedMemoryState.IDLE:
@@ -167,9 +167,7 @@ class SharedMemoryManager(iSharedMemoryManager):
     def _nextSlot(self) -> iSharedMemorySlot:
         nextName: str | None= self._findNextName()
         if nextName is None:
-            if not self._grow():                
-                raise RuntimeError("Buffer can't grow")
-            
+            if not self._grow(): raise RuntimeError("Buffer can't grow")            
             nextName = self._findNextName()
 
         return self._slots[nextName]
@@ -201,11 +199,14 @@ class SharedMemoryManager(iSharedMemoryManager):
         except Exception as ex:  # noqa: BLE001
             error("Failed to grow!!!", ex)
             return False
+
+    def _getSlot(self, name: str, capacity: int) -> iSharedMemorySlot:
+        raise NotImplementedError()
     
     def _createSlot(self, name: int, capacity: int):
         if name in self._slots: return 
-        self.allocate(name=name, capacity=capacity)
-        slot: iSharedMemorySlot = SharedMemorySlot(name, capacity)
+        self.allocate(name=name, capacity=capacity)        
+        slot: iSharedMemorySlot = self._getSlot(name, capacity)
         slot.subscribe("PAYLOAD_UPDATE", self._onPayloadUpdate)
         self._slots[name] = slot
 
@@ -213,16 +214,12 @@ class SharedMemoryManager(iSharedMemoryManager):
         self.destroy(name=name)
         return self.allocate(name=name, capacity=capacity)
 
-    def allocate(self, name: str, capacity: int) -> SharedMemory:        
+    def allocate(self, name: str, capacity: int) -> SharedMemory:
+        self._segments[name] = None
+
         memory: SharedMemory = SharedMemory(name=name, create=True, size=capacity)
         self._segments[name] = memory
         return memory
-
-    def destroy(self, name: str):
-        segment: SharedMemory = self._segments.get(name, None)
-        if segment is None: return
-        segment.close()
-        segment.unlink()
 
     @workflowMethod
     def _initializeSlots(self):

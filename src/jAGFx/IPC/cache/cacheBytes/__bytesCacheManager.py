@@ -1,0 +1,30 @@
+# ====================================================================================================
+from multiprocessing.shared_memory import SharedMemory
+
+# ====================================================================================================
+from ..__cacheManagerBase import cacheManagerBase
+from .__bytesCacheSlot import BytesCacheSlot
+
+
+# ====================================================================================================
+class BytesCacheManager(cacheManagerBase):
+    async def _updateSize(self, name: str, payload: bytes) -> tuple[int, int]:
+        segment: SharedMemory = self._segments.get(name, None)
+        if segment is None:
+            raise Exception(f"Shared Memory {name} not found")
+        
+        length: int = len(payload)
+        capacity: int = max(length, self.capacity)
+        
+        if capacity > segment.size:
+            debug(
+                "Payload is larger than the slot capacity, reallocating memory: \n"
+                f"\tCurrent allocated size: {segment.size}\n"
+                f"\tPayload size: {length}"
+            )
+            segment = self.reAllocate(name, int(capacity * 1.1))
+
+        return length, capacity
+
+    def _getSlot(self, name: str, capacity: int) -> BytesCacheSlot:
+        return BytesCacheSlot(name, capacity)

@@ -110,44 +110,40 @@ eNuts/
 │   │   │   ├── __information.py
 │   │   │   └── __init__.py
 │   │   ├── services/
-│   │   │   └── relays/
+│   │   │   ├── relays/
+│   │   │   │   ├── deviceDiscovery/
+│   │   │   │   │   ├── __deviceDiscovery.py
+│   │   │   │   │   ├── __deviceManager.py
+│   │   │   │   │   └── __init__.py
+│   │   │   │   ├── relayTemplate/
+│   │   │   │   │   ├── __clienTemplate.py
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   └── __proxyTemplate.py
+│   │   │   │   ├── streamer/
+│   │   │   │   │   ├── __exceptions.py
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── __scrcpyUtils.py
+│   │   │   │   │   ├── __streamer.py
+│   │   │   │   │   └── __streamerProxy.py
+│   │   │   │   └── tensorService/
+│   │   │   │       ├── __init__.py
+│   │   │   │       ├── __tensorClient.py
+│   │   │   │       └── __tensorProxy.py
+│   │   │   └── serviceMessasges/
 │   │   │       ├── deviceDiscovery/
-│   │   │       │   ├── __deviceDiscovery.py
-│   │   │       │   ├── __deviceManager.py
-│   │   │       │   ├── __init__.py
-│   │   │       │   └── messages/
-│   │   │       │       ├── __deviceDiscoveryEnded.py
-│   │   │       │       ├── __deviceDiscoveryStarted.py
-│   │   │       │       ├── __deviceListInitialized.py
-│   │   │       │       ├── __deviceMessage.py
-│   │   │       │       └── __init__.py
-│   │   │       ├── relayTemplate/
-│   │   │       │   ├── __clienTemplate.py
-│   │   │       │   ├── __init__.py
-│   │   │       │   ├── __proxyTemplate.py
-│   │   │       │   └── messages/
-│   │   │       │       └── __init__.py
+│   │   │       │   ├── __deviceDiscoveryStarted.py
+│   │   │       │   ├── __deviceDiscoveryStopped.py
+│   │   │       │   ├── __deviceListInitialized.py
+│   │   │       │   ├── __deviceMessage.py
+│   │   │       │   └── __init__.py
 │   │   │       ├── streamer/
-│   │   │       │   ├── __exceptions.py
-│   │   │       │   ├── __init__.py
-│   │   │       │   ├── __scrcpyUtils.py
-│   │   │       │   ├── __streamer.py
-│   │   │       │   ├── __streamerProxy.py
-│   │   │       │   ├── __streamerSMM.py
-│   │   │       │   └── messages/
-│   │   │       │       ├── __deviceStreamInitialized.py
-│   │   │       │       ├── __deviceStreamStarted.py
-│   │   │       │       ├── __deviceStreamStopped.py
-│   │   │       │       ├── __init__.py
-│   │   │       │       ├── __slotRequestToWrite.py
-│   │   │       │       ├── __slotUpdate.py
-│   │   │       │       └── __streamPacketInfo.py
-│   │   │       └── tensorServer/
-│   │   │           ├── __init__.py
-│   │   │           ├── __tensorClient.py
-│   │   │           ├── __tensorProxy.py
-│   │   │           └── messages/
-│   │   │               └── __init__.py
+│   │   │       │   ├── __deviceStreamInitialized.py
+│   │   │       │   ├── __deviceStreamStarted.py
+│   │   │       │   ├── __deviceStreamStopped.py
+│   │   │       │   └── __init__.py
+│   │   │       └── tensor/
+│   │   │           ├── __finishedDecoding.py
+│   │   │           └── __init__.py
 │   │   └── types/
 │   │       └── interface/
 │   │           ├── UI/
@@ -327,19 +323,34 @@ eNuts/
 │   │   │   ├── __helper.py
 │   │   │   ├── __init__.py
 │   │   │   ├── __relayManager.py
-│   │   │   ├── buffer/
+│   │   │   ├── cache/
+│   │   │   │   ├── __cacheManagerBase.py
+│   │   │   │   ├── __cacheSlotBase.py
 │   │   │   │   ├── __init__.py
-│   │   │   │   ├── __sharedMemoryManager.py
-│   │   │   │   └── __sharedMemorySlot.py
+│   │   │   │   ├── cacheBytes/
+│   │   │   │   │   ├── __bytesCacheManager.py
+│   │   │   │   │   ├── __bytesCacheSlot.py
+│   │   │   │   │   └── __init__.py
+│   │   │   │   ├── cacheNDArray/
+│   │   │   │   │   ├── __NDArrayCacheManager.py
+│   │   │   │   │   ├── __NDArrayCacheSlot.py
+│   │   │   │   │   └── __init__.py
+│   │   │   │   └── messages/
+│   │   │   │       ├── __init__.py
+│   │   │   │       ├── __slotStateChanged.py
+│   │   │   │       ├── __slotTransport.py
+│   │   │   │       └── __slotUpdated.py
 │   │   │   ├── message/
 │   │   │   │   ├── __error.py
 │   │   │   │   ├── __handshake.py
 │   │   │   │   ├── __heartBeat.py
-│   │   │   │   ├── __information.py
 │   │   │   │   ├── __init__.py
+│   │   │   │   ├── __initialized.py
 │   │   │   │   ├── __message.py
 │   │   │   │   ├── __receiverStarted.py
 │   │   │   │   ├── __receiverStopped.py
+│   │   │   │   ├── __started.py
+│   │   │   │   ├── __stopped.py
 │   │   │   │   └── __terminate.py
 │   │   │   └── relay/
 │   │   │       ├── __client.py
@@ -423,9 +434,7 @@ eNuts/
 │   │   │       │   ├── __relayManager.py
 │   │   │       │   ├── buffer/
 │   │   │       │   │   ├── __init__.py
-│   │   │       │   │   ├── __sharedMemoryClient.py
 │   │   │       │   │   ├── __sharedMemoryManager.py
-│   │   │       │   │   ├── __sharedMemoryProxy.py
 │   │   │       │   │   └── __sharedMemorySlot.py
 │   │   │       │   ├── messages/
 │   │   │       │   │   ├── __init__.py
@@ -592,6 +601,9 @@ eNuts/
 │       ├── asyncADB/
 │       │   ├── __asyncADB.py
 │       │   └── __init__.py
+│       ├── generic/
+│       │   ├── __generic.py
+│       │   └── __init__.py
 │       ├── io/
 │       │   ├── __init__.py
 │       │   └── __io.py
@@ -738,23 +750,6 @@ src/eNuts/services/relays/deviceDiscovery:
 			DeviceManager -> : devicemanager
 	__init__.py - 
 
-src/eNuts/services/relays/deviceDiscovery/messages:
-	__deviceDiscoveryEnded.py - 
-		CLASSE(S):
-			DeviceDiscoveryEnded -> : devicediscoveryended
-	__deviceDiscoveryStarted.py - 
-		CLASSE(S):
-			DeviceDiscoveryStarted -> : devicediscoverystarted
-	__deviceListInitialized.py - 
-		CLASSE(S):
-			DeviceListInitialized -> : devicelistinitialized
-	__deviceMessage.py - 
-		CLASSE(S):
-			_deviceUpdate -> : _deviceupdate
-			DeviceAdded -> : deviceadded
-			DeviceRemoved -> : deviceremoved
-	__init__.py - 
-
 src/eNuts/services/relays/relayTemplate:
 	__clienTemplate.py - 
 		CLASSE(S):
@@ -763,9 +758,6 @@ src/eNuts/services/relays/relayTemplate:
 	__proxyTemplate.py - 
 		CLASSE(S):
 			proxyTemplate -> : proxytemplate
-
-src/eNuts/services/relays/relayTemplate/messages:
-	__init__.py - 
 
 src/eNuts/services/relays/streamer:
 	__exceptions.py - 
@@ -789,11 +781,34 @@ src/eNuts/services/relays/streamer:
 	__streamerProxy.py - 
 		CLASSE(S):
 			StreamerProxy -> : streamerproxy
-	__streamerSMM.py - 
-		CLASSE(S):
-			streamerSharedMemoryManager -> : streamersharedmemorymanager
 
-src/eNuts/services/relays/streamer/messages:
+src/eNuts/services/relays/tensorService:
+	__init__.py - 
+	__tensorClient.py - 
+		CLASSE(S):
+			TensorServerClient -> : tensorserverclient
+	__tensorProxy.py - 
+		CLASSE(S):
+			TensorServerProxy -> : tensorserverproxy
+
+src/eNuts/services/serviceMessasges/deviceDiscovery:
+	__deviceDiscoveryStarted.py - 
+		CLASSE(S):
+			DeviceDiscoveryStarted -> : devicediscoverystarted
+	__deviceDiscoveryStopped.py - 
+		CLASSE(S):
+			DeviceDiscoveryStopped -> : devicediscoverystopped
+	__deviceListInitialized.py - 
+		CLASSE(S):
+			DeviceListInitialized -> : devicelistinitialized
+	__deviceMessage.py - 
+		CLASSE(S):
+			_deviceUpdate -> : _deviceupdate
+			DeviceAdded -> : deviceadded
+			DeviceRemoved -> : deviceremoved
+	__init__.py - 
+
+src/eNuts/services/serviceMessasges/streamer:
 	__deviceStreamInitialized.py - 
 		CLASSE(S):
 			DeviceStreamInitialized -> : devicestreaminitialized
@@ -804,26 +819,11 @@ src/eNuts/services/relays/streamer/messages:
 		CLASSE(S):
 			DeviceStreamStopped -> : devicestreamstopped
 	__init__.py - 
-	__slotRequestToWrite.py - 
-		CLASSE(S):
-			RequestToWrite -> : requesttowrite
-	__slotUpdate.py - 
-		CLASSE(S):
-			SlotUpdate -> : slotupdate
-	__streamPacketInfo.py - 
-		CLASSE(S):
-			StreamPacketInfo -> : streampacketinfo
 
-src/eNuts/services/relays/tensorServer:
-	__init__.py - 
-	__tensorClient.py - 
+src/eNuts/services/serviceMessasges/tensor:
+	__finishedDecoding.py - 
 		CLASSE(S):
-			TensorServerClient -> : tensorserverclient
-	__tensorProxy.py - 
-		CLASSE(S):
-			TensorServerProxy -> : tensorserverproxy
-
-src/eNuts/services/relays/tensorServer/messages:
+			FinishedDecoding -> : finisheddecoding
 	__init__.py - 
 
 src/eNuts/types/interface/application:
@@ -1474,14 +1474,56 @@ src/jAGFx/IPC:
 		CLASSE(S):
 			RelayManager -> : relaymanager
 
-src/jAGFx/IPC/buffer:
+src/jAGFx/IPC/cache:
+	__cacheManagerBase.py - 
+		CLASSE(S):
+			cacheManagerBase -> : cachemanagerbase
+		CONSTANTS(S)/GLOBAL(S)
+			MINIMUM_SLOTS -> : minimum_slots
+			MINIMUM_CAPACITY -> : minimum_capacity
+			MAXIMUM_GROWTH_FACTOR -> : maximum_growth_factor
+			MINIMUM_GROWTH_FACTOR -> : minimum_growth_factor
+			MAXIMUM_GROWTH_CAP -> : maximum_growth_cap
+			MINIMUM_GROWTH_CAP -> : minimum_growth_cap
+			MAXIMUM_MEMORY_UTILIZATION_CAP -> : maximum_memory_utilization_cap
+			MINIMUM_MEMORY_UTILIZATION_CAP -> : minimum_memory_utilization_cap
+	__cacheSlotBase.py - 
+		CLASSE(S):
+			cacheSlotBase -> : cacheslotbase
 	__init__.py - 
-	__sharedMemoryManager.py - 
+
+src/jAGFx/IPC/cache/cacheBytes:
+	__bytesCacheManager.py - 
 		CLASSE(S):
-			SharedMemoryManager -> : sharedmemorymanager
-	__sharedMemorySlot.py - 
+			BytesCacheManager -> : bytescachemanager
+	__bytesCacheSlot.py - 
 		CLASSE(S):
-			SharedMemorySlot -> : sharedmemoryslot
+			BytesCacheSlot -> : bytescacheslot
+	__init__.py - 
+
+src/jAGFx/IPC/cache/cacheNDArray:
+	__NDArrayCacheManager.py - 
+		CLASSE(S):
+			NDArrayCacheManager -> : ndarraycachemanager
+	__NDArrayCacheSlot.py - 
+		CLASSE(S):
+			NDArrayCacheSlot -> : ndarraycacheslot
+	__init__.py - 
+
+src/jAGFx/IPC/cache/messages:
+	__init__.py - 
+	__slotStateChanged.py - 
+		CLASSE(S):
+			SlotStateChanged -> : slotstatechanged
+	__slotTransport.py - 
+		CLASSE(S):
+			slotTransportBase -> : slottransportbase
+			SlotCreated -> : slotcreated
+			SlotUpdated -> : slotupdated
+			SlotStateChanged -> : slotstatechanged
+	__slotUpdated.py - 
+		CLASSE(S):
+			SlotUpdated -> : slotupdated
 
 src/jAGFx/IPC/message:
 	__error.py - 
@@ -1496,10 +1538,12 @@ src/jAGFx/IPC/message:
 	__heartBeat.py - 
 		CLASSE(S):
 			Heartbeat -> : heartbeat
-	__information.py - 
-		CLASSE(S):
-			Information -> : information
+		CONSTANTS(S)/GLOBAL(S)
+			DEFAULT_HEARTBEAT_RATE -> : default_heartbeat_rate
 	__init__.py - 
+	__initialized.py - 
+		CLASSE(S):
+			Initialized -> : initialized
 	__message.py - 
 		CLASSE(S):
 			Message -> : message
@@ -1509,6 +1553,12 @@ src/jAGFx/IPC/message:
 	__receiverStopped.py - 
 		CLASSE(S):
 			ReceiverStopped -> : receiverstopped
+	__started.py - 
+		CLASSE(S):
+			Started -> : started
+	__stopped.py - 
+		CLASSE(S):
+			Stopped -> : stopped
 	__terminate.py - 
 		CLASSE(S):
 			Terminate -> : terminate
@@ -1709,15 +1759,9 @@ src/jAGFx/types/interface/communication:
 
 src/jAGFx/types/interface/communication/buffer:
 	__init__.py - 
-	__sharedMemoryClient.py - 
-		CLASSE(S):
-			iSharedMemoryClient -> : isharedmemoryclient
 	__sharedMemoryManager.py - 
 		CLASSE(S):
 			iSharedMemoryManager -> : isharedmemorymanager
-	__sharedMemoryProxy.py - 
-		CLASSE(S):
-			iSharedMemoryProxy -> : isharedmemoryproxy
 	__sharedMemorySlot.py - 
 		CLASSE(S):
 			iSharedMemorySlot -> : isharedmemoryslot
@@ -2209,6 +2253,7 @@ src/utilities:
 	__helpers.py - 
 		FUNCTION(S):
 			StripAnsi -> : stripansi
+			cap -> : cap
 		CONSTANTS(S)/GLOBAL(S)
 			ANSI_RE -> : ansi_re
 			THIRD_PARTY_LOG_LEVEL -> : third_party_log_level
@@ -2234,6 +2279,13 @@ src/utilities/asyncADB:
 			ADBDevices -> : adbdevices
 			ADBShell -> : adbshell
 			Devices -> : devices
+	__init__.py - 
+
+src/utilities/generic:
+	__generic.py - 
+		FUNCTION(S):
+			isAnInstance -> : isaninstance
+			getGenericType -> : getgenerictype
 	__init__.py - 
 
 src/utilities/io:
@@ -2270,90 +2322,120 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
-82845e2:
-	feat: add iSharedMemoryClient and iSharedMemoryProxy protocols; update shared memory management interfaces
-		.docs/inventory.md
-		src/jAGFx/IPC/buffer/__init__.py
-		src/jAGFx/types/interface/communication/buffer/__init__.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemoryClient.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemoryProxy.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
-
-4bd99d2:
-	feat: introduce RequestToWrite and SlotUpdate messages; refactor shared memory management
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerSMM.py
-		src/eNuts/services/relays/streamer/messages/__init__.py
-		src/eNuts/services/relays/streamer/messages/__slotRequestToWrite.py
-		src/eNuts/services/relays/streamer/messages/__slotStateChanged.py -> src/eNuts/services/relays/streamer/messages/__slotUpdate.py
-		src/eNuts/services/relays/tensorServer/__tensorClient.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
-		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
-
-8e45bf6:
-	feat: implement error handling in TensorServerProxy with async message processing
-		src/eNuts/services/relays/tensorServer/__tensorProxy.py
-
-855b130:
-	feat: add SlotStateChanged message and enhance shared memory slot state management
-		src/eNuts/services/relays/streamer/__streamerSMM.py
-		src/eNuts/services/relays/streamer/messages/__init__.py
-		src/eNuts/services/relays/streamer/messages/__slotStateChanged.py
-		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
-		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
-		src/jAGFx/IPC/relay/__messageHandlers.py
-		src/jAGFx/IPC/relay/__proxy.py
-
-9bd402a:
-	fix: correct formatting in SharedMemoryManager slot name generation and update codec default in ImagePacket
-		src/eNuts/services/relays/tensorServer/__tensorClient.py
-		src/fluxCore/emitters/__SCRCPYEmitter.py
+cb8f752:
+	refactor: add OpenCV integration for image display and enhance ImagePacket output type handling
+		src/eNuts/services/relays/tensorService/__tensorClient.py
 		src/fluxCore/packets/__imagePacket.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
 
-ca16e3d:
-	feat: enhance streaming functionality with new message types and shared memory management
-		.docs/inventory.md
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerSMM.py
-		src/eNuts/services/relays/tensorServer/__tensorClient.py
-		src/fluxCore/packets/__AVConversion.py
-		src/fluxCore/packets/__SCRCPYPacket.py
+640dc73:
+	refactor: add null check for image shape logging and simplify ImagePacket attributes
+		src/eNuts/services/relays/tensorService/__tensorClient.py
 		src/fluxCore/packets/__imagePacket.py
-		src/fluxCore/packets/__init__.py
-		src/fluxCore/packets/__tensorPacket.py
+
+84eb7b4:
+	refactor: enhance memory management and decoding processes in streamer and tensor components
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/fluxCore/packets/__imagePacket.py
 		src/fluxCore/types/interface/packets/__imagePacket.py
-		src/fluxCore/utilities/__socket.py
-		src/fluxCore/utilities/pyav/__pyAV.py
-		src/jAGFx/IPC/__relayManager.py
-		src/poc.py
-		src/fluxCore/utilities/pyav/__init__.py -> src/utilities/pyav/__init__.py
-		src/utilities/pyav/__pyAV.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py
+		src/jAGFx/IPC/buffer/messages/__slotUpdated.py
+		src/jAGFx/IPC/relay/__relay.py
 
-ac6f573:
-	fix: update queue reference in eNutsServices to use outQueue for TensorServerClient
-		src/eNuts/application/__ENUTSServices.py
-
-336ba85:
-	fix: correct queue reference in eNutsServices for TensorServerClient
-		src/eNuts/application/__ENUTSServices.py
-
-8fb7943:
-	feat: add streaming packet info handling to TensorServerClient
-		src/eNuts/services/relays/tensorServer/__tensorClient.py
-		src/eNuts/services/relays/tensorServer/__tensorProxy.py
-
-34da4f6:
-	feat: implement custom shared memory manager for enhanced message dispatching
-		src/eNuts/application/__ENUTSServices.py
+f3f6388:
+	refactor: enhance ownerId handling in streamer and IPC message classes
 		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerSMM.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/serviceMessasges/streamer/__deviceStreamStarted.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/message/__receiverStopped.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__relay.py
+
+b5117c3:
+	refactor: enhance message structures and ownerId handling in device discovery and streamer components
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStarted.py
+		src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStopped.py
+		src/eNuts/services/serviceMessasges/streamer/__deviceStreamInitialized.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+		src/jAGFx/IPC/buffer/messages/__destroySlot.py
+		src/jAGFx/IPC/buffer/messages/__init__.py
+		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py
+		src/jAGFx/IPC/buffer/messages/__slotCreated.py -> src/jAGFx/IPC/buffer/messages/__slotTransport.py
+		src/jAGFx/IPC/buffer/messages/__slotUpdated.py
+		src/jAGFx/IPC/message/__receiverStarted.py
+		src/jAGFx/IPC/message/__receiverStopped.py
+		src/jAGFx/IPC/relay/__client.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/IPC/relay/__relay.py
+		src/jAGFx/types/interface/communication/relay/__relay.py
+
+e3f7ace:
+	Refactor IPC message structure and remove unused components
+		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
+		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/streamer/messages/__slotUpdate.py
 		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/relays/tensorService/messages/__init__.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStarted.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStopped.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceListInitialized.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceListInitialized.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__deviceMessage.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceMessage.py
+		src/eNuts/services/relays/deviceDiscovery/messages/__init__.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__init__.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamInitialized.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamInitialized.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamStarted.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamStarted.py
+		src/eNuts/services/relays/streamer/messages/__deviceStreamStopped.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamStopped.py
+		src/eNuts/services/relays/streamer/messages/__init__.py -> src/eNuts/services/serviceMessasges/streamer/__init__.py
+		src/eNuts/services/relays/streamer/messages/__slotRequestToWrite.py -> src/eNuts/services/serviceMessasges/tensor/__finishedDecoding.py
+		src/eNuts/services/relays/relayTemplate/messages/__init__.py -> src/eNuts/services/serviceMessasges/tensor/__init__.py
+		src/jAGFx/IPC/__relayManager.py
+		src/jAGFx/IPC/message/__error.py
+		src/jAGFx/IPC/message/__handshake.py
+		src/jAGFx/IPC/message/__heartBeat.py
+		src/jAGFx/IPC/message/__information.py
+		src/jAGFx/IPC/message/__init__.py
+		src/jAGFx/IPC/message/__initialized.py
+		src/jAGFx/IPC/message/__message.py
+		src/jAGFx/IPC/message/__receiverStarted.py
+		src/jAGFx/IPC/message/__receiverStopped.py
+		src/jAGFx/IPC/message/__started.py
+		src/jAGFx/IPC/message/__stopped.py
+		src/jAGFx/IPC/message/__terminate.py
+		src/jAGFx/IPC/relay/__proxy.py
+		src/jAGFx/serializer/__serializable.py
+
+14e76ce:
+	refactor: enhance async handling in TensorServerClient and update ImagePacket initialization
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/fluxCore/packets/__imagePacket.py
+		src/fluxCore/packets/__packet.py
+		src/jAGFx/IPC/__helper.py
+		src/jAGFx/IPC/__init__.py
+		src/jAGFx/IPC/buffer/messages/__slotCreated.py
+		src/jAGFx/IPC/relay/__relay.py
+
+73d495b:
+	refactor: update server dispatch logic and enhance slot update trace in Streamer and SharedMemoryManager
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+
+ebf3979:
+	refactor: change async methods to synchronous in Streamer and SharedMemoryManager classes
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
+
+fde7312:
+	refactor: enhance shared memory slot write logic and capacity management
 		src/jAGFx/IPC/buffer/__sharedMemoryManager.py
 		src/jAGFx/IPC/buffer/__sharedMemorySlot.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
 
 ```

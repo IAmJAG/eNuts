@@ -1,7 +1,6 @@
 # ====================================================================================================
 from __future__ import annotations
 
-# ====================================================================================================
 from asyncio import CancelledError, Task, wait_for
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
@@ -9,19 +8,25 @@ from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
 from socket import socket
 
+import cv2 as cv
+
 # ====================================================================================================
 from adbutils import AdbConnection, AdbDevice
 from av import InvalidDataError, VideoCodecContext
 
 # ====================================================================================================
+from numpy import ndarray
+
+# ====================================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.device import SCRCPY
+from fluxCore.packets import ImagePacket
 from fluxCore.sockets import ControlSocket, VideoSocket
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from fluxCore.types.interface.sockets import iControlSocket, iVideoSocket
-from jAGFx.IPC.buffer import SharedMemoryManager
+from jAGFx.IPC.cache.cacheBytes import BytesCacheManager
 from jAGFx.IPC.message import Error, Handshake
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.types import eSharedMemoryState
@@ -63,8 +68,9 @@ class Streamer(iStreamer, Client, SCRCPY):
         self._streamServer: AdbConnection | None = None
         self._codecContext: VideoCodecContext | None = None
         self._serverQueue: Queue = serverQueue
-
-        self._memoryManager: iSharedMemoryManager | None = None
+        
+        self._codec: str | None = None
+        self._memoryManager: BytesCacheManager | None = None
 
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[FinishedDecoding] = self._finishDecoding
@@ -208,11 +214,15 @@ class Streamer(iStreamer, Client, SCRCPY):
         
         try:
             clientId: str = self.clientId
-            await self.dispatch(DeviceStreamStarted(ownerId=clientId))
-            memManager: iSharedMemoryManager = self._memoryManager 
+            await self.dispatch(DeviceStreamStarted(ownerId=clientId))            
+            memManager: iSharedMemoryManager = BytesCacheManager(
+                self.clientId, 8, 1024, 0.05, 10, 0.8, self.serverDispatch                
+            )
+            self._memoryManager = memManager
             while not isShuttingdown():
                 try:
                     frame: iImagePacket = await sckt.asyncReceiveSingleFrame()
+            
                     # trace(
                     #     f"frame id={self.id!r} bytes={len(frame.payload)} "
                     #     f"config={frame.isConfig} key={frame.isKeyFrame} "
@@ -256,11 +266,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
         verbose(f"_deviceStreamInitialized ENTER id={self.clientId!r} ")
-        if message.payload == "ECHO":
-            memManager: iSharedMemoryManager = SharedMemoryManager(
-                self.clientId, 8, 1024, 0.05, 10, 0.8, self.serverDispatch
-            )
-            self._memoryManager = memManager
+        if message.payload == "ECHO":            
             createTask(self._worker)            
         return True
 

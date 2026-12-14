@@ -1,9 +1,9 @@
 # ==================================================================================
-from .__sharedMemoryManager import SharedMemoryManager
-from .__sharedMemorySlot import SharedMemorySlot
+from .__bytesCacheManager import BytesCacheManager
+from .__bytesCacheSlot import BytesCacheSlot
 
 # ==================================================================================
 __all__ = [
-    "SharedMemorySlot",
-    "SharedMemoryManager",
+    "BytesCacheSlot",
+    "BytesCacheManager",
 ]

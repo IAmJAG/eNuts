@@ -1,19 +1,19 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
 from multiprocessing.shared_memory import SharedMemory
 from time import monotonic_ns
 
-# ==================================================================================
+# ====================================================================================================
 from ...serializer import Serializable
 from ...services import Subscription
 from ...types import eSharedMemoryState
 from ...types.interface.communication.buffer import iSharedMemorySlot
 
 
-# ==================================================================================
-class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
+# ====================================================================================================
+class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
     def __init__(self, name: str = "", capacity: int = 0) -> None:  
         Subscription.__init__(self)      
         Serializable.__init__(self)      
@@ -62,26 +62,20 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
     @length.setter
     def length(self, value: int):
         self._length = value
-    
-    def _update(self, capacity: int, length: int) -> iSharedMemorySlot:
-        self.timestamp = monotonic_ns()
-        self.capacity = capacity
-        self.length = length
-        self.state = eSharedMemoryState.READY
-        return self
+        
+    def _update(self, payload: bytes) -> iSharedMemorySlot:
+        raise NotImplementedError()
 
-    def write(self, payload: bytes) -> iSharedMemorySlot:        
-        name: str = self.name
-        length: int = len(payload)
-        capacity: int = self.capacity
-
-        newCap: int = max(length, capacity)
-
-        verbose(f"WRITING TO {name} length: {length}; capacity: {capacity}; new cap: {newCap}")        
-        self.raiseEvent("PAYLOAD_UPDATE", name, payload)
-
-        verbose(f"UPDATED SEGMENT {name}")
-        return self._update(newCap, length)
+    def write(self, payload: bytes) -> iSharedMemorySlot:
+        try:
+            self.destroy()
+            payload = self._update(payload)
+            self.raiseEvent("PAYLOAD_UPDATE", self.name, payload)            
+            self.state = eSharedMemoryState.READY
+            return self
+        
+        except Exception:
+            raise
 
     def read(self) -> bytes:
         name: str = self.name
@@ -93,5 +87,11 @@ class SharedMemorySlot(iSharedMemorySlot, Subscription, Serializable):
         self._segment = segment
 
         return segment.buf[:length]
+
+    def destroy(self):
+        segment: SharedMemory = self._segment
+        if segment is None: return
+        segment.close()
+        self._segment = None
         
     

@@ -18,20 +18,20 @@ class VideoSocket(SocketBase, iVideoSocket):
     def __init__(self, sckt: socket,) -> None:
         super().__init__(sckt)
 
-    async def asyncReceiveSingleFrame(self) -> iImagePacket:
+    async def asyncReceiveSingleFrame[T](self) -> iImagePacket[T]:
         result = await AsyncReadSingleFrame(self._socket, self._loop)
         if result is None: 
             raise ConnectionError("Video stream closed or broken")
 
         try:            
             pts, isConfig, isKeyFrame, payload = result
-            return ImagePacket(payload, pts, isConfig, isKeyFrame)
+            return ImagePacket[T](payload, pts, isConfig, isKeyFrame)
         
-        except KeyError as ex:
-            raise ex
+        except KeyError as ex:  # noqa: TRY203
+            raise
 
-        except Exception as ex:
-            raise ex
+        except Exception as ex:  # noqa: TRY203
+            raise
             
 
     def receiveSingleFrame(self) -> iImagePacket:
