@@ -93,5 +93,12 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
         if segment is None: return
         segment.close()
         self._segment = None
+
+    def _copy(self, other: iSharedMemorySlot) -> iSharedMemorySlot:
+        self._state = other._state
+        self._name = other._name
+        self._length = other._length
+        self._timestamp = other._timestamp
+        self._capacity = other._capacity        
         
     

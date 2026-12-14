@@ -11,7 +11,6 @@ from psutil._ntuples import svmem
 
 # ====================================================================================================
 from utilities import cap
-from utilities.generic import getGenericType
 
 # ====================================================================================================
 from ...types import eSharedMemoryState
@@ -41,15 +40,14 @@ MINIMUM_MEMORY_UTILIZATION_CAP: float = 0.6 # 60%
 @workflow
 class cacheManagerBase(iSharedMemoryManager):
     def __init__(
-        self, clientId: str, slots: int, capacity: int, growthFactor: float,
-        maxGrowCap: int, maxMemoryUtilization: float, 
-        dispatcher: Callable[[iMessage], None]
+        self, clientId: str, slots: int, capacity: int, growthFactor: float, maxGrowCap: int,
+        maxMemoryUtilization: float, dispatcher: Callable[[iMessage], None]
     ) -> None:
         self._tempSlots: int = max(int(slots), MINIMUM_SLOTS)
         self._capacity: int = min(int(capacity), MINIMUM_CAPACITY)
 
         self._clientId = clientId
-        self._namePrefix: str = clientId                
+        self._namePrefix: str = clientId
 
         self._slots: dict[str, iSharedMemorySlot] = dict[str, iSharedMemorySlot]()
         self._segments: dict[str, SharedMemory] = dict[str, SharedMemory]()
@@ -87,7 +85,7 @@ class cacheManagerBase(iSharedMemoryManager):
     def capacity(self, value: int):
         self._capacity = value
     
-    def write(self, payload: bytes):            
+    def write(self, payload: bytes):
         slot: iSharedMemorySlot = self._nextSlot()
         try:
             verbose("find next slot to write")            
@@ -107,7 +105,7 @@ class cacheManagerBase(iSharedMemoryManager):
         finally:            
             verbose("Send the updated slot info")
             slot.state = eSharedMemoryState.READING
-            self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+            createTask(self.dispatch, SlotUpdated(slot=slot, ownerId=self.clientId))
 
     def destroy(self, name: str):        
         slot: iSharedMemoryManager = self.slots.get(name, None)                
@@ -152,7 +150,7 @@ class cacheManagerBase(iSharedMemoryManager):
 
         for slot in self._slots.values():
             if slot.state not in writable: continue
-
+            
             # Optional: take a free slot immediately
             if slot.state == eSharedMemoryState.IDLE:
                 return slot.name
@@ -203,10 +201,13 @@ class cacheManagerBase(iSharedMemoryManager):
     def _getSlot(self, name: str, capacity: int) -> iSharedMemorySlot:
         raise NotImplementedError()
     
-    def _createSlot(self, name: int, capacity: int):
-        if name in self._slots: return 
-        self.allocate(name=name, capacity=capacity)        
-        slot: iSharedMemorySlot = self._getSlot(name, capacity)
+    def _createSlot(self, index: int, capacity: int):
+        indexedName: str = self._generateIndexedSlotName(index)
+        slot: iSharedMemorySlot = self._getSlot(indexedName, capacity)
+        name: str = slot.name        
+        if name in self.slots: return 
+
+        self.allocate(name=name, capacity=capacity)
         slot.subscribe("PAYLOAD_UPDATE", self._onPayloadUpdate)
         self._slots[name] = slot
 
@@ -216,22 +217,22 @@ class cacheManagerBase(iSharedMemoryManager):
 
     def allocate(self, name: str, capacity: int) -> SharedMemory:
         self._segments[name] = None
+        try:
+            memory: SharedMemory = SharedMemory(name=name, create=True, size=capacity)
+            self._segments[name] = memory
+            return memory
 
-        memory: SharedMemory = SharedMemory(name=name, create=True, size=capacity)
-        self._segments[name] = memory
-        return memory
+        except FileExistsError as ex:
+            raise Exception(f"Shared memory name collition: {name}", ex)
 
     @workflowMethod
     def _initializeSlots(self):
         capacity: int = self._capacity
         slots: int = self._tempSlots
-        for index in range(slots):
-            name: str = self._generateSlotName(index)
-            self._createSlot(name=name, capacity=capacity)
-
+        for index in range(slots): self._createSlot(index=index, capacity=capacity)
         del self._tempSlots
 
-    def _generateSlotName(self, index):
+    def _generateIndexedSlotName(self, index):
         prefix: str = self._namePrefix
         return f"{prefix}_{index:02d}"
     #endregion

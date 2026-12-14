@@ -21,3 +21,7 @@ class NDArrayCacheSlot(cacheSlotBase):
         self.length = length
 
         return payloadView
+
+    @property
+    def name(self) -> str:
+        return f"ndarray_{super().name}"

@@ -14,4 +14,8 @@ class BytesCacheSlot(cacheSlotBase):
         self.capacity = max(length, self.capacity)
         self.length = length
         return payload
+
+    @property
+    def name(self) -> str:
+        return f"bytes_{super().name}"
         

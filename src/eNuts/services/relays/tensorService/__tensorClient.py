@@ -19,9 +19,10 @@ from numpy import ndarray
 from fluxCore.packets import ImagePacket
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
-from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager
+from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager, NDArrayCacheSlot
 from jAGFx.IPC.cache.messages import SlotUpdated
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
+from jAGFx.types import eSharedMemoryState
 from jAGFx.types.interface.communication.buffer import (
     iSharedMemoryManager,
     iSharedMemorySlot,
@@ -62,7 +63,7 @@ class TensorServerClient(Client):
         self._codec = self._codec
         trace(f"Decoder for {message.ownerId} {device.codecId} codec initialized")
         await self.dispatch(message)
-        createTask(self._slotProcess)
+        createTask(self._slotProcess, deviceId=message.ownerId)
         return True
 
     async def _SlotUpdated(self, message: SlotUpdated):
@@ -74,19 +75,20 @@ class TensorServerClient(Client):
         return True
     #endregion
 
-    async def _slotProcess(self):
+    async def _slotProcess(self, deviceId: str):
         def isShuttingdown() -> bool: ...
         isShuttingdown = self._shutdownEvent.is_set
 
         slotQueue: asyncQueue = self._slotQueue
         memManager: iSharedMemoryManager = NDArrayCacheManager(
-            self.clientId, 8, 1024, 0.05, 10, 0.8, self.dispatch
+            deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
         )
         decoder: VideoCodecContext = createCodecContext(self._codec, False)
 
         async def _writeImage(slot: iSharedMemorySlot):        
             if slot is not None:
                 verbose(f"Processing slot: {slot.name}")
+                slot.state = eSharedMemoryState.WRITING
                 smName: str = slot.name
                 length: int = slot.length
                 try:
@@ -94,6 +96,7 @@ class TensorServerClient(Client):
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
                     imagePacket.fromBytes(sm.buf[:length])                        
                     img: ndarray = imagePacket.decode(decoder)
+                    memManager.write(img)
 
                 except Exception as ex:
                     error("Failed Image Packet", ex)
@@ -102,9 +105,12 @@ class TensorServerClient(Client):
         try:
             while not isShuttingdown():                
                 msg: SlotUpdated = await slotQueue.get()
-                slot: iSharedMemorySlot = msg.slot                    
+                xslot: iSharedMemorySlot = msg.slot 
+                slot: iSharedMemorySlot = NDArrayCacheSlot(xslot.name, xslot.capacity)
+                slot._copy(xslot)
                 try:
                     await _writeImage(slot)
+                    trace(f"STATE: {slot.state}, {memManager.slots[slot.name]}")
 
                 finally:
                     fd: FinishedDecoding = FinishedDecoding(smName=slot.name, ownerId=msg.ownerId)

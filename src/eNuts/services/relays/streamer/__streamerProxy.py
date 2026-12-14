@@ -1,21 +1,22 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
-# ==================================================================================
+# ====================================================================================================
 from multiprocessing import Process, Queue
 from multiprocessing.synchronize import Event as syncEvent
 
-# ==================================================================================
+# ====================================================================================================
 from adbutils import AdbDevice
 
-# ==================================================================================
+# ====================================================================================================
 from fluxCore.device import SCRCPY
 from fluxCore.types.interface.device import iSCRCPY
+from jAGFx.IPC.cache.messages import SlotUpdated
 from jAGFx.IPC.message import Error
 from jAGFx.IPC.relay import Proxy, setProxyHandler
 from utilities.asyncADB import ADBDevice
 
-# ==================================================================================
+# ====================================================================================================
 from ....types.interface.services import iStreamer
 from ...serviceMessasges.streamer import (
     DeviceStreamInitialized,
@@ -25,7 +26,7 @@ from ...serviceMessasges.streamer import (
 from ...serviceMessasges.tensor import FinishedDecoding
 
 
-# ==================================================================================
+# ====================================================================================================
 class StreamerProxy(iStreamer, Proxy, SCRCPY):
     def __init__(
         self, clientId: str, process: Process, shutdownEvent: syncEvent,
@@ -41,6 +42,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         setProxyHandler(clientId, DeviceStreamStarted, self._deviceStreamStarted)
         setProxyHandler(clientId, DeviceStreamStopped, self._deviceStreamStopped)
         setProxyHandler(clientId, FinishedDecoding, self._finishDecoding)
+        setProxyHandler(clientId, SlotUpdated, self._slotUpdated)
 
     @property
     def device(self) -> AdbDevice:
@@ -75,7 +77,12 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
     
     async def _finishDecoding(self, message: FinishedDecoding):
-        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
-        await self.dispatch(message)
+        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())        
+        await self.dispatch(message)        
+        return True
+
+    async def _slotUpdated(self, message: SlotUpdated):
+        trace(f"[{self.clientId}] {message.slot.encode()} Decoded".upper())        
+        
         return True
     # endregion

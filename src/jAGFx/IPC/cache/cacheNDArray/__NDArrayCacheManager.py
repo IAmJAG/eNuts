@@ -1,6 +1,8 @@
 # ====================================================================================================
 from multiprocessing.shared_memory import SharedMemory
 
+from numpy import ndarray
+
 # ====================================================================================================
 from ..__cacheManagerBase import cacheManagerBase
 from .__NDArrayCacheSlot import NDArrayCacheSlot
@@ -8,12 +10,15 @@ from .__NDArrayCacheSlot import NDArrayCacheSlot
 
 # ====================================================================================================
 class NDArrayCacheManager(cacheManagerBase):
+    def write(self, payload: ndarray):
+        return super().write(payload)
+    
     async def _updateSize(self, name: str, payload: memoryview) -> tuple[int, int]:         
         segment: SharedMemory = self._segments.get(name, None)
         if segment is None:
             raise Exception(f"Shared Memory {name} not found")
         
-        length: int = payload.size
+        length: int = payload.nbytes
         capacity: int = max(length, self.capacity)
         
         if capacity > segment.size:
@@ -26,5 +31,5 @@ class NDArrayCacheManager(cacheManagerBase):
 
         return length, capacity
 
-    def _getSlot(self, name: str, capacity: int) -> NDArrayCacheSlot:
-        return NDArrayCacheSlot(name, capacity)
+    def _getSlot(self, indexedName: str, capacity: int) -> NDArrayCacheSlot:
+        return NDArrayCacheSlot(indexedName, capacity)
