@@ -82,9 +82,8 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
     
     async def _finishDecoding(self, message: FinishedDecoding):
-        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())                
-        message.SharedMemoryName
-        await self.dispatch(message)                
+        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
+        await self.dispatch(message)
         return True
 
     async def _slotUpdated(self, message: SlotUpdated):

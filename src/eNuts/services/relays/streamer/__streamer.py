@@ -272,7 +272,7 @@ class Streamer(iStreamer, Client, SCRCPY):
 
     async def _finishDecoding(self, message: FinishedDecoding):
         trace(f"FINISH DECODING... {message.SharedMemoryName}")
-        self._memoryManager.slots[message.SharedMemoryName].state = eSharedMemoryState.READY
+        self._memoryManager.slots[message.SharedMemoryName].state = eSharedMemoryState.READY        
         return True
     #endregion
     
