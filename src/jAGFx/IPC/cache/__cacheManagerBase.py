@@ -99,7 +99,7 @@ class cacheManagerBase(iSharedMemoryManager):
                 await self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
 
             except Exception as ex:
-                error("Failed to dispatch slot update...", ex)
+                error(f"Failed to dispatch slot update{slot.name}...", ex)
 
     def destroy(self, name: str):        
         slot: iSharedMemoryManager = self.slots.get(name, None)                
@@ -115,9 +115,6 @@ class cacheManagerBase(iSharedMemoryManager):
 
     def __len__(self):
         return len(self.slots)
-
-    async def _updateSize(self, name: str, length: bytes) -> tuple[int, int]:         
-        raise NotImplementedError()
         
     # region [MANAGER]    
     def _findNextName(self) -> str | None:

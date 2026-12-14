@@ -2318,6 +2318,22 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+1872730:
+	refactor: optimize write method in NDArrayCacheSlot for better capacity management
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+
+6e83cb9:
+	refactor: improve IPC message handling and memory management across cache and streamer components
+		.docs/inventory.md
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/jAGFx/IPC/cache/__cacheManagerBase.py
+		src/jAGFx/IPC/cache/__cacheSlotBase.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
+		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+		src/jAGFx/types/__sharedMemoryState.py
+
 0d491b7:
 	refactor: update IPC message handling and memory management in cache and streamer components
 		.docs/inventory.md
@@ -2421,52 +2437,5 @@ b5117c3:
 		src/jAGFx/IPC/relay/__proxy.py
 		src/jAGFx/IPC/relay/__relay.py
 		src/jAGFx/types/interface/communication/relay/__relay.py
-
-e3f7ace:
-	Refactor IPC message structure and remove unused components
-		src/eNuts/services/relays/deviceDiscovery/__deviceDiscovery.py
-		src/eNuts/services/relays/deviceDiscovery/__deviceManager.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/streamer/messages/__slotUpdate.py
-		src/eNuts/services/relays/streamer/messages/__streamPacketInfo.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/eNuts/services/relays/tensorService/messages/__init__.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryStarted.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStarted.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceDiscoveryEnded.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceDiscoveryStopped.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceListInitialized.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceListInitialized.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__deviceMessage.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__deviceMessage.py
-		src/eNuts/services/relays/deviceDiscovery/messages/__init__.py -> src/eNuts/services/serviceMessasges/deviceDiscovery/__init__.py
-		src/eNuts/services/relays/streamer/messages/__deviceStreamInitialized.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamInitialized.py
-		src/eNuts/services/relays/streamer/messages/__deviceStreamStarted.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamStarted.py
-		src/eNuts/services/relays/streamer/messages/__deviceStreamStopped.py -> src/eNuts/services/serviceMessasges/streamer/__deviceStreamStopped.py
-		src/eNuts/services/relays/streamer/messages/__init__.py -> src/eNuts/services/serviceMessasges/streamer/__init__.py
-		src/eNuts/services/relays/streamer/messages/__slotRequestToWrite.py -> src/eNuts/services/serviceMessasges/tensor/__finishedDecoding.py
-		src/eNuts/services/relays/relayTemplate/messages/__init__.py -> src/eNuts/services/serviceMessasges/tensor/__init__.py
-		src/jAGFx/IPC/__relayManager.py
-		src/jAGFx/IPC/message/__error.py
-		src/jAGFx/IPC/message/__handshake.py
-		src/jAGFx/IPC/message/__heartBeat.py
-		src/jAGFx/IPC/message/__information.py
-		src/jAGFx/IPC/message/__init__.py
-		src/jAGFx/IPC/message/__initialized.py
-		src/jAGFx/IPC/message/__message.py
-		src/jAGFx/IPC/message/__receiverStarted.py
-		src/jAGFx/IPC/message/__receiverStopped.py
-		src/jAGFx/IPC/message/__started.py
-		src/jAGFx/IPC/message/__stopped.py
-		src/jAGFx/IPC/message/__terminate.py
-		src/jAGFx/IPC/relay/__proxy.py
-		src/jAGFx/serializer/__serializable.py
-
-14e76ce:
-	refactor: enhance async handling in TensorServerClient and update ImagePacket initialization
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/fluxCore/packets/__imagePacket.py
-		src/fluxCore/packets/__packet.py
-		src/jAGFx/IPC/__helper.py
-		src/jAGFx/IPC/__init__.py
-		src/jAGFx/IPC/buffer/messages/__slotCreated.py
-		src/jAGFx/IPC/relay/__relay.py
 
 ```

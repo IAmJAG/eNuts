@@ -20,7 +20,7 @@ class BytesCacheManager(cacheManagerBase):
         newCap: int = max(length, self.capacity)
 
         if newCap > segment.size:
-            self.destroy()
+            self.destroy(name)
             self.reAllocate(name, newCap)
             segment = self._segments.get(name, None)
 

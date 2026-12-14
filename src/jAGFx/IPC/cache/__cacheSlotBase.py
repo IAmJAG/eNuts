@@ -4,6 +4,7 @@ from __future__ import annotations
 # ====================================================================================================
 from multiprocessing.shared_memory import SharedMemory
 from time import monotonic_ns
+from typing import Any
 
 # ====================================================================================================
 from ...serializer import Serializable
@@ -14,11 +15,11 @@ from ...types.interface.communication.buffer import iSharedMemorySlot
 
 # ====================================================================================================
 class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
-    def __init__(self, name: str = "", capacity: int = 0) -> None:  
-        Subscription.__init__(self)      
-        Serializable.__init__(self)      
-        self._state: eSharedMemoryState = eSharedMemoryState.IDLE        
-        
+    def __init__(self, name: str = "", capacity: int = 0) -> None:
+        Subscription.__init__(self)
+        Serializable.__init__(self)
+        self._state: eSharedMemoryState = eSharedMemoryState.IDLE
+
         self._length = 0
         self._name = name
 
@@ -28,19 +29,19 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
         self.Properties.extend(["capacity", "timestamp", "name", "state", "length"])
 
     @property
-    def capacity(self) -> int: 
-        return self._capacity 
+    def capacity(self) -> int:
+        return self._capacity
 
     @capacity.setter
     def capacity(self, value: int):
         self._capacity = value
 
     @property
-    def timestamp(self) -> int: 
+    def timestamp(self) -> int:
         return self._timestamp
 
     @timestamp.setter
-    def timestamp(self, value: int): 
+    def timestamp(self, value: int):
         self._timestamp = value
 
     @property
@@ -54,7 +55,7 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
     @state.setter
     def state(self, value: eSharedMemoryState):
         self._state = value
-    
+
     @property
     def length(self) -> int:
         return self._length
@@ -62,30 +63,19 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
     @length.setter
     def length(self, value: int):
         self._length = value
-        
-    def _update(self, payload: bytes) -> iSharedMemorySlot:
-        raise NotImplementedError()
 
-        # arr = np.ascontiguousarray(arr)  # required for a flat memoryview
-        # nbytes = arr.nbytes
-        # shm = SharedMemory(name=name, create=True, size=nbytes)
-        # # write into the shared buffer (no extra copy of the shm side)
-        # shm.buf[:nbytes] = arr.tobytes(order="C")
-        # # or: np.ndarray(arr.shape, dtype=arr.dtype, buffer=shm.buf)[:] = arr
-        # return shm
-
-    async def write(self, payload: bytes) -> iSharedMemorySlot:
+    async def write(self, payload: Any) -> iSharedMemorySlot:
         try:
             self.timestamp = monotonic_ns()
-            self.raiseEvent("PAYLOAD_UPDATE", self.name, payload)            
+            self.raiseEvent("PAYLOAD_UPDATE", self.name, payload)
             return self
-        
-        except Exception:            
+
+        except Exception:
             raise
 
-    def read(self) -> bytes:
+    def read(self) -> Any:
         raise NotImplementedError()
-    
+
     def destroy(self):
         segment: SharedMemory = self._segment
         if segment is None: return
@@ -97,6 +87,4 @@ class cacheSlotBase(iSharedMemorySlot, Subscription, Serializable):
         self._name = other._name
         self._length = other._length
         self._timestamp = other._timestamp
-        self._capacity = other._capacity        
-        
-    
+        self._capacity = other._capacity

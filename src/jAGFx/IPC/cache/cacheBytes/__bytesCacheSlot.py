@@ -19,6 +19,7 @@ class BytesCacheSlot(cacheSlotBase):
         self.length = newLen
         if newCap > self.capacity: self.capacity = newCap
         self.state = eSharedMemoryState.READY
+        return self
 
     @property
     def name(self) -> str:

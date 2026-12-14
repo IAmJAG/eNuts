@@ -11,23 +11,23 @@ from .__NDArrayCacheSlot import NDArrayCacheSlot
 
 # ====================================================================================================
 class NDArrayCacheManager(cacheManagerBase):
-    async def _onPayloadUpdate(self, name: str, payload: ndarray):        
-        segment: SharedMemory = self._segments.get(name, None)
-        if segment is None:
+    async def write(self, payload: bytes):        
+        return await super().write(payload)
+    
+    async def _onPayloadUpdate(self, name: str, payload: ndarray):
+        lSegment: SharedMemory = self._segments.get(name, None)
+        if lSegment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")
-        
-        arr = ascontiguousarray(payload)
-        arrLen: int = arr.nbytes
-        
-        newCap: int = max(self.capacity, arrLen)
-        if newCap < arr.nbytes:
-            self.destroy(name)               
-            self.reAllocate(name, newCap)
-            segment = self._segments.get(name, None)
+
+        lArray: ndarray = ascontiguousarray(payload)
+        lArrLen: int = lArray.nbytes
+
+        if lArrLen > lSegment.size:
+            lSegment = self.reAllocate(name, lArrLen)
 
         try:
-            segment.buf[:arrLen] = arr.tobytes(order="C")
-            self._segments[name] = segment
+            lSegment.buf[:lArrLen] = lArray.tobytes(order="C")
+            self._segments[name] = lSegment
 
         except Exception as ex:  # noqa: BLE001
             error("Failed segment assignment", ex)
