@@ -1,6 +1,6 @@
 --- a/src/eNuts/UI/pages/__kgRecorder.py
 +++ b/src/eNuts/UI/pages/__kgRecorder.py
-@@ -1,9 +1,9 @@
+@@ -1,8 +1,8 @@
  # ==================================================================================
  from __future__ import annotations
  

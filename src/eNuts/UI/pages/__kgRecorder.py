@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
+from threading import Lock
 
 # ==================================================================================
 from PySide6.QtCore import Qt, Signal
@@ -29,7 +30,9 @@ _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
 # ==================================================================================
 @workflow("InitializeUI")
 class KGRecorder(PlaybackBase):
-    frameReady: Signal = Signal(QImage)
+    # No-arg notification: payload lives in the latest-frame mailbox.
+    frameReady: Signal = Signal()
+
     def __init__(
         self, title: str, description: str,
         icon: QIcon | QPixmap | str | None = None,
@@ -40,7 +43,8 @@ class KGRecorder(PlaybackBase):
         )
         self._deviceChangingTask: Task | None = None
         self._currentStreamer: iStreamer | None = None
-        self._displayTask: Task | None = None
+        self._latestFrame: QImage | None = None
+        self._frameMailboxLock: Lock = Lock()
 
     @property
     def settings(self):
@@ -63,14 +67,17 @@ class KGRecorder(PlaybackBase):
         if streamer is not None:
             streamer.unbind(self)
             self._currentStreamer = None
-    
-    def activate(self):        
+
+        with self._frameMailboxLock:
+            self._latestFrame = None
+
+    def activate(self):
         verbose(f"{self.Name} activated")
         self.deviceManager.bind(
             self, {
                 "DEVICE_LIST_INITIALIZED": self._onDevicesInitialized
             }
-        )      
+        )
 
     def _onDevicesInitialized(self, devices: list[iDevice]):
         cboDevices: QComboBox = self._cboDevices
@@ -81,7 +88,7 @@ class KGRecorder(PlaybackBase):
         try:
             if cboDevices.count() > 0: cboDevices.clear()
 
-            device: iDevice 
+            device: iDevice
             for device in devices:
                 trace(f"adding device to cbo {device.id}: {device.name}")
                 cboDevices.addItem(device.name, userData=device.id)
@@ -92,7 +99,7 @@ class KGRecorder(PlaybackBase):
             cboDevices.setCurrentIndex(max(index, 0))
 
     def _onCBODeviceChange(self, text: str):
-        cboDevice: QComboBox = self._cboDevices        
+        cboDevice: QComboBox = self._cboDevices
         index: int = cboDevice.findText(text)
         key: str = cboDevice.itemData(index)
         self.settings.setValue(_CFG_PERSIST_DEVICE, key)
@@ -121,24 +128,25 @@ class KGRecorder(PlaybackBase):
                 }
             )
             trace(f"Changed device to {key}")
-        
+
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
 
     def _onFrame(self, streamer: iStreamer, image: QImage):
-        if streamer is not self._currentStreamer: return
-        self.frameReady.emit(image)
+        if streamer is not self._currentStreamer:
+            return
+        with self._frameMailboxLock:
+            self._latestFrame = image
+        self.frameReady.emit()
 
-    def _presentFrame(self, image: QImage):
-        task: Task = self._displayTask
-
-        async def _present(img: QImage):
-            self._streamView.present(img)
-
-        if task is None or task.done():
-            task = createTask(_present, image)        
-            self._displayTask = task
+    def _presentLatestFrame(self) -> None:
+        with self._frameMailboxLock:
+            image: QImage | None = self._latestFrame
+            self._latestFrame = None
+        if image is None or image.isNull():
+            return
+        self._streamView.present(image)
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
         trace(f"DEVICE INITIALIZED {device.encode()}")
@@ -147,37 +155,35 @@ class KGRecorder(PlaybackBase):
         trace(f"Device changing... {key}")
         streamer: iStreamer = self.mainwindow.services.getStreamer(key)
         return streamer
-    
+
     @workflowMethod
     def InitializeUI(self) -> None:
         super().InitializeUI()
 
         self.frameReady.connect(
-            self._presentFrame,
+            self._presentLatestFrame,
             Qt.ConnectionType.QueuedConnection,
         )
 
         expandingPolicy: QSizePolicy.Policy = QSizePolicy.Policy.Expanding
 
         self.Layout.setDirection(QBoxLayout.Direction.LeftToRight)
-        
+
         cboDevices: QComboBox = QComboBox(placeholderText="[select device]")
         cboDevices.currentTextChanged.connect(self._onCBODeviceChange)
 
         sideLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
-        sideLayout.setContentsMargins(0, 0, 0, 0)        
+        sideLayout.setContentsMargins(0, 0, 0, 0)
         sideLayout.setSpacing(0)
 
         sideLayout.addWidget(cboDevices)
         sideLayout.addStretch()
-        
-        sideWidget: QWidget = QWidget()            
+
+        sideWidget: QWidget = QWidget()
         sideWidget.setSizePolicy(QSizePolicy.Policy.Fixed, expandingPolicy)
         sideWidget.setFixedWidth(250)
         sideWidget.setLayout(sideLayout)
-        
+
         self.addWidget(sideWidget)
 
         self._cboDevices: QComboBox = cboDevices
-
-    
