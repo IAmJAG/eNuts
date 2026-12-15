@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # ==================================================================================
-PATCH_DIR = "..\.patches"
+PATCH_DIR = ".patches"
 HISTORY_FILE = "applied.json"
 
 
