@@ -42,6 +42,11 @@ class NDArrayCacheSlot(cacheSlotBase):
         return f"ndarray_{super().name}"
 
     def read(self) -> ndarray:
+        """Return a view onto shared memory.
+
+        Valid only until this slot is marked READY for reuse. Callers that
+        outlive the slot lease must copy (e.g. QImage(...).copy()).
+        """
         if self._shape is None or self._dtype is None:
             raise RuntimeError(
                 f"Array metadata is unavailable for slot {self.name}"
@@ -68,9 +73,8 @@ class NDArrayCacheSlot(cacheSlotBase):
             )
 
         buffer = segment.buf[: self.length]
-        array: ndarray = ndarray(
+        return ndarray(
             shape=shape,
             dtype=dtype,
             buffer=buffer,
         )
-        return array.copy()

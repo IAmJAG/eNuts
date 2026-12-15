@@ -54,7 +54,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     @property
     def device(self) -> AdbDevice:
         return self._device
-    
+
     # region [MESSAGE HANDLERS]
     async def _error(self, message: Error) -> bool:
         # Payload is ErrorPayload (picklable), not a live Exception.
@@ -64,7 +64,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
 
     async def _deviceStreamInitialized(self, message: DeviceStreamInitialized):
-        device: iSCRCPY = message.payload        
+        device: iSCRCPY = message.payload
         self.update(device)
         self.raiseEvent("DEVICE_STREAM_INITIALIZED", self)
 
@@ -82,7 +82,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         debug(f"[{self.clientId}] Device stream stopped")
         self.raiseEvent("STREAM_STOPPED", message.payload)
         return True
-    
+
     async def _finishDecoding(self, message: FinishedDecoding):
         debug(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
         await self.dispatch(message)
@@ -92,16 +92,18 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         slot: iSharedMemorySlot = message.slot
 
         try:
+            # View onto SHM only; QImage.copy() takes ownership before slot ack.
             frame: ndarray = slot.read()
             if frame.ndim != 3 or frame.shape[2] != 3:
                 raise ValueError(f"Unsupported decoded frame shape: {frame.shape}")
 
             height, width, _ = frame.shape
+            bytesPerLine: int = int(frame.strides[0])
             image: QImage = QImage(
                 frame.data,
                 width,
                 height,
-                frame.strides[0],
+                bytesPerLine,
                 QImage.Format.Format_RGB888,
             ).copy()
 

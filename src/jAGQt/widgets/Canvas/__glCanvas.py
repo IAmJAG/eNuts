@@ -68,11 +68,15 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
     # ------------------------------------------------------------------
     def present(self, frame: Tensor | object) -> bool:
         if isinstance(frame, QImage):
+            # Caller transfers ownership of an already-owned QImage (e.g. Proxy).
             image = frame if not frame.isNull() else None
+            takeOwnership = True
         elif isinstance(frame, QPixmap):
             image = frame.toImage() if not frame.isNull() else None
+            takeOwnership = True
         elif isinstance(frame, Tensor):
             image = self._tensorToQImage(frame)
+            takeOwnership = True
         else:
             # Future: GPU handle interop — not implemented yet.
             self._liveImage = None
@@ -83,7 +87,8 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
         if image is None or image.isNull():
             return False
 
-        self._liveImage = image.copy()
+        # Owned buffers are stored directly; no extra full-frame copy.
+        self._liveImage = image if takeOwnership else image.copy()
         self._contentW = self._liveImage.width()
         self._contentH = self._liveImage.height()
         self._dirty = True
@@ -140,6 +145,9 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
         mode = self._fitMode
 
         if mode is eCanvasFitMode.Fill:
+            if w == src.width() and h == src.height():
+                self._drawImage = src
+                return
             self._drawImage = src.scaled(
                 w, h,
                 Qt.AspectRatioMode.IgnoreAspectRatio,
@@ -148,8 +156,12 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
             return
 
         if mode is eCanvasFitMode.Scale:
+            target = self._drawRect.size()
+            if target.width() == src.width() and target.height() == src.height():
+                self._drawImage = src
+                return
             self._drawImage = src.scaled(
-                self._drawRect.size(),
+                target,
                 Qt.AspectRatioMode.IgnoreAspectRatio,
                 Qt.TransformationMode.FastTransformation,
             )
