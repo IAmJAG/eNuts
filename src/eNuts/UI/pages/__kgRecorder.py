@@ -144,8 +144,7 @@ class KGRecorder(PlaybackBase):
         with self._frameMailboxLock:
             image: QImage | None = self._latestFrame
             self._latestFrame = None
-        if image is None or image.isNull():
-            return
+        if image is None or image.isNull(): return
         self._streamView.present(image)
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
@@ -187,3 +186,25 @@ class KGRecorder(PlaybackBase):
         self.addWidget(sideWidget)
 
         self._cboDevices: QComboBox = cboDevices
+        sideWidget.setFixedWidth(250)
+        sideWidget.setLayout(sideLayout)
+        
+        self.addWidget(sideWidget)
+
+        self._cboDevices: QComboBox = cboDevices
+
+        sideWidget.setFixedWidth(250)
+        sideWidget.setLayout(sideLayout)
+        
+        self.addWidget(sideWidget)
+
+        self._cboDevices: QComboBox = cboDevices
+
+        sideWidget.setFixedWidth(250)
+        sideWidget.setLayout(sideLayout)
+        
+        self.addWidget(sideWidget)
+
+        self._cboDevices: QComboBox = cboDevices
+
+    

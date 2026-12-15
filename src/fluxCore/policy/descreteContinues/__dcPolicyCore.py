@@ -15,8 +15,8 @@ from torchvision.models import (
 )
 
 # ==================================================================================
-from ..types.interface.policy import iPolicy
-from ..utilities import getTorchDevice
+from ...types.interface.policy import iPolicy
+from ...utilities import getTorchDevice
 from .__policyOption import PolicyOptions
 from .__utilities import buildBackbone
 

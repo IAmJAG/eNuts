@@ -16,9 +16,10 @@ eNuts/
 ├── .gitignore
 ├── .patches/
 │   ├── applied.json
-│   ├── kg-recorder-frame-pipeline.patch
+│   ├── kg-recorder-display-mailbox.patch
 │   └── streamer-tensor-fix.patch
 ├── .scripts/
+│   ├── fix_patch.py
 │   ├── patch.py
 │   └── updateInventory.py
 ├── .test/
@@ -224,11 +225,12 @@ eNuts/
 │   │   │   ├── __init__.py
 │   │   │   └── __packet.py
 │   │   ├── policy/
-│   │   │   ├── __DCPolicy.py
-│   │   │   ├── __dcPolicyCore.py
-│   │   │   ├── __init__.py
-│   │   │   ├── __policyOption.py
-│   │   │   ├── __utilities.py
+│   │   │   ├── descreteContinues/
+│   │   │   │   ├── __dcPolicy.py
+│   │   │   │   ├── __dcPolicyCore.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __policyOption.py
+│   │   │   │   └── __utilities.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -624,6 +626,11 @@ eNuts/
 
 ```text
 .scripts:
+	fix_patch.py - 
+		FUNCTION(S):
+			fixPatch -> : fixpatch
+		CONSTANTS(S)/GLOBAL(S)
+			HUNK_PATTERN -> : hunk_pattern
 	patch.py - 
 		FUNCTION(S):
 			timestamp -> : timestamp
@@ -1102,8 +1109,8 @@ src/fluxCore/packets:
 		CLASSE(S):
 			Packet -> : packet
 
-src/fluxCore/policy:
-	__DCPolicy.py - 
+src/fluxCore/policy/descreteContinues:
+	__dcPolicy.py - 
 		CLASSE(S):
 			DCPolicy -> : dcpolicy
 	__dcPolicyCore.py - 
@@ -2337,6 +2344,31 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+66c9743:
+	refactor: improve memory handling and ownership transfer in NDArrayCacheSlot and GLCanvas
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
+		src/jAGQt/widgets/Canvas/__glCanvas.py
+
+978f663:
+	refactor: update frame handling in KGRecorder and improve signal emission
+		.patches/kg-recorder-display-mailbox.fixed.patch
+		.patches/kg-recorder-display-mailbox.patch
+		src/eNuts/UI/pages/__kgRecorder.py
+
+16a9ace:
+	refactor: update patch directory path and enhance KGRecorder frame handling
+		.patches/kg-recorder-display-mailbox.fixed.patch
+		.patches/kg-recorder-display-mailbox.patch
+		.scripts/fix_patch.py
+		.scripts/patch.py
+
+aef2dc4:
+	refactor: remove unused asyncSleep import in KGRecorder
+		.docs/inventory.md
+		.patches/kg-recorder-frame-pipeline.patch
+		src/eNuts/UI/pages/__kgRecorder.py
+
 9bc3b3d:
 	refactor: enhance frame handling and signal integration in KGRecorder and streamer components
 		src/eNuts/UI/pages/__kgRecorder.py
@@ -2376,37 +2408,5 @@ bd00101:
 		src/eNuts/services/relays/streamer/__streamer.py
 		src/eNuts/services/relays/streamer/__streamerProxy.py
 		src/eNuts/services/relays/tensorService/__tensorClient.py
-
-d35123b:
-	refactor: clean up decoding completion logging and state management in Streamer classes
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-
-3b2bd26:
-	refactor: enhance cache management and IPC handling across components
-		.docs/inventory.md
-		src/jAGFx/IPC/cache/__cacheManagerBase.py
-		src/jAGFx/IPC/cache/__cacheSlotBase.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemorySlot.py
-
-1872730:
-	refactor: optimize write method in NDArrayCacheSlot for better capacity management
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-
-6e83cb9:
-	refactor: improve IPC message handling and memory management across cache and streamer components
-		.docs/inventory.md
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/jAGFx/IPC/cache/__cacheManagerBase.py
-		src/jAGFx/IPC/cache/__cacheSlotBase.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-		src/jAGFx/types/__sharedMemoryState.py
 
 ```
