@@ -2337,6 +2337,22 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+9bc3b3d:
+	refactor: enhance frame handling and signal integration in KGRecorder and streamer components
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/application/__shell.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/fluxCore/globals/scrcpy.py
+
+d10e769:
+	refactor: update patch directory path in patch script
+		.scripts/patch.py
+
+3051bd2:
+	refactor: enhance frame handling and signal integration in KGRecorder and streamer components
+		.docs/inventory.md
+		.patches/kg-recorder-frame-pipeline.patch
+
 91c5cde:
 	refactor: replace trace logging with debug logging in streamer and tensor client components
 		.gitignore
@@ -2392,56 +2408,5 @@ d35123b:
 		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
 		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
 		src/jAGFx/types/__sharedMemoryState.py
-
-0d491b7:
-	refactor: update IPC message handling and memory management in cache and streamer components
-		.docs/inventory.md
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/jAGFx/IPC/cache/__cacheManagerBase.py
-		src/jAGFx/IPC/cache/__cacheSlotBase.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
-		src/jAGFx/IPC/cache/messages/__slotUpdated.py
-
-2e3c961:
-	refactor: enhance IPC message handling and memory management in cache and streamer components
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/jAGFx/IPC/cache/__cacheManagerBase.py
-		src/jAGFx/IPC/cache/__cacheSlotBase.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-
-d4dd353:
-	Refactor scrcpy configuration and improve type handling
-		.docs/inventory.md
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/fluxCore/globals/scrcpy.py
-		src/fluxCore/packets/__imagePacket.py
-		src/fluxCore/sockets/__videoSocket.py
-		src/jAGFx/IPC/buffer/__sharedMemoryManager.py -> src/jAGFx/IPC/cache/__cacheManagerBase.py
-		src/jAGFx/IPC/buffer/__sharedMemorySlot.py -> src/jAGFx/IPC/cache/__cacheSlotBase.py
-		src/jAGFx/IPC/buffer/__init__.py -> src/jAGFx/IPC/cache/__init__.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheManager.py
-		src/jAGFx/IPC/cache/cacheBytes/__bytesCacheSlot.py
-		src/jAGFx/IPC/cache/cacheBytes/__init__.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheManager.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-		src/jAGFx/IPC/cache/cacheNDArray/__init__.py
-		src/jAGFx/IPC/buffer/messages/__init__.py -> src/jAGFx/IPC/cache/messages/__init__.py
-		src/jAGFx/IPC/buffer/messages/__slotStateChanged.py -> src/jAGFx/IPC/cache/messages/__slotStateChanged.py
-		src/jAGFx/IPC/buffer/messages/__slotTransport.py -> src/jAGFx/IPC/cache/messages/__slotTransport.py
-		src/jAGFx/IPC/buffer/messages/__slotUpdated.py -> src/jAGFx/IPC/cache/messages/__slotUpdated.py
-		src/jAGFx/types/interface/communication/buffer/__sharedMemoryManager.py
-		src/utilities/__asyncio.py
-		src/utilities/generic/__generic.py
-		src/utilities/generic/__init__.py
 
 ```

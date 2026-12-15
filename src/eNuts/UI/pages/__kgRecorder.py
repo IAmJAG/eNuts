@@ -3,7 +3,6 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
-from asyncio import sleep as asyncSleep
 
 # ==================================================================================
 from PySide6.QtCore import Qt, Signal
