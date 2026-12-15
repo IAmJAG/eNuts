@@ -5,8 +5,8 @@ import os
 G_SCRCPY_JAR_NAME = "scrcpy-server.jar"
 G_SCRCPY_SERVER_PATH = os.path.join(os.getcwd(), ".bin", G_SCRCPY_JAR_NAME)
 G_SCRCPY_ANDROID_PATH = "/data/local/tmp/"
-G_SCRCPY_MAX_SIZE: int = 1080
-G_SCRCPY_MAX_FPS: int = 30
+G_SCRCPY_MAX_SIZE: int = 1440
+G_SCRCPY_MAX_FPS: int = 60
 G_SCRCPY_BITRATEMAP: dict[int, int] = {
     540: 2000000,
     720: 4000000,

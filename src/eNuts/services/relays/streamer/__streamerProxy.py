@@ -11,6 +11,7 @@ from adbutils import AdbDevice
 
 # ====================================================================================================
 from numpy import ndarray
+from PySide6.QtGui import QImage
 
 # ====================================================================================================
 from fluxCore.device import SCRCPY
@@ -83,14 +84,34 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
     
     async def _finishDecoding(self, message: FinishedDecoding):
-        trace(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
+        debug(f"[{self.clientId}] {message.SharedMemoryName} Decoded".upper())
         await self.dispatch(message)
         return True
 
     async def _slotUpdated(self, message: SlotUpdated):
-        debug(f"[{self.clientId}] {message.slot.name} decoded".upper())
         slot: iSharedMemorySlot = message.slot
-        slot.state = eSharedMemoryState.READY
-        await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))
+
+        try:
+            frame: ndarray = slot.read()
+            if frame.ndim != 3 or frame.shape[2] != 3:
+                raise ValueError(f"Unsupported decoded frame shape: {frame.shape}")
+
+            height, width, _ = frame.shape
+            image: QImage = QImage(
+                frame.data,
+                width,
+                height,
+                frame.strides[0],
+                QImage.Format.Format_RGB888,
+            ).copy()
+
+            self.raiseEvent("FRAME", self, image)
+
+        finally:
+            slot.state = eSharedMemoryState.READY
+            await self.dispatch(
+                SlotStateChanged(slot=slot, ownerId=message.ownerId)
+            )
+
         return True
     # endregion

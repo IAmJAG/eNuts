@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
 from jAGFx.types.interface.communication import iRelayManager
-from jAGFx.workflow import workflow, workflowMethod
+from jAGFx.workflow import workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================

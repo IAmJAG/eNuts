@@ -6,7 +6,8 @@ from asyncio import Task
 from asyncio import sleep as asyncSleep
 
 # ==================================================================================
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QComboBox, QSizePolicy, QWidget
 
 # ==================================================================================
@@ -29,6 +30,7 @@ _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
 # ==================================================================================
 @workflow("InitializeUI")
 class KGRecorder(PlaybackBase):
+    frameReady: Signal = Signal(QImage)
     def __init__(
         self, title: str, description: str,
         icon: QIcon | QPixmap | str | None = None,
@@ -39,6 +41,7 @@ class KGRecorder(PlaybackBase):
         )
         self._deviceChangingTask: Task | None = None
         self._currentStreamer: iStreamer | None = None
+        self._displayTask: Task | None = None
 
     @property
     def settings(self):
@@ -54,8 +57,13 @@ class KGRecorder(PlaybackBase):
         return self.mainwindow.services.deviceManager
 
     def deactivate(self):
-        verbose(f"{self.Name} deactivation not implemented yet" )
+        verbose(f"{self.Name} deactivation not implemented yet")
         self.deviceManager.unbind(self)
+
+        streamer: iStreamer | None = self._currentStreamer
+        if streamer is not None:
+            streamer.unbind(self)
+            self._currentStreamer = None
     
     def activate(self):        
         verbose(f"{self.Name} activated")
@@ -96,24 +104,42 @@ class KGRecorder(PlaybackBase):
             changingTask.cancel()
 
         def _onDone(task: Task):
-            if task.cancelled(): 
+            if task.cancelled():
                 trace(f"Changed target to {key}")
                 return
 
-            streamer: iStreamer = self._currentStreamer
-            if streamer is not None: streamer.unbind(self)
+            streamer: iStreamer | None = self._currentStreamer
+            if streamer is not None:
+                streamer.unbind(self)
 
-            streamer: iStreamer = task.result()
+            streamer = task.result()
+            self._currentStreamer = streamer
             streamer.bind(
                 self,
-                {"DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized}
+                {
+                    "DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized,
+                    "FRAME": self._onFrame,
+                }
             )
-            self._currentStreamer = task.result()
             trace(f"Changed device to {key}")
         
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
+
+    def _onFrame(self, streamer: iStreamer, image: QImage):
+        if streamer is not self._currentStreamer: return
+        self.frameReady.emit(image)
+
+    def _presentFrame(self, image: QImage):
+        task: Task = self._displayTask
+
+        async def _present(img: QImage):
+            self._streamView.present(img)
+
+        if task is None or task.done():
+            task = createTask(_present, image)        
+            self._displayTask = task
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
         trace(f"DEVICE INITIALIZED {device.encode()}")
@@ -126,6 +152,12 @@ class KGRecorder(PlaybackBase):
     @workflowMethod
     def InitializeUI(self) -> None:
         super().InitializeUI()
+
+        self.frameReady.connect(
+            self._presentFrame,
+            Qt.ConnectionType.QueuedConnection,
+        )
+
         expandingPolicy: QSizePolicy.Policy = QSizePolicy.Policy.Expanding
 
         self.Layout.setDirection(QBoxLayout.Direction.LeftToRight)
