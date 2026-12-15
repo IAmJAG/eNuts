@@ -15,24 +15,51 @@ eNuts/
 │       └── documentTemplates.md
 ├── .gitignore
 ├── .patches/
+│   ├── .backups/
+│   │   └── 6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b/
 │   ├── applied.json
+│   ├── gameObjectPolcy/
+│   │   └── phase01/
+│   │       ├── manifest.json
+│   │       └── patch.json
 │   ├── kg-recorder-display-mailbox.patch
+│   ├── records/
+│   │   └── 6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json
 │   └── streamer-tensor-fix.patch
+├── .pytest_cache/
+│   ├── .gitignore
+│   ├── CACHEDIR.TAG
+│   ├── README.md
+│   └── v/
+│       └── cache/
+│           ├── lastfailed
+│           └── nodeids
 ├── .scripts/
-│   ├── fix_patch.py
-│   ├── patch.py
+│   ├── gitPatch.py
+│   ├── gptPatch.py
 │   └── updateInventory.py
 ├── .test/
 │   ├── README.md
-│   └── fixtures/
-│       ├── __init__.py
-│       ├── ipc/
-│       │   ├── __init__.py
-│       │   └── payloads.py
+│   ├── fixtures/
+│   │   ├── __init__.py
+│   │   ├── ipc/
+│   │   │   ├── __init__.py
+│   │   │   └── payloads.py
+│   │   └── policy/
+│   │       ├── __init__.py
+│   │       ├── builders.py
+│   │       └── seeds.py
+│   └── smoke/
 │       └── policy/
 │           ├── __init__.py
-│           ├── builders.py
-│           └── seeds.py
+│           ├── conftest.py
+│           ├── test_game_object_classification.py
+│           ├── test_game_object_detection.py
+│           ├── test_game_object_frame_lifecycle.py
+│           ├── test_game_object_package.py
+│           ├── test_game_object_persistence.py
+│           ├── test_game_object_scope.py
+│           └── test_game_object_taxonomy.py
 ├── README.md
 ├── assets/
 │   ├── gameInfo.json
@@ -231,6 +258,17 @@ eNuts/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
+│   │   │   ├── gameObject/
+│   │   │   │   ├── __gameObjectPolicy.py
+│   │   │   │   ├── __gameObjectPolicyCore.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __objectCategory.py
+│   │   │   │   ├── __objectClassification.py
+│   │   │   │   ├── __objectDetection.py
+│   │   │   │   ├── __objectPersistence.py
+│   │   │   │   ├── __objectRecord.py
+│   │   │   │   ├── __objectResult.py
+│   │   │   │   └── __objectTaxonomy.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -291,8 +329,17 @@ eNuts/
 │   │   │       │   ├── __init__.py
 │   │   │       │   └── __packet.py
 │   │   │       ├── policy/
-│   │   │       │   ├── __init__.py
-│   │   │       │   ├── __policy.py
+│   │   │       │   ├── descreteContinues/
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   └── __policy.py
+│   │   │       │   ├── gameObject/
+│   │   │       │   │   ├── __init__.py
+│   │   │       │   │   ├── __objectCategory.py
+│   │   │       │   │   ├── __objectClassification.py
+│   │   │       │   │   ├── __objectClassifier.py
+│   │   │       │   │   ├── __objectDetection.py
+│   │   │       │   │   ├── __objectDetector.py
+│   │   │       │   │   └── __objectTaxonomy.py
 │   │   │       │   └── vocabulary/
 │   │   │       │       ├── __init__.py
 │   │   │       │       ├── __vocabulary.py
@@ -626,12 +673,7 @@ eNuts/
 
 ```text
 .scripts:
-	fix_patch.py - 
-		FUNCTION(S):
-			fixPatch -> : fixpatch
-		CONSTANTS(S)/GLOBAL(S)
-			HUNK_PATTERN -> : hunk_pattern
-	patch.py - 
+	gitPatch.py - 
 		FUNCTION(S):
 			timestamp -> : timestamp
 			fileHash -> : filehash
@@ -645,6 +687,40 @@ eNuts/
 		CONSTANTS(S)/GLOBAL(S)
 			PATCH_DIR -> : patch_dir
 			HISTORY_FILE -> : history_file
+	gptPatch.py - 
+		FUNCTION(S):
+			timestamp -> : timestamp
+			fileHash -> : filehash
+			loadJson -> : loadjson
+			saveJson -> : savejson
+			loadHistory -> : loadhistory
+			gitValue -> : gitvalue
+			gitMetadata -> : gitmetadata
+			sha256File -> : sha256file
+			getPatchRecordPath -> : getpatchrecordpath
+			loadPatchRecord -> : loadpatchrecord
+			savePatchRecord -> : savepatchrecord
+			getCommitPaths -> : getcommitpaths
+			createPatchRecord -> : createpatchrecord
+			linkPatchCommit -> : linkpatchcommit
+			resolvePatchPath -> : resolvepatchpath
+			loadPatch -> : loadpatch
+			backupFiles -> : backupfiles
+			restoreFiles -> : restorefiles
+			writeFiles -> : writefiles
+			applyPatch -> : applypatch
+			reversePatch -> : reversepatch
+			discoverPatches -> : discoverpatches
+			applyAll -> : applyall
+			showHistory -> : showhistory
+			splitClasses -> : splitclasses
+			main -> : main
+		CONSTANTS(S)/GLOBAL(S)
+			C_PATCH_DIR -> : c_patch_dir
+			C_HISTORY_FILE -> : c_history_file
+			C_BACKUP_DIR -> : c_backup_dir
+			C_RECORD_DIR -> : c_record_dir
+			C_MANIFEST_FILE -> : c_manifest_file
 	updateInventory.py - 
 		FUNCTION(S):
 			_runGitCommand -> : _rungitcommand
@@ -684,6 +760,65 @@ eNuts/
 			SEED_ACTIONS -> : seed_actions
 			SEED_ARGUMENT_KINDS -> : seed_argument_kinds
 			SEED_INTENTS -> : seed_intents
+
+.test/smoke/policy:
+	__init__.py - 
+	conftest.py - 
+		CLASSE(S):
+			FakeDetector -> : fakedetector
+			FakeClassifier -> : fakeclassifier
+		FUNCTION(S):
+			makeDetection -> : makedetection
+			makeClassification -> : makeclassification
+	test_game_object_classification.py - 
+		FUNCTION(S):
+			test_classification_valid -> : test_classification_valid
+			test_classification_attributes_default_empty -> : test_classification_attributes_default_empty
+	test_game_object_detection.py - 
+		FUNCTION(S):
+			test_detection_valid -> : test_detection_valid
+			test_detection_invalid_rejected -> : test_detection_invalid_rejected
+			test_detection_confidence_bounds_inclusive -> : test_detection_confidence_bounds_inclusive
+	test_game_object_frame_lifecycle.py - 
+		CLASSE(S):
+			FakeFrame -> : fakeframe
+		FUNCTION(S):
+			_build_wrapper -> : _build_wrapper
+			test_frame_indices_increase_within_session -> : test_frame_indices_increase_within_session
+			test_explicit_frame_index_must_increase -> : test_explicit_frame_index_must_increase
+			test_failed_processing_does_not_advance_wrapper_index -> : test_failed_processing_does_not_advance_wrapper_index
+	test_game_object_package.py - 
+		FUNCTION(S):
+			test_package_imports_succeed -> : test_package_imports_succeed
+			test_all_expected_names_exported -> : test_all_expected_names_exported
+			test___all___matches_exports -> : test___all___matches_exports
+		CONSTANTS(S)/GLOBAL(S)
+			EXPECTED_NAMES -> : expected_names
+	test_game_object_persistence.py - 
+		FUNCTION(S):
+			_taxonomy_with -> : _taxonomy_with
+			test_persistence_first_appearance_creates_record -> : test_persistence_first_appearance_creates_record
+			test_persistence_continued_visibility_updates_last_seen -> : test_persistence_continued_visibility_updates_last_seen
+			test_persistence_disappearance_marks_invisible -> : test_persistence_disappearance_marks_invisible
+			test_persistence_reappearance_restores_visible -> : test_persistence_reappearance_restores_visible
+			test_persistence_duplicate_track_id_in_frame_raises -> : test_persistence_duplicate_track_id_in_frame_raises
+			test_persistence_clear_scope_removes_records -> : test_persistence_clear_scope_removes_records
+			test_duplicate_track_id_does_not_partially_update_records -> : test_duplicate_track_id_does_not_partially_update_records
+	test_game_object_scope.py - 
+		CLASSE(S):
+			FakeFrame -> : fakeframe
+		FUNCTION(S):
+			test_scope_isolation_different_screens -> : test_scope_isolation_different_screens
+			test_scope_isolation_different_sessions -> : test_scope_isolation_different_sessions
+	test_game_object_taxonomy.py - 
+		FUNCTION(S):
+			test_taxonomy_parent_child_path -> : test_taxonomy_parent_child_path
+			test_taxonomy_get_category_and_contains -> : test_taxonomy_get_category_and_contains
+			test_taxonomy_duplicate_category_id_raises -> : test_taxonomy_duplicate_category_id_raises
+			test_taxonomy_missing_parent_raises -> : test_taxonomy_missing_parent_raises
+			test_taxonomy_get_path_unknown_category_raises -> : test_taxonomy_get_path_unknown_category_raises
+		CONSTANTS(S)/GLOBAL(S)
+			SEED_CATEGORIES -> : seed_categories
 
 config/emitter:
 	sizeBitrateMap.py - 
@@ -1135,6 +1270,36 @@ src/fluxCore/policy/descreteContinues:
 			G_DEFAULT_STACK_SIZE -> : g_default_stack_size
 			G_DEFAULT_FEATURE_DIMENSION -> : g_default_feature_dimension
 
+src/fluxCore/policy/gameObject:
+	__gameObjectPolicy.py - 
+		CLASSE(S):
+			GameObjectPolicy -> : gameobjectpolicy
+	__gameObjectPolicyCore.py - 
+		CLASSE(S):
+			GameObjectPolicyCore -> : gameobjectpolicycore
+	__init__.py - 
+	__objectCategory.py - 
+		CLASSE(S):
+			ObjectCategory -> : objectcategory
+	__objectClassification.py - 
+		CLASSE(S):
+			ObjectClassification -> : objectclassification
+	__objectDetection.py - 
+		CLASSE(S):
+			ObjectDetection -> : objectdetection
+	__objectPersistence.py - 
+		CLASSE(S):
+			ObjectPersistence -> : objectpersistence
+	__objectRecord.py - 
+		CLASSE(S):
+			ObjectRecord -> : objectrecord
+	__objectResult.py - 
+		CLASSE(S):
+			ObjectResult -> : objectresult
+	__objectTaxonomy.py - 
+		CLASSE(S):
+			ObjectTaxonomy -> : objecttaxonomy
+
 src/fluxCore/policy/vocabulary:
 	__init__.py - 
 	__intent.py - 
@@ -1305,11 +1470,32 @@ src/fluxCore/types/interface/packets:
 		CLASSE(S):
 			iPacket -> : ipacket
 
-src/fluxCore/types/interface/policy:
+src/fluxCore/types/interface/policy/descreteContinues:
 	__init__.py - 
 	__policy.py - 
 		CLASSE(S):
 			iPolicy -> : ipolicy
+
+src/fluxCore/types/interface/policy/gameObject:
+	__init__.py - 
+	__objectCategory.py - 
+		CLASSE(S):
+			iObjectCategory -> : iobjectcategory
+	__objectClassification.py - 
+		CLASSE(S):
+			iObjectClassification -> : iobjectclassification
+	__objectClassifier.py - 
+		CLASSE(S):
+			iObjectClassifier -> : iobjectclassifier
+	__objectDetection.py - 
+		CLASSE(S):
+			iObjectDetection -> : iobjectdetection
+	__objectDetector.py - 
+		CLASSE(S):
+			iObjectDetector -> : iobjectdetector
+	__objectTaxonomy.py - 
+		CLASSE(S):
+			iObjectTaxonomy -> : iobjecttaxonomy
 
 src/fluxCore/types/interface/policy/vocabulary:
 	__init__.py - 
@@ -2344,6 +2530,71 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+783bed7:
+	refactor: standardize method naming to lowercase and improve code organization
+		.test/smoke/policy/__init__.py
+		.test/smoke/policy/conftest.py
+		.test/smoke/policy/test_game_object_classification.py
+		.test/smoke/policy/test_game_object_detection.py
+		.test/smoke/policy/test_game_object_frame_lifecycle.py
+		.test/smoke/policy/test_game_object_package.py
+		.test/smoke/policy/test_game_object_persistence.py
+		.test/smoke/policy/test_game_object_scope.py
+		.test/smoke/policy/test_game_object_taxonomy.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
+		src/fluxCore/policy/gameObject/__objectPersistence.py
+		src/fluxCore/policy/gameObject/__objectTaxonomy.py
+		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
+		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
+		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
+
+b983846:
+	Refactor policy interface and implement gameObject policy
+		.clinerules/rules/NamingConventions.md
+		.patches/applied.json
+		.patches/gameObjectPolcy/phase01/manifest.json
+		.patches/records/6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json
+		.scripts/gptPatch.py
+		src/fluxCore/policy/descreteContinues/__dcPolicyCore.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
+		src/fluxCore/policy/gameObject/__init__.py
+		src/fluxCore/policy/gameObject/__objectCategory.py
+		src/fluxCore/policy/gameObject/__objectClassification.py
+		src/fluxCore/policy/gameObject/__objectDetection.py
+		src/fluxCore/policy/gameObject/__objectPersistence.py
+		src/fluxCore/policy/gameObject/__objectRecord.py
+		src/fluxCore/policy/gameObject/__objectResult.py
+		src/fluxCore/policy/gameObject/__objectTaxonomy.py
+		src/fluxCore/types/interface/policy/__init__.py -> src/fluxCore/types/interface/policy/descreteContinues/__init__.py
+		src/fluxCore/types/interface/policy/__policy.py -> src/fluxCore/types/interface/policy/descreteContinues/__policy.py
+		src/fluxCore/types/interface/policy/gameObject/__init__.py
+		src/fluxCore/types/interface/policy/gameObject/__objectCategory.py
+		src/fluxCore/types/interface/policy/gameObject/__objectClassification.py
+		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
+		src/fluxCore/types/interface/policy/gameObject/__objectDetection.py
+		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
+		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
+
+1a24490:
+	refactor: remove obsolete patch and fix scripts, add new patch management scripts
+		.patches/gameObjectPolcy/phase01/manifest.json
+		.patches/gameObjectPolcy/phase01/patch.json
+		.scripts/fix_patch.py
+		.scripts/patch.py -> .scripts/gitPatch.py
+		.scripts/gptPatch.py
+
+7fd5ebd:
+	refactor: reorganize policy structure and enhance KGRecorder functionality
+		.docs/inventory.md
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/fluxCore/policy/__DCPolicy.py -> src/fluxCore/policy/descreteContinues/__dcPolicy.py
+		src/fluxCore/policy/__dcPolicyCore.py -> src/fluxCore/policy/descreteContinues/__dcPolicyCore.py
+		src/fluxCore/policy/__init__.py -> src/fluxCore/policy/descreteContinues/__init__.py
+		src/fluxCore/policy/__policyOption.py -> src/fluxCore/policy/descreteContinues/__policyOption.py
+		src/fluxCore/policy/__utilities.py -> src/fluxCore/policy/descreteContinues/__utilities.py
+
 66c9743:
 	refactor: improve memory handling and ownership transfer in NDArrayCacheSlot and GLCanvas
 		src/eNuts/services/relays/streamer/__streamerProxy.py
@@ -2379,34 +2630,5 @@ aef2dc4:
 d10e769:
 	refactor: update patch directory path in patch script
 		.scripts/patch.py
-
-3051bd2:
-	refactor: enhance frame handling and signal integration in KGRecorder and streamer components
-		.docs/inventory.md
-		.patches/kg-recorder-frame-pipeline.patch
-
-91c5cde:
-	refactor: replace trace logging with debug logging in streamer and tensor client components
-		.gitignore
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-
-040542f:
-	Refactor tensor service and streamer integration
-		.docs/inventory.md
-		.patches/applied.json
-		.patches/streamer-tensor-fix.patch
-		.scripts/patch.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-
-bd00101:
-	refactor: update IPC message handling and state management in streamer components
-		.docs/inventory.md
-		.gitignore
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
 
 ```

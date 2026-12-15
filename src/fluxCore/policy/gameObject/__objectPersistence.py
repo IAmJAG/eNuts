@@ -25,14 +25,15 @@ class ObjectPersistence:
         classifications: Mapping[str, ObjectClassification],
         taxonomy: ObjectTaxonomy,
     ) -> tuple[ObjectResult, ...]:
+        lTrackIds = [lDetection.trackId for lDetection in detections]
+        if len(lTrackIds) != len(set(lTrackIds)):
+            raise ValueError('Duplicate TrackId in frame.')
+
         lSeen: set[tuple[str, str, str]] = set()
         lResults: list[ObjectResult] = []
 
         for lDetection in detections:
             lKey = (screenId, sessionId, lDetection.trackId)
-
-            if lKey in lSeen:
-                raise ValueError(f'Duplicate TrackId in frame: {lDetection.trackId}')
 
             lSeen.add(lKey)
             lClassification = classifications.get(lDetection.trackId)
@@ -115,6 +116,8 @@ class ObjectPersistence:
             categoryPath=record.categoryPath,
             detectionConfidence=record.detectionConfidence,
             classificationConfidence=record.classificationConfidence,
+            firstSeenFrame=record.firstSeenFrame,
+            lastSeenFrame=record.lastSeenFrame,
             visible=record.visible,
             attributes=dict(record.attributes),
         )

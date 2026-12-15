@@ -67,6 +67,7 @@ def test_persistence_continued_visibility_updates_last_seen() -> None:
         taxonomy=taxonomy,
     )
 
+    assert results[0].firstSeenFrame == 0
     assert results[0].lastSeenFrame == 5
     assert results[0].visible is True
 
@@ -178,3 +179,44 @@ def test_persistence_clear_scope_removes_records() -> None:
     persistence.clearScope(screenId="s1", sessionId="sess")
 
     assert persistence.getRecords("s1", "sess", includeInvisible=True) == ()
+
+
+# ==================================================================================
+def test_duplicate_track_id_does_not_partially_update_records() -> None:
+    """A duplicate ID must not partially mutate existing records."""
+    persistence = ObjectPersistence()
+    taxonomy = _taxonomy_with("cat-a")
+    originalDetection = makeDetection(
+        trackId="t1",
+        boundingBox=(0.0, 0.0, 10.0, 10.0),
+    )
+    persistence.update(
+        screenId="s1",
+        sessionId="sess",
+        frameIndex=0,
+        detections=[originalDetection],
+        classifications={},
+        taxonomy=taxonomy,
+    )
+    updatedDetection = makeDetection(
+        trackId="t1",
+        boundingBox=(20.0, 20.0, 30.0, 30.0),
+    )
+    duplicateDetection = makeDetection(trackId="t1")
+    with pytest.raises(ValueError, match="Duplicate TrackId"):
+        persistence.update(
+            screenId="s1",
+            sessionId="sess",
+            frameIndex=1,
+            detections=[updatedDetection, duplicateDetection],
+            classifications={},
+            taxonomy=taxonomy,
+        )
+    stored = persistence.getRecords(
+        "s1",
+        "sess",
+        includeInvisible=True,
+    )
+    assert len(stored) == 1
+    assert stored[0].boundingBox == (0.0, 0.0, 10.0, 10.0)
+    assert stored[0].lastSeenFrame == 0

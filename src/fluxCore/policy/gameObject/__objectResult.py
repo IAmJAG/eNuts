@@ -15,5 +15,7 @@ class ObjectResult:
     categoryPath: tuple[str, ...]
     detectionConfidence: float
     classificationConfidence: float | None
+    firstSeenFrame: int
+    lastSeenFrame: int
     visible: bool
     attributes: Mapping[str, Any]

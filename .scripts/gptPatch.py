@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import ast
 import hashlib
 import json
 import shutil
@@ -831,6 +832,67 @@ def showHistory(repo: Path, history: dict) -> None:
 
 
 # ==================================================================================
+def splitClasses(repo: Path, sourceFile: Path) -> int:
+    """Split each top-level class in sourceFile into its own module.
+
+    One file per class, using dunder + lowercase module names
+    (e.g. ``__gameobjectpolicy.py`` for ``GameObjectPolicy``).  Each
+    emitted module carries the module header, ``from __future__ import
+    annotations``, the top-level imports from the source file, and the
+    class definition.
+    """
+    source = sourceFile.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(sourceFile))
+
+    directory = sourceFile.parent
+
+    # Collect top-level import statements so every split module is
+    # self-contained.
+    imports: list[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            segment = ast.get_source_segment(source, node)
+            if segment is not None:
+                imports.append(segment)
+
+    classes = [
+        node for node in tree.body if isinstance(node, ast.ClassDef)
+    ]
+
+    if not classes:
+        print(f"[INFO] No top-level classes found in {sourceFile}")
+        return 0
+
+    print(f"[INFO] Splitting {len(classes)} class(es) from {sourceFile.name}")
+
+    for node in classes:
+        className = node.name
+        moduleName = f"__{className.lower()}.py"
+        modulePath = directory / moduleName
+
+        classSource = ast.get_source_segment(source, node)
+        if classSource is None:
+            print(f"[WARN] Could not extract source for {className}; skipping.")
+            continue
+
+        lines: list[str] = []
+        lines.append("# ==================================================================================")
+        lines.append("from __future__ import annotations")
+        lines.append("")
+        for imp in imports:
+            lines.append(imp)
+        if imports:
+            lines.append("")
+        lines.append("# ==================================================================================")
+        lines.append("")
+        lines.append(classSource)
+
+        modulePath.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        print(f"[FILE] {modulePath.relative_to(repo)}")
+
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Apply and manage JSON-based source patches."
@@ -882,6 +944,16 @@ def main() -> int:
         ),
     )
 
+    parser.add_argument(
+        "--split-classes",
+        action="store_true",
+        help=(
+            "Split each top-level class in a source file into its own module. "
+            "One file per class, using dunder + lowercase module names. "
+            "The patch argument must be the source Python file to split."
+        ),
+    )
+
     args = parser.parse_args()
 
     try:
@@ -908,6 +980,9 @@ def main() -> int:
             if args.link_commit:
                 parser.error("--link-commit requires a specific patch.")
 
+            if args.split_classes:
+                parser.error("--split-classes requires a specific patch.")
+
             return applyAll(
                 repo,
                 history,
@@ -916,6 +991,14 @@ def main() -> int:
             )
 
         manifestPath = resolvePatchPath(repo, args.patch)
+
+        if args.split_classes:
+            if args.reverse:
+                parser.error("--split-classes cannot be combined with --reverse.")
+            if args.link_commit:
+                parser.error("--split-classes cannot be combined with --link-commit.")
+
+            return splitClasses(repo, args.patch)
 
         if args.link_commit and args.reverse:
             parser.error("--link-commit cannot be combined with --reverse.")

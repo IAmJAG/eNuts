@@ -22,7 +22,7 @@ class FakeDetector:
         self._detections = list(detections)
         self.calls: list[tuple[Any, str, str]] = []
 
-    def DetectAndTrack(
+    def detectAndTrack(
         self, frame: Any, screenId: str, sessionId: str
     ) -> Sequence[ObjectDetection]:
         self.calls.append((frame, screenId, sessionId))
@@ -39,7 +39,7 @@ class FakeClassifier:
         self._classifications = dict(classifications or {})
         self.calls: list[tuple[Any, ObjectDetection, Any]] = []
 
-    def Classify(
+    def classify(
         self, frame: Any, detection: ObjectDetection, taxonomy: iObjectTaxonomy
     ) -> ObjectClassification | None:
         self.calls.append((frame, detection, taxonomy))
