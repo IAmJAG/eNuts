@@ -259,6 +259,12 @@ eNuts/
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
 │   │   │   ├── gameObject/
+│   │   │   │   ├── adapters/
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   └── detector/
+│   │   │   │   │       ├── __init__.py
+│   │   │   │   │       ├── __yolodetector.py
+│   │   │   │   │       └── __yolodetectorconfig.py
 │   │   │   │   ├── __gameObjectPolicy.py
 │   │   │   │   ├── __gameObjectPolicyCore.py
 │   │   │   │   ├── __init__.py
@@ -819,6 +825,25 @@ eNuts/
 			test_taxonomy_get_path_unknown_category_raises -> : test_taxonomy_get_path_unknown_category_raises
 		CONSTANTS(S)/GLOBAL(S)
 			SEED_CATEGORIES -> : seed_categories
+	test_yolo_detector.py - 
+		CLASSE(S):
+			FakeBox -> : fakebox
+			FakeResult -> : fakeresult
+			FakeModel -> : fakemodel
+			FakeFrame -> : fakeframe
+		FUNCTION(S):
+			makeConfig -> : makeconfig
+			makeDetector -> : makedetector
+			test_detector_implements_interface -> : test_detector_implements_interface
+			test_valid_detection_output -> : test_valid_detection_output
+			test_empty_detection_output -> : test_empty_detection_output
+			test_missing_tracker_ids_are_handled -> : test_missing_tracker_ids_are_handled
+			test_bounding_box_clipped_to_frame -> : test_bounding_box_clipped_to_frame
+			test_confidence_converted_correctly -> : test_confidence_converted_correctly
+			test_metadata_preserved -> : test_metadata_preserved
+			test_model_inference_error_propagated -> : test_model_inference_error_propagated
+			test_injected_fake_runtime -> : test_injected_fake_runtime
+			test_config_validation -> : test_config_validation
 
 config/emitter:
 	sizeBitrateMap.py - 
@@ -1299,6 +1324,14 @@ src/fluxCore/policy/gameObject:
 	__objectTaxonomy.py - 
 		CLASSE(S):
 			ObjectTaxonomy -> : objecttaxonomy
+	adapters/__init__.py - 
+	adapters/detector/__init__.py - 
+	adapters/detector/__yolodetector.py - 
+		CLASSE(S):
+			YoloObjectDetector -> : yolodetector
+	adapters/detector/__yolodetectorconfig.py - 
+		CLASSE(S):
+			YoloDetectorConfig -> : yolodetectorconfig
 
 src/fluxCore/policy/vocabulary:
 	__init__.py - 
@@ -2530,6 +2563,21 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+pending:
+	feat: add YOLO detector adapter (Phase 03.1)
+		.test/smoke/policy/test_yolo_detector.py
+		src/fluxCore/policy/gameObject/adapters/__init__.py
+		src/fluxCore/policy/gameObject/adapters/detector/__init__.py
+		src/fluxCore/policy/gameObject/adapters/detector/__yolodetector.py
+		src/fluxCore/policy/gameObject/adapters/detector/__yolodetectorconfig.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
+		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
+		src/fluxCore/policy/gameObject/__objectPersistence.py
+		src/fluxCore/policy/gameObject/__objectTaxonomy.py
+		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
+		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
+		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
+
 783bed7:
 	refactor: standardize method naming to lowercase and improve code organization
 		.test/smoke/policy/__init__.py
