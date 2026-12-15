@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .__iObjectClassifier import iObjectClassifier
-from .__iObjectDetector import iObjectDetector
+from ...types.interface.policy.gameObject import iObjectClassifier, iObjectDetector
 from .__objectClassification import ObjectClassification
 from .__objectPersistence import ObjectPersistence
 from .__objectResult import ObjectResult
@@ -26,29 +25,29 @@ class GameObjectPolicyCore:
         self._persistence = persistence or ObjectPersistence()
 
     @property
-    def Taxonomy(self) -> ObjectTaxonomy:
+    def taxonomy(self) -> ObjectTaxonomy:
         return self._taxonomy
 
-    def ProcessFrame(
+    def processFrame(
         self, frame: Any, screenId: str, sessionId: str, frameIndex: int
     ) -> tuple[ObjectResult, ...]:
-        lDetections = self._detector.DetectAndTrack(frame, screenId, sessionId)
+        lDetections = self._detector.detectAndTrack(frame, screenId, sessionId)
         lClassifications: dict[str, ObjectClassification] = {}
 
         for lDetection in lDetections:
-            lClassification = self._classifier.Classify(
+            lClassification = self._classifier.classify(
                 frame, lDetection, self._taxonomy
             )
 
             if lClassification is not None:
-                if not self._taxonomy.Contains(lClassification.categoryId):
+                if not self._taxonomy.contains(lClassification.categoryId):
                     raise KeyError(
                         f'Classifier returned unknown category: {lClassification.categoryId}'
                     )
 
                 lClassifications[lDetection.trackId] = lClassification
 
-        return self._persistence.Update(
+        return self._persistence.update(
             screenId,
             sessionId,
             frameIndex,
@@ -57,12 +56,12 @@ class GameObjectPolicyCore:
             self._taxonomy,
         )
 
-    def GetRecords(
+    def getRecords(
         self, screenId: str, sessionId: str, includeInvisible: bool = True
     ) -> tuple[ObjectResult, ...]:
-        return self._persistence.GetRecords(
+        return self._persistence.getRecords(
             screenId, sessionId, includeInvisible
         )
 
-    def ResetSession(self, screenId: str, sessionId: str) -> None:
-        self._persistence.ClearScope(screenId, sessionId)
+    def resetSession(self, screenId: str, sessionId: str) -> None:
+        self._persistence.clearScope(screenId, sessionId)

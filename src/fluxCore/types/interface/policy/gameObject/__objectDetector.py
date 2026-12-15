@@ -8,6 +8,6 @@ from .__objectDetection import iObjectDetection
 
 # ==================================================================================
 class iObjectDetector(Protocol):
-    def DetectAndTrack(
+    def detectAndTrack(
         self, frame: Any, screenId: str, sessionId: str
     ) -> Sequence[iObjectDetection]: ...

@@ -12,9 +12,9 @@ class ObjectTaxonomy:
         self._categories: dict[str, ObjectCategory] = {}
 
         for lCategory in categories or ():
-            self.AddCategory(lCategory)
+            self.addCategory(lCategory)
 
-    def AddCategory(self, category: ObjectCategory) -> None:
+    def addCategory(self, category: ObjectCategory) -> None:
         if not category.categoryId:
             raise ValueError('categoryId cannot be empty.')
 
@@ -26,16 +26,16 @@ class ObjectTaxonomy:
 
         self._categories[category.categoryId] = category
 
-    def GetCategory(self, categoryId: str) -> ObjectCategory | None:
+    def getCategory(self, categoryId: str) -> ObjectCategory | None:
         return self._categories.get(categoryId)
 
-    def Contains(self, categoryId: str) -> bool:
+    def contains(self, categoryId: str) -> bool:
         return categoryId in self._categories
 
-    def GetCategories(self) -> tuple[ObjectCategory, ...]:
+    def getCategories(self) -> tuple[ObjectCategory, ...]:
         return tuple(self._categories.values())
 
-    def GetPath(self, categoryId: str) -> tuple[str, ...]:
+    def getPath(self, categoryId: str) -> tuple[str, ...]:
         if categoryId not in self._categories:
             raise KeyError(f'Category not found: {categoryId}')
 

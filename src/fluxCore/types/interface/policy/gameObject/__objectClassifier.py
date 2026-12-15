@@ -10,6 +10,6 @@ from .__objectTaxonomy import iObjectTaxonomy
 
 # ==================================================================================
 class iObjectClassifier(Protocol):
-    def Classify(
+    def classify(
         self, frame: Any, detection: iObjectDetection, taxonomy: iObjectTaxonomy
-    ) -> iObjectClassification: ...
+    ) -> iObjectClassification | None: ...

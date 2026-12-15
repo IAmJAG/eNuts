@@ -16,7 +16,7 @@ class ObjectPersistence:
     def __init__(self) -> None:
         self._records: dict[tuple[str, str, str], ObjectRecord] = {}
 
-    def Update(
+    def update(
         self,
         screenId: str,
         sessionId: str,
@@ -38,8 +38,8 @@ class ObjectPersistence:
             lClassification = classifications.get(lDetection.trackId)
             lCategoryId = lClassification.categoryId if lClassification else None
             lCategoryPath = (
-                taxonomy.GetPath(lCategoryId)
-                if lCategoryId and taxonomy.Contains(lCategoryId)
+                taxonomy.getPath(lCategoryId)
+                if lCategoryId and taxonomy.contains(lCategoryId)
                 else ()
             )
 
@@ -75,13 +75,10 @@ class ObjectPersistence:
                 lRecord.visible = True
                 lRecord.attributes.update(lDetection.metadata)
 
-                if lClassification:
-                    lRecord.attributes.update(lClassification.attributes)
-
             if lClassification:
                 lRecord.attributes.update(lClassification.attributes)
 
-            lResults.append(self._ToResult(lRecord))
+            lResults.append(self._toResult(lRecord))
 
         for lKey, lRecord in self._records.items():
             if lKey[0] == screenId and lKey[1] == sessionId and lKey not in lSeen:
@@ -89,18 +86,18 @@ class ObjectPersistence:
 
         return tuple(lResults)
 
-    def GetRecords(
+    def getRecords(
         self, screenId: str, sessionId: str, includeInvisible: bool = True
     ) -> tuple[ObjectResult, ...]:
         return tuple(
-            self._ToResult(lRecord)
+            self._toResult(lRecord)
             for lKey, lRecord in self._records.items()
             if lKey[0] == screenId
             and lKey[1] == sessionId
             and (includeInvisible or lRecord.visible)
         )
 
-    def ClearScope(self, screenId: str, sessionId: str) -> None:
+    def clearScope(self, screenId: str, sessionId: str) -> None:
         lKeys = [
             lKey for lKey in self._records
             if lKey[0] == screenId and lKey[1] == sessionId
@@ -109,7 +106,7 @@ class ObjectPersistence:
         for lKey in lKeys:
             del self._records[lKey]
 
-    def _ToResult(self, record: ObjectRecord) -> ObjectResult:
+    def _toResult(self, record: ObjectRecord) -> ObjectResult:
         return ObjectResult(
             recordId=record.recordId,
             trackId=record.trackId,

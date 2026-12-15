@@ -13,7 +13,7 @@ class GameObjectPolicy:
         self._core = core
         self._lastFrame: dict[tuple[str, str], int] = {}
 
-    def ProcessFrame(
+    def processFrame(
         self,
         frame: Any,
         screenId: str,
@@ -26,7 +26,7 @@ class GameObjectPolicy:
         if not screenId or not sessionId:
             raise ValueError('ScreenId and SessionId cannot be empty.')
 
-        self._ValidateFrame(frame)
+        self._validateFrame(frame)
         lScope = (screenId, sessionId)
         lNextFrame = frameIndex if frameIndex is not None else (
             self._lastFrame.get(lScope, -1) + 1
@@ -38,27 +38,27 @@ class GameObjectPolicy:
         if lNextFrame <= self._lastFrame.get(lScope, -1):
             raise ValueError('FrameIndex must increase within a session.')
 
-        lResults = self._core.ProcessFrame(
+        lResults = self._core.processFrame(
             frame, screenId, sessionId, lNextFrame
         )
         self._lastFrame[lScope] = lNextFrame
         return lResults
 
-    def GetRecords(
+    def getRecords(
         self, screenId: str, sessionId: str = 'default',
         includeInvisible: bool = True
     ) -> tuple[ObjectResult, ...]:
-        return self._core.GetRecords(
+        return self._core.getRecords(
             screenId, sessionId, includeInvisible
         )
 
-    def ResetSession(
+    def resetSession(
         self, screenId: str, sessionId: str = 'default'
     ) -> None:
-        self._core.ResetSession(screenId, sessionId)
+        self._core.resetSession(screenId, sessionId)
         self._lastFrame.pop((screenId, sessionId), None)
 
-    def _ValidateFrame(self, frame: Any) -> None:
+    def _validateFrame(self, frame: Any) -> None:
         lShape = getattr(frame, 'shape', None)
 
         if lShape is not None:
