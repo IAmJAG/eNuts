@@ -7,6 +7,29 @@
             "status": "applied",
             "applied_at": "2026-12-15T06:12:05.706305+08:00",
             "reversed_at": null
+        },
+        "6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b": {
+            "name": "gameObjectPolicy",
+            "phase": "phase01",
+            "sha256": "6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b",
+            "manifest": ".patches/gameObjectPolcy/phase01/manifest.json",
+            "repository": "D:\\WS\\PyLab\\eNuts",
+            "status": "applied",
+            "applied_at": "2026-12-15T13:42:12.031722+08:00",
+            "reversed_at": null,
+            "backup": ".patches/.backups/6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b",
+            "created_files": [
+                "src/fluxCore/policy/gameObject/__init__.py",
+                "src/fluxCore/policy/gameObject/__gameObjectPolicy.py"
+            ],
+            "targets": [
+                "src/fluxCore/policy/gameObject/__init__.py",
+                "src/fluxCore/policy/gameObject/__gameObjectPolicy.py"
+            ],
+            "base_commit": "1a244900b631969e11617a8c11faed8fe609c1bd",
+            "applied_head": "1a244900b631969e11617a8c11faed8fe609c1bd",
+            "record": ".patches/records/6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json",
+            "patch_commit": null
         }
     },
     "events": [
@@ -16,6 +39,14 @@
             "repository": "D:\\WS\\PyLab\\eNuts",
             "action": "applied",
             "timestamp": "2026-12-15T06:12:05.706305+08:00"
+        },
+        {
+            "name": "gameObjectPolicy",
+            "phase": "phase01",
+            "sha256": "6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b",
+            "action": "applied",
+            "timestamp": "2026-12-15T13:42:12.031722+08:00",
+            "commit": "1a244900b631969e11617a8c11faed8fe609c1bd"
         }
     ]
 }

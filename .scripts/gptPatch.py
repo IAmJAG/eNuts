@@ -4,15 +4,16 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 # ==================================================================================
 C_PATCH_DIR = ".patches"
 C_HISTORY_FILE = "applied.json"
 C_BACKUP_DIR = ".backups"
+C_RECORD_DIR = "records"
 C_MANIFEST_FILE = "manifest.json"
 
 
@@ -76,6 +77,225 @@ def loadHistory(path: Path) -> dict:
 
 
 # ==================================================================================
+def gitValue(repo: Path, *args: str) -> str | None:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if result.returncode != 0:
+        return None
+
+    return result.stdout.strip() or None
+
+
+# ==================================================================================
+def gitMetadata(repo: Path) -> dict:
+    return {
+        "root": str(repo),
+        "remote": gitValue(repo, "remote", "get-url", "origin"),
+        "branch": gitValue(repo, "branch", "--show-current"),
+        "head": gitValue(repo, "rev-parse", "HEAD"),
+    }
+
+
+# ==================================================================================
+def sha256File(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+
+    sha = hashlib.sha256()
+
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(65536), b""):
+            sha.update(chunk)
+
+    return sha.hexdigest()
+
+
+# ==================================================================================
+def getPatchRecordPath(repo: Path, patchHash: str) -> Path:
+    return repo / C_PATCH_DIR / C_RECORD_DIR / f"{patchHash}.json"
+
+
+# ==================================================================================
+def loadPatchRecord(repo: Path, patchHash: str) -> dict | None:
+    recordPath = getPatchRecordPath(repo, patchHash)
+
+    if not recordPath.is_file():
+        return None
+
+    return loadJson(recordPath)
+
+
+# ==================================================================================
+def savePatchRecord(repo: Path, patchHash: str, record: dict) -> Path:
+    recordPath = getPatchRecordPath(repo, patchHash)
+    saveJson(recordPath, record)
+
+    return recordPath
+
+
+# ==================================================================================
+def getCommitPaths(repo: Path, commit: str) -> set[str]:
+    result = subprocess.run(
+        ["git", "show", "--pretty=format:", "--name-only", commit],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Unable to inspect commit {commit}: {result.stderr.strip()}"
+        )
+
+    return {
+        line.strip().replace("\\", "/")
+        for line in result.stdout.splitlines()
+        if line.strip()
+    }
+
+
+# ==================================================================================
+def createPatchRecord(
+    repo: Path,
+    manifest: dict,
+    manifestPath: Path,
+    patchPath: Path,
+    patchHash: str,
+    backupPath: Path,
+    createdFiles: list[str],
+    beforeHashes: dict[str, str | None],
+    afterHashes: dict[str, str | None],
+) -> dict:
+    now = timestamp()
+    repository = gitMetadata(repo)
+    recordPath = getPatchRecordPath(repo, patchHash)
+    existing = loadPatchRecord(repo, patchHash)
+
+    fileRecords = {}
+
+    for target, afterHash in afterHashes.items():
+        fileRecords[target] = {
+            "before_sha256": beforeHashes.get(target),
+            "after_sha256": afterHash,
+            "created": target in createdFiles,
+        }
+
+    if existing:
+        existing.setdefault("history", []).append(
+            {
+                "action": "reapplied",
+                "timestamp": now,
+                "commit": repository["head"],
+            }
+        )
+        existing["status"] = "applied"
+        existing["applied_at"] = now
+        existing["reversed_at"] = None
+        existing["repository"]["last_applied_head"] = repository["head"]
+        existing.setdefault("commit_refs", []).append(
+            {
+                "action": "reapplied",
+                "commit": repository["head"],
+                "timestamp": now,
+            }
+        )
+        existing["files"] = fileRecords
+        existing["backup"] = backupPath.relative_to(repo).as_posix()
+        existing["created_files"] = createdFiles
+        record = existing
+    else:
+        record = {
+            "name": manifest.get("name", manifestPath.parent.name),
+            "phase": manifest.get("phase", manifestPath.parent.name),
+            "version": manifest.get("version"),
+            "sha256": patchHash,
+            "status": "applied",
+            "manifest": manifestPath.relative_to(repo).as_posix(),
+            "patch_data": patchPath.relative_to(repo).as_posix(),
+            "repository": {
+                **repository,
+                "base_commit": repository["head"],
+                "last_applied_head": repository["head"],
+            },
+            "commit_refs": [
+                {
+                    "action": "applied",
+                    "commit": repository["head"],
+                    "timestamp": now,
+                }
+            ],
+            "patch_commit": None,
+            "applied_at": now,
+            "reversed_at": None,
+            "backup": backupPath.relative_to(repo).as_posix(),
+            "created_files": createdFiles,
+            "targets": list(afterHashes),
+            "files": fileRecords,
+            "history": [
+                {
+                    "action": "applied",
+                    "timestamp": now,
+                    "commit": repository["head"],
+                }
+            ],
+        }
+
+    saveJson(recordPath, record)
+
+    return record
+
+
+# ==================================================================================
+def linkPatchCommit(repo: Path, patchHash: str) -> bool:
+    record = loadPatchRecord(repo, patchHash)
+
+    if not record:
+        raise ValueError("Persistent patch record was not found.")
+
+    commit = gitValue(repo, "rev-parse", "HEAD")
+
+    if not commit:
+        raise RuntimeError("Unable to resolve the current Git commit.")
+
+    targetPaths = set(record["targets"])
+    commitPaths = getCommitPaths(repo, commit)
+
+    if not commitPaths or not commitPaths.issubset(targetPaths):
+        raise ValueError(
+            "HEAD must be a commit containing only files managed by this patch."
+        )
+
+    record["patch_commit"] = commit
+    record.setdefault("commit_refs", []).append(
+        {
+            "action": "patch_commit",
+            "commit": commit,
+            "timestamp": timestamp(),
+        }
+    )
+    record.setdefault("history", []).append(
+        {
+            "action": "commit_linked",
+            "timestamp": timestamp(),
+            "commit": commit,
+        }
+    )
+
+    savePatchRecord(repo, patchHash, record)
+
+    print(f"[SUCCESS] Linked patch commit: {commit}")
+
+    return True
+
+
+# ==================================================================================
 def resolvePatchPath(repo: Path, patch: Path) -> Path:
     if not patch.is_absolute():
         candidates = (
@@ -128,6 +348,9 @@ def loadPatch(manifestPath: Path, repo: Path) -> tuple[dict, dict, Path]:
 
     if not isinstance(targets, list) or not targets:
         raise ValueError("Manifest must contain a non-empty 'targets' array.")
+
+    if not all(isinstance(target, str) and target for target in targets):
+        raise ValueError("Every target must be a non-empty string.")
 
     if len(targets) != len(set(targets)):
         raise ValueError("Manifest contains duplicate targets.")
@@ -286,9 +509,10 @@ def applyPatch(
 
     if record and record["status"] == "applied":
         print(f"[SKIP] Already applied: {patchName}/{phase}")
-        return True
+        return False
 
     targets = list(files.keys())
+    relativeTargets = [target.relative_to(repo).as_posix() for target in targets]
     backupPath = repo / C_PATCH_DIR / C_BACKUP_DIR / patchHash
 
     print(f"[INFO] Patch: {patchName}")
@@ -301,21 +525,46 @@ def applyPatch(
         print("[DRY RUN] No files were modified.")
         return True
 
+    beforeHashes = {
+        relativePath: sha256File(repo / relativePath)
+        for relativePath in relativeTargets
+    }
+
+    baseCommit = gitValue(repo, "rev-parse", "HEAD")
     createdFiles = backupFiles(repo, backupPath, targets)
 
     try:
         writeFiles(files)
 
+        afterHashes = {
+            relativePath: sha256File(repo / relativePath)
+            for relativePath in relativeTargets
+        }
+
+        persistentRecord = createPatchRecord(
+            repo,
+            manifest,
+            manifestPath,
+            patchPath,
+            patchHash,
+            backupPath,
+            createdFiles,
+            beforeHashes,
+            afterHashes,
+        )
+
     except Exception:
         restoreFiles(
             repo,
             backupPath,
-            [target.relative_to(repo).as_posix() for target in targets],
+            relativeTargets,
             createdFiles,
         )
         raise
 
     now = timestamp()
+    repository = gitMetadata(repo)
+    recordPath = getPatchRecordPath(repo, patchHash)
 
     history["patches"][patchHash] = {
         "name": patchName,
@@ -328,7 +577,11 @@ def applyPatch(
         "reversed_at": None,
         "backup": backupPath.relative_to(repo).as_posix(),
         "created_files": createdFiles,
-        "targets": [target.relative_to(repo).as_posix() for target in targets],
+        "targets": relativeTargets,
+        "base_commit": baseCommit,
+        "applied_head": repository["head"],
+        "record": recordPath.relative_to(repo).as_posix(),
+        "patch_commit": persistentRecord.get("patch_commit"),
     }
 
     history["events"].append(
@@ -338,11 +591,14 @@ def applyPatch(
             "sha256": patchHash,
             "action": "applied",
             "timestamp": now,
+            "commit": baseCommit,
         }
     )
 
     saveJson(historyPath, history)
 
+    print(f"[RECORD] {recordPath.relative_to(repo)}")
+    print(f"[COMMIT] Base: {baseCommit or 'unavailable'}")
     print(f"[SUCCESS] Applied: {patchName}/{phase}")
 
     return True
@@ -365,19 +621,94 @@ def reversePatch(
         print("[SKIP] Patch is not currently applied.")
         return False
 
-    backupPath = repo / record["backup"]
+    persistentRecord = loadPatchRecord(repo, patchHash)
+    patchCommit = persistentRecord.get("patch_commit") if persistentRecord else None
 
-    restoreFiles(
-        repo,
-        backupPath,
-        record["targets"],
-        record["created_files"],
-    )
+    if patchCommit:
+        targetArguments = [target for target in record["targets"]]
+        dirtyFiles = gitValue(
+            repo,
+            "status",
+            "--porcelain",
+            "--",
+            *targetArguments,
+        )
+
+        if dirtyFiles:
+            raise RuntimeError(
+                "Cannot revert the patch because one or more target files "
+                "have uncommitted changes."
+            )
+
+        result = subprocess.run(
+            ["git", "revert", "--no-edit", patchCommit],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(
+                "Git revert failed. Resolve the conflict or abort the revert. "
+                f"{result.stderr.strip()}"
+            )
+
+        reversalMethod = "git_revert"
+    else:
+        backupPath = repo / record["backup"]
+
+        if persistentRecord:
+            for target, fileRecord in persistentRecord.get("files", {}).items():
+                currentHash = sha256File(repo / target)
+
+                if currentHash != fileRecord.get("after_sha256"):
+                    raise RuntimeError(
+                        f"Target changed since patch application; refusing to "
+                        f"overwrite it: {target}"
+                    )
+
+        restoreFiles(
+            repo,
+            backupPath,
+            record["targets"],
+            record["created_files"],
+        )
+
+        reversalMethod = "backup_restore"
 
     now = timestamp()
+    currentCommit = gitValue(repo, "rev-parse", "HEAD")
 
     record["status"] = "reversed"
     record["reversed_at"] = now
+    record["reversal_method"] = reversalMethod
+    record["reversed_at_commit"] = currentCommit
+
+    if persistentRecord:
+        persistentRecord["status"] = "reversed"
+        persistentRecord["reversed_at"] = now
+        persistentRecord["reversal_method"] = reversalMethod
+        persistentRecord.setdefault("commit_refs", []).append(
+            {
+                "action": "reversed",
+                "commit": currentCommit,
+                "timestamp": now,
+            }
+        )
+        persistentRecord.setdefault("history", []).append(
+            {
+                "action": "reversed",
+                "timestamp": now,
+                "commit": currentCommit,
+                "method": reversalMethod,
+            }
+        )
+        savePatchRecord(
+            repo,
+            patchHash,
+            persistentRecord,
+        )
 
     history["events"].append(
         {
@@ -386,12 +717,16 @@ def reversePatch(
             "sha256": patchHash,
             "action": "reversed",
             "timestamp": now,
+            "commit": currentCommit,
+            "method": reversalMethod,
         }
     )
 
     saveJson(historyPath, history)
 
     print(f"[SUCCESS] Reversed: {record['name']}/{record['phase']}")
+    print(f"[INFO] Method: {reversalMethod}")
+    print(f"[COMMIT] Reversal: {currentCommit or 'unavailable'}")
 
     return True
 
@@ -467,16 +802,31 @@ def applyAll(
 
 
 # ==================================================================================
-def showHistory(history: dict) -> None:
+def showHistory(repo: Path, history: dict) -> None:
     if not history["patches"]:
         print("[INFO] No patch history found.")
         return
 
-    for record in history["patches"].values():
+    for patchHash, record in history["patches"].items():
         print(f"[{record['status'].upper()}] {record['name']}/{record['phase']}")
         print(f"    SHA256: {record['sha256']}")
-        print(f"    Applied: {record['applied_at']}")
-        print(f"    Reversed: {record['reversed_at']}")
+        print(f"    Applied: {record.get('applied_at')}")
+        print(f"    Reversed: {record.get('reversed_at')}")
+        print(f"    Base commit: {record.get('base_commit', 'unknown')}")
+        print(f"    Applied HEAD: {record.get('applied_head', 'unknown')}")
+
+        persistentRecord = loadPatchRecord(repo, patchHash)
+
+        if persistentRecord:
+            print(
+                f"    Record: {getPatchRecordPath(repo, patchHash).relative_to(repo)}"
+            )
+            print(f"    Patch commit: {persistentRecord.get('patch_commit')}")
+            print(
+                "    Reversal commit: "
+                f"{record.get('reversed_at_commit', 'not reversed')}"
+            )
+
         print()
 
 
@@ -523,6 +873,15 @@ def main() -> int:
         help="Validate and preview without modifying files.",
     )
 
+    parser.add_argument(
+        "--link-commit",
+        action="store_true",
+        help=(
+            "Link the current HEAD commit to an applied patch. "
+            "The commit must modify only that patch's target files."
+        ),
+    )
+
     args = parser.parse_args()
 
     try:
@@ -539,12 +898,15 @@ def main() -> int:
         history = loadHistory(historyPath)
 
         if args.history:
-            showHistory(history)
+            showHistory(repo, history)
             return 0
 
         if args.patch is None:
             if args.reverse:
                 parser.error("--reverse requires a specific patch.")
+
+            if args.link_commit:
+                parser.error("--link-commit requires a specific patch.")
 
             return applyAll(
                 repo,
@@ -554,6 +916,15 @@ def main() -> int:
             )
 
         manifestPath = resolvePatchPath(repo, args.patch)
+
+        if args.link_commit and args.reverse:
+            parser.error("--link-commit cannot be combined with --reverse.")
+
+        if args.link_commit:
+            manifest, _, patchPath = loadPatch(manifestPath, repo)
+            patchHash = fileHash(manifestPath, patchPath)
+
+            return 0 if linkPatchCommit(repo, patchHash) else 1
 
         if args.reverse:
             return (
@@ -567,17 +938,15 @@ def main() -> int:
                 else 1
             )
 
-        return (
-            0
-            if applyPatch(
-                repo,
-                manifestPath,
-                history,
-                historyPath,
-                dryRun=args.dry_run,
-            )
-            else 1
+        applyPatch(
+            repo,
+            manifestPath,
+            history,
+            historyPath,
+            dryRun=args.dry_run,
         )
+
+        return 0
 
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
         print(f"[ERROR] {error}", file=sys.stderr)

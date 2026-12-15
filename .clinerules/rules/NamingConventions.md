@@ -51,8 +51,8 @@ All code in this project must follow these naming conventions to ensure consiste
 - **Class Attributes (Public accessors/properties) - No inherited attribute with the same name**: Use **camelCase** 
   - Example: `maxFrames`, `enabled`, `currentPosition
 
-- **Class Attributes (Public accessors/properties) - With inherited attribute with the same name** : Use **TitleCase**   
-  - Example: `Text`, `Icon`, `CurrentPosition`
+- **Class Attributes (Public accessors/properties) - With inherited attribute with the same name** : Use **camelCase**   
+  - Example: `text`, `icon`, `currentPosition`
 
 - **Class Private Attributes**: Start with `_` then **camelCase** after the underscore.
   - Example: `_frames`, `_currentPosition`

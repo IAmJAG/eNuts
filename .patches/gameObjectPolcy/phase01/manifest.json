@@ -4,7 +4,7 @@
     "phase": "phase01",
     "version": "1.0.0",
     "description": "Introduces the GameObjectPolicy detection, classification, taxonomy, and persistence pipeline.",
-    "files": "files.json",
+    "files": "patch.json",
     "targets": [
         "src/fluxCore/policy/gameObject/__init__.py",
         "src/fluxCore/policy/gameObject/__gameObjectPolicy.py"
