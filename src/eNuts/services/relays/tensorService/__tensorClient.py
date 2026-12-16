@@ -229,11 +229,10 @@ class TensorServerClient(Client):
             height = message.height or (self._ndarrayManagers.get(deviceId).height if self._ndarrayManagers.get(deviceId) else 0)
             
             if width <= 0 or height <= 0:
-                # Try to get from slot queue or use defaults
                 width = 1920
                 height = 1080
             
-            session = self._recorderService.startSession(deviceId, self.clientId, width, height)
+            session = await self._recorderService.startSession(deviceId, self.clientId, width, height)
             if session:
                 verbose(f"Started recording session {session.sessionId} for device {deviceId}")
             else:
@@ -241,7 +240,7 @@ class TensorServerClient(Client):
 
         elif command == RecordingControl.Command.STOP:
             # Stop recording session for this device
-            success = self._recorderService.stopSession(deviceId)
+            success = await self._recorderService.stopSession(deviceId)
             if success:
                 verbose(f"Stopped recording session for device {deviceId}")
             else:

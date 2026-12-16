@@ -12,6 +12,8 @@ from ..types import isListOfT
 from .data import BaseSourceInformation, CallerInformation
 
 # ==================================================================================
+LF = "\n"
+TAB = "\t"
 LOGLOCK: RLock = RLock()
 
 

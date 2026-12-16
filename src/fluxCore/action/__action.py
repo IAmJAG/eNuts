@@ -15,7 +15,9 @@ DEVICE_MINIMUM_WAIT: float = 0.01
 # ==================================================================================
 class Action(iActionMetadata, Serializable):
     def __init__(self, name: str, data = {}, dbe: float = 0.0, dae: float = 0.0):
-        super().__init__()
+        # Call Serializable.__init__ directly: super().__init__() skips it due to
+        # MRO with iActionMetadata Protocol (Protocol bases don't chain __init__).
+        Serializable.__init__(self)
         self._name: str = name
         self._data: dict = data
         self._delayBefore: float = dbe

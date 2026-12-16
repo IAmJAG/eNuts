@@ -52,8 +52,8 @@ def logTaskException(done: Task) -> None:
     exc = done.exception()
     if exc is not None:
         try:
+            from jAGFx.logging import error
             error(f"asyncio task unhandled exception name={done.get_name()!r}", exc)
-
         except Exception:
             raise
 

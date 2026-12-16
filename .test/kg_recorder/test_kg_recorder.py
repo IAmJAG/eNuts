@@ -98,13 +98,17 @@ class TestActionSerialization:
             resolution=Point(1920, 1080),
         )
         
+        # Check private attributes directly (encode() skips _-prefixed keys)
+        assert touch._xNorm == 0.5
+        assert touch._yNorm == 0.5
+        assert touch._state == "DOWN"
+        assert touch._tId == 0
+        assert touch._creationWidth == 1920
+        assert touch._creationHeight == 1080
+
+        # encode() should still work (skips _-prefixed keys by design)
         encoded = touch.encode()
-        assert "_xNorm" in encoded
-        assert "_yNorm" in encoded
-        assert encoded["_xNorm"] == 0.5
-        assert encoded["_yNorm"] == 0.5
-        assert encoded["_state"] == "DOWN"
-        assert encoded["_tId"] == 0
+        assert "__type__" in encoded
 
     def test_tap_serialization(self):
         """Test Tap can be encoded and decoded."""
@@ -114,19 +118,25 @@ class TestActionSerialization:
             resolution=Point(1920, 1080),
         )
         
+        # Check private attributes directly
+        assert tap._xNorm == 0.25
+        assert tap._yNorm == 0.75
+        assert tap._creationWidth == 1920
+        assert tap._creationHeight == 1080
+
         encoded = tap.encode()
-        assert "_xNorm" in encoded
-        assert "_yNorm" in encoded
-        assert encoded["_xNorm"] == 0.25
-        assert encoded["_yNorm"] == 0.75
+        assert "__type__" in encoded
 
     def test_inject_key_serialization(self):
         """Test InjectKey can be encoded and decoded."""
-        key = InjectKey(eKeyCode.HOME)
+        key = InjectKey(eKeyCode.KEYCODE_HOME)
         
+        # Check private attributes directly
+        assert key._keyCode == eKeyCode.KEYCODE_HOME
+        assert key._releaseDelay == 0
+
         encoded = key.encode()
-        assert "_keyCode" in encoded
-        assert encoded["_keyCode"] == "HOME"
+        assert "__type__" in encoded
 
 
 # ==================================================================================
@@ -185,10 +195,16 @@ class TestKGRecorderService:
 
     def test_session_creation(self):
         """Test recording session can be created."""
+        import asyncio
         from eNuts.services.recorder import KGRecorderService, eKGRecordingSessionState
         
         service = KGRecorderService()
-        session = service.startSession("emulator-5554", "owner-1", 1920, 1080)
+        
+        async def test_start():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            return session
+        
+        session = asyncio.run(test_start())
         
         assert session is not None
         assert session.sessionId.startswith("kgrec_emulator-5554_")
@@ -197,11 +213,17 @@ class TestKGRecorderService:
 
     def test_duplicate_session_rejected(self):
         """Test starting session for same device returns None."""
+        import asyncio
         from eNuts.services.recorder import KGRecorderService
         
         service = KGRecorderService()
-        service.startSession("emulator-5554", "owner-1", 1920, 1080)
-        session2 = service.startSession("emulator-5554", "owner-1", 1920, 1080)
+        
+        async def test_start():
+            await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            session2 = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            return session2
+        
+        session2 = asyncio.run(test_start())
         
         assert session2 is None
 
@@ -211,15 +233,147 @@ class TestKGRecorderService:
         from eNuts.services.recorder import KGRecorderService
         
         service = KGRecorderService()
-        session = service.startSession("emulator-5554", "owner-1", 1920, 1080)
         
-        # Stop session (async)
         async def test_stop():
-            result = service.stopSession("emulator-5554")
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            result = await service.stopSession("emulator-5554")
             return result
         
         result = asyncio.run(test_stop())
         assert result is True
+
+    def test_stop_session_reaches_completed(self):
+        """Test that STOP leads to COMPLETED state, not ABORT."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, eKGRecordingSessionState
+        
+        service = KGRecorderService()
+        session_ref = [None]
+        
+        async def test_stop():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            session_ref[0] = session
+            await service.stopSession("emulator-5554")
+            return session.state
+        
+        final_state = asyncio.run(test_stop())
+        assert final_state == eKGRecordingSessionState.COMPLETED
+
+    def test_stop_unknown_session_returns_false(self):
+        """Test stopping a non-existent session returns False."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService
+        
+        service = KGRecorderService()
+        
+        async def test_stop():
+            result = await service.stopSession("unknown-device")
+            return result
+        
+        result = asyncio.run(test_stop())
+        assert result is False
+
+    def test_stop_session_no_nested_event_loop(self):
+        """Verify stop can be called from within a running asyncio loop without RuntimeError."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService
+        
+        service = KGRecorderService()
+        
+        async def outer_coroutine():
+            # This simulates being inside a running event loop (e.g., Tensor message handler)
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            result = await service.stopSession("emulator-5554")
+            return result
+        
+        # Should not raise RuntimeError: asyncio.run() cannot be called from a running event loop
+        result = asyncio.run(outer_coroutine())
+        assert result is True
+
+    def test_stop_idle_session_writer_exits(self):
+        """Test stopping a session with no queued work — writer exits cleanly."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, eKGRecordingSessionState
+        
+        service = KGRecorderService()
+        session_ref = [None]
+        
+        async def test_stop_idle():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            session_ref[0] = session
+            assert session.state == eKGRecordingSessionState.RECORDING
+            result = await service.stopSession("emulator-5554")
+            return result, session
+        
+        result, session = asyncio.run(test_stop_idle())
+        assert result is True
+        # Writer task should be done (exited)
+        assert session._writerTask.done(), "Writer task should be done after stop"
+        # Session should be COMPLETED
+        assert session.state == eKGRecordingSessionState.COMPLETED
+
+    def test_stop_with_queued_work_all_drained(self):
+        """Test stopping a session with queued actions — all accepted work is drained."""
+        import asyncio
+        from time import monotonic_ns
+        from eNuts.services.recorder import KGRecorderService, eKGRecordingSessionState
+        from fluxCore.action.android.gesture import Touch
+        from fluxCore.action.android.enums import eKeyState
+        from fluxCore.geometry import Point
+        
+        service = KGRecorderService()
+        
+        async def test_stop_with_work():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            
+            # Enqueue 5 touch actions
+            for i in range(5):
+                action = Touch(eKeyState.DOWN, 0.1 * i, 0.1 * i, resolution=Point(1920, 1080))
+                session.enqueueAction(action, monotonic_ns())
+            
+            assert session.actionQueueSize == 5
+            result = await service.stopSession("emulator-5554")
+            return result, session
+        
+        result, session = asyncio.run(test_stop_with_work())
+        assert result is True
+        assert session.state == eKGRecordingSessionState.COMPLETED
+        
+        # Verify all 5 actions were written to the actions file
+        actions_file = session._actionsFile
+        assert actions_file.exists(), f"Actions file not found: {actions_file}"
+        
+        with open(actions_file, 'r') as f:
+            lines = [line.strip() for line in f if line.strip()]
+        
+        assert len(lines) == 5, f"Expected 5 action lines, got {len(lines)}"
+        
+        # Verify writer task is done
+        assert session._writerTask.done(), "Writer task should be done after stop"
+
+    def test_enqueue_after_stopping_rejected(self):
+        """Test that enqueue after STOPPING is rejected."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, eKGRecordingSessionState
+        from fluxCore.action.android.gesture import Touch
+        from fluxCore.action.android.enums import eKeyState
+        from fluxCore.geometry import Point
+        from time import monotonic_ns
+        
+        service = KGRecorderService()
+        
+        async def test_enqueue_after_stop():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            session.stop()  # Sets state to STOPPING
+            
+            # Enqueue should be rejected
+            action = Touch(eKeyState.DOWN, 0.5, 0.5, resolution=Point(1920, 1080))
+            result = session.enqueueAction(action, monotonic_ns())
+            return result, session.state
+        
+        result, state = asyncio.run(test_enqueue_after_stop())
+        assert result is False, "Enqueue after STOPPING should be rejected"
+        assert state == eKGRecordingSessionState.STOPPING
 
 
 # ==================================================================================

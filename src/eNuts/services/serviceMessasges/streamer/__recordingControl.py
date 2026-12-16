@@ -27,6 +27,8 @@ class RecordingControl(Message):
         width: int = 0,
         height: int = 0,
     ) -> None:
+        if ownerId is None:
+            ownerId = deviceId
         payload = {
             "command": command.value,
             "deviceId": deviceId,

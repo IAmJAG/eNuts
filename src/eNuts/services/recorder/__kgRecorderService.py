@@ -3,8 +3,8 @@
 # ==================================================================================
 from __future__ import annotations
 
-from asyncio import Queue as AsyncQueue, Task, sleep
-from dataclasses import dataclass, field
+from asyncio import Event, Queue as AsyncQueue, Task, sleep
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
 from time import monotonic_ns
@@ -91,6 +91,7 @@ class KGRecordingSession(Serializable):
         self._frameQueue: AsyncQueue = AsyncQueue(maxsize=self._config.maxFrameQueueSize)
         self._writerTask: Task | None = None
         self._shutdown = False
+        self._stopEvent = Event()
 
         # Storage paths
         self._baseDir = Path.home() / "eNuts" / "recordings" / sessionId
@@ -157,7 +158,7 @@ class KGRecordingSession(Serializable):
         self._state = eKGRecordingSessionState.STARTING
         self._meta.startTimestampNs = monotonic_ns()
         self._meta.writerStatus = "pending"
-        self._writerTask = createTask(self._writerWorker())
+        self._writerTask = createTask(self._writerWorker)
         self._state = eKGRecordingSessionState.RECORDING
         verbose(f"Recording session started: {self._sessionId} for device {self._deviceId}")
         return True
@@ -170,6 +171,7 @@ class KGRecordingSession(Serializable):
 
         self._state = eKGRecordingSessionState.STOPPING
         self._meta.endTimestampNs = monotonic_ns()
+        self._stopEvent.set()  # Explicit stop signal for the writer worker
         verbose(f"Recording session stopping: {self._sessionId}")
         return True
 
@@ -182,6 +184,7 @@ class KGRecordingSession(Serializable):
         self._meta.endTimestampNs = monotonic_ns()
         self._meta.writerStatus = "aborted"
         self._shutdown = True
+        self._stopEvent.set()  # Wake up writer worker for immediate exit
         verbose(f"Recording session aborted: {self._sessionId}")
         return True
 
@@ -239,13 +242,12 @@ class KGRecordingSession(Serializable):
 
     async def _writerWorker(self):
         """Background worker that writes actions and frames to persistent storage."""
-        self._state = eKGRecordingSessionState.RECORDING
         try:
             # Open actions file for appending
             actionsFile = open(self._actionsFile, 'a', encoding='utf-8')
             
             try:
-                while not self._shutdown:
+                while not self._stopEvent.is_set():
                     # Process actions
                     try:
                         actionItem = self._actionQueue.get_nowait()
@@ -262,14 +264,9 @@ class KGRecordingSession(Serializable):
                     except Exception:
                         pass  # Queue empty
 
-                    # Check for stop condition
-                    if self._state == eKGRecordingSessionState.STOPPING:
-                        if self._actionQueue.empty() and self._frameQueue.empty():
-                            break
-
                     await sleep(0.01)  # Small yield
 
-                # Drain remaining items
+                # Drain remaining accepted work after stop signal
                 await self._drainQueues(actionsFile)
 
             finally:
@@ -347,7 +344,7 @@ class KGRecordingSession(Serializable):
         # Write metadata file
         try:
             with open(self._metaFile, 'w', encoding='utf-8') as f:
-                json.dump(self._meta.encode(), f, indent=2, separators=(',', ':'))
+                json.dump(asdict(self._meta), f, indent=2, separators=(',', ':'))
         except Exception as ex:
             error(f"Failed to write metadata for session {self._sessionId}: {ex}")
             self._meta.writerStatus = f"failed: {ex}"
@@ -362,8 +359,11 @@ class KGRecorderService:
         self._sessions: dict[str, KGRecordingSession] = {}  # deviceId -> session
         self._config = KGRecordingSessionConfig()
 
-    def startSession(self, deviceId: str, ownerId: str, width: int, height: int) -> KGRecordingSession | None:
-        """Start a new recording session for a device."""
+    async def startSession(self, deviceId: str, ownerId: str, width: int, height: int) -> KGRecordingSession | None:
+        """Start a new recording session for a device.
+
+        Must be called from within a running event loop (createTask requires it).
+        """
         if deviceId in self._sessions:
             warning(f"Session already exists for device {deviceId}")
             return None
@@ -381,17 +381,20 @@ class KGRecorderService:
         session.start()
         return session
 
-    def stopSession(self, deviceId: str) -> bool:
-        """Stop the recording session for a device."""
+    async def stopSession(self, deviceId: str) -> bool:
+        """Stop the recording session for a device.
+
+        Awaits graceful session finalization instead of blocking the
+        active event loop with asyncio.run().
+        """
         session = self._sessions.get(deviceId)
         if session is None:
             return False
 
         session.stop()
-        # Wait for finalization (with timeout)
-        import asyncio
+        # Wait for finalization (with timeout) — awaited, not run
         try:
-            asyncio.run(self._waitForSession(session, timeout=5.0))
+            await self._waitForSession(session, timeout=5.0)
         except Exception:
             session.abort()
         finally:
