@@ -14,6 +14,7 @@ from numpy import ndarray
 from PySide6.QtGui import QImage
 
 # ====================================================================================================
+from fluxCore.action.android import AndroidAction
 from fluxCore.device import SCRCPY
 from fluxCore.types.interface.device import iSCRCPY
 from jAGFx.IPC.cache.messages import SlotStateChanged, SlotUpdated
@@ -29,6 +30,7 @@ from ...serviceMessasges.streamer import (
     DeviceStreamInitialized,
     DeviceStreamStarted,
     DeviceStreamStopped,
+    InputEvent,
 )
 from ...serviceMessasges.tensor import FinishedDecoding
 
@@ -116,4 +118,21 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
             )
 
         return True
+    # endregion
+
+    # region [INPUT DISPATCH]
+    async def dispatchInputEvent(self, action: AndroidAction) -> None:
+        """Dispatch an input action to the Streamer process for execution.
+
+        The action is wrapped in an InputEvent message and sent via the
+        existing control-channel IPC path. The Streamer will execute the
+        action against its control socket and forward the event to Tensor
+        for recording.
+        """
+        if not self.isActive:
+            raise RuntimeError(f"StreamerProxy {self.clientId} is not active")
+
+        message = InputEvent(action=action, ownerId=self.clientId)
+        await self.dispatch(message)
+
     # endregion

@@ -28,8 +28,9 @@ class AndroidAction(Action):
         name = name if name else f"ANDROID_ACTION_{commandType.name.upper()}"
         super().__init__(name, *args, **kwargs)
         self._commandType: int = commandType.value
+        self.Properties.append("_commandType")
 
-    def execute(self, control: iControlSocket, payload: bytes):
+    async def execute(self, control: iControlSocket, payload: bytes):
         try:
             payload: bytes = pack(">B", self._commandType) + payload
             createTask(control.send, payload)

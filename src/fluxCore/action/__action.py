@@ -1,10 +1,11 @@
 # ==================================================================================
 # src/fluxCore/actions/__action.py
 # ==================================================================================
-from time import sleep
+from asyncio import sleep as asyncSleep
 from typing import Any
 
 # ==================================================================================
+from jAGFx.serializer import Serializable
 from ..types.interface.action import iActionMetadata
 
 # ==================================================================================
@@ -12,12 +13,15 @@ DEVICE_MINIMUM_WAIT: float = 0.01
 # ==================================================================================
 
 # ==================================================================================
-class Action(iActionMetadata):
+class Action(iActionMetadata, Serializable):
     def __init__(self, name: str, data = {}, dbe: float = 0.0, dae: float = 0.0):
+        super().__init__()
         self._name: str = name
         self._data: dict = data
         self._delayBefore: float = dbe
         self._delayAfter: float = dae
+
+        self.Properties.extend(["name", "data", "_delayBefore", "_delayAfter"])
 
     @property
     def name(self) -> str: 
@@ -31,19 +35,19 @@ class Action(iActionMetadata):
     def data(self) -> dict: 
         return self._data
 
-    def wait(self, time: float = None):
+    async def wait(self, time: float = None):
         if time is None or time == 0: time = DEVICE_MINIMUM_WAIT
-        sleep(time)
+        await asyncSleep(time)
 
-    def delayBefore(self, time: float = None): 
+    async def delayBefore(self, time: float = None): 
         if time is None:
             time = DEVICE_MINIMUM_WAIT
-        sleep(time)
+        await asyncSleep(time)
 
-    def delayAfter(self, time: float = None): 
+    async def delayAfter(self, time: float = None): 
         if time is None:
             time = DEVICE_MINIMUM_WAIT
-        sleep(time)
+        await asyncSleep(time)
 
     async def execute(self) -> Any:
         raise NotImplementedError("Execute method must be implemented by subclasses of Action")

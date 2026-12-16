@@ -15,6 +15,7 @@ from av import VideoCodecContext
 from numpy import ndarray
 
 # ====================================================================================================
+from fluxCore.action.android import AndroidAction
 from fluxCore.packets import ImagePacket
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
@@ -31,9 +32,10 @@ from jAGFx.types.interface.communication.relay import iProxy
 from utilities.pyav import createCodecContext
 
 # ====================================================================================================
-from ...serviceMessasges.streamer import DeviceStreamInitialized
+from ...serviceMessasges.streamer import DeviceStreamInitialized, InputEvent, RecordingControl
 from ...serviceMessasges.tensor import FinishedDecoding
 from .__tensorProxy import TensorServerProxy
+from ...recorder import KGRecorderService, eKGRecordingSessionState
 
 
 # ====================================================================================================
@@ -50,9 +52,14 @@ class TensorServerClient(Client):
         MESSAGE_HANDLER_MAP[DeviceStreamInitialized] = self._deviceStreamInitialized
         MESSAGE_HANDLER_MAP[SlotUpdated] = self._slotUpdated
         MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
+        MESSAGE_HANDLER_MAP[InputEvent] = self._inputEvent
+        MESSAGE_HANDLER_MAP[RecordingControl] = self._recordingControl
 
         self._codecs: dict[str, str] = {}
         self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
+        
+        # Recording service for this Tensor client
+        self._recorderService = KGRecorderService()
         debug("EXIT")
 
     @classmethod
@@ -136,7 +143,19 @@ class TensorServerClient(Client):
                     if img is None:
                         return None
 
-                    return await memManager.write(img)
+                    # Get frame data for recording (encode as JPEG or keep raw)
+                    _, frameData = cv.imencode('.jpg', img, [cv.IMWRITE_JPEG_QUALITY, 85])
+                    frameBytes = frameData.tobytes()
+
+                    nslot = await memManager.write(img)
+
+                    # Enqueue frame to recording session if active
+                    session = self._recorderService.getSession(deviceId)
+                    if session is not None and session.state == eKGRecordingSessionState.RECORDING:
+                        frameSeq = session.meta.frameCount
+                        session.enqueueFrame(frameBytes, slot.timestamp, frameSeq)
+
+                    return nslot
 
                 except Exception as ex:
                     error("Failed Image Packet", ex)
@@ -168,7 +187,75 @@ class TensorServerClient(Client):
         except Exception as ex:
             error(f"Failed slot process for device {deviceId}", ex)
             raise
-    
+
+    async def _inputEvent(self, message: InputEvent) -> bool:
+        """Handle an InputEvent from Streamer for recording association.
+
+        Validates device ownership and active session, then enqueues the action
+        for the recording writer. This handler must be fast and non-blocking.
+        """
+        deviceId: str = message.ownerId
+        action: AndroidAction = message.action
+
+        # Validate device ownership - ensure this Tensor client owns the device stream
+        if deviceId not in self._slotQueues:
+            # No active stream for this device; ignore
+            debug(f"InputEvent received for unknown device {deviceId}, ignoring")
+            return True
+
+        # Check if there's an active recording session for this device
+        session = self._recorderService.getSession(deviceId)
+        if session is None or session.state != eKGRecordingSessionState.RECORDING:
+            # No active recording session; ignore (or could buffer based on policy)
+            debug(f"InputEvent for device {deviceId} but no active recording session")
+            return True
+
+        # Enqueue action with message timestamp
+        timestampNs = message.timestamp
+        success = session.enqueueAction(action, timestampNs)
+        if not success:
+            warning(f"Failed to enqueue action for session {session.sessionId}")
+
+        return True
+
+    async def _recordingControl(self, message: RecordingControl) -> bool:
+        """Handle a RecordingControl message: start/stop/abort recording session."""
+        deviceId: str = message.deviceId
+        command = message.command
+
+        if command == RecordingControl.Command.START:
+            # Start recording session for this device
+            width = message.width or (self._ndarrayManagers.get(deviceId).width if self._ndarrayManagers.get(deviceId) else 0)
+            height = message.height or (self._ndarrayManagers.get(deviceId).height if self._ndarrayManagers.get(deviceId) else 0)
             
+            if width <= 0 or height <= 0:
+                # Try to get from slot queue or use defaults
+                width = 1920
+                height = 1080
+            
+            session = self._recorderService.startSession(deviceId, self.clientId, width, height)
+            if session:
+                verbose(f"Started recording session {session.sessionId} for device {deviceId}")
+            else:
+                warning(f"Failed to start recording session for device {deviceId}")
+
+        elif command == RecordingControl.Command.STOP:
+            # Stop recording session for this device
+            success = self._recorderService.stopSession(deviceId)
+            if success:
+                verbose(f"Stopped recording session for device {deviceId}")
+            else:
+                warning(f"Failed to stop recording session for device {deviceId}")
+
+        elif command == RecordingControl.Command.ABORT:
+            # Abort recording session for this device
+            success = self._recorderService.abortSession(deviceId)
+            if success:
+                verbose(f"Aborted recording session for device {deviceId}")
+            else:
+                warning(f"Failed to abort recording session for device {deviceId}")
+
+        return True
+    
 # ====================================================================================================
 __all__ = ["TensorServerClient"]

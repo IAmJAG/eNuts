@@ -177,6 +177,43 @@ class GLCanvas(QOpenGLWidget, ComponentBase, CanvasBase):
         )
         self._drawImage = scaled.copy((tw - w) // 2, (th - h) // 2, w, h)
 
+    # region [COORDINATE MAPPING]
+    def getDrawRect(self) -> QRect:
+        """Return the current draw rectangle in widget coordinates.
+
+        This is the area where the device frame is actually rendered,
+        accounting for letterboxing, scaling, and fit mode.
+        """
+        # Ensure layout is up to date
+        if self._dirty:
+            self._recompute()
+        return self._drawRect
+
+    def widgetToNormalized(self, x: float, y: float) -> tuple[float, float] | None:
+        """Convert widget coordinates to normalized image coordinates [0.0, 1.0].
+
+        Returns None if the point is outside the rendered image area.
+        """
+        drawRect = self.getDrawRect()
+        if drawRect.isEmpty() or not drawRect.contains(int(x), int(y)):
+            return None
+        
+        # Normalize relative to draw rect
+        nx = (x - drawRect.left()) / drawRect.width()
+        ny = (y - drawRect.top()) / drawRect.height()
+        
+        # Clamp to [0.0, 1.0]
+        nx = max(0.0, min(1.0, nx))
+        ny = max(0.0, min(1.0, ny))
+        
+        return nx, ny
+
+    def isPointInImage(self, x: float, y: float) -> bool:
+        """Check if a widget coordinate point is within the rendered image area."""
+        drawRect = self.getDrawRect()
+        return not drawRect.isEmpty() and drawRect.contains(int(x), int(y))
+    # endregion
+
     def _initializeGL(self) -> None:
         self.gl = self.context().functions()
         self.gl.glClearColor(
