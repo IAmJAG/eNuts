@@ -49,6 +49,8 @@ eNuts/
 │   │       ├── __init__.py
 │   │       ├── builders.py
 │   │       └── seeds.py
+│   ├── kg_recorder/
+│   │   └── test_kg_recorder.py
 │   └── smoke/
 │       └── policy/
 │           ├── __init__.py
@@ -59,7 +61,8 @@ eNuts/
 │           ├── test_game_object_package.py
 │           ├── test_game_object_persistence.py
 │           ├── test_game_object_scope.py
-│           └── test_game_object_taxonomy.py
+│           ├── test_game_object_taxonomy.py
+│           └── test_yolo_detector.py
 ├── README.md
 ├── assets/
 │   ├── gameInfo.json
@@ -143,6 +146,9 @@ eNuts/
 │   │   │   ├── __information.py
 │   │   │   └── __init__.py
 │   │   ├── services/
+│   │   │   ├── recorder/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── __kgRecorderService.py
 │   │   │   ├── relays/
 │   │   │   │   ├── deviceDiscovery/
 │   │   │   │   │   ├── __deviceDiscovery.py
@@ -173,7 +179,9 @@ eNuts/
 │   │   │       │   ├── __deviceStreamInitialized.py
 │   │   │       │   ├── __deviceStreamStarted.py
 │   │   │       │   ├── __deviceStreamStopped.py
-│   │   │       │   └── __init__.py
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── __inputEvent.py
+│   │   │       │   └── __recordingControl.py
 │   │   │       └── tensor/
 │   │   │           ├── __finishedDecoding.py
 │   │   │           └── __init__.py
@@ -259,12 +267,6 @@ eNuts/
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
 │   │   │   ├── gameObject/
-│   │   │   │   ├── adapters/
-│   │   │   │   │   ├── __init__.py
-│   │   │   │   │   └── detector/
-│   │   │   │   │       ├── __init__.py
-│   │   │   │   │       ├── __yolodetector.py
-│   │   │   │   │       └── __yolodetectorconfig.py
 │   │   │   │   ├── __gameObjectPolicy.py
 │   │   │   │   ├── __gameObjectPolicyCore.py
 │   │   │   │   ├── __init__.py
@@ -274,7 +276,13 @@ eNuts/
 │   │   │   │   ├── __objectPersistence.py
 │   │   │   │   ├── __objectRecord.py
 │   │   │   │   ├── __objectResult.py
-│   │   │   │   └── __objectTaxonomy.py
+│   │   │   │   ├── __objectTaxonomy.py
+│   │   │   │   └── adapters/
+│   │   │   │       ├── __init__.py
+│   │   │   │       └── detector/
+│   │   │   │           ├── __init__.py
+│   │   │   │           ├── __yolodetector.py
+│   │   │   │           └── __yolodetectorconfig.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -767,6 +775,20 @@ eNuts/
 			SEED_ARGUMENT_KINDS -> : seed_argument_kinds
 			SEED_INTENTS -> : seed_intents
 
+.test/kg_recorder:
+	test_kg_recorder.py - 
+		CLASSE(S):
+			TestNormalizedCoordinates -> : testnormalizedcoordinates
+			TestActionSerialization -> : testactionserialization
+			TestInputEventMessage -> : testinputeventmessage
+			TestRecordingControlMessage -> : testrecordingcontrolmessage
+			TestKGRecorderService -> : testkgrecorderservice
+			TestWriterErrorHandling -> : testwritererrorhandling
+			TestSessionRaceConditions -> : testsessionraceconditions
+			TestFrameEncodingSkip -> : testframeencodingskip
+			TestGLCanvasCoordinateMapping -> : testglcanvascoordinatemapping
+			TestJpegEncodingOffload -> : testjpegencodingoffload
+
 .test/smoke/policy:
 	__init__.py - 
 	conftest.py - 
@@ -923,6 +945,20 @@ src/eNuts/configuration:
 			ApplicationInformation -> : applicationinformation
 	__init__.py - 
 
+src/eNuts/services/recorder:
+	__init__.py - 
+	__kgRecorderService.py - 
+		CLASSE(S):
+			eKGRecordingSessionState -> : ekgrecordingsessionstate
+			KGRecordingSessionConfig -> : kgrecordingsessionconfig
+			KGRecordingSessionMeta -> : kgrecordingsessionmeta
+			KGRecordingSession -> : kgrecordingsession
+			KGRecorderService -> : kgrecorderservice
+		FUNCTION(S):
+			_write_action_sync -> : _write_action_sync
+			_write_frame_sync -> : _write_frame_sync
+			_write_meta_sync -> : _write_meta_sync
+
 src/eNuts/services/relays/deviceDiscovery:
 	__deviceDiscovery.py - 
 		CLASSE(S):
@@ -963,6 +999,7 @@ src/eNuts/services/relays/streamer:
 			Streamer -> : streamer
 		CONSTANTS(S)/GLOBAL(S)
 			C_METADATA_TIMEOUT_S -> : c_metadata_timeout_s
+			C_ACTION_QUEUE_MAXSIZE -> : c_action_queue_maxsize
 	__streamerProxy.py - 
 		CLASSE(S):
 			StreamerProxy -> : streamerproxy
@@ -1004,6 +1041,12 @@ src/eNuts/services/serviceMessasges/streamer:
 		CLASSE(S):
 			DeviceStreamStopped -> : devicestreamstopped
 	__init__.py - 
+	__inputEvent.py - 
+		CLASSE(S):
+			InputEvent -> : inputevent
+	__recordingControl.py - 
+		CLASSE(S):
+			RecordingControl -> : recordingcontrol
 
 src/eNuts/services/serviceMessasges/tensor:
 	__finishedDecoding.py - 
@@ -1090,6 +1133,7 @@ src/eNuts/UI/pages:
 	__init__.py - 
 	__kgRecorder.py - 
 		CLASSE(S):
+			eKGRecorderState -> : ekgrecorderstate
 			KGRecorder -> : kgrecorder
 		CONSTANTS(S)/GLOBAL(S)
 			_CFG_PERSIST_DEVICE -> : _cfg_persist_device
@@ -1324,12 +1368,16 @@ src/fluxCore/policy/gameObject:
 	__objectTaxonomy.py - 
 		CLASSE(S):
 			ObjectTaxonomy -> : objecttaxonomy
-	adapters/__init__.py - 
-	adapters/detector/__init__.py - 
-	adapters/detector/__yolodetector.py - 
+
+src/fluxCore/policy/gameObject/adapters:
+	__init__.py - 
+
+src/fluxCore/policy/gameObject/adapters/detector:
+	__init__.py - 
+	__yolodetector.py - 
 		CLASSE(S):
-			YoloObjectDetector -> : yolodetector
-	adapters/detector/__yolodetectorconfig.py - 
+			YoloObjectDetector -> : yoloobjectdetector
+	__yolodetectorconfig.py - 
 		CLASSE(S):
 			YoloDetectorConfig -> : yolodetectorconfig
 
@@ -1832,6 +1880,9 @@ src/jAGFx/IPC/relay:
 
 src/jAGFx/logging:
 	__init__.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			LF -> : lf
+			TAB -> : tab
 	__log.py - 
 	__logging.py - 
 		FUNCTION(S):
@@ -2563,20 +2614,56 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
-pending:
-	feat: add YOLO detector adapter (Phase 03.1)
+a83c343:
+	feat: Refactor KGRecorderService and related tests for async support and improved session management
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/serviceMessasges/streamer/__recordingControl.py
+		src/fluxCore/action/__action.py
+		src/jAGFx/logging/__init__.py
+		src/jAGFx/logging/__log.py
+		src/utilities/__asyncio.py
+
+c2e14fc:
+	feat: Enhance Android action handling with normalized coordinates and recording control
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/recorder/__init__.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/serviceMessasges/streamer/__init__.py
+		src/eNuts/services/serviceMessasges/streamer/__inputEvent.py
+		src/eNuts/services/serviceMessasges/streamer/__recordingControl.py
+		src/fluxCore/action/__action.py
+		src/fluxCore/action/android/__androidAction.py
+		src/fluxCore/action/android/gesture/__tap.py
+		src/fluxCore/action/android/gesture/__touch.py
+		src/fluxCore/action/android/injectKey/__injectKey.py
+		src/fluxCore/action/android/injectKey/__injectKeyBase.py
+		src/jAGQt/widgets/Canvas/__glCanvas.py
+
+450940e:
+	feat: add YOLO detector adapter and associated configuration and tests
+		.docs/inventory.md
 		.test/smoke/policy/test_yolo_detector.py
 		src/fluxCore/policy/gameObject/adapters/__init__.py
 		src/fluxCore/policy/gameObject/adapters/detector/__init__.py
 		src/fluxCore/policy/gameObject/adapters/detector/__yolodetector.py
 		src/fluxCore/policy/gameObject/adapters/detector/__yolodetectorconfig.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
+
+51f7ee6:
+	refactor: enhance gameObject policy structure and improve persistence handling
+		.docs/inventory.md
+		.scripts/gptPatch.py
+		.test/smoke/policy/conftest.py
+		.test/smoke/policy/test_game_object_frame_lifecycle.py
+		.test/smoke/policy/test_game_object_persistence.py
+		.test/smoke/policy/test_game_object_scope.py
 		src/fluxCore/policy/gameObject/__objectPersistence.py
-		src/fluxCore/policy/gameObject/__objectTaxonomy.py
-		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
-		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
-		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
+		src/fluxCore/policy/gameObject/__objectResult.py
 
 783bed7:
 	refactor: standardize method naming to lowercase and improve code organization
@@ -2654,29 +2741,5 @@ b983846:
 		.patches/kg-recorder-display-mailbox.fixed.patch
 		.patches/kg-recorder-display-mailbox.patch
 		src/eNuts/UI/pages/__kgRecorder.py
-
-16a9ace:
-	refactor: update patch directory path and enhance KGRecorder frame handling
-		.patches/kg-recorder-display-mailbox.fixed.patch
-		.patches/kg-recorder-display-mailbox.patch
-		.scripts/fix_patch.py
-		.scripts/patch.py
-
-aef2dc4:
-	refactor: remove unused asyncSleep import in KGRecorder
-		.docs/inventory.md
-		.patches/kg-recorder-frame-pipeline.patch
-		src/eNuts/UI/pages/__kgRecorder.py
-
-9bc3b3d:
-	refactor: enhance frame handling and signal integration in KGRecorder and streamer components
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/application/__shell.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/fluxCore/globals/scrcpy.py
-
-d10e769:
-	refactor: update patch directory path in patch script
-		.scripts/patch.py
 
 ```

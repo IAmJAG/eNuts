@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # ====================================================================================================
 from asyncio.queues import Queue as asyncQueue
+from asyncio import to_thread
 from json import dumps
 from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
@@ -29,6 +30,7 @@ from jAGFx.types.interface.communication.buffer import (
 )
 from jAGFx.types.interface.communication.messages import iMessage
 from jAGFx.types.interface.communication.relay import iProxy
+from jAGFx.logging import debug
 from utilities.pyav import createCodecContext
 
 # ====================================================================================================
@@ -143,17 +145,23 @@ class TensorServerClient(Client):
                     if img is None:
                         return None
 
-                    # Get frame data for recording (encode as JPEG or keep raw)
-                    _, frameData = cv.imencode('.jpg', img, [cv.IMWRITE_JPEG_QUALITY, 85])
-                    frameBytes = frameData.tobytes()
-
-                    nslot = await memManager.write(img)
-
-                    # Enqueue frame to recording session if active
+                    # Only encode for recording when an active session exists.
+                    # Skip JPEG encoding entirely when not recording — no CPU wasted.
                     session = self._recorderService.getSession(deviceId)
                     if session is not None and session.state == eKGRecordingSessionState.RECORDING:
+                        # Offload CPU-bound JPEG encoding to a thread pool so it
+                        # cannot block the Tensor frame-processing event loop.
+                        _, frameData = await to_thread(
+                            cv.imencode, '.jpg', img, [cv.IMWRITE_JPEG_QUALITY, 85]
+                        )
+                        frameBytes = frameData.tobytes()
+
+                        nslot = await memManager.write(img)
+
                         frameSeq = session.meta.frameCount
                         session.enqueueFrame(frameBytes, slot.timestamp, frameSeq)
+                    else:
+                        nslot = await memManager.write(img)
 
                     return nslot
 

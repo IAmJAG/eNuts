@@ -3,7 +3,7 @@
 # ==================================================================================
 from __future__ import annotations
 
-from asyncio import Event, Queue as AsyncQueue, Task, sleep
+from asyncio import Event, Queue as AsyncQueue, QueueEmpty, Task, sleep, to_thread
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -141,15 +141,15 @@ class KGRecordingSession(Serializable):
     def frameQueueSize(self) -> int:
         return self._frameQueue.qsize()
 
-    def start(self) -> bool:
+    async def start(self) -> bool:
         """Start the recording session."""
         if self._state != eKGRecordingSessionState.IDLE:
             warning(f"Session {self._sessionId} cannot start from state {self._state}")
             return False
 
-        # Create directories
+        # Create directories — offloaded to thread pool to avoid blocking the event loop
         try:
-            self._framesDir.mkdir(parents=True, exist_ok=True)
+            await to_thread(self._framesDir.mkdir, parents=True, exist_ok=True)
         except Exception as ex:
             error(f"Failed to create recording directories for {self._sessionId}: {ex}")
             self._state = eKGRecordingSessionState.FAILED
@@ -245,24 +245,32 @@ class KGRecordingSession(Serializable):
         try:
             # Open actions file for appending
             actionsFile = open(self._actionsFile, 'a', encoding='utf-8')
-            
+
             try:
                 while not self._stopEvent.is_set():
                     # Process actions
                     try:
                         actionItem = self._actionQueue.get_nowait()
-                        await self._writeAction(actionItem, actionsFile)
-                        self._actionQueue.task_done()
-                    except Exception:
-                        pass  # Queue empty
+                    except QueueEmpty:
+                        pass  # Queue empty — expected, continue
+                    else:
+                        try:
+                            await self._writeAction(actionItem, actionsFile)
+                            self._actionQueue.task_done()
+                        except Exception:
+                            raise  # Write failures propagate to outer handler
 
                     # Process frames
                     try:
                         frameItem = self._frameQueue.get_nowait()
-                        await self._writeFrame(frameItem)
-                        self._frameQueue.task_done()
-                    except Exception:
-                        pass  # Queue empty
+                    except QueueEmpty:
+                        pass  # Queue empty — expected, continue
+                    else:
+                        try:
+                            await self._writeFrame(frameItem)
+                            self._frameQueue.task_done()
+                        except Exception:
+                            raise  # Write failures propagate to outer handler
 
                     await sleep(0.01)  # Small yield
 
@@ -272,11 +280,16 @@ class KGRecordingSession(Serializable):
             finally:
                 actionsFile.close()
 
+            preFinalState = self._state
             self._state = eKGRecordingSessionState.FINALIZING
             await self._finalize()
-            self._state = eKGRecordingSessionState.COMPLETED
-            self._meta.writerStatus = "success"
-            verbose(f"Recording session completed: {self._sessionId}")
+            # Preserve ABORTED or FAILED state set by abort() or write failures
+            if preFinalState in (eKGRecordingSessionState.ABORTED, eKGRecordingSessionState.FAILED):
+                self._state = preFinalState
+            else:
+                self._state = eKGRecordingSessionState.COMPLETED
+                self._meta.writerStatus = "success"
+            verbose(f"Recording session finalized: {self._sessionId} state={self._state}")
 
         except Exception as ex:
             error(f"Writer worker failed for session {self._sessionId}: {ex}")
@@ -295,10 +308,8 @@ class KGRecordingSession(Serializable):
         actionDict["_sequence"] = sequence
         actionDict["_elapsedMs"] = (timestampNs - self._meta.startTimestampNs) / 1_000_000
 
-        # Write as JSON line
-        json.dump(actionDict, actionsFile, separators=(',', ':'))
-        actionsFile.write('\n')
-        actionsFile.flush()
+        # Write as JSON line — offloaded to thread pool to avoid blocking the event loop
+        await to_thread(_write_action_sync, actionsFile, actionDict)
 
     async def _writeFrame(self, frameItem: dict):
         """Write a single frame as JPEG to the frames directory."""
@@ -310,10 +321,9 @@ class KGRecordingSession(Serializable):
         filename = f"frame_{sequence:08d}_{timestampNs}.jpg"
         filepath = self._framesDir / filename
 
-        # Write frame data (already JPEG encoded)
+        # Write frame data — offloaded to thread pool to avoid blocking the event loop
         try:
-            with open(filepath, 'wb') as f:
-                f.write(frameData)
+            await to_thread(_write_frame_sync, filepath, frameData)
         except Exception as ex:
             error(f"Failed to write frame {filename} for session {self._sessionId}: {ex}")
             raise
@@ -339,16 +349,37 @@ class KGRecordingSession(Serializable):
     async def _finalize(self):
         """Finalize the recording session (write metadata, close files, etc.)."""
         self._meta.endTimestampNs = monotonic_ns()
-        self._meta.writerStatus = "success"
+        # Preserve ABORTED/FAILED writer status; don't overwrite with "success"
+        if self._state not in (eKGRecordingSessionState.ABORTED, eKGRecordingSessionState.FAILED):
+            self._meta.writerStatus = "success"
 
-        # Write metadata file
+        # Write metadata file — offloaded to thread pool to avoid blocking the event loop
         try:
-            with open(self._metaFile, 'w', encoding='utf-8') as f:
-                json.dump(asdict(self._meta), f, indent=2, separators=(',', ':'))
+            await to_thread(_write_meta_sync, self._metaFile, asdict(self._meta))
         except Exception as ex:
             error(f"Failed to write metadata for session {self._sessionId}: {ex}")
             self._meta.writerStatus = f"failed: {ex}"
             raise
+
+
+# Module-level helper functions for thread-pool file I/O
+def _write_action_sync(actionsFile, actionDict):
+    """Synchronous file write for a single action (runs in thread pool)."""
+    json.dump(actionDict, actionsFile, separators=(',', ':'))
+    actionsFile.write('\n')
+    actionsFile.flush()
+
+
+def _write_frame_sync(filepath, frameData):
+    """Synchronous file write for a single frame (runs in thread pool)."""
+    with open(filepath, 'wb') as f:
+        f.write(frameData)
+
+
+def _write_meta_sync(metaFile, metaDict):
+    """Synchronous metadata file write (runs in thread pool)."""
+    with open(metaFile, 'w', encoding='utf-8') as f:
+        json.dump(metaDict, f, indent=2, separators=(',', ':'))
 
 
 # ==================================================================================
@@ -378,7 +409,7 @@ class KGRecorderService:
             config=self._config,
         )
         self._sessions[deviceId] = session
-        session.start()
+        await session.start()
         return session
 
     async def stopSession(self, deviceId: str) -> bool:
@@ -399,7 +430,8 @@ class KGRecorderService:
             session.abort()
         finally:
             self._sessions.pop(deviceId, None)
-        return True
+        # Report failure if the session ended in FAILED state
+        return session.state != eKGRecordingSessionState.FAILED
 
     def abortSession(self, deviceId: str) -> bool:
         """Abort the recording session for a device."""
