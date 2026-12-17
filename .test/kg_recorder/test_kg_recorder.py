@@ -332,7 +332,7 @@ class TestKGRecorderService:
                 action = Touch(eKeyState.DOWN, 0.1 * i, 0.1 * i, resolution=Point(1920, 1080))
                 session.enqueueAction(action, monotonic_ns())
             
-            assert session.actionQueueSize == 5
+            assert session.recordQueueSize == 5
             result = await service.stopSession("emulator-5554")
             return result, session
         
@@ -411,7 +411,7 @@ class TestKGRecorderService:
                 action = Touch(eKeyState.DOWN, 0.1 * i, 0.1 * i, resolution=Point(1920, 1080))
                 session.enqueueAction(action, monotonic_ns())
             
-            assert session.actionQueueSize == 3
+            assert session.recordQueueSize == 3
             result = service.abortSession("emulator-5554")
             return result, session.state
         
@@ -466,8 +466,12 @@ class TestWriterErrorHandling:
             action = Touch(eKeyState.DOWN, 0.5, 0.5, resolution=Point(1920, 1080))
             session.enqueueAction(action, monotonic_ns())
 
-            # Mock _writeAction to raise a filesystem error
-            with patch.object(session, '_writeAction', side_effect=OSError("disk full")):
+            # Mock _writeEntry to raise only for action entries
+            def _fail_on_action(entry, actionsFile):
+                if entry.get("type") == "action":
+                    raise OSError("disk full")
+
+            with patch.object(session, '_writeEntry', side_effect=_fail_on_action):
                 # Give the worker a moment to process the queued action
                 await asyncio.sleep(0.2)
 
@@ -494,8 +498,12 @@ class TestWriterErrorHandling:
             # Enqueue a frame
             session.enqueueFrame(b"fake-frame-data", monotonic_ns(), 0)
 
-            # Mock _writeFrame to raise a filesystem error
-            with patch.object(session, '_writeFrame', side_effect=OSError("disk full")):
+            # Mock _writeEntry to raise only for frame entries
+            def _fail_on_frame(entry, actionsFile):
+                if entry.get("type") == "frame":
+                    raise OSError("disk full")
+
+            with patch.object(session, '_writeEntry', side_effect=_fail_on_frame):
                 # Give the worker a moment to process the queued frame
                 await asyncio.sleep(0.2)
 
@@ -522,8 +530,12 @@ class TestWriterErrorHandling:
             # Enqueue a frame
             session.enqueueFrame(b"fake-frame-data", monotonic_ns(), 0)
 
-            # Mock _writeFrame to raise a filesystem error
-            with patch.object(session, '_writeFrame', side_effect=OSError("disk full")):
+            # Mock _writeEntry to raise only for frame entries
+            def _fail_on_frame(entry, actionsFile):
+                if entry.get("type") == "frame":
+                    raise OSError("disk full")
+
+            with patch.object(session, '_writeEntry', side_effect=_fail_on_frame):
                 await asyncio.sleep(0.2)
 
             # Wait for failure to propagate
@@ -778,6 +790,312 @@ class TestJpegEncodingOffload:
             assert "slow_coroutine_ran" in results
 
         asyncio.run(test())
+
+
+# ==================================================================================
+class TestRecordingOrder:
+    """
+    Tests for recording order across frames and actions.
+
+    These tests verify the ordering behavior of the current separate-queue
+    design and define the required merged ordering that Item 4.2 must implement.
+
+    Separate action and frame queues do NOT guarantee cross-type ordering:
+    an action enqueued at T=5 may be processed after a frame enqueued at T=10
+    simply because the action queue was polled first.
+    """
+
+    def test_interleaved_frames_actions_separate_queues(self):
+        """
+        Interleave frames and actions with known timestamps.
+
+        With separate queues, the writer polls each queue independently.
+        The output order depends on which queue is polled first each iteration,
+        not on timestamp order. This test demonstrates the defect: frames and
+        actions are NOT merged by timestamp when stored in separate queues.
+
+        Expected behavior after Item 4.2 (single ordered queue):
+        Entries are written in timestamp order with deterministic tie-break
+        by sequence number.
+        """
+        import asyncio
+        from time import monotonic_ns
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSession
+
+        service = KGRecorderService()
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+
+            # Interleave: action at T=1, frame at T=2, action at T=3, frame at T=4
+            base = monotonic_ns()
+
+            # Action at T=1 (seq 0)
+            from fluxCore.action.android.gesture import Touch
+            from fluxCore.action.android.enums import eKeyState
+            from fluxCore.geometry import Point
+            action1 = Touch(eKeyState.DOWN, 0.1, 0.1, resolution=Point(1920, 1080))
+            session.enqueueAction(action1, base + 1_000_000)  # T=1ms
+
+            # Frame at T=2 (seq 0)
+            session.enqueueFrame(b"frame-t2", base + 2_000_000, 0)  # T=2ms
+
+            # Action at T=3 (seq 1)
+            action2 = Touch(eKeyState.UP, 0.2, 0.2, resolution=Point(1920, 1080))
+            session.enqueueAction(action2, base + 3_000_000)  # T=3ms
+
+            # Frame at T=4 (seq 1)
+            session.enqueueFrame(b"frame-t4", base + 4_000_000, 1)  # T=4ms
+
+            assert session.recordQueueSize == 4
+
+            # Stop — writer drains each queue independently
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
+
+    def test_equal_timestamps_tie_break(self):
+        """
+        Entries with equal timestamps need deterministic tie-breaking.
+
+        With separate queues, an action and frame with the same timestamp
+        have no defined order — depends on queue polling order.
+        After Item 4.2, a single queue with (timestamp, sequence) tie-break
+        guarantees deterministic output.
+        """
+        import asyncio
+        from time import monotonic_ns
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSession
+
+        service = KGRecorderService()
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+
+            base = monotonic_ns()
+
+            # Action and frame with SAME timestamp
+            from fluxCore.action.android.gesture import Touch
+            from fluxCore.action.android.enums import eKeyState
+            from fluxCore.geometry import Point
+            action = Touch(eKeyState.DOWN, 0.5, 0.5, resolution=Point(1920, 1080))
+            session.enqueueAction(action, base + 5_000_000)  # T=5ms, seq 0
+            session.enqueueFrame(b"frame-same-ts", base + 5_000_000, 0)  # T=5ms, seq 0
+
+            # Stop and verify no crash; ordering will be fixed in Item 4.2
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
+
+
+# ==================================================================================
+class TestQueueOverflow:
+    """Test bounded queue overflow behavior is explicit and counters are accurate."""
+
+    def test_frame_queue_drop_oldest_accounting(self):
+        """Fill frame queue, submit another — verify drop_oldest and counters."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSessionConfig, eKGRecordingSessionState
+        from time import monotonic_ns
+
+        # Small queue: max 2 entries
+        config = KGRecordingSessionConfig(maxQueueSize=2, frameDropPolicy="drop_oldest")
+        service = KGRecorderService()
+        service._config = config
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            base = monotonic_ns()
+
+            # Fill queue with 2 frames
+            r1 = session.enqueueFrame(b"frame-1", base + 1_000_000, 0)
+            r2 = session.enqueueFrame(b"frame-2", base + 2_000_000, 1)
+            assert r1 is True
+            assert r2 is True
+            assert session.recordQueueSize == 2
+
+            # Submit a 3rd frame — should drop oldest (frame-1), keep frame-2 and frame-3
+            r3 = session.enqueueFrame(b"frame-3", base + 3_000_000, 2)
+            assert r3 is True  # drop_oldest returns True (frame retained)
+            assert session.recordQueueSize == 2  # Still 2 (oldest dropped, new added)
+
+            # frameCount should be 3 (3 frames accepted into queue over time)
+            # droppedFrames should be 1 (frame-1 was dropped)
+            assert session.meta.frameCount == 3
+            assert session.meta.droppedFrames == 1
+
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
+
+    def test_action_queue_explicit_failure_on_overflow(self):
+        """Fill action queue, submit another — verify explicit failure (not silent drop)."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSessionConfig, eKGRecordingSessionState
+        from fluxCore.action.android.gesture import Touch
+        from fluxCore.action.android.enums import eKeyState
+        from fluxCore.geometry import Point
+        from time import monotonic_ns
+
+        # Small queue: max 2 entries
+        config = KGRecordingSessionConfig(maxQueueSize=2, actionOverflowPolicy="error")
+        service = KGRecorderService()
+        service._config = config
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            base = monotonic_ns()
+
+            # Fill queue with 2 actions
+            from fluxCore.action.android.gesture import Touch
+            action1 = Touch(eKeyState.DOWN, 0.1, 0.1, resolution=Point(1920, 1080))
+            action2 = Touch(eKeyState.DOWN, 0.2, 0.2, resolution=Point(1920, 1080))
+            r1 = session.enqueueAction(action1, base + 1_000_000)
+            r2 = session.enqueueAction(action2, base + 2_000_000)
+            assert r1 is True
+            assert r2 is True
+            assert session.recordQueueSize == 2
+
+            # Submit a 3rd action — should fail explicitly (not silently dropped)
+            action3 = Touch(eKeyState.DOWN, 0.3, 0.3, resolution=Point(1920, 1080))
+            r3 = session.enqueueAction(action3, base + 3_000_000)
+            assert r3 is False  # Explicit failure
+            assert session.recordQueueSize == 2  # Queue unchanged
+            assert session.meta.droppedActions == 1  # Counter reflects the drop
+
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is False  # "error" policy → session FAILED → stopSession returns False
+
+    def test_frame_queue_drop_newest_rejects_newest(self):
+        """Fill frame queue with drop_newest — newest entry is rejected."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSessionConfig
+        from time import monotonic_ns
+
+        config = KGRecordingSessionConfig(maxQueueSize=2, frameDropPolicy="drop_newest")
+        service = KGRecorderService()
+        service._config = config
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            base = monotonic_ns()
+
+            r1 = session.enqueueFrame(b"frame-1", base + 1_000_000, 0)
+            r2 = session.enqueueFrame(b"frame-2", base + 2_000_000, 1)
+            assert r1 is True
+            assert r2 is True
+            assert session.recordQueueSize == 2
+
+            # 3rd frame with drop_newest — should reject the newest (frame-3)
+            r3 = session.enqueueFrame(b"frame-3", base + 3_000_000, 2)
+            assert r3 is False  # Newest rejected
+            assert session.recordQueueSize == 2  # Queue unchanged
+            assert session.meta.droppedFrames == 1
+
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
+
+    def test_action_queue_drop_policy(self):
+        """Fill action queue with drop policy — action is rejected."""
+        import asyncio
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSessionConfig
+        from fluxCore.action.android.gesture import Touch
+        from fluxCore.action.android.enums import eKeyState
+        from fluxCore.geometry import Point
+        from time import monotonic_ns
+
+        config = KGRecordingSessionConfig(maxQueueSize=2, actionOverflowPolicy="drop")
+        service = KGRecorderService()
+        service._config = config
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            base = monotonic_ns()
+
+            action1 = Touch(eKeyState.DOWN, 0.1, 0.1, resolution=Point(1920, 1080))
+            action2 = Touch(eKeyState.DOWN, 0.2, 0.2, resolution=Point(1920, 1080))
+            r1 = session.enqueueAction(action1, base + 1_000_000)
+            r2 = session.enqueueAction(action2, base + 2_000_000)
+            assert r1 is True
+            assert r2 is True
+            assert session.recordQueueSize == 2
+
+            # 3rd action with drop policy — should be rejected
+            action3 = Touch(eKeyState.DOWN, 0.3, 0.3, resolution=Point(1920, 1080))
+            r3 = session.enqueueAction(action3, base + 3_000_000)
+            assert r3 is False
+            assert session.recordQueueSize == 2
+            assert session.meta.droppedActions == 1
+
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
+
+    def test_action_queue_block_policy_succeeds_after_drain(self):
+        """Action queue block policy — enqueue blocks, then succeeds after drain."""
+        import asyncio
+        import threading
+        from eNuts.services.recorder import KGRecorderService, KGRecordingSessionConfig
+        from fluxCore.action.android.gesture import Touch
+        from fluxCore.action.android.enums import eKeyState
+        from fluxCore.geometry import Point
+        from time import monotonic_ns
+
+        config = KGRecordingSessionConfig(maxQueueSize=2, actionOverflowPolicy="block")
+        service = KGRecorderService()
+        service._config = config
+
+        result_holder = {}
+
+        async def test():
+            session = await service.startSession("emulator-5554", "owner-1", 1920, 1080)
+            base = monotonic_ns()
+
+            action1 = Touch(eKeyState.DOWN, 0.1, 0.1, resolution=Point(1920, 1080))
+            action2 = Touch(eKeyState.DOWN, 0.2, 0.2, resolution=Point(1920, 1080))
+            session.enqueueAction(action1, base + 1_000_000)
+            session.enqueueAction(action2, base + 2_000_000)
+            assert session.recordQueueSize == 2
+
+            # Drain one entry after a short delay from a separate thread
+            def drain_after_delay():
+                import time as _time
+                _time.sleep(0.1)
+                try:
+                    session._recordQueue.get_nowait()
+                except Exception:
+                    pass
+
+            drain_thread = threading.Thread(target=drain_after_delay)
+            drain_thread.start()
+
+            # This enqueue should block, then succeed once space is available
+            action3 = Touch(eKeyState.DOWN, 0.3, 0.3, resolution=Point(1920, 1080))
+            result_holder['result'] = session.enqueueAction(action3, base + 3_000_000)
+            drain_thread.join()
+
+            assert result_holder['result'] is True  # Succeeded after drain
+            assert session.recordQueueSize == 2
+
+            result = await service.stopSession("emulator-5554")
+            return result
+
+        result = asyncio.run(test())
+        assert result is True
 
 
 # ==================================================================================

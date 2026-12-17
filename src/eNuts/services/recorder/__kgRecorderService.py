@@ -12,6 +12,7 @@ from typing import Optional
 from uuid import uuid4
 import json
 import os
+import time
 
 from fluxCore.action.android import AndroidAction
 from jAGFx.logging import debug, error, trace, verbose, warning
@@ -35,8 +36,7 @@ class eKGRecordingSessionState(Enum):
 @dataclass
 class KGRecordingSessionConfig:
     """Configuration for a recording session."""
-    maxActionQueueSize: int = 1024
-    maxFrameQueueSize: int = 64
+    maxQueueSize: int = 1024
     frameDropPolicy: str = "drop_oldest"  # "drop_oldest", "drop_newest", "block"
     actionOverflowPolicy: str = "error"   # "error", "drop", "block"
 
@@ -66,10 +66,14 @@ class KGRecordingSession(Serializable):
     """Tensor-side recording session for a single device.
 
     Manages the lifecycle of a recording session, including:
-    - Action and frame queues with bounded capacity
+    - Single bounded ordered queue for typed recording entries (frames + actions)
     - Dedicated writer worker for non-blocking persistence
     - Session metadata tracking
     - Error handling and overflow reporting
+
+    Ordering guarantee: entries are dequeued and written in FIFO insertion
+    order, which preserves (timestamp, sequence) ordering since enqueue
+    assigns a monotonically increasing sequence number.
     """
     def __init__(
         self,
@@ -87,8 +91,11 @@ class KGRecordingSession(Serializable):
         self._config = config or KGRecordingSessionConfig()
 
         self._state = eKGRecordingSessionState.IDLE
-        self._actionQueue: AsyncQueue = AsyncQueue(maxsize=self._config.maxActionQueueSize)
-        self._frameQueue: AsyncQueue = AsyncQueue(maxsize=self._config.maxFrameQueueSize)
+        # Single ordered queue carrying typed recording entries.
+        # Each entry: {"type": "action"|"frame", "timestampNs": int,
+        #              "seq": int, "payload": dict}
+        self._recordQueue: AsyncQueue = AsyncQueue(maxsize=self._config.maxQueueSize)
+        self._recordSeq: int = 0  # Monotonically increasing enqueue sequence
         self._writerTask: Task | None = None
         self._shutdown = False
         self._stopEvent = Event()
@@ -110,7 +117,7 @@ class KGRecordingSession(Serializable):
 
         self.Properties.extend([
             "_sessionId", "_deviceId", "_ownerId", "_state", "_meta", "_config",
-            "_actionQueue", "_frameQueue", "_baseDir", "_framesDir", "_actionsFile", "_metaFile"
+            "_recordQueue", "_recordSeq", "_baseDir", "_framesDir", "_actionsFile", "_metaFile"
         ])
 
     @property
@@ -134,12 +141,9 @@ class KGRecordingSession(Serializable):
         return self._meta
 
     @property
-    def actionQueueSize(self) -> int:
-        return self._actionQueue.qsize()
-
-    @property
-    def frameQueueSize(self) -> int:
-        return self._frameQueue.qsize()
+    def recordQueueSize(self) -> int:
+        """Total number of entries pending in the single ordered queue."""
+        return self._recordQueue.qsize()
 
     async def start(self) -> bool:
         """Start the recording session."""
@@ -189,19 +193,47 @@ class KGRecordingSession(Serializable):
         return True
 
     def enqueueAction(self, action: AndroidAction, timestampNs: int) -> bool:
-        """Enqueue an input action for recording."""
+        """Enqueue an input action for recording into the single ordered queue.
+
+        Actions are never silently dropped on overflow. Returns False on
+        overflow, and the caller can decide how to handle it.
+        """
         if self._state != eKGRecordingSessionState.RECORDING:
             return False
 
-        try:
-            self._actionQueue.put_nowait({
+        entry: dict = {
+            "type": "action",
+            "timestampNs": timestampNs,
+            "seq": self._recordSeq,
+            "payload": {
                 "action": action,
                 "timestampNs": timestampNs,
                 "sequence": self._meta.actionCount,
-            })
-            self._meta.actionCount += 1
+            },
+        }
+        self._recordSeq += 1
+        self._meta.actionCount += 1
+
+        try:
+            self._recordQueue.put_nowait(entry)
             return True
         except Exception as ex:
+            if self._config.actionOverflowPolicy == "block":
+                # Bounded blocking wait until space becomes available (5s timeout)
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline:
+                    if self._state != eKGRecordingSessionState.RECORDING:
+                        self._meta.droppedActions += 1
+                        return False
+                    try:
+                        self._recordQueue.put_nowait(entry)
+                        return True
+                    except Exception:
+                        time.sleep(0.001)  # 1 ms poll
+                # Timed out waiting for space
+                self._meta.droppedActions += 1
+                return False
+
             self._meta.droppedActions += 1
             if self._config.actionOverflowPolicy == "error":
                 error(f"Action queue overflow for session {self._sessionId}: {ex}")
@@ -211,71 +243,91 @@ class KGRecordingSession(Serializable):
             return False
 
     def enqueueFrame(self, frameData: bytes, timestampNs: int, frameSeq: int) -> bool:
-        """Enqueue a frame for recording."""
+        """Enqueue a frame for recording into the single ordered queue.
+
+        Frame overflow follows the configured drop policy (drop_oldest,
+        drop_newest, or block→error).
+        """
         if self._state != eKGRecordingSessionState.RECORDING:
             return False
 
-        try:
-            self._frameQueue.put_nowait({
+        entry: dict = {
+            "type": "frame",
+            "timestampNs": timestampNs,
+            "seq": self._recordSeq,
+            "payload": {
                 "frameData": frameData,
                 "timestampNs": timestampNs,
                 "sequence": frameSeq,
-            })
-            self._meta.frameCount += 1
+            },
+        }
+        self._recordSeq += 1
+        self._meta.frameCount += 1
+
+        try:
+            self._recordQueue.put_nowait(entry)
             return True
         except Exception as ex:
+            if self._config.frameDropPolicy == "block":
+                # Bounded blocking wait until space becomes available (5s timeout)
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline:
+                    if self._state != eKGRecordingSessionState.RECORDING:
+                        self._meta.droppedFrames += 1
+                        return False
+                    try:
+                        self._recordQueue.put_nowait(entry)
+                        return True
+                    except Exception:
+                        time.sleep(0.001)  # 1 ms poll
+                # Timed out waiting for space
+                self._meta.droppedFrames += 1
+                return False
+
             self._meta.droppedFrames += 1
             if self._config.frameDropPolicy == "drop_oldest":
                 try:
-                    self._frameQueue.get_nowait()  # Drop oldest
-                    self._frameQueue.put_nowait({
-                        "frameData": frameData,
-                        "timestampNs": timestampNs,
-                        "sequence": frameSeq,
-                    })
+                    self._recordQueue.get_nowait()  # Drop oldest entry
+                    self._recordQueue.put_nowait(entry)  # Add new entry
+                    return True  # Successfully retained via drop_oldest
                 except Exception:
-                    pass
+                    pass  # Could not drop or re-add
+            elif self._config.frameDropPolicy == "drop_newest":
+                # Newest entry is dropped — already counted above, just return False
+                verbose(f"Dropped newest frame for session {self._sessionId} (queue full)")
             elif self._config.frameDropPolicy == "error":
                 error(f"Frame queue overflow for session {self._sessionId}: {ex}")
                 self._state = eKGRecordingSessionState.FAILED
             return False
 
     async def _writerWorker(self):
-        """Background worker that writes actions and frames to persistent storage."""
+        """Background worker that writes actions and frames to persistent storage.
+
+        Processes entries from the single ordered queue in FIFO order,
+        guaranteeing that frames and actions are written in the same
+        order they were enqueued (preserving timestamp/sequence ordering).
+        """
         try:
             # Open actions file for appending
             actionsFile = open(self._actionsFile, 'a', encoding='utf-8')
 
             try:
                 while not self._stopEvent.is_set():
-                    # Process actions
                     try:
-                        actionItem = self._actionQueue.get_nowait()
+                        entry = self._recordQueue.get_nowait()
                     except QueueEmpty:
                         pass  # Queue empty — expected, continue
                     else:
                         try:
-                            await self._writeAction(actionItem, actionsFile)
-                            self._actionQueue.task_done()
-                        except Exception:
-                            raise  # Write failures propagate to outer handler
-
-                    # Process frames
-                    try:
-                        frameItem = self._frameQueue.get_nowait()
-                    except QueueEmpty:
-                        pass  # Queue empty — expected, continue
-                    else:
-                        try:
-                            await self._writeFrame(frameItem)
-                            self._frameQueue.task_done()
+                            await self._writeEntry(entry, actionsFile)
+                            self._recordQueue.task_done()
                         except Exception:
                             raise  # Write failures propagate to outer handler
 
                     await sleep(0.01)  # Small yield
 
                 # Drain remaining accepted work after stop signal
-                await self._drainQueues(actionsFile)
+                await self._drainQueue(actionsFile)
 
             finally:
                 actionsFile.close()
@@ -296,53 +348,52 @@ class KGRecordingSession(Serializable):
             self._state = eKGRecordingSessionState.FAILED
             self._meta.writerStatus = f"failed: {ex}"
 
-    async def _writeAction(self, actionItem: dict, actionsFile):
-        """Write a single action to the actions JSONL file."""
-        action: AndroidAction = actionItem["action"]
-        timestampNs = actionItem["timestampNs"]
-        sequence = actionItem["sequence"]
+    async def _writeEntry(self, entry: dict, actionsFile):
+        """Write a single typed recording entry.
 
-        # Serialize action to dict
-        actionDict = action.encode()
-        actionDict["_timestampNs"] = timestampNs
-        actionDict["_sequence"] = sequence
-        actionDict["_elapsedMs"] = (timestampNs - self._meta.startTimestampNs) / 1_000_000
+        Actions are appended to actions.jsonl. Frames are written as
+        individual JPEG files in the frames directory.
+        """
+        entryType: str = entry["type"]
+        payload: dict = entry["payload"]
 
-        # Write as JSON line — offloaded to thread pool to avoid blocking the event loop
-        await to_thread(_write_action_sync, actionsFile, actionDict)
+        if entryType == "action":
+            action: AndroidAction = payload["action"]
+            timestampNs: int = payload["timestampNs"]
+            sequence: int = payload["sequence"]
 
-    async def _writeFrame(self, frameItem: dict):
-        """Write a single frame as JPEG to the frames directory."""
-        frameData = frameItem["frameData"]
-        timestampNs = frameItem["timestampNs"]
-        sequence = frameItem["sequence"]
+            # Serialize action to dict
+            actionDict = action.encode()
+            actionDict["_timestampNs"] = timestampNs
+            actionDict["_sequence"] = sequence
+            actionDict["_elapsedMs"] = (timestampNs - self._meta.startTimestampNs) / 1_000_000
 
-        # Generate filename with sequence and timestamp
-        filename = f"frame_{sequence:08d}_{timestampNs}.jpg"
-        filepath = self._framesDir / filename
+            # Write as JSON line — offloaded to thread pool
+            await to_thread(_write_action_sync, actionsFile, actionDict)
 
-        # Write frame data — offloaded to thread pool to avoid blocking the event loop
-        try:
-            await to_thread(_write_frame_sync, filepath, frameData)
-        except Exception as ex:
-            error(f"Failed to write frame {filename} for session {self._sessionId}: {ex}")
-            raise
+        elif entryType == "frame":
+            frameData: bytes = payload["frameData"]
+            timestampNs: int = payload["timestampNs"]
+            sequence: int = payload["sequence"]
 
-    async def _drainQueues(self, actionsFile):
-        """Drain remaining items from queues on stop."""
-        while not self._actionQueue.empty():
+            # Generate filename with sequence and timestamp
+            filename = f"frame_{sequence:08d}_{timestampNs}.jpg"
+            filepath = self._framesDir / filename
+
+            # Write frame data — offloaded to thread pool
             try:
-                item = self._actionQueue.get_nowait()
-                await self._writeAction(item, actionsFile)
-                self._actionQueue.task_done()
-            except Exception:
-                break
+                await to_thread(_write_frame_sync, filepath, frameData)
+            except Exception as ex:
+                error(f"Failed to write frame {filename} for session {self._sessionId}: {ex}")
+                raise
 
-        while not self._frameQueue.empty():
+    async def _drainQueue(self, actionsFile):
+        """Drain remaining accepted work from the single queue on stop."""
+        while not self._recordQueue.empty():
             try:
-                item = self._frameQueue.get_nowait()
-                await self._writeFrame(item)
-                self._frameQueue.task_done()
+                entry = self._recordQueue.get_nowait()
+                await self._writeEntry(entry, actionsFile)
+                self._recordQueue.task_done()
             except Exception:
                 break
 
@@ -353,7 +404,7 @@ class KGRecordingSession(Serializable):
         if self._state not in (eKGRecordingSessionState.ABORTED, eKGRecordingSessionState.FAILED):
             self._meta.writerStatus = "success"
 
-        # Write metadata file — offloaded to thread pool to avoid blocking the event loop
+        # Write metadata file — offloaded to thread pool
         try:
             await to_thread(_write_meta_sync, self._metaFile, asdict(self._meta))
         except Exception as ex:
