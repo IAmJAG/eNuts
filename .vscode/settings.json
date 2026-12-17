@@ -63,7 +63,6 @@
         "reportInvalidTypeForm":"none"
     },
 
-    "ruff.enable": true,
     "ruff.organizeImports": true,
     // "ruff.lineLength": 180, // disabled in lint.ignore
     "ruff.lint.ignore": [        

@@ -788,6 +788,8 @@ eNuts/
 			TestFrameEncodingSkip -> : testframeencodingskip
 			TestGLCanvasCoordinateMapping -> : testglcanvascoordinatemapping
 			TestJpegEncodingOffload -> : testjpegencodingoffload
+			TestRecordingOrder -> : testrecordingorder
+			TestQueueOverflow -> : testqueueoverflow
 
 .test/smoke/policy:
 	__init__.py - 
@@ -2614,6 +2616,23 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+f535426:
+	feat: Update G_SCRCPY_MAX_SIZE to 720 for optimized performance
+		src/fluxCore/globals/scrcpy.py
+
+9ac8552:
+	feat: Refactor KGRecordingSession to use a single ordered queue for actions and frames, enhancing overflow handling and ordering guarantees
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/services/recorder/__init__.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+
+69737e8:
+	feat: Enhance KGRecorderService and TensorServerClient with async file operations and offload CPU-bound tasks
+		.docs/inventory.md
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+
 a83c343:
 	feat: Refactor KGRecorderService and related tests for async support and improved session management
 		.test/kg_recorder/test_kg_recorder.py
@@ -2719,27 +2738,5 @@ b983846:
 		.scripts/fix_patch.py
 		.scripts/patch.py -> .scripts/gitPatch.py
 		.scripts/gptPatch.py
-
-7fd5ebd:
-	refactor: reorganize policy structure and enhance KGRecorder functionality
-		.docs/inventory.md
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/fluxCore/policy/__DCPolicy.py -> src/fluxCore/policy/descreteContinues/__dcPolicy.py
-		src/fluxCore/policy/__dcPolicyCore.py -> src/fluxCore/policy/descreteContinues/__dcPolicyCore.py
-		src/fluxCore/policy/__init__.py -> src/fluxCore/policy/descreteContinues/__init__.py
-		src/fluxCore/policy/__policyOption.py -> src/fluxCore/policy/descreteContinues/__policyOption.py
-		src/fluxCore/policy/__utilities.py -> src/fluxCore/policy/descreteContinues/__utilities.py
-
-66c9743:
-	refactor: improve memory handling and ownership transfer in NDArrayCacheSlot and GLCanvas
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/jAGFx/IPC/cache/cacheNDArray/__NDArrayCacheSlot.py
-		src/jAGQt/widgets/Canvas/__glCanvas.py
-
-978f663:
-	refactor: update frame handling in KGRecorder and improve signal emission
-		.patches/kg-recorder-display-mailbox.fixed.patch
-		.patches/kg-recorder-display-mailbox.patch
-		src/eNuts/UI/pages/__kgRecorder.py
 
 ```
