@@ -1,20 +1,18 @@
 # ====================================================================================================
 from __future__ import annotations
 
-from asyncio import CancelledError, Queue as asyncioQueue, Task, wait_for
+# ====================================================================================================
+from asyncio import CancelledError, Task, wait_for
+from asyncio import Queue as asyncioQueue
 from asyncio import sleep as asyncSleep
 from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
 from multiprocessing.synchronize import Event as syncEvent
 from socket import socket
 
-import cv2 as cv
-
 # ====================================================================================================
 from adbutils import AdbConnection, AdbDevice
 from av import InvalidDataError, VideoCodecContext
-
-# ====================================================================================================
 from numpy import ndarray
 
 # ====================================================================================================

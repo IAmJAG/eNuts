@@ -66,6 +66,8 @@
     "ruff.organizeImports": true,
     // "ruff.lineLength": 180, // disabled in lint.ignore
     "ruff.lint.ignore": [        
+        "UP007", // non-pep604-annotation-union (UP007)
+        "UP045", // non-pep604-annotation-optional (UP045)
         "F401", // imported but unused
         "F403", // unable to detect undefined names
         "F405", // may be undefined, or defined from star imports
