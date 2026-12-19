@@ -40,6 +40,7 @@ eNuts/
 │   └── updateInventory.py
 ├── .test/
 │   ├── README.md
+│   ├── conftest.py
 │   ├── fixtures/
 │   │   ├── __init__.py
 │   │   ├── ipc/
@@ -51,6 +52,9 @@ eNuts/
 │   │       └── seeds.py
 │   ├── kg_recorder/
 │   │   └── test_kg_recorder.py
+│   ├── results/
+│   │   └── kg_recorder/
+│   │       └── 20261219T130000Z_cd87a07/
 │   └── smoke/
 │       └── policy/
 │           ├── __init__.py
@@ -429,6 +433,7 @@ eNuts/
 │   │   │       ├── __messageHandlers.py
 │   │   │       ├── __proxy.py
 │   │   │       └── __relay.py
+│   │   ├── __init__.py
 │   │   ├── collections/
 │   │   │   ├── __init__.py
 │   │   │   ├── __tsDictionary.py
@@ -500,6 +505,7 @@ eNuts/
 │   │   │   ├── __sharedMemoryState.py
 │   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
+│   │   │       ├── __init__.py
 │   │   │       ├── communication/
 │   │   │       │   ├── __init__.py
 │   │   │       │   ├── __relayManager.py
@@ -760,6 +766,12 @@ eNuts/
 			C_EXCLUDED_FILES -> : c_excluded_files
 			C_EXCLUDED_VARIABLES -> : c_excluded_variables
 
+.test:
+	conftest.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			eNuts_src -> : enuts_src
+			sibling_markers -> : sibling_markers
+
 .test/fixtures:
 	__init__.py - 
 
@@ -801,8 +813,13 @@ eNuts/
 			TestInputTimestampCapture -> : testinputtimestampcapture
 			TestInputEventTimestampRoundTrip -> : testinputeventtimestamproundtrip
 			TestTensorEventIngestion -> : testtensoreventingestion
+			TestStopBoundary -> : teststopboundary
 			TestEventSerialization -> : testeventserialization
 			TestMP4Writer -> : testmp4writer
+			TestMP4WriterCloseResilience -> : testmp4writercloseresilience
+			TestArtifactValidation -> : testartifactvalidation
+			TestStopSessionFullValidation -> : teststopsessionfullvalidation
+			TestPhase5InputHandling -> : testphase5inputhandling
 			TestFrameEnqueueMP4 -> : testframeenqueuemp4
 			TestEventTimeline -> : testeventtimeline
 			TestEventsJsonlAtomicWrite -> : testeventsjsonlatomicwrite
@@ -1704,6 +1721,9 @@ src/fluxCore/utilities/scrcpy:
 			deployServer -> : deployserver
 			getSCRCPYADBSocket -> : getscrcpyadbsocket
 
+src/jAGFx:
+	__init__.py - 
+
 src/jAGFx/collections:
 	__init__.py - 
 	__tsDictionary.py - 
@@ -2072,6 +2092,9 @@ src/jAGFx/types:
 			_isStandardType -> : _isstandardtype
 			_isGenericType -> : _isgenerictype
 			Is -> : is
+
+src/jAGFx/types/interface:
+	__init__.py - 
 
 src/jAGFx/types/interface/communication:
 	__init__.py - 
@@ -2648,6 +2671,20 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+cd87a07:
+	Enhance Input Event Handling and Timestamp Management
+		.docs/inventory.md
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/recorder/__init__.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/serviceMessasges/streamer/__inputEvent.py
+		src/fluxCore/__init__.py
+		src/jAGQt/utilities/__pushButton.py
+		test_output.txt
+
 73c3dd8:
 	feat: Refactor AndroidAction class to improve code clarity and remove unnecessary comments
 		.docs/inventory.md
@@ -2709,25 +2746,5 @@ a83c343:
 		src/jAGFx/logging/__init__.py
 		src/jAGFx/logging/__log.py
 		src/utilities/__asyncio.py
-
-c2e14fc:
-	feat: Enhance Android action handling with normalized coordinates and recording control
-		.test/kg_recorder/test_kg_recorder.py
-		src/eNuts/UI/pages/__kgRecorder.py
-		src/eNuts/services/recorder/__init__.py
-		src/eNuts/services/recorder/__kgRecorderService.py
-		src/eNuts/services/relays/streamer/__streamer.py
-		src/eNuts/services/relays/streamer/__streamerProxy.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/eNuts/services/serviceMessasges/streamer/__init__.py
-		src/eNuts/services/serviceMessasges/streamer/__inputEvent.py
-		src/eNuts/services/serviceMessasges/streamer/__recordingControl.py
-		src/fluxCore/action/__action.py
-		src/fluxCore/action/android/__androidAction.py
-		src/fluxCore/action/android/gesture/__tap.py
-		src/fluxCore/action/android/gesture/__touch.py
-		src/fluxCore/action/android/injectKey/__injectKey.py
-		src/fluxCore/action/android/injectKey/__injectKeyBase.py
-		src/jAGQt/widgets/Canvas/__glCanvas.py
 
 ```

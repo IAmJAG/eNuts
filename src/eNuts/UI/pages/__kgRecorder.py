@@ -341,7 +341,6 @@ class KGRecorder(PlaybackBase):
 
         # Track modifier state for meta-state reporting
         if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
-            self._keyModifiers |= Qt.KeyboardModifier(key)
             self._updateMetaStateFromQt(key, pressed=True)
             return
 
@@ -361,15 +360,18 @@ class KGRecorder(PlaybackBase):
 
         Captures the input intent at the Qt event source with a monotonic
         timestamp. Creates a single InjectKeyRelease (UP) action.
+        Only captures when stream view has focus (consistent with _onKeyPress
+        and _onMousePress) to avoid orphaned UP events without matching DOWN.
         """
         if not self._recordingState == eRecorderState.RECORDING:
             return
+        if not self._streamView.hasFocus():
+            return  # Only capture keys when stream view has focus
 
         key = event.key()
 
         # Track modifier state for meta-state reporting
         if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
-            self._keyModifiers &= ~Qt.KeyboardModifier(key)
             self._updateMetaStateFromQt(key, pressed=False)
             return
 
@@ -424,19 +426,26 @@ class KGRecorder(PlaybackBase):
         self._dispatchInputAction(action, lEventTimestampNs)
 
     def _onMouseRelease(self, event: QMouseEvent) -> None:
-        """Handle mouse release from GLCanvas."""
+        """Handle mouse release from GLCanvas.
+
+        Always clears the pressed state — even when released outside the
+        image area — so a subsequent press is not blocked by a stale
+        _mousePressed flag.
+        """
         if not self._recordingState == eRecorderState.RECORDING:
             return
         if not self._mousePressed:
             return
 
-        normalized = self._mapToNormalized(event.position().x(), event.position().y())
-        if normalized is None:
-            return  # Outside image area
-
-        nx, ny = normalized
+        # Always clear press state first, even if release is outside image
         self._lastMousePos = None
         self._mousePressed = False
+
+        normalized = self._mapToNormalized(event.position().x(), event.position().y())
+        if normalized is None:
+            return  # Outside image area — state already cleared above
+
+        nx, ny = normalized
 
         # Capture source timestamp BEFORE any asynchronous dispatch
         lEventTimestampNs = monotonic_ns()
@@ -475,11 +484,30 @@ class KGRecorder(PlaybackBase):
         when a non-modifier key event is dispatched, the current modifier state
         can be mapped to Android eMetaState and reported with the event.
         """
-        lMod = Qt.KeyboardModifier(qtKey)
+        lMod = self._qtKeyToModifier(qtKey)
+        if lMod is None:
+            return  # Not a recognized modifier key
         if pressed:
             self._keyModifiers |= lMod
         else:
             self._keyModifiers &= ~lMod
+
+    def _qtKeyToModifier(self, qtKey: int) -> Qt.KeyboardModifier | None:
+        """Map a Qt key code to its corresponding KeyboardModifier flag.
+
+        Qt.Key.Key_Control/Shift/Alt/Meta are key codes, not modifier flags.
+        They must be mapped to Qt.KeyboardModifier.ControlModifier/ShiftModifier/
+        AltModifier/MetaModifier respectively. Directly casting a Qt.Key to
+        Qt.KeyboardModifier produces incorrect values because the enum
+        numeric ranges do not overlap.
+        """
+        mapping = {
+            Qt.Key.Key_Control: Qt.KeyboardModifier.ControlModifier,
+            Qt.Key.Key_Shift: Qt.KeyboardModifier.ShiftModifier,
+            Qt.Key.Key_Alt: Qt.KeyboardModifier.AltModifier,
+            Qt.Key.Key_Meta: Qt.KeyboardModifier.MetaModifier,
+        }
+        return mapping.get(qtKey)
 
     def _qtModifiersToMetaState(self) -> eMetaState:
         """Map currently-held Qt keyboard modifiers to Android eMetaState.

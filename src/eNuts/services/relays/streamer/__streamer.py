@@ -106,7 +106,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 inner=DeviceUnavailableException(self.clientId),
             )
             await self.dispatch(err)
-            raise ex
+            raise DeviceUnavailableException(self.clientId)
 
         cfg: iSCRCPYConfig = self._options
         tunnelForward: bool = bool(cfg.tunnelForward)
@@ -120,7 +120,7 @@ class Streamer(iStreamer, Client, SCRCPY):
                 inner=SCRCPYServerDepoymentException(self.clientId),
             )
             await self.dispatch(err)
-            raise ex
+            raise SCRCPYServerDepoymentException(self.clientId)
 
         verbose(f"Initialize {self.clientId} Streamer")
                 

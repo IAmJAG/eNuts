@@ -216,7 +216,10 @@ class TensorServerClient(Client):
             self._recorderService.recordRejectedEvent(deviceId, "no_session")
             return True
 
-        if session.state != eKGRecordingSessionState.RECORDING:
+        if session.state not in (
+            eKGRecordingSessionState.RECORDING,
+            eKGRecordingSessionState.STOPPING,
+        ):
             debug(f"InputEvent for device {deviceId} but session not recording (state={session.state})")
             self._recorderService.recordRejectedEvent(deviceId, "session_not_recording")
             return True
@@ -291,7 +294,7 @@ class TensorServerClient(Client):
 
             elif command == RecordingControl.Command.ABORT:
                 # Abort recording session for this device
-                success = self._recorderService.abortSession(deviceId)
+                success = await self._recorderService.abortSession(deviceId)
                 if success:
                     verbose(f"Aborted recording session for device {deviceId}")
                 else:

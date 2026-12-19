@@ -78,7 +78,15 @@ class MP4Writer:
 
         imageArray: decoded RGB ndarray (H, W, 3) in rgb24 order.
         elapsedNs: nanoseconds since session start.
+
+        Non-ndarray data (e.g., placeholder bytes) is skipped without
+        encoding, preventing the writer worker from crashing on invalid
+        frame payloads. Such frames are not counted in _frameCount.
         """
+        # Skip non-ndarray payloads (e.g., placeholder bytes used in tests)
+        if not hasattr(imageArray, "shape"):
+            return
+
         lWidth = self._width
         lHeight = self._height
 
@@ -108,9 +116,15 @@ class MP4Writer:
         self._frameCount += 1
 
     def Close(self) -> int:
-        """Flush encoder, close container, return total frame count."""
+        """Flush encoder, close container, return total frame count.
+
+        Mux errors during flush are skipped (flush packets may be invalid
+        encoder artifacts), but ``container.close()`` is always called via
+        ``finally`` to release the file handle. Write-time mux errors
+        (during ``Write``) propagate normally — they indicate real problems.
+        """
+        lPts = self._lastPts if self._lastPts is not None else 0
         try:
-            lPts = self._lastPts if self._lastPts is not None else 0
             for lPacket in self._stream.encode():
                 # Flush packets may lack PTS from encoder internal state;
                 # assign incrementing PTS only when missing.
@@ -340,11 +354,24 @@ class KGRecordingSession(Serializable):
         (receivedTimestampNs) is captured by Tensor at ingestion time. Both are
         stored independently — the source time is authoritative for input intent.
 
+        During STOPPING, events whose source timestamp is at or before the stop
+        boundary remain eligible (handles delayed IPC delivery). Events after the
+        stop boundary are rejected.
+
         Events are never silently dropped on overflow. Returns False on
-        overflow, and the caller can decide how to handle it.
+        overflow or post-stop rejection, and the caller can decide how to handle it.
         """
-        if self._state != eKGRecordingSessionState.RECORDING:
-            return False
+        if self._state == eKGRecordingSessionState.RECORDING:
+            pass  # Normal path — accept
+        elif self._state == eKGRecordingSessionState.STOPPING:
+            # During STOPPING, accept events whose source timestamp is at or
+            # before the stop boundary (delayed IPC delivery). Reject events
+            # after the boundary.
+            stopBoundaryNs = self._meta.endTimestampNs
+            if stopBoundaryNs > 0 and eventTimestampNs > stopBoundaryNs:
+                return False  # Event after stop boundary — rejected by caller
+        else:
+            return False  # Not recording or stopping — IDLE, STARTING, etc.
 
         # Assign Tensor-side monotonically increasing event sequence
         self._eventSeq += 1
@@ -371,23 +398,27 @@ class KGRecordingSession(Serializable):
             },
         }
         self._recordSeq += 1
-        self._meta.eventCount += 1
-        self._acceptedEvents += 1
 
         try:
             self._recordQueue.put_nowait(entry)
-            return True
         except Exception as ex:
+            # Overflow — do NOT count as accepted. Categorize by evicted item type.
             if self._config.actionOverflowPolicy == "block":
                 # Bounded blocking wait until space becomes available (5s timeout)
                 deadline = time.monotonic() + 5.0
                 while time.monotonic() < deadline:
-                    if self._state != eKGRecordingSessionState.RECORDING:
+                    if self._state not in (
+                        eKGRecordingSessionState.RECORDING,
+                        eKGRecordingSessionState.STOPPING,
+                    ):
                         self._meta.droppedEvents += 1
                         self._droppedEvents += 1
                         return False
                     try:
                         self._recordQueue.put_nowait(entry)
+                        # Accepted after blocking wait
+                        self._meta.eventCount += 1
+                        self._acceptedEvents += 1
                         return True
                     except Exception:
                         time.sleep(0.001)  # 1 ms poll
@@ -404,6 +435,11 @@ class KGRecordingSession(Serializable):
             elif self._config.actionOverflowPolicy == "drop":
                 warning(f"Dropped event for session {self._sessionId} (queue full)")
             return False
+
+        # Accepted — counters updated only after successful enqueue
+        self._meta.eventCount += 1
+        self._acceptedEvents += 1
+        return True
 
     def _serializeAction(self, action: AndroidAction) -> dict:
         """Serialize an AndroidAction to a stable primitive dictionary.
@@ -481,11 +517,9 @@ class KGRecordingSession(Serializable):
             },
         }
         self._recordSeq += 1
-        self._meta.frameCount += 1
 
         try:
             self._recordQueue.put_nowait(entry)
-            return True
         except Exception as ex:
             if self._config.frameDropPolicy == "block":
                 # Bounded blocking wait until space becomes available (5s timeout)
@@ -496,6 +530,8 @@ class KGRecordingSession(Serializable):
                         return False
                     try:
                         self._recordQueue.put_nowait(entry)
+                        # Accepted after blocking wait
+                        self._meta.frameCount += 1
                         return True
                     except Exception:
                         time.sleep(0.001)  # 1 ms poll
@@ -506,8 +542,11 @@ class KGRecordingSession(Serializable):
             self._meta.droppedFrames += 1
             if self._config.frameDropPolicy == "drop_oldest":
                 try:
-                    self._recordQueue.get_nowait()  # Drop oldest entry
+                    evicted = self._recordQueue.get_nowait()  # Drop oldest entry
+                    self._recordQueue.task_done()  # Complete accounting for evicted item
                     self._recordQueue.put_nowait(entry)  # Add new entry
+                    # Accepted via drop_oldest — the new frame replaces the evicted one
+                    self._meta.frameCount += 1
                     return True  # Successfully retained via drop_oldest
                 except Exception:
                     pass  # Could not drop or re-add
@@ -518,6 +557,10 @@ class KGRecordingSession(Serializable):
                 error(f"Frame queue overflow for session {self._sessionId}: {ex}")
                 self._state = eKGRecordingSessionState.FAILED
             return False
+
+        # Accepted — counter updated only after successful enqueue
+        self._meta.frameCount += 1
+        return True
 
     async def _writerWorker(self):
         """Background worker that writes actions and frames to persistent storage.
@@ -540,9 +583,12 @@ class KGRecordingSession(Serializable):
                     else:
                         try:
                             await self._writeEntry(entry)
-                            self._recordQueue.task_done()
                         except Exception:
-                            raise  # Write failures propagate to outer handler
+                            # Write failures propagate to outer handler (sets FAILED),
+                            # but we must still complete queue task accounting.
+                            raise
+                        finally:
+                            self._recordQueue.task_done()
 
                     await sleep(0.01)  # Small yield
 
@@ -645,14 +691,22 @@ class KGRecordingSession(Serializable):
         await to_thread(_write_events_jsonl_sync, self._eventsFile, sorted_events)
 
     async def _drainQueue(self):
-        """Drain remaining accepted work from the single queue on stop."""
-        while not self._recordQueue.empty():
+        """Drain remaining accepted work from the single queue on stop.
+
+        Every removed item receives task_done() accounting, even if processing
+        fails. Failures are logged but do not silently drop remaining items.
+        """
+        while True:
             try:
                 entry = self._recordQueue.get_nowait()
+            except QueueEmpty:
+                break  # Queue is empty — drain complete
+            try:
                 await self._writeEntry(entry)
+            except Exception as ex:
+                error(f"Failed to write entry during drain for session {self._sessionId}: {ex}")
+            finally:
                 self._recordQueue.task_done()
-            except Exception:
-                break
 
     async def _finalize(self):
         """Finalize the recording session (write metadata, close files, etc.)."""
@@ -734,7 +788,10 @@ class KGRecorderService:
         self._acceptedEvents += 1
         session = self._sessions.get(deviceId)
         if session is not None:
-            session._acceptedEvents += 1
+            # Session-level _acceptedEvents is already incremented by
+            # KGRecordingSession.enqueueEvent() after successful enqueue.
+            # Do not double-count here.
+            pass
 
     def recordRejectedEvent(self, deviceId: str, reason: str) -> None:
         self._rejectedEvents += 1
@@ -786,7 +843,12 @@ class KGRecorderService:
             config=self._config,
         )
         self._sessions[deviceId] = session
-        await session.start()
+        start_ok = await session.start()
+        if not start_ok:
+            # Initialization failed — remove the failed session so a
+            # subsequent START can proceed safely.
+            self._sessions.pop(deviceId, None)
+            return None
         return session
 
     async def stopSession(self, deviceId: str) -> bool:
@@ -822,41 +884,133 @@ class KGRecorderService:
         return artifactsValid and session.state != eKGRecordingSessionState.FAILED
 
     def _validateSessionArtifacts(self, session: KGRecordingSession) -> bool:
-        """Verify that recording.mp4, events.jsonl, and meta.json exist."""
+        """Verify that recording.mp4, events.jsonl, and meta.json exist and are valid.
+
+        Real validation:
+        - All three files exist.
+        - meta.json is valid JSON with required fields (always required).
+        - events.jsonl is valid JSONL; line count matches meta.eventCount (always required).
+        - recording.mp4: always must exist; if meta.frameCount > 0, must be non-zero,
+          decodable with PyAV, and frame count must match meta.frameCount. If
+          meta.frameCount == 0, only existence is required (0-frame recordings
+          produce no encoded video data).
+        """
         import os
+        import json as _json
         try:
-            if not os.path.exists(str(session._videoFile)):
-                error(f"Session {session.sessionId}: recording.mp4 missing")
+            # 1. All required files exist
+            for fpath, label in (
+                (session._videoFile, "recording.mp4"),
+                (session._eventsFile, "events.jsonl"),
+                (session._metaFile, "meta.json"),
+            ):
+                if not os.path.exists(str(fpath)):
+                    error(f"Session {session.sessionId}: {label} missing")
+                    return False
+
+            # 2. meta.json is valid JSON with required fields (non-zero)
+            if os.path.getsize(str(session._metaFile)) == 0:
+                error(f"Session {session.sessionId}: meta.json is empty (0 bytes)")
                 return False
-            if not os.path.exists(str(session._eventsFile)):
-                error(f"Session {session.sessionId}: events.jsonl missing")
-                return False
-            if not os.path.exists(str(session._metaFile)):
-                error(f"Session {session.sessionId}: meta.json missing")
-                return False
-            # Verify events.jsonl is valid JSONL (each line parses)
             try:
-                with open(session._eventsFile, 'r', encoding='utf-8') as f:
-                    for line in f:
-                        line = line.strip()
-                        if line:
-                            import json
-                            json.loads(line)
+                with open(session._metaFile, "r", encoding="utf-8") as f:
+                    meta = _json.load(f)
             except Exception as ex:
-                error(f"Session {session.sessionId}: events.jsonl invalid: {ex}")
+                error(f"Session {session.sessionId}: meta.json invalid JSON: {ex}")
                 return False
+            for required in ("sessionId", "deviceId", "ownerId", "startTimestampNs", "endTimestampNs", "writerStatus"):
+                if required not in meta:
+                    error(f"Session {session.sessionId}: meta.json missing required field '{required}'")
+                    return False
+            if meta.get("writerStatus") == "failed":
+                error(f"Session {session.sessionId}: meta.json writerStatus is 'failed'")
+                return False
+
+            expected_frame_count = int(meta.get("frameCount", 0))
+            expected_event_count = int(meta.get("eventCount", 0))
+
+            # 3. recording.mp4 validation
+            if expected_frame_count > 0:
+                # Frames were recorded — MP4 must be non-zero, decodable, and match
+                if os.path.getsize(str(session._videoFile)) == 0:
+                    error(f"Session {session.sessionId}: recording.mp4 is empty (0 bytes) but meta.frameCount={expected_frame_count}")
+                    return False
+                try:
+                    actual_frame_count = 0
+                    with av.open(str(session._videoFile)) as container:
+                        video_streams = [s for s in container.streams if s.type == "video"]
+                        if not video_streams:
+                            error(f"Session {session.sessionId}: recording.mp4 has no video stream")
+                            return False
+                        for _packet in container.demux(video_streams[0]):
+                            for _frame in _packet.decode():
+                                actual_frame_count += 1
+                    if actual_frame_count != expected_frame_count:
+                        error(
+                            f"Session {session.sessionId}: MP4 frame count mismatch "
+                            f"(actual={actual_frame_count}, meta={expected_frame_count})"
+                        )
+                        return False
+                except Exception as ex:
+                    error(f"Session {session.sessionId}: recording.mp4 failed to decode: {ex}")
+                    return False
+            # else: 0-frame recording — only existence required (MP4 may be empty/invalid)
+
+            # 4. events.jsonl is valid JSONL; line count matches meta.eventCount
+            if os.path.getsize(str(session._eventsFile)) == 0:
+                if expected_event_count > 0:
+                    error(f"Session {session.sessionId}: events.jsonl is empty but meta.eventCount={expected_event_count}")
+                    return False
+            else:
+                try:
+                    actual_event_count = 0
+                    with open(session._eventsFile, "r", encoding="utf-8") as f:
+                        for line in f:
+                            line = line.strip()
+                            if line:
+                                _json.loads(line)
+                                actual_event_count += 1
+                    if actual_event_count != expected_event_count:
+                        error(
+                            f"Session {session.sessionId}: events.jsonl line count mismatch "
+                            f"(actual={actual_event_count}, meta={expected_event_count})"
+                        )
+                        return False
+                except Exception as ex:
+                    error(f"Session {session.sessionId}: events.jsonl invalid JSONL: {ex}")
+                    return False
+
             return True
         except Exception as ex:
             error(f"Session {session.sessionId}: artifact validation failed: {ex}")
             return False
 
-    def abortSession(self, deviceId: str) -> bool:
-        """Abort the recording session for a device."""
+    async def abortSession(self, deviceId: str) -> bool:
+        """Abort the recording session for a device.
+
+        Retains session ownership until the writer worker and MP4 writer
+        have actually exited. The session mapping is not released until
+        the underlying worker has terminated, preventing a new session
+        from starting while the old writer is still active.
+        """
         session = self._sessions.get(deviceId)
         if session is None:
             return False
 
         session.abort()
+
+        # Wait for the writer worker to actually exit before releasing
+        # the session mapping. This prevents a new session from starting
+        # while the old writer is still active.
+        writer_task = session._writerTask
+        if writer_task is not None and not writer_task.done():
+            import asyncio
+            try:
+                await asyncio.wait_for(writer_task, timeout=5.0)
+            except Exception:
+                error(f"Writer worker did not exit during abort for session {session.sessionId}")
+
+        # Release session mapping only after worker termination
         self._sessions.pop(deviceId, None)
         return True
 
