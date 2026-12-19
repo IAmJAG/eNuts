@@ -2628,6 +2628,16 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+aef662c:
+	feat: Refactor KGRecorder to improve UI element handling and streamline code structure
+		.docs/inventory.md
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/streamer/__streamerProxy.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/eNuts/services/serviceMessasges/streamer/__init__.py
+		src/eNuts/services/serviceMessasges/streamer/__recordingControl.py
+
 3e72046:
 	feat: Enhance KGRecorder with CommandBarButton and refactor UI elements for improved interaction
 		.docs/inventory.md
@@ -2703,16 +2713,5 @@ c2e14fc:
 		src/fluxCore/policy/gameObject/adapters/detector/__init__.py
 		src/fluxCore/policy/gameObject/adapters/detector/__yolodetector.py
 		src/fluxCore/policy/gameObject/adapters/detector/__yolodetectorconfig.py
-
-51f7ee6:
-	refactor: enhance gameObject policy structure and improve persistence handling
-		.docs/inventory.md
-		.scripts/gptPatch.py
-		.test/smoke/policy/conftest.py
-		.test/smoke/policy/test_game_object_frame_lifecycle.py
-		.test/smoke/policy/test_game_object_persistence.py
-		.test/smoke/policy/test_game_object_scope.py
-		src/fluxCore/policy/gameObject/__objectPersistence.py
-		src/fluxCore/policy/gameObject/__objectResult.py
 
 ```

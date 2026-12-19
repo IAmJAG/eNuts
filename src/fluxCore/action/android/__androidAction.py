@@ -4,19 +4,12 @@
 from struct import pack
 
 # ==================================================================================
-from utilities import createTask
-
-# ==================================================================================
 from ...types.interface.sockets import iControlSocket
 from .. import Action
 from .enums import eCommandType
 
 
 # ==================================================================================
-# Inherit only the concrete Action base. Do not mix in iActionMetadata /
-# iAndroidAction Protocols here: Action already subclasses iActionMetadata, and
-# iAndroidAction also extends iActionMetadata, which yields an inconsistent MRO.
-# Structural typing (runtime_checkable Protocols) still applies without inheritance.
 class AndroidAction(Action):
     def __init__(
         self,
@@ -31,9 +24,10 @@ class AndroidAction(Action):
         self.Properties.append("_commandType")
 
     async def execute(self, control: iControlSocket, payload: bytes):
-        try:
-            payload: bytes = pack(">B", self._commandType) + payload
-            createTask(control.send, payload)
+        """Serialize command type + payload and await socket transmission.
 
-        except Exception as ex:
-            raise ex
+        Socket errors propagate to the caller. Packet format is preserved:
+        1-byte command type prefix followed by the action payload.
+        """
+        payload: bytes = pack(">B", self._commandType) + payload
+        await control.send(payload)
