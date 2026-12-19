@@ -9,6 +9,7 @@ from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
 from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
+from time import monotonic_ns
 
 # ====================================================================================================
 import cv2 as cv
@@ -145,21 +146,15 @@ class TensorServerClient(Client):
                     if img is None:
                         return None
 
-                    # Only encode for recording when an active session exists.
-                    # Skip JPEG encoding entirely when not recording — no CPU wasted.
+                    # Only enqueue for recording when an active session exists.
+                    # Pass the decoded ndarray directly — the MP4Writer handles
+                    # encoding. Skip frame handling entirely when not recording.
                     session = self._recorderService.getSession(deviceId)
                     if session is not None and session.state == eKGRecordingSessionState.RECORDING:
-                        # Offload CPU-bound JPEG encoding to a thread pool so it
-                        # cannot block the Tensor frame-processing event loop.
-                        _, frameData = await to_thread(
-                            cv.imencode, '.jpg', img, [cv.IMWRITE_JPEG_QUALITY, 85]
-                        )
-                        frameBytes = frameData.tobytes()
-
                         nslot = await memManager.write(img)
 
                         frameSeq = session.meta.frameCount
-                        session.enqueueFrame(frameBytes, slot.timestamp, frameSeq)
+                        session.enqueueFrame(img, slot.timestamp, frameSeq)
                     else:
                         nslot = await memManager.write(img)
 
@@ -200,29 +195,63 @@ class TensorServerClient(Client):
         """Handle an InputEvent from Streamer for recording association.
 
         Validates device ownership and active session, then enqueues the action
-        for the recording writer. This handler must be fast and non-blocking.
+        for the recording writer with both source (inputTimestampNs) and
+        received (Tensor-side) timestamps. This handler must be fast and
+        non-blocking.
         """
         deviceId: str = message.ownerId
         action: AndroidAction = message.action
 
         # Validate device ownership - ensure this Tensor client owns the device stream
         if deviceId not in self._slotQueues:
-            # No active stream for this device; ignore
-            debug(f"InputEvent received for unknown device {deviceId}, ignoring")
+            # No active stream for this device; reject
+            debug(f"InputEvent received for unknown device {deviceId}, rejecting")
+            self._recorderService.recordRejectedEvent(deviceId, "unknown_device")
             return True
 
         # Check if there's an active recording session for this device
         session = self._recorderService.getSession(deviceId)
-        if session is None or session.state != eKGRecordingSessionState.RECORDING:
-            # No active recording session; ignore (or could buffer based on policy)
-            debug(f"InputEvent for device {deviceId} but no active recording session")
+        if session is None:
+            debug(f"InputEvent for device {deviceId} but no recording session")
+            self._recorderService.recordRejectedEvent(deviceId, "no_session")
             return True
 
-        # Enqueue action with message timestamp
-        timestampNs = message.timestamp
-        success = session.enqueueAction(action, timestampNs)
+        if session.state != eKGRecordingSessionState.RECORDING:
+            debug(f"InputEvent for device {deviceId} but session not recording (state={session.state})")
+            self._recorderService.recordRejectedEvent(deviceId, "session_not_recording")
+            return True
+
+        # Validate inputTimestampNs is an integer
+        inputTimestampNs: int | None = message.inputTimestampNs
+        if not isinstance(inputTimestampNs, int) or inputTimestampNs < 0:
+            debug(f"InputEvent for device {deviceId} has invalid inputTimestampNs={inputTimestampNs}")
+            self._recorderService.recordRejectedEvent(deviceId, "invalid_timestamp")
+            return True
+
+        # Validate event timestamp is within accepted session time window
+        # (not before session start, not after stop boundary)
+        sessionStartNs = session.meta.startTimestampNs
+        stopBoundaryNs = session.meta.endTimestampNs  # set by stop(); 0 if still running
+        if inputTimestampNs < sessionStartNs:
+            debug(f"InputEvent for device {deviceId} predates session start: {inputTimestampNs} < {sessionStartNs}")
+            self._recorderService.recordLateEvent(deviceId, "pre_start")
+            return True
+        if stopBoundaryNs > 0 and inputTimestampNs > stopBoundaryNs:
+            debug(f"InputEvent for device {deviceId} past stop boundary: {inputTimestampNs} > {stopBoundaryNs}")
+            self._recorderService.recordLateEvent(deviceId, "post_stop")
+            return True
+
+        # Capture Tensor-side receive time (diagnostic, distinct from source time)
+        receivedTimestampNs: int = monotonic_ns()
+
+        # Enqueue event with both source and received timestamps
+        success = session.enqueueEvent(action, inputTimestampNs, receivedTimestampNs)
         if not success:
-            warning(f"Failed to enqueue action for session {session.sessionId}")
+            warning(f"Failed to enqueue event for session {session.sessionId}")
+            self._recorderService.recordDroppedEvent(deviceId, "enqueue_failed")
+            return True
+
+        self._recorderService.recordAcceptedEvent(deviceId)
 
         return True
 

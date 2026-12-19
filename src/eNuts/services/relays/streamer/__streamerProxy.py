@@ -128,18 +128,26 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         return True
 
     # region [INPUT DISPATCH]
-    async def dispatchInputEvent(self, action: AndroidAction) -> None:
+    async def dispatchInputEvent(self, action: AndroidAction, inputTimestampNs: int) -> None:
         """Dispatch an input action to the Streamer process for execution.
 
         The action is wrapped in an InputEvent message and sent via the
         existing control-channel IPC path. The Streamer will execute the
         action against its control socket and forward the event to Tensor
         for recording.
+
+        inputTimestampNs is the source UI event time captured at the KG
+        Recorder event handler. It is preserved in the InputEvent envelope
+        and is distinct from Message.timestamp (transport time).
         """
         if not self.isActive:
             raise RuntimeError(f"StreamerProxy {self.clientId} is not active")
 
-        message = InputEvent(action=action, ownerId=self.clientId)
+        message = InputEvent(
+            action=action,
+            inputTimestampNs=inputTimestampNs,
+            ownerId=self.clientId,
+        )
         await self.dispatch(message)
 
     # endregion

@@ -21,9 +21,9 @@ from PySide6.QtWidgets import (
 )
 
 # ==================================================================================
-from fluxCore.action.android.enums import eKeyCode, eKeyState
+from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
 from fluxCore.action.android.gesture import Tap, Touch
-from fluxCore.action.android.injectKey import InjectKey
+from fluxCore.action.android.injectKey import InjectKeyPress, InjectKeyRelease
 from fluxCore.geometry import Point
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
@@ -326,38 +326,63 @@ class KGRecorder(PlaybackBase):
 
     # region [INPUT HANDLING]
     def _onKeyPress(self, event: QKeyEvent) -> None:
-        """Handle key press from GLCanvas."""
+        """Handle key press from GLCanvas.
+
+        Captures the input intent at the Qt event source with a monotonic
+        timestamp. Creates a single InjectKeyPress (DOWN) action — never
+        an InjectKey which emits both DOWN and UP.
+        """
         if not self._recordingState == eRecorderState.RECORDING:
             return
         if not self._streamView.hasFocus():
             return  # Only capture keys when stream view has focus
 
         key = event.key()
+
+        # Track modifier state for meta-state reporting
         if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
             self._keyModifiers |= Qt.KeyboardModifier(key)
+            self._updateMetaStateFromQt(key, pressed=True)
             return
 
         # Map Qt key to Android keycode
-        keyCode = self._qtKeyToAndroid(key)
-        if keyCode is not None:
-            action = InjectKey(keyCode)
-            self._dispatchInputAction(action)
+        lKeyCode = self._qtKeyToAndroid(key)
+        if lKeyCode is None:
+            return
+
+        # Capture source timestamp BEFORE any asynchronous dispatch
+        lEventTimestampNs = monotonic_ns()
+        lMetaState = self._qtModifiersToMetaState()
+        lAction = InjectKeyPress(lKeyCode, metaState=lMetaState)
+        self._dispatchInputAction(lAction, lEventTimestampNs)
 
     def _onKeyRelease(self, event: QKeyEvent) -> None:
-        """Handle key release from GLCanvas."""
+        """Handle key release from GLCanvas.
+
+        Captures the input intent at the Qt event source with a monotonic
+        timestamp. Creates a single InjectKeyRelease (UP) action.
+        """
         if not self._recordingState == eRecorderState.RECORDING:
             return
-        
+
         key = event.key()
+
+        # Track modifier state for meta-state reporting
         if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
             self._keyModifiers &= ~Qt.KeyboardModifier(key)
+            self._updateMetaStateFromQt(key, pressed=False)
             return
 
         # Map Qt key to Android keycode
-        keyCode = self._qtKeyToAndroid(key)
-        if keyCode is not None:
-            action = InjectKey(keyCode, releaseDelay=0.05)  # Small delay for key up
-            self._dispatchInputAction(action)
+        lKeyCode = self._qtKeyToAndroid(key)
+        if lKeyCode is None:
+            return
+
+        # Capture source timestamp BEFORE any asynchronous dispatch
+        lEventTimestampNs = monotonic_ns()
+        lMetaState = self._qtModifiersToMetaState()
+        lAction = InjectKeyRelease(lKeyCode, metaState=lMetaState)
+        self._dispatchInputAction(lAction, lEventTimestampNs)
 
     def _onMousePress(self, event: QMouseEvent) -> None:
         """Handle mouse press from GLCanvas."""
@@ -374,8 +399,10 @@ class KGRecorder(PlaybackBase):
         self._lastMousePos = (nx, ny)
         self._mousePressed = True
 
+        # Capture source timestamp BEFORE any asynchronous dispatch
+        lEventTimestampNs = monotonic_ns()
         action = Touch(eKeyState.DOWN, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
-        self._dispatchInputAction(action)
+        self._dispatchInputAction(action, lEventTimestampNs)
 
     def _onMouseMove(self, event: QMouseEvent) -> None:
         """Handle mouse move from GLCanvas."""
@@ -391,8 +418,10 @@ class KGRecorder(PlaybackBase):
         nx, ny = normalized
         self._lastMousePos = (nx, ny)
 
+        # Capture source timestamp BEFORE any asynchronous dispatch
+        lEventTimestampNs = monotonic_ns()
         action = Touch(eKeyState.MOVE, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
-        self._dispatchInputAction(action)
+        self._dispatchInputAction(action, lEventTimestampNs)
 
     def _onMouseRelease(self, event: QMouseEvent) -> None:
         """Handle mouse release from GLCanvas."""
@@ -409,8 +438,10 @@ class KGRecorder(PlaybackBase):
         self._lastMousePos = None
         self._mousePressed = False
 
+        # Capture source timestamp BEFORE any asynchronous dispatch
+        lEventTimestampNs = monotonic_ns()
         action = Touch(eKeyState.UP, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
-        self._dispatchInputAction(action)
+        self._dispatchInputAction(action, lEventTimestampNs)
 
     def _mapToNormalized(self, x: float, y: float) -> tuple[float, float] | None:
         """Map widget coordinates to normalized image coordinates."""
@@ -422,27 +453,69 @@ class KGRecorder(PlaybackBase):
         """Map Qt key codes to Android keycodes."""
         # Basic mapping for common keys
         mapping = {
-            Qt.Key.Key_Escape: eKeyCode.BACK,
-            Qt.Key.Key_Home: eKeyCode.HOME,
-            Qt.Key.Key_Menu: eKeyCode.MENU,
-            Qt.Key.Key_VolumeDown: eKeyCode.VOLUME_DOWN,
-            Qt.Key.Key_VolumeUp: eKeyCode.VOLUME_UP,
-            Qt.Key.Key_PowerOff: eKeyCode.POWER,
-            Qt.Key.Key_Enter: eKeyCode.ENTER,
-            Qt.Key.Key_Return: eKeyCode.ENTER,
-            Qt.Key.Key_Tab: eKeyCode.TAB,
-            Qt.Key.Key_Space: eKeyCode.SPACE,
-            Qt.Key.Key_Delete: eKeyCode.DEL,
-            Qt.Key.Key_Backspace: eKeyCode.DEL,
+            Qt.Key.Key_Escape: eKeyCode.KEYCODE_BACK,
+            Qt.Key.Key_Home: eKeyCode.KEYCODE_HOME,
+            Qt.Key.Key_Menu: eKeyCode.KEYCODE_MENU,
+            Qt.Key.Key_VolumeDown: eKeyCode.KEYCODE_VOLUME_DOWN,
+            Qt.Key.Key_VolumeUp: eKeyCode.KEYCODE_VOLUME_UP,
+            Qt.Key.Key_PowerOff: eKeyCode.KEYCODE_POWER,
+            Qt.Key.Key_Enter: eKeyCode.KEYCODE_ENTER,
+            Qt.Key.Key_Return: eKeyCode.KEYCODE_ENTER,
+            Qt.Key.Key_Tab: eKeyCode.KEYCODE_TAB,
+            Qt.Key.Key_Space: eKeyCode.KEYCODE_SPACE,
+            Qt.Key.Key_Delete: eKeyCode.KEYCODE_DEL,
+            Qt.Key.Key_Backspace: eKeyCode.KEYCODE_DEL,
         }
         return mapping.get(qtKey)
 
-    def _dispatchInputAction(self, action) -> None:
-        """Dispatch an input action to the StreamerProxy."""
+    def _updateMetaStateFromQt(self, qtKey: int, pressed: bool) -> None:
+        """Update the local modifier-tracking state for meta-state reporting.
+
+        Qt modifier keys (Control, Shift, Alt, Meta) are tracked locally so that
+        when a non-modifier key event is dispatched, the current modifier state
+        can be mapped to Android eMetaState and reported with the event.
+        """
+        lMod = Qt.KeyboardModifier(qtKey)
+        if pressed:
+            self._keyModifiers |= lMod
+        else:
+            self._keyModifiers &= ~lMod
+
+    def _qtModifiersToMetaState(self) -> eMetaState:
+        """Map currently-held Qt keyboard modifiers to Android eMetaState.
+
+        Only modifiers that have a direct Android equivalent are mapped.
+        Unsupported modifiers are silently dropped (no false claims of capture).
+        Returns eMetaState.NONE when no modifiers are active.
+        """
+        lMeta = eMetaState.NONE
+
+        if self._keyModifiers & Qt.KeyboardModifier.ControlModifier:
+            lMeta |= eMetaState.CTRL_ON
+        if self._keyModifiers & Qt.KeyboardModifier.ShiftModifier:
+            lMeta |= eMetaState.SHIFT_ON
+        if self._keyModifiers & Qt.KeyboardModifier.AltModifier:
+            lMeta |= eMetaState.ALT_ON
+        if self._keyModifiers & Qt.KeyboardModifier.MetaModifier:
+            lMeta |= eMetaState.META_ON
+
+        return lMeta
+
+    def _dispatchInputAction(self, action, eventTimestampNs: int) -> None:
+        """Dispatch an input action to the StreamerProxy with its source timestamp.
+
+        The eventTimestampNs is captured at the UI event handler (the source of
+        input intent) and preserved through IPC. It is NOT the Message.timestamp
+        (which is message-construction/transport time).
+        """
         if self._currentStreamer is None:
             return
         try:
-            createTask(self._currentStreamer.dispatchInputEvent, action)
+            createTask(
+                self._currentStreamer.dispatchInputEvent,
+                action,
+                eventTimestampNs,
+            )
         except Exception as ex:
             error(f"Failed to dispatch input action: {ex}")
             self.recordingError.emit(f"Input dispatch failed: {ex}")

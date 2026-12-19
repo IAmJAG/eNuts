@@ -208,6 +208,7 @@ eNuts/
 │   │               ├── __streamer.py
 │   │               └── __tensorProxy.py
 │   ├── fluxCore/
+│   │   ├── __init__.py
 │   │   ├── action/
 │   │   │   ├── __action.py
 │   │   │   ├── __init__.py
@@ -680,6 +681,7 @@ eNuts/
 │       └── pyav/
 │           ├── __init__.py
 │           └── __pyAV.py
+├── test_output.txt
 └── typings/
     └── __builtins__.pyi
 ```
@@ -793,6 +795,19 @@ eNuts/
 			TestJpegEncodingOffload -> : testjpegencodingoffload
 			TestRecordingOrder -> : testrecordingorder
 			TestQueueOverflow -> : testqueueoverflow
+			TestKeyPressReleaseActions -> : testkeypressreleaseactions
+			TestKeyMapping -> : testkeymapping
+			TestModifierStateMapping -> : testmodifierstatemapping
+			TestInputTimestampCapture -> : testinputtimestampcapture
+			TestInputEventTimestampRoundTrip -> : testinputeventtimestamproundtrip
+			TestTensorEventIngestion -> : testtensoreventingestion
+			TestEventSerialization -> : testeventserialization
+			TestMP4Writer -> : testmp4writer
+			TestFrameEnqueueMP4 -> : testframeenqueuemp4
+			TestEventTimeline -> : testeventtimeline
+			TestEventsJsonlAtomicWrite -> : testeventsjsonlatomicwrite
+			TestSessionLifecycle -> : testsessionlifecycle
+			TestEndToEndDataset -> : testendtoenddataset
 
 .test/smoke/policy:
 	__init__.py - 
@@ -955,13 +970,13 @@ src/eNuts/services/recorder:
 	__kgRecorderService.py - 
 		CLASSE(S):
 			eKGRecordingSessionState -> : ekgrecordingsessionstate
+			MP4Writer -> : mp4writer
 			KGRecordingSessionConfig -> : kgrecordingsessionconfig
 			KGRecordingSessionMeta -> : kgrecordingsessionmeta
 			KGRecordingSession -> : kgrecordingsession
 			KGRecorderService -> : kgrecorderservice
 		FUNCTION(S):
-			_write_action_sync -> : _write_action_sync
-			_write_frame_sync -> : _write_frame_sync
+			_write_events_jsonl_sync -> : _write_events_jsonl_sync
 			_write_meta_sync -> : _write_meta_sync
 
 src/eNuts/services/relays/deviceDiscovery:
@@ -1182,6 +1197,9 @@ src/eNuts/UI/windows:
 	__mainWindow.py - 
 		CLASSE(S):
 			ENUTSWindow -> : enutswindow
+
+src/fluxCore:
+	__init__.py - 
 
 src/fluxCore/action:
 	__action.py - 
@@ -2357,6 +2375,8 @@ src/jAGQt/utilities:
 			_pushButton -> : _pushbutton
 		FUNCTION(S):
 			createButton -> : createbutton
+		CONSTANTS(S)/GLOBAL(S)
+			EMPTY -> : empty
 
 src/jAGQt/widgets:
 	__init__.py - 
@@ -2628,6 +2648,11 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+73c3dd8:
+	feat: Refactor AndroidAction class to improve code clarity and remove unnecessary comments
+		.docs/inventory.md
+		src/fluxCore/action/android/__androidAction.py
+
 aef662c:
 	feat: Refactor KGRecorder to improve UI element handling and streamline code structure
 		.docs/inventory.md
@@ -2704,14 +2729,5 @@ c2e14fc:
 		src/fluxCore/action/android/injectKey/__injectKey.py
 		src/fluxCore/action/android/injectKey/__injectKeyBase.py
 		src/jAGQt/widgets/Canvas/__glCanvas.py
-
-450940e:
-	feat: add YOLO detector adapter and associated configuration and tests
-		.docs/inventory.md
-		.test/smoke/policy/test_yolo_detector.py
-		src/fluxCore/policy/gameObject/adapters/__init__.py
-		src/fluxCore/policy/gameObject/adapters/detector/__init__.py
-		src/fluxCore/policy/gameObject/adapters/detector/__yolodetector.py
-		src/fluxCore/policy/gameObject/adapters/detector/__yolodetectorconfig.py
 
 ```

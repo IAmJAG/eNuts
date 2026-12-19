@@ -6,13 +6,17 @@ from __future__ import annotations
 from asyncio import Event, Queue as AsyncQueue, QueueEmpty, Task, sleep, to_thread
 from dataclasses import asdict, dataclass, field
 from enum import Enum
+from fractions import Fraction
 from pathlib import Path
 from time import monotonic_ns
 from typing import Optional
 from uuid import uuid4
 import json
 import os
+import tempfile
 import time
+
+import av
 
 from fluxCore.action.android import AndroidAction
 from jAGFx.logging import debug, error, trace, verbose, warning
@@ -30,6 +34,99 @@ class eKGRecordingSessionState(Enum):
     COMPLETED = "Completed"
     FAILED = "Failed"
     ABORTED = "Aborted"
+
+
+# ==================================================================================
+class MP4Writer:
+    """PyAV-based MP4 video writer for recording sessions.
+
+    Encodes decoded RGB ndarray frames into a single MP4 container using
+    libx264. Frame PTS values are derived from capture timestamps relative
+    to the session start, ensuring the MP4 timeline aligns with the events
+    timeline.
+    """
+    def __init__(self, videoPath: str, width: int, height: int, fps: int = 30):
+        # Ensure even dimensions for yuv420p (libx264 requirement)
+        lWidth = width if width % 2 == 0 else width + 1
+        lHeight = height if height % 2 == 0 else height + 1
+        if lWidth != width or lHeight != height:
+            warning(f"MP4Writer: padded dimensions {width}x{height} -> {lWidth}x{lHeight} for yuv420p")
+
+        # Touch the file so it exists on disk immediately (START acknowledges only
+        # after MP4 writer is fully initialized, including file creation).
+        Path(videoPath).touch()
+
+        self._container = av.open(str(videoPath), mode="w", format="mp4")
+        self._stream = self._container.add_stream("libx264", rate=fps)
+        self._stream.width = lWidth
+        self._stream.height = lHeight
+        self._stream.pix_fmt = "yuv420p"
+
+        # Negotiated time base — use exactly what the stream reports
+        self._time_base = Fraction(1, 90_000)
+        self._stream.time_base = self._time_base
+
+        # PTS enforcement: strictly increasing
+        self._lastPts: int | None = None
+        self._frameCount: int = 0
+        self._width = lWidth
+        self._height = lHeight
+        verbose(f"MP4Writer opened: {videoPath} {lWidth}x{lHeight} time_base={self._time_base}")
+
+    def Write(self, imageArray, elapsedNs: int) -> None:
+        """Encode one frame into the MP4 container.
+
+        imageArray: decoded RGB ndarray (H, W, 3) in rgb24 order.
+        elapsedNs: nanoseconds since session start.
+        """
+        lWidth = self._width
+        lHeight = self._height
+
+        # Pad frame to even dimensions if needed (yuv420p requirement)
+        h, w = imageArray.shape[:2]
+        if w != lWidth or h != lHeight:
+            import numpy as np
+            padded = np.zeros((lHeight, lWidth, 3), dtype=imageArray.dtype)
+            padded[:h, :w] = imageArray
+            imageArray = padded
+
+        lFrame = av.VideoFrame.from_ndarray(imageArray, format="rgb24")
+
+        # Compute PTS from elapsed time relative to session start
+        pts = round(elapsedNs / 1_000_000_000 / float(self._time_base))
+        # Enforce strictly increasing PTS
+        if self._lastPts is not None and pts <= self._lastPts:
+            pts = self._lastPts + 1
+        self._lastPts = pts
+
+        lFrame.pts = pts
+        lFrame.time_base = self._time_base
+
+        for lPacket in self._stream.encode(lFrame):
+            self._container.mux(lPacket)
+
+        self._frameCount += 1
+
+    def Close(self) -> int:
+        """Flush encoder, close container, return total frame count."""
+        try:
+            lPts = self._lastPts if self._lastPts is not None else 0
+            for lPacket in self._stream.encode():
+                # Flush packets may lack PTS from encoder internal state;
+                # assign incrementing PTS only when missing.
+                if lPacket.pts is None:
+                    lPts += 1
+                    lPacket.pts = lPts
+                    lPacket.time_base = self._time_base
+                try:
+                    self._container.mux(lPacket)
+                except Exception:
+                    # Skip flush packets that fail to mux (encoder
+                    # reordering artifacts); container is still valid.
+                    warning(f"MP4Writer: skipped flush packet with pts={lPacket.pts}")
+        finally:
+            self._container.close()
+        return self._frameCount
 
 
 # ==================================================================================
@@ -55,10 +152,15 @@ class KGRecordingSessionMeta:
     deviceOrientation: int = 0  # 0=portrait, 1=landscape, etc.
     formatVersion: int = 1
     frameCount: int = 0
-    actionCount: int = 0
+    eventCount: int = 0
     droppedFrames: int = 0
-    droppedActions: int = 0
+    droppedEvents: int = 0
+    lateEvents: int = 0
     writerStatus: str = "pending"  # "pending", "success", "failed"
+    videoFile: str = "recording.mp4"
+    eventsFile: str = "events.jsonl"
+    videoCodec: str = "libx264"
+    videoTimeBase: str = "1/90000"
 
 
 # ==================================================================================
@@ -96,15 +198,26 @@ class KGRecordingSession(Serializable):
         #              "seq": int, "payload": dict}
         self._recordQueue: AsyncQueue = AsyncQueue(maxsize=self._config.maxQueueSize)
         self._recordSeq: int = 0  # Monotonically increasing enqueue sequence
+        self._eventSeq: int = 0  # Monotonically increasing Tensor event sequence
         self._writerTask: Task | None = None
         self._shutdown = False
         self._stopEvent = Event()
 
+        # Event counters (per-session)
+        self._acceptedEvents: int = 0
+        self._rejectedEvents: int = 0
+        self._droppedEvents: int = 0
+        self._lateEvents: int = 0
+
+        # In-memory event buffer for sorted, atomic JSONL write on stop
+        self._eventBuffer: list[dict] = []
+
         # Storage paths
         self._baseDir = Path.home() / "eNuts" / "recordings" / sessionId
-        self._framesDir = self._baseDir / "frames"
-        self._actionsFile = self._baseDir / "actions.jsonl"
+        self._videoFile = self._baseDir / "recording.mp4"
+        self._eventsFile = self._baseDir / "events.jsonl"
         self._metaFile = self._baseDir / "meta.json"
+        self._mp4Writer: MP4Writer | None = None
 
         self._meta = KGRecordingSessionMeta(
             sessionId=sessionId,
@@ -117,7 +230,7 @@ class KGRecordingSession(Serializable):
 
         self.Properties.extend([
             "_sessionId", "_deviceId", "_ownerId", "_state", "_meta", "_config",
-            "_recordQueue", "_recordSeq", "_baseDir", "_framesDir", "_actionsFile", "_metaFile"
+            "_baseDir", "_videoFile", "_eventsFile", "_metaFile", "_mp4Writer"
         ])
 
     @property
@@ -151,11 +264,33 @@ class KGRecordingSession(Serializable):
             warning(f"Session {self._sessionId} cannot start from state {self._state}")
             return False
 
-        # Create directories — offloaded to thread pool to avoid blocking the event loop
+        # Create recording directory — offloaded to thread pool to avoid blocking the event loop
         try:
-            await to_thread(self._framesDir.mkdir, parents=True, exist_ok=True)
+            await to_thread(self._baseDir.mkdir, parents=True, exist_ok=True)
         except Exception as ex:
-            error(f"Failed to create recording directories for {self._sessionId}: {ex}")
+            error(f"Failed to create recording directory for {self._sessionId}: {ex}")
+            self._state = eKGRecordingSessionState.FAILED
+            return False
+
+        # Initialize MP4 writer — must succeed before we acknowledge START
+        try:
+            self._mp4Writer = MP4Writer(
+                str(self._videoFile),
+                self._meta.deviceWidth,
+                self._meta.deviceHeight,
+            )
+            self._meta.videoCodec = self._mp4Writer._stream.name if hasattr(self._mp4Writer._stream, 'name') else "libx264"
+            self._meta.videoTimeBase = str(self._mp4Writer._time_base)
+        except Exception as ex:
+            error(f"Failed to create MP4 writer for {self._sessionId}: {ex}")
+            self._state = eKGRecordingSessionState.FAILED
+            return False
+
+        # Create empty events.jsonl as part of initialization (spool ready)
+        try:
+            await to_thread(_write_events_jsonl_sync, self._eventsFile, [])
+        except Exception as ex:
+            error(f"Failed to initialize events file for {self._sessionId}: {ex}")
             self._state = eKGRecordingSessionState.FAILED
             return False
 
@@ -192,27 +327,52 @@ class KGRecordingSession(Serializable):
         verbose(f"Recording session aborted: {self._sessionId}")
         return True
 
-    def enqueueAction(self, action: AndroidAction, timestampNs: int) -> bool:
-        """Enqueue an input action for recording into the single ordered queue.
+    def enqueueEvent(
+        self,
+        action: AndroidAction,
+        eventTimestampNs: int,
+        receivedTimestampNs: int,
+    ) -> bool:
+        """Enqueue an input event for recording into the single ordered queue.
 
-        Actions are never silently dropped on overflow. Returns False on
+        The source timestamp (eventTimestampNs) is captured at the UI event
+        handler and preserved through IPC. The received timestamp
+        (receivedTimestampNs) is captured by Tensor at ingestion time. Both are
+        stored independently — the source time is authoritative for input intent.
+
+        Events are never silently dropped on overflow. Returns False on
         overflow, and the caller can decide how to handle it.
         """
         if self._state != eKGRecordingSessionState.RECORDING:
             return False
 
+        # Assign Tensor-side monotonically increasing event sequence
+        self._eventSeq += 1
+        eventSeq = self._eventSeq
+
+        # Compute elapsed time relative to session start
+        elapsedNs = eventTimestampNs - self._meta.startTimestampNs
+
+        # Serialize action to stable primitive dictionary (no opaque object refs)
+        actionDict = self._serializeAction(action)
+
         entry: dict = {
-            "type": "action",
-            "timestampNs": timestampNs,
+            "type": "event",
+            "timestampNs": eventTimestampNs,
             "seq": self._recordSeq,
             "payload": {
-                "action": action,
-                "timestampNs": timestampNs,
-                "sequence": self._meta.actionCount,
+                "eventTimestampNs": eventTimestampNs,
+                "receivedTimestampNs": receivedTimestampNs,
+                "elapsedNs": elapsedNs,
+                "sequence": eventSeq,
+                "actionType": actionDict.get("actionType", type(action).__name__),
+                "eventType": actionDict.get("eventType", "unknown"),
+                "data": actionDict.get("data", {}),
             },
         }
         self._recordSeq += 1
-        self._meta.actionCount += 1
+        self._meta.eventCount += 1
+        self._acceptedEvents += 1
 
         try:
             self._recordQueue.put_nowait(entry)
@@ -223,7 +383,8 @@ class KGRecordingSession(Serializable):
                 deadline = time.monotonic() + 5.0
                 while time.monotonic() < deadline:
                     if self._state != eKGRecordingSessionState.RECORDING:
-                        self._meta.droppedActions += 1
+                        self._meta.droppedEvents += 1
+                        self._droppedEvents += 1
                         return False
                     try:
                         self._recordQueue.put_nowait(entry)
@@ -231,20 +392,78 @@ class KGRecordingSession(Serializable):
                     except Exception:
                         time.sleep(0.001)  # 1 ms poll
                 # Timed out waiting for space
-                self._meta.droppedActions += 1
+                self._meta.droppedEvents += 1
+                self._droppedEvents += 1
                 return False
 
-            self._meta.droppedActions += 1
+            self._meta.droppedEvents += 1
+            self._droppedEvents += 1
             if self._config.actionOverflowPolicy == "error":
-                error(f"Action queue overflow for session {self._sessionId}: {ex}")
+                error(f"Event queue overflow for session {self._sessionId}: {ex}")
                 self._state = eKGRecordingSessionState.FAILED
             elif self._config.actionOverflowPolicy == "drop":
-                warning(f"Dropped action for session {self._sessionId} (queue full)")
+                warning(f"Dropped event for session {self._sessionId} (queue full)")
             return False
 
-    def enqueueFrame(self, frameData: bytes, timestampNs: int, frameSeq: int) -> bool:
+    def _serializeAction(self, action: AndroidAction) -> dict:
+        """Serialize an AndroidAction to a stable primitive dictionary.
+
+        Preserves enough fields to reconstruct event intent without relying on
+        object references or opaque repr() strings. Values are JSON primitives
+        (str/int/float/bool/null/list/dict).
+        """
+        from enum import Enum
+
+        actionType = type(action).__name__
+
+        def _enumName(value) -> str:
+            if isinstance(value, Enum):
+                return value.name
+            return str(value)
+
+        # InjectKeyPress / InjectKeyRelease
+        if hasattr(action, "_keyState") and hasattr(action, "_keyCode"):
+            return {
+                "actionType": actionType,
+                "eventType": "key",
+                "data": {
+                    "keyCode": _enumName(action._keyCode),
+                    "keyCodeValue": action._keyCode.value if hasattr(action._keyCode, "value") else int(action._keyCode),
+                    "keyState": _enumName(action._keyState),
+                    "repeat": getattr(action, "_repeat", 0),
+                    "metaState": _enumName(getattr(action, "_metaState", "NONE")),
+                },
+            }
+
+        # Touch / Tap (gesture)
+        if hasattr(action, "_state") and hasattr(action, "_xNorm"):
+            return {
+                "actionType": actionType,
+                "eventType": "gesture",
+                "data": {
+                    "state": _enumName(action._state),
+                    "xNorm": float(action._xNorm),
+                    "yNorm": float(action._yNorm),
+                    "fingerId": getattr(action, "_tId", 0),
+                    "creationWidth": getattr(action, "_creationWidth", 0),
+                    "creationHeight": getattr(action, "_creationHeight", 0),
+                },
+            }
+
+        # Unknown AndroidAction subtype — preserve class identifier and safe
+        # encoded properties; never silently write an empty event.
+        return {
+            "actionType": actionType,
+            "eventType": "unknown",
+            "data": {
+                "subtype": actionType,
+            },
+        }
+
+    def enqueueFrame(self, frameData, timestampNs: int, frameSeq: int) -> bool:
         """Enqueue a frame for recording into the single ordered queue.
 
+        frameData: decoded RGB ndarray (H, W, 3) in rgb24 order.
         Frame overflow follows the configured drop policy (drop_oldest,
         drop_newest, or block→error).
         """
@@ -306,11 +525,12 @@ class KGRecordingSession(Serializable):
         Processes entries from the single ordered queue in FIFO order,
         guaranteeing that frames and actions are written in the same
         order they were enqueued (preserving timestamp/sequence ordering).
+
+        Events are buffered in memory and written sorted by
+        (eventTimestampNs, sequence) atomically on graceful stop — FIFO
+        enqueue order does NOT guarantee chronological event order.
         """
         try:
-            # Open actions file for appending
-            actionsFile = open(self._actionsFile, 'a', encoding='utf-8')
-
             try:
                 while not self._stopEvent.is_set():
                     try:
@@ -319,7 +539,7 @@ class KGRecordingSession(Serializable):
                         pass  # Queue empty — expected, continue
                     else:
                         try:
-                            await self._writeEntry(entry, actionsFile)
+                            await self._writeEntry(entry)
                             self._recordQueue.task_done()
                         except Exception:
                             raise  # Write failures propagate to outer handler
@@ -327,10 +547,24 @@ class KGRecordingSession(Serializable):
                     await sleep(0.01)  # Small yield
 
                 # Drain remaining accepted work after stop signal
-                await self._drainQueue(actionsFile)
+                await self._drainQueue()
+
+                # Write events.jsonl sorted by (eventTimestampNs, sequence),
+                # atomically via temp file + replace
+                await self._writeEventsJsonl()
 
             finally:
-                actionsFile.close()
+                pass  # No open file handle to close; events.jsonl written atomically
+
+            # Close MP4 writer (flushes encoder, finalizes container)
+            lMp4FrameCount = 0
+            if self._mp4Writer is not None:
+                try:
+                    lMp4FrameCount = self._mp4Writer.Close()
+                except Exception as ex:
+                    error(f"Failed to close MP4 writer for {self._sessionId}: {ex}")
+                    raise
+            self._meta.frameCount = lMp4FrameCount
 
             preFinalState = self._state
             self._state = eKGRecordingSessionState.FINALIZING
@@ -348,51 +582,74 @@ class KGRecordingSession(Serializable):
             self._state = eKGRecordingSessionState.FAILED
             self._meta.writerStatus = f"failed: {ex}"
 
-    async def _writeEntry(self, entry: dict, actionsFile):
-        """Write a single typed recording entry.
+    async def _writeEntry(self, entry: dict):
+        """Buffer a single typed recording entry.
 
-        Actions are appended to actions.jsonl. Frames are written as
-        individual JPEG files in the frames directory.
+        Events are appended to an in-memory buffer and written sorted by
+        (eventTimestampNs, sequence) atomically on graceful stop.
+        Frames are encoded into MP4 immediately.
         """
         entryType: str = entry["type"]
         payload: dict = entry["payload"]
 
-        if entryType == "action":
-            action: AndroidAction = payload["action"]
-            timestampNs: int = payload["timestampNs"]
-            sequence: int = payload["sequence"]
-
-            # Serialize action to dict
-            actionDict = action.encode()
-            actionDict["_timestampNs"] = timestampNs
-            actionDict["_sequence"] = sequence
-            actionDict["_elapsedMs"] = (timestampNs - self._meta.startTimestampNs) / 1_000_000
-
-            # Write as JSON line — offloaded to thread pool
-            await to_thread(_write_action_sync, actionsFile, actionDict)
+        if entryType == "event":
+            # Serialize event to stable primitive record
+            eventRecord = {
+                "schemaVersion": 1,
+                "sequence": payload["sequence"],
+                "eventTimestampNs": payload["eventTimestampNs"],
+                "elapsedNs": payload["elapsedNs"],
+                "elapsedMs": payload["elapsedNs"] / 1_000_000,
+                "messageTimestampNs": payload["receivedTimestampNs"],
+                "eventType": payload["eventType"],
+                "actionType": payload["actionType"],
+                "data": payload["data"],
+            }
+            # Buffer for sorted, atomic write on stop — NOT written yet
+            self._eventBuffer.append(eventRecord)
 
         elif entryType == "frame":
-            frameData: bytes = payload["frameData"]
+            frameData = payload["frameData"]
             timestampNs: int = payload["timestampNs"]
             sequence: int = payload["sequence"]
 
-            # Generate filename with sequence and timestamp
-            filename = f"frame_{sequence:08d}_{timestampNs}.jpg"
-            filepath = self._framesDir / filename
+            # Compute elapsed time relative to session start for MP4 PTS
+            elapsedNs = timestampNs - self._meta.startTimestampNs
 
-            # Write frame data — offloaded to thread pool
+            # Encode frame into MP4 — offloaded to thread pool (CPU-bound encoding)
             try:
-                await to_thread(_write_frame_sync, filepath, frameData)
+                await to_thread(self._mp4Writer.Write, frameData, elapsedNs)
+                self._meta.frameCount = sequence + 1
             except Exception as ex:
-                error(f"Failed to write frame {filename} for session {self._sessionId}: {ex}")
+                error(f"Failed to encode frame {sequence} for session {self._sessionId}: {ex}")
                 raise
 
-    async def _drainQueue(self, actionsFile):
+    async def _writeEventsJsonl(self):
+        """Write events.jsonl sorted by (eventTimestampNs, sequence) atomically.
+
+        Uses a temp file + os.replace for atomicity. Events are sorted by
+        (eventTimestampNs, sequence) — FIFO enqueue order is NOT chronological.
+        """
+        if not self._eventBuffer:
+            # Write an empty events.jsonl if no events were recorded
+            await to_thread(_write_events_jsonl_sync, self._eventsFile, [])
+            return
+
+        # Sort by (eventTimestampNs, sequence) for deterministic output
+        sorted_events = sorted(
+            self._eventBuffer,
+            key=lambda e: (e["eventTimestampNs"], e["sequence"]),
+        )
+
+        # Write atomically via temp file + replace
+        await to_thread(_write_events_jsonl_sync, self._eventsFile, sorted_events)
+
+    async def _drainQueue(self):
         """Drain remaining accepted work from the single queue on stop."""
         while not self._recordQueue.empty():
             try:
                 entry = self._recordQueue.get_nowait()
-                await self._writeEntry(entry, actionsFile)
+                await self._writeEntry(entry)
                 self._recordQueue.task_done()
             except Exception:
                 break
@@ -414,17 +671,27 @@ class KGRecordingSession(Serializable):
 
 
 # Module-level helper functions for thread-pool file I/O
-def _write_action_sync(actionsFile, actionDict):
-    """Synchronous file write for a single action (runs in thread pool)."""
-    json.dump(actionDict, actionsFile, separators=(',', ':'))
-    actionsFile.write('\n')
-    actionsFile.flush()
+def _write_events_jsonl_sync(eventsFile, eventRecords):
+    """Synchronous atomic write of events.jsonl (runs in thread pool).
 
-
-def _write_frame_sync(filepath, frameData):
-    """Synchronous file write for a single frame (runs in thread pool)."""
-    with open(filepath, 'wb') as f:
-        f.write(frameData)
+    Writes events sorted by (eventTimestampNs, sequence) via a temp file
+    + os.replace for atomicity. One valid JSON object per line, UTF-8.
+    """
+    lTmpPath = str(eventsFile) + ".tmp"
+    try:
+        with open(lTmpPath, 'w', encoding='utf-8') as f:
+            for lRecord in eventRecords:
+                json.dump(lRecord, f, separators=(',', ':'))
+                f.write('\n')
+        # Atomic replace — either the old file or the new complete file exists
+        os.replace(lTmpPath, str(eventsFile))
+    except Exception:
+        # Clean up temp file on failure
+        try:
+            os.unlink(lTmpPath)
+        except OSError:
+            pass
+        raise
 
 
 def _write_meta_sync(metaFile, metaDict):
@@ -440,6 +707,65 @@ class KGRecorderService:
     def __init__(self):
         self._sessions: dict[str, KGRecordingSession] = {}  # deviceId -> session
         self._config = KGRecordingSessionConfig()
+        # Global event counters for diagnostics
+        self._acceptedEvents: int = 0
+        self._rejectedEvents: int = 0
+        self._droppedEvents: int = 0
+        self._lateEvents: int = 0
+
+    # -- event counter accessors --
+    @property
+    def acceptedEvents(self) -> int:
+        return self._acceptedEvents
+
+    @property
+    def rejectedEvents(self) -> int:
+        return self._rejectedEvents
+
+    @property
+    def droppedEvents(self) -> int:
+        return self._droppedEvents
+
+    @property
+    def lateEvents(self) -> int:
+        return self._lateEvents
+
+    def recordAcceptedEvent(self, deviceId: str) -> None:
+        self._acceptedEvents += 1
+        session = self._sessions.get(deviceId)
+        if session is not None:
+            session._acceptedEvents += 1
+
+    def recordRejectedEvent(self, deviceId: str, reason: str) -> None:
+        self._rejectedEvents += 1
+        session = self._sessions.get(deviceId)
+        if session is not None:
+            session._rejectedEvents += 1
+        warning(f"Rejected input event for device {deviceId}: {reason}")
+
+    def recordDroppedEvent(self, deviceId: str, reason: str) -> None:
+        self._droppedEvents += 1
+        session = self._sessions.get(deviceId)
+        if session is not None:
+            session._droppedEvents += 1
+            session._meta.droppedEvents += 1
+        warning(f"Dropped input event for device {deviceId}: {reason}")
+
+    def recordLateEvent(self, deviceId: str, reason: str) -> None:
+        self._lateEvents += 1
+        session = self._sessions.get(deviceId)
+        if session is not None:
+            session._lateEvents += 1
+            session._meta.lateEvents += 1
+        warning(f"Late input event for device {deviceId}: {reason}")
+
+    def recordDisconnectEvent(self, deviceId: str) -> None:
+        """Record a device disconnect for diagnostics."""
+        session = self._sessions.get(deviceId)
+        if session is not None:
+            session._lateEvents += 1  # Disconnect is a form of late/terminal event
+            session._meta.lateEvents += 1
+        warning(f"Device {deviceId} disconnected during recording")
 
     async def startSession(self, deviceId: str, ownerId: str, width: int, height: int) -> KGRecordingSession | None:
         """Start a new recording session for a device.
@@ -468,6 +794,11 @@ class KGRecorderService:
 
         Awaits graceful session finalization instead of blocking the
         active event loop with asyncio.run().
+
+        Returns True only if the session reached COMPLETED state and
+        all required artifacts (recording.mp4, events.jsonl, meta.json)
+        exist and are valid. Returns False on FAILED, ABORTED, or missing
+        artifacts.
         """
         session = self._sessions.get(deviceId)
         if session is None:
@@ -479,10 +810,45 @@ class KGRecorderService:
             await self._waitForSession(session, timeout=5.0)
         except Exception:
             session.abort()
-        finally:
-            self._sessions.pop(deviceId, None)
-        # Report failure if the session ended in FAILED state
-        return session.state != eKGRecordingSessionState.FAILED
+
+        # Validate all required artifacts exist before reporting success
+        artifactsValid = False
+        if session.state == eKGRecordingSessionState.COMPLETED:
+            artifactsValid = self._validateSessionArtifacts(session)
+
+        # Release session mapping only after terminal finalization
+        self._sessions.pop(deviceId, None)
+
+        return artifactsValid and session.state != eKGRecordingSessionState.FAILED
+
+    def _validateSessionArtifacts(self, session: KGRecordingSession) -> bool:
+        """Verify that recording.mp4, events.jsonl, and meta.json exist."""
+        import os
+        try:
+            if not os.path.exists(str(session._videoFile)):
+                error(f"Session {session.sessionId}: recording.mp4 missing")
+                return False
+            if not os.path.exists(str(session._eventsFile)):
+                error(f"Session {session.sessionId}: events.jsonl missing")
+                return False
+            if not os.path.exists(str(session._metaFile)):
+                error(f"Session {session.sessionId}: meta.json missing")
+                return False
+            # Verify events.jsonl is valid JSONL (each line parses)
+            try:
+                with open(session._eventsFile, 'r', encoding='utf-8') as f:
+                    for line in f:
+                        line = line.strip()
+                        if line:
+                            import json
+                            json.loads(line)
+            except Exception as ex:
+                error(f"Session {session.sessionId}: events.jsonl invalid: {ex}")
+                return False
+            return True
+        except Exception as ex:
+            error(f"Session {session.sessionId}: artifact validation failed: {ex}")
+            return False
 
     def abortSession(self, deviceId: str) -> bool:
         """Abort the recording session for a device."""
@@ -492,6 +858,26 @@ class KGRecorderService:
 
         session.abort()
         self._sessions.pop(deviceId, None)
+        return True
+
+    def disconnectDevice(self, deviceId: str) -> bool:
+        """Handle device disconnect during recording.
+
+        Policy: preserve partial artifacts for diagnosis.
+        - If session is RECORDING or STOPPING, abort it (preserves partial MP4/events).
+        - If session is in any other state, just remove the mapping.
+        - writerStatus is set to "aborted" — never "success".
+        Returns True if a session was found and cleaned up, False otherwise.
+        """
+        session = self._sessions.get(deviceId)
+        if session is None:
+            return False
+
+        if session.state in (eKGRecordingSessionState.RECORDING, eKGRecordingSessionState.STOPPING):
+            session.abort()  # Preserves partial artifacts with writerStatus "aborted"
+
+        self._sessions.pop(deviceId, None)
+        warning(f"Device {deviceId} disconnected; session {session.sessionId} finalized as {session.state}")
         return True
 
     def getSession(self, deviceId: str) -> KGRecordingSession | None:

@@ -7,6 +7,8 @@ from typing import Callable
 # ==================================================================================
 from PySide6.QtWidgets import QPushButton
 
+EMPTY = ""
+
 
 # ==================================================================================
 class _pushButton(QPushButton):
