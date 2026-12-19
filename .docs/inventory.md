@@ -186,6 +186,9 @@ eNuts/
 │   │   │           ├── __finishedDecoding.py
 │   │   │           └── __init__.py
 │   │   └── types/
+│   │       ├── __init__.py
+│   │       ├── __misc.py
+│   │       ├── __recoderState.py
 │   │       └── interface/
 │   │           ├── UI/
 │   │           │   └── windows/
@@ -1056,6 +1059,15 @@ src/eNuts/services/serviceMessasges/tensor:
 			FinishedDecoding -> : finisheddecoding
 	__init__.py - 
 
+src/eNuts/types:
+	__init__.py - 
+	__misc.py - 
+		CONSTANTS(S)/GLOBAL(S)
+			ICON_TYPE -> : icon_type
+	__recoderState.py - 
+		CLASSE(S):
+			eRecorderState -> : erecorderstate
+
 src/eNuts/types/interface/application:
 	__ENUTSServices.py - 
 		CLASSE(S):
@@ -1135,7 +1147,6 @@ src/eNuts/UI/pages:
 	__init__.py - 
 	__kgRecorder.py - 
 		CLASSE(S):
-			eKGRecorderState -> : ekgrecorderstate
 			KGRecorder -> : kgrecorder
 		CONSTANTS(S)/GLOBAL(S)
 			_CFG_PERSIST_DEVICE -> : _cfg_persist_device
@@ -2616,6 +2627,20 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+144d109:
+	feat: Update ruff linting settings and refactor code structure for improved readability and organization
+		.vscode/settings.json
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/types/__init__.py
+		src/eNuts/types/__misc.py
+		src/eNuts/types/__recoderState.py
+
+f2cfbe7:
+	feat: Disable ruff.enable in settings for improved linting control
+		.docs/inventory.md
+		.vscode/settings.json
+
 f535426:
 	feat: Update G_SCRCPY_MAX_SIZE to 720 for optimized performance
 		src/fluxCore/globals/scrcpy.py
@@ -2702,41 +2727,5 @@ c2e14fc:
 		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
 		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
 		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
-
-b983846:
-	Refactor policy interface and implement gameObject policy
-		.clinerules/rules/NamingConventions.md
-		.patches/applied.json
-		.patches/gameObjectPolcy/phase01/manifest.json
-		.patches/records/6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json
-		.scripts/gptPatch.py
-		src/fluxCore/policy/descreteContinues/__dcPolicyCore.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
-		src/fluxCore/policy/gameObject/__init__.py
-		src/fluxCore/policy/gameObject/__objectCategory.py
-		src/fluxCore/policy/gameObject/__objectClassification.py
-		src/fluxCore/policy/gameObject/__objectDetection.py
-		src/fluxCore/policy/gameObject/__objectPersistence.py
-		src/fluxCore/policy/gameObject/__objectRecord.py
-		src/fluxCore/policy/gameObject/__objectResult.py
-		src/fluxCore/policy/gameObject/__objectTaxonomy.py
-		src/fluxCore/types/interface/policy/__init__.py -> src/fluxCore/types/interface/policy/descreteContinues/__init__.py
-		src/fluxCore/types/interface/policy/__policy.py -> src/fluxCore/types/interface/policy/descreteContinues/__policy.py
-		src/fluxCore/types/interface/policy/gameObject/__init__.py
-		src/fluxCore/types/interface/policy/gameObject/__objectCategory.py
-		src/fluxCore/types/interface/policy/gameObject/__objectClassification.py
-		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
-		src/fluxCore/types/interface/policy/gameObject/__objectDetection.py
-		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
-		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
-
-1a24490:
-	refactor: remove obsolete patch and fix scripts, add new patch management scripts
-		.patches/gameObjectPolcy/phase01/manifest.json
-		.patches/gameObjectPolcy/phase01/patch.json
-		.scripts/fix_patch.py
-		.scripts/patch.py -> .scripts/gitPatch.py
-		.scripts/gptPatch.py
 
 ```

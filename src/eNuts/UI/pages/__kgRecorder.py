@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QBoxLayout,
     QComboBox,
     QLabel,
-    QPushButton,
     QSizePolicy,
     QWidget,
 )
@@ -27,6 +26,7 @@ from fluxCore.geometry import Point
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
 from jAGFx.workflow import workflow, workflowMethod
+from jAGQt.widgets.commandBar import CommandBarButton
 from utilities import createTask
 
 # ==================================================================================
@@ -45,12 +45,20 @@ _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
 @workflow("InitializeUI")
 class KGRecorder(PlaybackBase):
     """KG Recorder page: captures device stream and user input for synchronized recording."""
+
     frameReady: Signal = Signal()
-    recordingStateChanged: Signal = Signal(str)  # state name
-    recordingError: Signal = Signal(str)  # error message
+    recordingStateChanged: Signal = Signal(str)
+    recordingError: Signal = Signal(str)
+
     def __init__(
-        self, title: str, description: str, icon: Optional[ICON_TYPE] = None,
-        commandBarOn: bool = True, id: str | None = None, *args, **kwargs,
+        self,
+        title: str,
+        description: str,
+        icon: Optional[ICON_TYPE] = None,
+        commandBarOn: bool = True,
+        id: str | None = None,
+        *args,
+        **kwargs,
     ) -> None:
         super().__init__(title, description, icon, commandBarOn, id, *args, **kwargs)
         self._deviceChangingTask: Task | None = None
@@ -66,7 +74,7 @@ class KGRecorder(PlaybackBase):
         self._keyModifiers: Qt.KeyboardModifiers = Qt.KeyboardModifier.NoModifier
 
         # UI elements
-        self._btnStartStop: QPushButton | None = None
+        self._btnStartStop: CommandBarButton | None = None
         self._lblState: QLabel | None = None
         self._cboDevices: QComboBox | None = None
 
@@ -98,14 +106,26 @@ class KGRecorder(PlaybackBase):
         if self._btnStartStop is not None:
             if self._recordingState == eRecorderState.RECORDING:
                 self._btnStartStop.setText("Stop Recording")
-                self._btnStartStop.setStyleSheet("background-color: #cc3333; color: white; font-weight: bold;")
+                self._btnStartStop.setStyleSheet(
+                    "background-color: #cc3333; color: white; font-weight: bold;"
+                )
             else:
                 self._btnStartStop.setText("Start Recording")
-                self._btnStartStop.setStyleSheet("background-color: #339933; color: white; font-weight: bold;")
-            self._btnStartStop.setEnabled(self._recordingState in (eRecorderState.IDLE, eRecorderState.RECORDING))
-        
+                self._btnStartStop.setStyleSheet(
+                    "background-color: #339933; color: white; font-weight: bold;"
+                )
+
+            self._btnStartStop.setEnabled(
+                self._recordingState
+                in (
+                    eRecorderState.IDLE,
+                    eRecorderState.RECORDING,
+                )
+            )
+
         if self._lblState is not None:
             self._lblState.setText(f"State: {self._recordingState.value}")
+
             if self._recordingState == eRecorderState.ERROR:
                 self._lblState.setStyleSheet("color: #cc3333; font-weight: bold;")
             elif self._recordingState == eRecorderState.RECORDING:
@@ -115,9 +135,10 @@ class KGRecorder(PlaybackBase):
 
     def deactivate(self):
         verbose(f"{self.Name} deactivating")
-        # Stop recording if active
-        if self._recordingState == eRecorderState.RECORDING: self._stopRecording()
-        
+
+        if self._recordingState == eRecorderState.RECORDING:
+            self._stopRecording()
+
         self.deviceManager.unbind(self)
 
         streamer: iStreamer | None = self._currentStreamer
@@ -131,19 +152,27 @@ class KGRecorder(PlaybackBase):
     def activate(self):
         verbose(f"{self.Name} activated")
         self.deviceManager.bind(
-            self, {
-                "DEVICE_LIST_INITIALIZED": self._onDevicesInitialized
-            }
+            self, {"DEVICE_LIST_INITIALIZED": self._onDevicesInitialized}
         )
 
     def _onDevicesInitialized(self, devices: list[iDevice]):
         cboDevices: QComboBox = self._cboDevices
         currentData: str = cboDevices.currentData()
-        currentKey: str = currentData if currentData else self.settings.value(_CFG_PERSIST_DEVICE, None)
-        trace(f"Devices List Initialized count={len(devices)} : -> selected: {currentKey}")
+        currentKey: str = (
+            currentData
+            if currentData
+            else self.settings.value(_CFG_PERSIST_DEVICE, None)
+        )
+
+        trace(
+            f"Devices List Initialized count={len(devices)} : -> selected: {currentKey}"
+        )
+
         cboDevices.blockSignals(True)
+
         try:
-            if cboDevices.count() > 0: cboDevices.clear()
+            if cboDevices.count() > 0:
+                cboDevices.clear()
 
             device: iDevice
             for device in devices:
@@ -159,9 +188,11 @@ class KGRecorder(PlaybackBase):
         cboDevice: QComboBox = self._cboDevices
         index: int = cboDevice.findText(text)
         key: str = cboDevice.itemData(index)
+
         self.settings.setValue(_CFG_PERSIST_DEVICE, key)
 
         trace(f"Changed chosen device to {text}-{key}")
+
         changingTask: Task = self._deviceChangingTask
         if changingTask is not None and not changingTask.done():
             changingTask.cancel()
@@ -177,13 +208,15 @@ class KGRecorder(PlaybackBase):
 
             streamer = task.result()
             self._currentStreamer = streamer
+
             streamer.bind(
                 self,
                 {
                     "DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized,
                     "FRAME": self._onFrame,
-                }
+                },
             )
+
             trace(f"Changed device to {key}")
 
         changingTask = createTask(self._deviceChanging, key)
@@ -193,15 +226,20 @@ class KGRecorder(PlaybackBase):
     def _onFrame(self, streamer: iStreamer, image: QImage):
         if streamer is not self._currentStreamer:
             return
+
         with self._frameMailboxLock:
             self._latestFrame = image
+
         self.frameReady.emit()
 
     def _presentLatestFrame(self) -> None:
         with self._frameMailboxLock:
             image: QImage | None = self._latestFrame
             self._latestFrame = None
-        if image is None or image.isNull(): return
+
+        if image is None or image.isNull():
+            return
+
         self._streamView.present(image)
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
@@ -213,18 +251,19 @@ class KGRecorder(PlaybackBase):
         return streamer
 
     # region [RECORDING CONTROL]
+
     def _startRecording(self) -> None:
         """Start a new recording session."""
         if self._recordingState != eRecorderState.IDLE:
             return
+
         if self._currentStreamer is None:
             self.recordingError.emit("No device stream active")
             return
 
-        # Send RecordingControl START message to StreamerProxy
-        # The Streamer will forward to Tensor which manages the recording session
-        width = getattr(self._currentStreamer, 'width', 0)
-        height = getattr(self._currentStreamer, 'height', 0)
+        width = getattr(self._currentStreamer, "width", 0)
+        height = getattr(self._currentStreamer, "height", 0)
+
         if width <= 0 or height <= 0:
             width = 1920
             height = 1080
@@ -236,23 +275,23 @@ class KGRecorder(PlaybackBase):
             width=width,
             height=height,
         )
-        
+
         self._sessionId = f"kgrec_{monotonic_ns()}"
         self._sessionStartNs = monotonic_ns()
+
         self._setRecordingState(eRecorderState.RECORDING)
         verbose(f"Recording start requested: session={self._sessionId}")
 
-        # Dispatch asynchronously
         createTask(self._currentStreamer.dispatch, message)
 
     def _stopRecording(self) -> None:
         """Stop the current recording session."""
         if self._recordingState != eRecorderState.RECORDING:
             return
+
         if self._currentStreamer is None:
             return
 
-        # Send RecordingControl STOP message
         message = RecordingControl(
             command=RecordingControl.Command.STOP,
             deviceId=self._currentStreamer.clientId,
@@ -263,111 +302,173 @@ class KGRecorder(PlaybackBase):
         verbose(f"Recording stop requested: session={self._sessionId}")
 
         createTask(self._currentStreamer.dispatch, message)
-        
-        # UI state will be updated when Tensor confirms stop
-        # For now, optimistically set to IDLE after a short delay
-        # In a real implementation, we'd wait for confirmation
-        QTimer.singleShot(1000, lambda: self._setRecordingState(eRecorderState.IDLE) if self._recordingState == eRecorderState.STOPPING else None)
+
+        QTimer.singleShot(
+            1000,
+            lambda: self._setRecordingState(eRecorderState.IDLE)
+            if self._recordingState == eRecorderState.STOPPING
+            else None,
+        )
 
     # endregion
 
     # region [INPUT HANDLING]
+
     def _onKeyPress(self, event: QKeyEvent) -> None:
         """Handle key press from GLCanvas."""
-        if not self._recordingState == eRecorderState.RECORDING:
+        if self._recordingState != eRecorderState.RECORDING:
             return
+
         if not self._streamView.hasFocus():
-            return  # Only capture keys when stream view has focus
+            return
 
         key = event.key()
-        if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
+
+        if key in (
+            Qt.Key.Key_Control,
+            Qt.Key.Key_Shift,
+            Qt.Key.Key_Alt,
+            Qt.Key.Key_Meta,
+        ):
             self._keyModifiers |= Qt.KeyboardModifier(key)
             return
 
-        # Map Qt key to Android keycode
         keyCode = self._qtKeyToAndroid(key)
+
         if keyCode is not None:
             action = InjectKey(keyCode)
             self._dispatchInputAction(action)
 
     def _onKeyRelease(self, event: QKeyEvent) -> None:
         """Handle key release from GLCanvas."""
-        if not self._recordingState == eRecorderState.RECORDING:
+        if self._recordingState != eRecorderState.RECORDING:
             return
-        
+
         key = event.key()
-        if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
+
+        if key in (
+            Qt.Key.Key_Control,
+            Qt.Key.Key_Shift,
+            Qt.Key.Key_Alt,
+            Qt.Key.Key_Meta,
+        ):
             self._keyModifiers &= ~Qt.KeyboardModifier(key)
             return
 
-        # Map Qt key to Android keycode
         keyCode = self._qtKeyToAndroid(key)
+
         if keyCode is not None:
-            action = InjectKey(keyCode, releaseDelay=0.05)  # Small delay for key up
+            action = InjectKey(keyCode, releaseDelay=0.05)
             self._dispatchInputAction(action)
 
     def _onMousePress(self, event: QMouseEvent) -> None:
         """Handle mouse press from GLCanvas."""
-        if not self._recordingState == eRecorderState.RECORDING:
+        if self._recordingState != eRecorderState.RECORDING:
             return
+
         if not self._streamView.hasFocus():
             return
 
-        normalized = self._mapToNormalized(event.position().x(), event.position().y())
+        normalized = self._mapToNormalized(
+            event.position().x(),
+            event.position().y(),
+        )
+
         if normalized is None:
-            return  # Outside image area
+            return
 
         nx, ny = normalized
         self._lastMousePos = (nx, ny)
         self._mousePressed = True
 
-        action = Touch(eKeyState.DOWN, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
+        action = Touch(
+            eKeyState.DOWN,
+            nx,
+            ny,
+            resolution=Point(
+                self._currentStreamer.width,
+                self._currentStreamer.height,
+            ),
+        )
+
         self._dispatchInputAction(action)
 
     def _onMouseMove(self, event: QMouseEvent) -> None:
         """Handle mouse move from GLCanvas."""
-        if not self._recordingState == eRecorderState.RECORDING:
+        if self._recordingState != eRecorderState.RECORDING:
             return
+
         if not self._mousePressed:
             return
 
-        normalized = self._mapToNormalized(event.position().x(), event.position().y())
+        normalized = self._mapToNormalized(
+            event.position().x(),
+            event.position().y(),
+        )
+
         if normalized is None:
-            return  # Outside image area
+            return
 
         nx, ny = normalized
         self._lastMousePos = (nx, ny)
 
-        action = Touch(eKeyState.MOVE, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
+        action = Touch(
+            eKeyState.MOVE,
+            nx,
+            ny,
+            resolution=Point(
+                self._currentStreamer.width,
+                self._currentStreamer.height,
+            ),
+        )
+
         self._dispatchInputAction(action)
 
     def _onMouseRelease(self, event: QMouseEvent) -> None:
         """Handle mouse release from GLCanvas."""
-        if not self._recordingState == eRecorderState.RECORDING:
+        if self._recordingState != eRecorderState.RECORDING:
             return
+
         if not self._mousePressed:
             return
 
-        normalized = self._mapToNormalized(event.position().x(), event.position().y())
+        normalized = self._mapToNormalized(
+            event.position().x(),
+            event.position().y(),
+        )
+
         if normalized is None:
-            return  # Outside image area
+            return
 
         nx, ny = normalized
         self._lastMousePos = None
         self._mousePressed = False
 
-        action = Touch(eKeyState.UP, nx, ny, resolution=Point(self._currentStreamer.width, self._currentStreamer.height))
+        action = Touch(
+            eKeyState.UP,
+            nx,
+            ny,
+            resolution=Point(
+                self._currentStreamer.width,
+                self._currentStreamer.height,
+            ),
+        )
+
         self._dispatchInputAction(action)
 
-    def _mapToNormalized(self, x: float, y: float) -> tuple[float, float] | None:
+    def _mapToNormalized(
+        self,
+        x: float,
+        y: float,
+    ) -> tuple[float, float] | None:
         """Map widget coordinates to normalized image coordinates."""
         if self._streamView is None:
             return None
+
         return self._streamView.widgetToNormalized(x, y)
 
     def _qtKeyToAndroid(self, qtKey: int) -> eKeyCode | None:
         """Map Qt key codes to Android keycodes."""
-        # Basic mapping for common keys
         mapping = {
             Qt.Key.Key_Escape: eKeyCode.BACK,
             Qt.Key.Key_Home: eKeyCode.HOME,
@@ -382,17 +483,23 @@ class KGRecorder(PlaybackBase):
             Qt.Key.Key_Delete: eKeyCode.DEL,
             Qt.Key.Key_Backspace: eKeyCode.DEL,
         }
+
         return mapping.get(qtKey)
 
     def _dispatchInputAction(self, action) -> None:
         """Dispatch an input action to the StreamerProxy."""
         if self._currentStreamer is None:
             return
+
         try:
-            createTask(self._currentStreamer.dispatchInputEvent, action)
+            createTask(
+                self._currentStreamer.dispatchInputEvent,
+                action,
+            )
         except Exception as ex:
             error(f"Failed to dispatch input action: {ex}")
             self.recordingError.emit(f"Input dispatch failed: {ex}")
+
     # endregion
 
     @workflowMethod
@@ -404,7 +511,6 @@ class KGRecorder(PlaybackBase):
             Qt.ConnectionType.QueuedConnection,
         )
 
-        # Connect input signals from GLCanvas
         self._streamView.keyPressed.connect(self._onKeyPress)
         self._streamView.keyReleased.connect(self._onKeyRelease)
         self._streamView.mousePressed.connect(self._onMousePress)
@@ -415,7 +521,6 @@ class KGRecorder(PlaybackBase):
 
         self.Layout.setDirection(QBoxLayout.Direction.LeftToRight)
 
-        # Left side: device selector and recording controls
         cboDevices: QComboBox = QComboBox(placeholderText="[select device]")
         cboDevices.currentTextChanged.connect(self._onCBODeviceChange)
 
@@ -423,10 +528,14 @@ class KGRecorder(PlaybackBase):
         self._lblState.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._lblState.setWordWrap(True)
 
-        self._btnStartStop = QPushButton("Start Recording")
+        # Start/Stop control belongs in the bottom CommandBar.
+        self._btnStartStop = CommandBarButton("Start Recording")
         self._btnStartStop.setMinimumHeight(40)
         self._btnStartStop.clicked.connect(self._toggleRecording)
 
+        self.addCommand(self._btnStartStop)
+
+        # The right sidebar contains device and status information only.
         sideLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
         sideLayout.setContentsMargins(8, 8, 8, 8)
         sideLayout.setSpacing(8)
@@ -435,11 +544,13 @@ class KGRecorder(PlaybackBase):
         sideLayout.addWidget(cboDevices)
         sideLayout.addSpacing(16)
         sideLayout.addWidget(self._lblState)
-        sideLayout.addWidget(self._btnStartStop)
         sideLayout.addStretch()
 
         sideWidget: QWidget = QWidget()
-        sideWidget.setSizePolicy(QSizePolicy.Policy.Fixed, expandingPolicy)
+        sideWidget.setSizePolicy(
+            QSizePolicy.Policy.Fixed,
+            expandingPolicy,
+        )
         sideWidget.setFixedWidth(280)
         sideWidget.setLayout(sideLayout)
 
