@@ -87,6 +87,6 @@
 
     "workbench.colorTheme": "Dark+",
     "workbench.externalBrowser": "chrome",
-    "python.defaultInterpreterPath": "..\\venv\\.REFLEX",
+    "python.defaultInterpreterPath": "D:\\WS\\PyLab\\venv\\.REFLEX",
 
 }
