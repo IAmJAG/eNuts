@@ -42,6 +42,7 @@ from ...serviceMessasges.streamer import (
     DeviceStreamStopped,
     InputEvent,
     RecordingControl,
+    RecordingControlAck,
 )
 from ...serviceMessasges.tensor import FinishedDecoding
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
@@ -83,6 +84,7 @@ class Streamer(iStreamer, Client, SCRCPY):
         MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
         MESSAGE_HANDLER_MAP[InputEvent] = self._inputEvent
         MESSAGE_HANDLER_MAP[RecordingControl] = self._recordingControl
+        MESSAGE_HANDLER_MAP[RecordingControlAck] = self._recordingControlAck
         debug("EXIT")
 
     @classmethod
@@ -335,6 +337,11 @@ class Streamer(iStreamer, Client, SCRCPY):
 
         # Forward to Tensor for session management
         await self.serverDispatch(message)
+        return True
+
+    async def _recordingControlAck(self, message: RecordingControlAck) -> bool:
+        """Handle a RecordingControlAck message: forward to UI proxy."""
+        await self.dispatch(message)
         return True
 
     async def _actionWorker(self):

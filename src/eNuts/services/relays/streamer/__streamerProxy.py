@@ -31,6 +31,7 @@ from ...serviceMessasges.streamer import (
     DeviceStreamStarted,
     DeviceStreamStopped,
     InputEvent,
+    RecordingControlAck,
 )
 from ...serviceMessasges.tensor import FinishedDecoding
 
@@ -52,6 +53,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         setProxyHandler(clientId, DeviceStreamStopped, self._deviceStreamStopped)
         setProxyHandler(clientId, FinishedDecoding, self._finishDecoding)
         setProxyHandler(clientId, SlotUpdated, self._slotUpdated)
+        setProxyHandler(clientId, RecordingControlAck, self._recordingControlAck)
 
     @property
     def device(self) -> AdbDevice:
@@ -119,6 +121,11 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
 
         return True
     # endregion
+
+    async def _recordingControlAck(self, message: RecordingControlAck) -> bool:
+        """Handle a RecordingControlAck message: raise event for UI subscribers."""
+        self.raiseEvent("RECORDING_CONTROL_ACK", message)
+        return True
 
     # region [INPUT DISPATCH]
     async def dispatchInputEvent(self, action: AndroidAction) -> None:

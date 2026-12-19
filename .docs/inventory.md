@@ -1052,6 +1052,7 @@ src/eNuts/services/serviceMessasges/streamer:
 	__recordingControl.py - 
 		CLASSE(S):
 			RecordingControl -> : recordingcontrol
+			RecordingControlAck -> : recordingcontrolack
 
 src/eNuts/services/serviceMessasges/tensor:
 	__finishedDecoding.py - 
@@ -2627,6 +2628,11 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+3e72046:
+	feat: Enhance KGRecorder with CommandBarButton and refactor UI elements for improved interaction
+		.docs/inventory.md
+		src/eNuts/UI/pages/__kgRecorder.py
+
 144d109:
 	feat: Update ruff linting settings and refactor code structure for improved readability and organization
 		.vscode/settings.json
@@ -2708,24 +2714,5 @@ c2e14fc:
 		.test/smoke/policy/test_game_object_scope.py
 		src/fluxCore/policy/gameObject/__objectPersistence.py
 		src/fluxCore/policy/gameObject/__objectResult.py
-
-783bed7:
-	refactor: standardize method naming to lowercase and improve code organization
-		.test/smoke/policy/__init__.py
-		.test/smoke/policy/conftest.py
-		.test/smoke/policy/test_game_object_classification.py
-		.test/smoke/policy/test_game_object_detection.py
-		.test/smoke/policy/test_game_object_frame_lifecycle.py
-		.test/smoke/policy/test_game_object_package.py
-		.test/smoke/policy/test_game_object_persistence.py
-		.test/smoke/policy/test_game_object_scope.py
-		.test/smoke/policy/test_game_object_taxonomy.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicy.py
-		src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
-		src/fluxCore/policy/gameObject/__objectPersistence.py
-		src/fluxCore/policy/gameObject/__objectTaxonomy.py
-		src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
-		src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
-		src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
 
 ```

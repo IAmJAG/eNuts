@@ -34,7 +34,7 @@ from jAGFx.logging import debug
 from utilities.pyav import createCodecContext
 
 # ====================================================================================================
-from ...serviceMessasges.streamer import DeviceStreamInitialized, InputEvent, RecordingControl
+from ...serviceMessasges.streamer import DeviceStreamInitialized, InputEvent, RecordingControl, RecordingControlAck
 from ...serviceMessasges.tensor import FinishedDecoding
 from .__tensorProxy import TensorServerProxy
 from ...recorder import KGRecorderService, eKGRecordingSessionState
@@ -230,38 +230,57 @@ class TensorServerClient(Client):
         """Handle a RecordingControl message: start/stop/abort recording session."""
         deviceId: str = message.deviceId
         command = message.command
+        success: bool = False
+        errorMessage: str | None = None
 
-        if command == RecordingControl.Command.START:
-            # Start recording session for this device
-            width = message.width or (self._ndarrayManagers.get(deviceId).width if self._ndarrayManagers.get(deviceId) else 0)
-            height = message.height or (self._ndarrayManagers.get(deviceId).height if self._ndarrayManagers.get(deviceId) else 0)
-            
-            if width <= 0 or height <= 0:
-                width = 1920
-                height = 1080
-            
-            session = await self._recorderService.startSession(deviceId, self.clientId, width, height)
-            if session:
-                verbose(f"Started recording session {session.sessionId} for device {deviceId}")
-            else:
-                warning(f"Failed to start recording session for device {deviceId}")
+        try:
+            if command == RecordingControl.Command.START:
+                # Start recording session for this device
+                width = message.width or (self._ndarrayManagers.get(deviceId).width if self._ndarrayManagers.get(deviceId) else 0)
+                height = message.height or (self._ndarrayManagers.get(deviceId).height if self._ndarrayManagers.get(deviceId) else 0)
+                
+                if width <= 0 or height <= 0:
+                    width = 1920
+                    height = 1080
+                
+                session = await self._recorderService.startSession(deviceId, self.clientId, width, height)
+                if session:
+                    success = True
+                    verbose(f"Started recording session {session.sessionId} for device {deviceId}")
+                else:
+                    errorMessage = "Failed to start recording session"
+                    warning(f"Failed to start recording session for device {deviceId}")
 
-        elif command == RecordingControl.Command.STOP:
-            # Stop recording session for this device
-            success = await self._recorderService.stopSession(deviceId)
-            if success:
-                verbose(f"Stopped recording session for device {deviceId}")
-            else:
-                warning(f"Failed to stop recording session for device {deviceId}")
+            elif command == RecordingControl.Command.STOP:
+                # Stop recording session for this device
+                success = await self._recorderService.stopSession(deviceId)
+                if success:
+                    verbose(f"Stopped recording session for device {deviceId}")
+                else:
+                    errorMessage = "Failed to stop recording session"
+                    warning(f"Failed to stop recording session for device {deviceId}")
 
-        elif command == RecordingControl.Command.ABORT:
-            # Abort recording session for this device
-            success = self._recorderService.abortSession(deviceId)
-            if success:
-                verbose(f"Aborted recording session for device {deviceId}")
-            else:
-                warning(f"Failed to abort recording session for device {deviceId}")
+            elif command == RecordingControl.Command.ABORT:
+                # Abort recording session for this device
+                success = self._recorderService.abortSession(deviceId)
+                if success:
+                    verbose(f"Aborted recording session for device {deviceId}")
+                else:
+                    errorMessage = "Failed to abort recording session"
+                    warning(f"Failed to abort recording session for device {deviceId}")
+        except Exception as ex:
+            errorMessage = str(ex)
+            error(f"RecordingControl {command.value} exception for device {deviceId}", ex)
 
+        # Send acknowledgement back to UI via Streamer
+        ack = RecordingControlAck(
+            command=command,
+            success=success,
+            deviceId=deviceId,
+            correlationId=message.correlationId,
+            errorMessage=errorMessage,
+        )
+        await self.dispatch(ack)
         return True
     
 # ====================================================================================================
