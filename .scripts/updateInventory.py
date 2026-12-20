@@ -57,6 +57,28 @@ C_EXCLUDED_VARIABLES = {
 # ------------------------------
 
 
+def _validateProjectRoot():
+    """Validates that the selected target is an eNuts project root."""
+    requiredPaths = {
+        ".project": os.path.isdir(os.path.join(C_PROJECT_DIR, ".project")),
+        ".project/rules/inventory.md": os.path.isfile(
+            os.path.join(C_PROJECT_DIR, ".project", "rules", "inventory.md")
+        ),
+        ".scripts": os.path.isdir(os.path.join(C_PROJECT_DIR, ".scripts")),
+        "src": os.path.isdir(os.path.join(C_PROJECT_DIR, "src")),
+    }
+
+    missingPaths = [path for path, exists in requiredPaths.items() if not exists]
+
+    if missingPaths:
+        missingReport = "\n".join(f"  - {path}" for path in missingPaths)
+
+        raise RuntimeError(
+            "The selected target is not a valid eNuts project root.\n"
+            f"Missing required paths:\n{missingReport}"
+        )
+
+
 def _getRelativePath(filePath):
     """Returns a normalized path relative to the project root."""
     return os.path.normpath(os.path.relpath(filePath, C_PROJECT_DIR))
@@ -64,16 +86,16 @@ def _getRelativePath(filePath):
 
 def _isExcludedPath(filePath):
     """Checks whether a path belongs to an excluded directory or subtree."""
-    lRelativePath = _getRelativePath(filePath)
-    lPathParts = lRelativePath.split(os.sep)
+    relativePath = _getRelativePath(filePath)
+    pathParts = relativePath.split(os.sep)
 
-    for lPart in lPathParts[:-1]:
-        if lPart in C_EXCLUDED_DIRECTORIES:
+    for pathPart in pathParts[:-1]:
+        if pathPart in C_EXCLUDED_DIRECTORIES:
             return True
 
-    for lExcludedPath in C_EXCLUDED_PATHS:
-        if lRelativePath == lExcludedPath or lRelativePath.startswith(
-            lExcludedPath + os.sep
+    for excludedPath in C_EXCLUDED_PATHS:
+        if relativePath == excludedPath or relativePath.startswith(
+            excludedPath + os.sep
         ):
             return True
 
@@ -82,17 +104,20 @@ def _isExcludedPath(filePath):
 
 def _shouldIncludeFile(filePath):
     """Checks whether a file is allowed in the inventory."""
+    if os.path.islink(filePath):
+        return False
+
     if _isExcludedPath(filePath):
         return False
 
-    lBaseName = os.path.basename(filePath)
+    baseName = os.path.basename(filePath)
 
-    if lBaseName in C_EXCLUDED_FILES:
+    if baseName in C_EXCLUDED_FILES:
         return False
 
-    _, lExtension = os.path.splitext(lBaseName)
+    _, extension = os.path.splitext(baseName)
 
-    if lExtension.lower() in C_EXCLUDED_EXTENSIONS:
+    if extension.lower() in C_EXCLUDED_EXTENSIONS:
         return False
 
     return True
@@ -100,33 +125,33 @@ def _shouldIncludeFile(filePath):
 
 def _findDocPath(filePath):
     """Finds an optional matching source document under .docs/."""
-    lRelativePath = _getRelativePath(filePath)
-    lPathParts = lRelativePath.split(os.sep)
+    relativePath = _getRelativePath(filePath)
+    pathParts = relativePath.split(os.sep)
 
-    if lPathParts[0] == "src":
-        lPathParts = lPathParts[1:]
+    if pathParts[0] == "src":
+        pathParts = pathParts[1:]
 
-    if not lPathParts:
+    if not pathParts:
         return ""
 
-    lFileName = lPathParts[-1]
-    lFileStem, _ = os.path.splitext(lFileName)
+    fileName = pathParts[-1]
+    fileStem, _ = os.path.splitext(fileName)
 
-    if lFileStem.startswith("__"):
-        lFileStem = lFileStem[2:]
-    elif lFileStem.startswith("_"):
-        lFileStem = lFileStem[1:]
+    if fileStem.startswith("__"):
+        fileStem = fileStem[2:]
+    elif fileStem.startswith("_"):
+        fileStem = fileStem[1:]
 
-    lPathParts[-1] = f"{lFileStem}.md"
+    pathParts[-1] = f"{fileStem}.md"
 
-    lCandidatePath = os.path.join(
+    candidatePath = os.path.join(
         C_DOCS_DIR,
-        *lPathParts,
+        *pathParts,
     )
 
-    if os.path.isfile(lCandidatePath):
+    if os.path.isfile(candidatePath):
         return os.path.relpath(
-            lCandidatePath,
+            candidatePath,
             C_PROJECT_DIR,
         ).replace("\\", "/")
 
@@ -151,200 +176,197 @@ def _classifyVariable(variableName, components):
 
 def _parsePythonFile(filePath):
     """Extracts top-level classes, functions, constants, and globals."""
-    lComponents = {
+    with open(filePath, "r", encoding="utf-8-sig") as fileHandle:
+        tree = ast.parse(
+            fileHandle.read(),
+            filename=filePath,
+        )
+
+    components = {
         "classes": [],
         "functions": [],
         "constants": [],
         "globals": [],
     }
 
-    with open(filePath, "r", encoding="utf-8-sig") as lFile:
-        tree = ast.parse(
-            lFile.read(),
-            filename=filePath,
-        )
-
-    for lNode in tree.body:
-        if isinstance(lNode, ast.ClassDef):
-            lComponents["classes"].append(lNode.name)
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            components["classes"].append(node.name)
 
         elif isinstance(
-            lNode,
+            node,
             (ast.FunctionDef, ast.AsyncFunctionDef),
         ):
-            lComponents["functions"].append(lNode.name)
+            components["functions"].append(node.name)
 
-        elif isinstance(lNode, ast.Assign):
-            for lTarget in lNode.targets:
-                if isinstance(lTarget, ast.Name):
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
                     _classifyVariable(
-                        lTarget.id,
-                        lComponents,
+                        target.id,
+                        components,
                     )
 
-        elif isinstance(lNode, ast.AnnAssign):  # noqa: SIM102
-            if isinstance(lNode.target, ast.Name):
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name):
                 _classifyVariable(
-                    lNode.target.id,
-                    lComponents,
+                    node.target.id,
+                    components,
                 )
 
-    return lComponents
+    return components
 
 
 def _buildTreeLines(startDir, prefix=""):
     """Builds a directory tree containing only included files."""
-    lTreeLines = []
-    lEntries = []
+    treeLines = []
+    entries = []
 
     try:
-        lNames = sorted(os.listdir(startDir))
-    except OSError as lError:
-        raise RuntimeError(f"Unable to inspect directory: {startDir}") from lError
+        names = sorted(os.listdir(startDir))
+    except OSError as error:
+        raise RuntimeError(f"Unable to inspect directory: {startDir}") from error
 
-    for lName in lNames:
-        lFullPath = os.path.join(startDir, lName)
+    for name in names:
+        fullPath = os.path.join(startDir, name)
 
-        if os.path.islink(lFullPath):
+        if os.path.islink(fullPath):
             continue
 
-        if os.path.isdir(lFullPath):
-            if lName in C_EXCLUDED_DIRECTORIES:
+        if os.path.isdir(fullPath):
+            if name in C_EXCLUDED_DIRECTORIES:
                 continue
 
-            if _isExcludedPath(lFullPath):
+            if _isExcludedPath(fullPath):
                 continue
 
-            lChildren = _buildTreeLines(lFullPath)
+            children = _buildTreeLines(fullPath)
 
-            if lChildren:
-                lEntries.append((lName, True, lChildren))
+            if children:
+                entries.append((name, True, children))
 
-        elif _shouldIncludeFile(lFullPath):
-            lEntries.append((lName, False, []))
+        elif _shouldIncludeFile(fullPath):
+            entries.append((name, False, []))
 
-    for lIndex, (lName, lIsDirectory, lChildren) in enumerate(lEntries):
-        lIsLast = lIndex == len(lEntries) - 1
-        lConnector = "└── " if lIsLast else "├── "
+    for index, (name, isDirectory, children) in enumerate(entries):
+        isLast = index == len(entries) - 1
+        connector = "└── " if isLast else "├── "
 
-        if lIsDirectory:
-            lTreeLines.append(f"{prefix}{lConnector}{lName}/")
+        if isDirectory:
+            treeLines.append(f"{prefix}{connector}{name}/")
 
-            lExtension = "    " if lIsLast else "│   "
+            extension = "    " if isLast else "│   "
 
-            for lChildLine in lChildren:
-                lTreeLines.append(f"{prefix}{lExtension}{lChildLine}")
+            for childLine in children:
+                treeLines.append(f"{prefix}{extension}{childLine}")
 
         else:
-            lTreeLines.append(f"{prefix}{lConnector}{lName}")
+            treeLines.append(f"{prefix}{connector}{name}")
 
-    return lTreeLines
+    return treeLines
 
 
 def _buildFileDetailsLines():
     """Builds Python file details and declaration references."""
-    lDetailLines = []
-    lParseErrors = []
+    detailLines = []
+    parseErrors = []
 
-    for lRoot, lDirs, lFiles in os.walk(C_PROJECT_DIR):
-        lDirs[:] = sorted(
+    for root, directories, files in os.walk(C_PROJECT_DIR):
+        directories[:] = sorted(
             [
-                lDir
-                for lDir in lDirs
+                directory
+                for directory in directories
                 if (
-                    lDir not in C_EXCLUDED_DIRECTORIES
-                    and not _isExcludedPath(os.path.join(lRoot, lDir))
-                    and not os.path.islink(os.path.join(lRoot, lDir))
+                    directory not in C_EXCLUDED_DIRECTORIES
+                    and not _isExcludedPath(os.path.join(root, directory))
+                    and not os.path.islink(os.path.join(root, directory))
                 )
             ]
         )
 
-        lFilteredFiles = sorted(
+        filteredFiles = sorted(
             [
-                lFile
-                for lFile in lFiles
+                fileName
+                for fileName in files
                 if (
-                    lFile.endswith(".py")
-                    and _shouldIncludeFile(os.path.join(lRoot, lFile))
+                    fileName.endswith(".py")
+                    and _shouldIncludeFile(os.path.join(root, fileName))
                 )
             ]
         )
 
-        if not lFilteredFiles:
+        if not filteredFiles:
             continue
 
-        lRelativeRoot = os.path.relpath(
-            lRoot,
+        relativeRoot = os.path.relpath(
+            root,
             C_PROJECT_DIR,
         )
 
-        lDirectoryPath = (
-            "." if lRelativeRoot == "." else lRelativeRoot.replace(os.sep, "/")
+        directoryPath = (
+            "." if relativeRoot == "." else relativeRoot.replace(os.sep, "/")
         )
 
-        lDetailLines.append(f"{lDirectoryPath}:")
+        detailLines.append(f"{directoryPath}:")
 
-        for lFile in lFilteredFiles:
-            lFullPath = os.path.join(lRoot, lFile)
-            lRelativeFile = _getRelativePath(lFullPath).replace("\\", "/")
+        for fileName in filteredFiles:
+            fullPath = os.path.join(root, fileName)
+            relativeFile = _getRelativePath(fullPath).replace("\\", "/")
 
             try:
-                lComponents = _parsePythonFile(lFullPath)
+                components = _parsePythonFile(fullPath)
 
-            except (SyntaxError, UnicodeError, OSError) as lError:
-                lParseErrors.append(f"{lRelativeFile}: {lError}")
+            except (SyntaxError, UnicodeError, OSError) as error:
+                parseErrors.append(f"{relativeFile}: {error}")
                 continue
 
-            lDocPath = _findDocPath(lFullPath)
+            docPath = _findDocPath(fullPath)
 
-            lDetailLines.append(f"\t{lFile}")
+            detailLines.append(f"\t{fileName}")
 
-            if lDocPath:
-                lDetailLines.append(f"\t\tDocumentation: {lDocPath}")
+            if docPath:
+                detailLines.append(f"\t\tDocumentation: {docPath}")
 
-            if lComponents["classes"]:
-                lDetailLines.append("\t\tCLASSE(S):")
+            if components["classes"]:
+                detailLines.append("\t\tCLASSE(S):")
 
-                for lClass in lComponents["classes"]:
-                    lDetailLines.append(f"\t\t\t{lClass} -> {lRelativeFile}")
+                for className in components["classes"]:
+                    detailLines.append(f"\t\t\t{className} -> {relativeFile}")
 
-            if lComponents["functions"]:
-                lDetailLines.append("\t\tFUNCTION(S):")
+            if components["functions"]:
+                detailLines.append("\t\tFUNCTION(S):")
 
-                for lFunction in lComponents["functions"]:
-                    lDetailLines.append(f"\t\t\t{lFunction} -> {lRelativeFile}")
+                for functionName in components["functions"]:
+                    detailLines.append(f"\t\t\t{functionName} -> {relativeFile}")
 
-            if lComponents["constants"] or lComponents["globals"]:
-                lDetailLines.append("\t\tCONSTANTS(S)/GLOBAL(S):")
+            if components["constants"] or components["globals"]:
+                detailLines.append("\t\tCONSTANTS(S)/GLOBAL(S):")
 
-                for lConstant in lComponents["constants"]:
-                    lDetailLines.append(f"\t\t\t{lConstant} -> {lRelativeFile}")
+                for constantName in components["constants"]:
+                    detailLines.append(f"\t\t\t{constantName} -> {relativeFile}")
 
-                for lGlobal in lComponents["globals"]:
-                    lDetailLines.append(f"\t\t\t{lGlobal} -> {lRelativeFile}")
+                for globalName in components["globals"]:
+                    detailLines.append(f"\t\t\t{globalName} -> {relativeFile}")
 
-        lDetailLines.append("")
+        detailLines.append("")
 
-    if lParseErrors:
-        lErrorReport = "\n".join(f"  - {lError}" for lError in lParseErrors)
+    if parseErrors:
+        errorReport = "\n".join(f"  - {error}" for error in parseErrors)
 
         raise RuntimeError(
             "Inventory generation stopped because some Python "
             "files could not be inspected:\n"
-            f"{lErrorReport}"
+            f"{errorReport}"
         )
 
-    return lDetailLines
+    return detailLines
 
 
 def generateInventory():
     """Generates the project source and asset inventory."""
-    os.makedirs(
-        os.path.dirname(C_OUTPUT_FILE),
-        exist_ok=True,
-    )
+    _validateProjectRoot()
 
-    lLines = [
+    lines = [
         "# eNuts Source & Asset Inventory",
         "",
         "## Current Directory Structure",
@@ -353,9 +375,9 @@ def generateInventory():
         "eNuts/",
     ]
 
-    lLines.extend(_buildTreeLines(C_PROJECT_DIR))
+    lines.extend(_buildTreeLines(C_PROJECT_DIR))
 
-    lLines.extend(
+    lines.extend(
         [
             "```",
             "",
@@ -367,21 +389,26 @@ def generateInventory():
         ]
     )
 
-    lLines.extend(_buildFileDetailsLines())
+    lines.extend(_buildFileDetailsLines())
 
-    lLines.extend(
+    lines.extend(
         [
             "```",
             "",
         ]
     )
 
+    os.makedirs(
+        os.path.dirname(C_OUTPUT_FILE),
+        exist_ok=True,
+    )
+
     with open(
         C_OUTPUT_FILE,
         "w",
         encoding="utf-8",
-    ) as lFileHandle:
-        lFileHandle.write("\n".join(lLines))
+    ) as fileHandle:
+        fileHandle.write("\n".join(lines))
 
     print(f"Successfully generated {C_OUTPUT_FILE}")
 

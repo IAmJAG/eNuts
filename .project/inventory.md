@@ -724,6 +724,7 @@ eNuts/
 			C_MANIFEST_FILE -> .scripts/gptPatch.py
 	updateInventory.py
 		FUNCTION(S):
+			_validateProjectRoot -> .scripts/updateInventory.py
 			_getRelativePath -> .scripts/updateInventory.py
 			_isExcludedPath -> .scripts/updateInventory.py
 			_shouldIncludeFile -> .scripts/updateInventory.py
