@@ -10,24 +10,20 @@ C_OUTPUT_FILE = os.path.join(C_DOCS_DIR, "inventory.md")
 # --- Customization Controls ---
 C_MAX_COMMITS = 10
 C_EXCLUDED_EXTENSIONS = {
-    ".log",
     ".tmp",
     ".cache",
-    ".DS_Store",
-    ".pyc",    
-    ".gitignore",
+    ".pyc",
 }  # File extensions to filter out
 
 C_EXCLUDED_DIRECTORIES = {
     ".git",
-    ".docs",
+    ".project",
     "__pycache__",
     ".idea",
     ".vscode",
     "objects",
     ".github",
     ".kilo",
-    "LOGS",
 }  # Directories to skip entirely during inventory scanning
 
 C_EXCLUDED_FILES = {
@@ -35,6 +31,8 @@ C_EXCLUDED_FILES = {
     ".ff",
     ".fff",
     ".ffff",    
+    ".DS_Store",
+    ".gitignore",
 }  # Specific filenames to exclude from the inventory
 
 C_EXCLUDED_VARIABLES = {
@@ -69,7 +67,7 @@ def _shouldIncludeFile(filePath):
 
 
 def _findDocPath(filePath):
-    """Maps a source file path to its optional documentation path under .docs/."""
+    """Maps a source file path to its optional documentation path under .project/."""
     lNormPath = os.path.normpath(filePath)
     lParts = list(os.path.split(lNormPath))
 

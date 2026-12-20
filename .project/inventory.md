@@ -2671,6 +2671,31 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+e043161:
+	feat: Add comprehensive project documentation and rules
+		.docs/rules/Documentation.md
+		.patches/applied.json
+		.patches/gameObjectPolcy/phase01/manifest.json
+		.patches/gameObjectPolcy/phase01/patch.json
+		.patches/kg-recorder-display-mailbox.patch
+		.patches/records/6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json
+		.patches/streamer-tensor-fix.patch
+		.docs/inventory.md -> .project/inventory.md
+		.docs/known_issues.md -> .project/knownIssue.md
+		.project/rules/breifPrerequisite.md
+		.project/rules/buildBrief.md
+		.project/rules/buildKnowledge.md
+		.docs/rules/CodingStyle.md -> .project/rules/codingStyle.md
+		.project/rules/documentation.md
+		.project/rules/failuesAndBloks.md
+		.project/rules/inventory.md
+		.docs/rules/NamingConventions.md -> .project/rules/namingConventions.md
+		.project/rules/readme.md
+		.docs/rules/templates/documentTemplates.md -> .project/templates/documentTemplates.md
+		.docs/themeSpecification.md -> .project/themeSpecification.md
+		.scripts/updateInventory.py
+		.vscode/settings.json
+
 7bff1ae:
 	feat: Add coding style, documentation, and naming conventions guidelines
 		.clinerules/rules/CodingStyle.md -> .docs/rules/CodingStyle.md
@@ -2742,11 +2767,5 @@ f2cfbe7:
 f535426:
 	feat: Update G_SCRCPY_MAX_SIZE to 720 for optimized performance
 		src/fluxCore/globals/scrcpy.py
-
-9ac8552:
-	feat: Refactor KGRecordingSession to use a single ordered queue for actions and frames, enhancing overflow handling and ordering guarantees
-		.test/kg_recorder/test_kg_recorder.py
-		src/eNuts/services/recorder/__init__.py
-		src/eNuts/services/recorder/__kgRecorderService.py
 
 ```
