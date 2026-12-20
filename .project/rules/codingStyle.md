@@ -11,7 +11,7 @@ All code in this project must follow these coding style rules to ensure consiste
 ## Specific Conventions
 
 ### Imports
-- Group imports with section separators: `# ==================================================================================`
+- Group imports with section separators: `# ====================================================================================================`
 - Order: Standard library imports first, then third-party (e.g., PySide6), then local imports.
 - Separate groups with the separator comment.
 - Import grouping with separators is enforced in most files; ensure all new code follows this pattern.

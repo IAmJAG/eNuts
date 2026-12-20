@@ -6,26 +6,25 @@
 eNuts/
 ├── .bin/
 │   └── scrcpy-server.jar
-├── .clinerules/
-│   ├── rules/
-│   │   ├── CodingStyle.md
-│   │   ├── Documentation.md
-│   │   └── NamingConventions.md
-│   └── templates/
-│       └── documentTemplates.md
 ├── .gitignore
-├── .patches/
-│   ├── .backups/
-│   │   └── 6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b/
-│   ├── applied.json
-│   ├── gameObjectPolcy/
-│   │   └── phase01/
-│   │       ├── manifest.json
-│   │       └── patch.json
-│   ├── kg-recorder-display-mailbox.patch
-│   ├── records/
-│   │   └── 6de1bf5ec7346640f54d1849f7c0b2ac7c47122c0ddfdc7749dd2fcba1e0584b.json
-│   └── streamer-tensor-fix.patch
+├── .project/
+│   ├── buildKnowledge.md
+│   ├── instructions/
+│   ├── inventory.md
+│   ├── knownIssue.md
+│   ├── rules/
+│   │   ├── breifPrerequisite.md
+│   │   ├── buildBrief.md
+│   │   ├── buildKnowledge.md
+│   │   ├── codingStyle.md
+│   │   ├── documentation.md
+│   │   ├── failuesAndBloks.md
+│   │   ├── inventory.md
+│   │   ├── namingConventions.md
+│   │   └── readme.md
+│   ├── templates/
+│   │   └── documentTemplates.md
+│   └── themeSpecification.md
 ├── .pytest_cache/
 │   ├── .gitignore
 │   ├── CACHEDIR.TAG
@@ -104,6 +103,7 @@ eNuts/
 │           ├── main.css
 │           ├── page.css
 │           └── sideBar.css
+├── instructions/
 ├── src/
 │   ├── TEST/
 │   │   └── __init__.py
@@ -2671,6 +2671,26 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+7bff1ae:
+	feat: Add coding style, documentation, and naming conventions guidelines
+		.clinerules/rules/CodingStyle.md -> .docs/rules/CodingStyle.md
+		.clinerules/rules/Documentation.md -> .docs/rules/Documentation.md
+		.clinerules/rules/NamingConventions.md -> .docs/rules/NamingConventions.md
+		.clinerules/templates/documentTemplates.md -> .docs/rules/templates/documentTemplates.md
+		.vscode/settings.json
+
+b3c8f1d:
+	Refactor KGRecorder and related services for improved event handling and session management
+		.docs/inventory.md
+		.test/conftest.py
+		.test/kg_recorder/test_kg_recorder.py
+		src/eNuts/UI/pages/__kgRecorder.py
+		src/eNuts/services/recorder/__kgRecorderService.py
+		src/eNuts/services/relays/streamer/__streamer.py
+		src/eNuts/services/relays/tensorService/__tensorClient.py
+		src/jAGFx/__init__.py
+		src/jAGFx/types/interface/__init__.py
+
 cd87a07:
 	Enhance Input Event Handling and Timestamp Management
 		.docs/inventory.md
@@ -2728,23 +2748,5 @@ f535426:
 		.test/kg_recorder/test_kg_recorder.py
 		src/eNuts/services/recorder/__init__.py
 		src/eNuts/services/recorder/__kgRecorderService.py
-
-69737e8:
-	feat: Enhance KGRecorderService and TensorServerClient with async file operations and offload CPU-bound tasks
-		.docs/inventory.md
-		.test/kg_recorder/test_kg_recorder.py
-		src/eNuts/services/recorder/__kgRecorderService.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-
-a83c343:
-	feat: Refactor KGRecorderService and related tests for async support and improved session management
-		.test/kg_recorder/test_kg_recorder.py
-		src/eNuts/services/recorder/__kgRecorderService.py
-		src/eNuts/services/relays/tensorService/__tensorClient.py
-		src/eNuts/services/serviceMessasges/streamer/__recordingControl.py
-		src/fluxCore/action/__action.py
-		src/jAGFx/logging/__init__.py
-		src/jAGFx/logging/__log.py
-		src/utilities/__asyncio.py
 
 ```

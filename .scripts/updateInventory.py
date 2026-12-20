@@ -4,7 +4,7 @@ import os
 import subprocess
 
 C_TARGET_DIR = "."
-C_DOCS_DIR = os.path.join(C_TARGET_DIR, ".docs")
+C_DOCS_DIR = os.path.join(C_TARGET_DIR, ".project")
 C_OUTPUT_FILE = os.path.join(C_DOCS_DIR, "inventory.md")
 
 # --- Customization Controls ---
@@ -284,7 +284,7 @@ def _buildFileDetailsLines():
 
 def generateInventory():
     os.makedirs(C_DOCS_DIR, exist_ok=True)
-    lCurrentTime = datetime.datetime.now(datetime.timezone.utc).strftime(
+    lCurrentTime = datetime.datetime.now(datetime.UTC).strftime(
         "%Y-%m-%d %H:%M:%S UTC"
     )
 
