@@ -1,10 +1,10 @@
-# Ignored Issues Rules
+# Ignored Know Issues Rules
 
-This document governs `.project/ignoredIssues.md`.
+This document governs `.project/ignoredKnowIssues.md`.
 
 ## Purpose
 
-Preserve findings that the user has explicitly decided to ignore.
+Preserve known issues that the user has explicitly decided to ignore.
 
 An ignored issue is not necessarily fixed. It remains part of the project's
 historical and technical context.

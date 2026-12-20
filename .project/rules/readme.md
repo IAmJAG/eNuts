@@ -16,9 +16,9 @@ Automated tests and related resources are maintained in `.test/`.
 | `codingStandards.md` | `.project/codingStandards.md` |
 | `documentationStandards.md` | `.project/documentationStandards.md` and `.docs/` |
 | `failuresAndBlocks.md` | `.project/failuresAndBlocks.md` |
-| `ignoredIssues.md` | `.project/ignoredIssues.md` |
+| `ignoredKnowIssues.md` | `.project/ignoredKnowIssues.md` |
 | `inventory.md` | `.project/inventory.md` |
-| `knownIssues.md` | `.project/knownIssues.md` |
+| `knowIssues.md` | `.project/knowIssues.md` |
 | `prerequisites.md` | `.project/prerequisites.md` |
 | `templates.md` | `.project/templates/` |
 | `themeSpecification.md` | `.project/themeSpecification.md` |

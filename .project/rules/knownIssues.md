@@ -1,6 +1,6 @@
-# Known Issues Rules
+# Know Issues Rules
 
-This document governs `.project/knownIssue.md`.
+This document governs `.project/knowIssues.md`.
 
 ## Purpose
 
@@ -54,14 +54,15 @@ Keep the responsibilities of related documents distinct:
 
 - `failuresAndBlocks.md` records findings requiring investigation,
   discussion, or a user-directed disposition.
-- `knownIssue.md` maintains recognized technical issues and their
+- `knowIssues.md` maintains recognized technical issues and their
   accumulated technical context.
-- `ignoredIssues.md` preserves findings the user explicitly decided to ignore.
+- `ignoredKnowIssues.md` preserves findings the user explicitly decided
+  to ignore.
 - `todos.md` records approved or explicitly deferred future work.
 
-Do not automatically copy every failure or blocker into known issues.
+Do not automatically copy every failure or blocker into know issues.
 
-Promote an investigation finding into `knownIssue.md` when it has been
+Promote an investigation finding into `knowIssues.md` when it has been
 recognized as a continuing technical issue or when its verified technical
 history needs to be maintained.
 
