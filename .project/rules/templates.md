@@ -29,6 +29,8 @@ The following templates are maintained:
 | `todo.md` | Approved or explicitly deferred future work |
 | `ignoredIssue.md` | User-approved ignored findings |
 | `instructionRecord.md` | Instruction record overview and references |
+| `activityLog.md` | Chronological task activity and decision journal |
+| `finalReport.md` | Task outcome, evidence, and acceptance summary |
 
 ## 3. Maintenance
 

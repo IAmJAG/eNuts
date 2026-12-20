@@ -159,8 +159,12 @@ The agent must:
 - Record actual verification results.
 - Update relevant project and source documentation.
 - Record unresolved failures and blockers.
+- Append meaningful actions, decisions, and verification outcomes to the
+  task activity log.
+- Produce a final report with acceptance status and evidence links when
+  the task directory exists.
 
-See `.project/rules/testing.md`.
+See `.project/rules/testing.md` and `.project/rules/instructions.md`.
 
 ## 7. Changes to Existing Instructions
 
@@ -174,8 +178,22 @@ When a later instruction changes an earlier one:
 - Update the agent interpretation with a traceable explanation.
 - Identify superseded requirements without deleting their history.
 - Update acceptance criteria when the approved scope changes.
+- Append an activity-log event for the clarification or decision.
 
-## 8. Flexibility
+## 8. Traceability of User Responses and Agent Actions
+
+When the user clarifies, approves, rejects, or defers work, the agent must
+preserve:
+
+- The user's input (exact wording when material).
+- The agent's articulated interpretation of that input.
+- The resulting decision status.
+- The actions taken because of that decision.
+
+These records belong in the task activity log. They complement, and do not
+replace, the original instruction and interpretation files.
+
+## 9. Flexibility
 
 This guide is intended to help agents understand and preserve instructions.
 

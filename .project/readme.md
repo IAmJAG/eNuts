@@ -103,7 +103,7 @@ These documents describe the existing project and its technical direction.
 | `inventory.md` | Generated source-code and resource inventory |
 | `buildKnowledge.md` | Accumulated, verified technical knowledge |
 | `themeSpecification.md` | Theme system requirements and behavior |
-| `knownIssue.md` | Known technical issues and historical context |
+| `knownIssues.md` | Known technical issues and historical context |
 
 The inventory is the starting point for locating source code.
 
@@ -117,7 +117,7 @@ and the agent's work.
 
 | Directory | Responsibility |
 |---|---|
-| `instructions/` | Original user instructions and agent interpretations |
+| `instructions/` | Original user instructions, agent interpretations, activity logs, final reports |
 | `acceptanceCriteria/` | Conditions used to evaluate task completion |
 
 Instructions and acceptance criteria are deliberately separate.
@@ -173,7 +173,7 @@ The user is not required to follow a predefined brief template.
 
 The agent records the instruction in:
 
-`instructions/<agentSessionName>/originalInstruction.md`
+`instructions/<task-id>-<task-name>/originalInstruction.md`
 
 The original instruction must be preserved as received.
 
@@ -188,7 +188,7 @@ The original wording remains the audit reference.
 
 The agent records its articulated understanding in:
 
-`instructions/<agentSessionName>/agentInterpretation.md`
+`instructions/<task-id>-<task-name>/agentInterpretation.md`
 
 The interpretation should identify:
 
@@ -210,17 +210,58 @@ The agent must not present inferred requirements as user-approved decisions.
 
 Each instruction directory contains a `README.md` identifying:
 
-- Agent session name.
+- Task ID and title.
 - Task description.
 - Instruction type.
 - Date received.
 - Related instructions.
 - Acceptance criteria reference.
+- Activity log and final report references.
 - Current status, when applicable.
 
 The README provides an overview and navigation to the actual records.
 
-## 3.5 Corrections and Amendments
+## 3.5 Activity Log
+
+Each task directory maintains an append-only activity log:
+
+`instructions/<task-id>-<task-name>/activityLog.md`
+
+The activity log records meaningful state transitions, including:
+
+- Task receipt and initial interpretation.
+- User clarifications, corrections, and scope decisions.
+- Material assumptions proposed or approved/rejected.
+- Implementation and verification actions.
+- Failures, blockers, and status changes.
+- Final report publication.
+
+Each entry uses a stable event ID (`ACT-001`, …) and records actor, event
+type, user input when material, agent interpretation, decision status,
+action, target, result, and evidence links.
+
+The log preserves articulated interpretations and action summaries, not
+private hidden reasoning. It is not a full conversation transcript.
+
+See `rules/instructions.md` and `templates/activityLog.md`.
+
+## 3.6 Final Report
+
+Each completed task should produce:
+
+`instructions/<task-id>-<task-name>/finalReport.md`
+
+The final report summarizes outcome and evidence. It must distinguish
+passed, failed, blocked, and unverified acceptance criteria; tests
+executed versus not executed; documentation updates; remaining risks;
+and decisions still requiring the user.
+
+A conversational completion message is not a substitute for the final
+report when a task directory exists.
+
+See `templates/finalReport.md`.
+
+## 3.7 Corrections and Amendments
 
 When the user changes or clarifies an instruction:
 
@@ -230,6 +271,7 @@ When the user changes or clarifies an instruction:
 4. Identify superseded requirements.
 5. Update acceptance criteria when the approved scope changes.
 6. Preserve references between related instructions.
+7. Append an activity-log event for the clarification or decision.
 
 This makes it possible to audit differences between the user's evolving
 intent and the agent's interpretation.
@@ -242,7 +284,7 @@ Acceptance criteria are stored separately from instruction records.
 
 Location:
 
-`acceptanceCriteria/<agentSessionName>.md`
+`acceptanceCriteria/<task-id>-<task-name>.md`
 
 ## 4.1 Purpose
 
@@ -443,7 +485,7 @@ Documentation must reflect actual implementation behavior.
 
 ## 7.4 Known Issues
 
-Maintain `knownIssue.md` for recognized technical issues and historical
+Maintain `knownIssues.md` for recognized technical issues and historical
 context.
 
 New investigation findings should be recorded in `failuresAndBlocks.md`
@@ -534,6 +576,8 @@ Before reporting completion, the agent must review:
 - Whether inventory changes were required and applied.
 - Whether BuildKnowledge requires updates.
 - Whether unresolved verification gaps remain.
+- Whether the task activity log records meaningful decisions and actions.
+- Whether `finalReport.md` exists and links to the supporting records.
 
 The final report must distinguish:
 
@@ -545,6 +589,10 @@ The final report must distinguish:
 6. Documentation updates.
 7. Remaining risks and limitations.
 8. Decisions requiring user attention.
+
+When a task directory exists, write that summary to
+`instructions/<task-id>-<task-name>/finalReport.md` and keep the activity
+log current. A conversational reply alone is not sufficient.
 
 Do not report complete acceptance while required criteria remain unverified,
 failed, or blocked.
@@ -573,6 +621,8 @@ The agent is responsible for:
 - Implementing authorized work.
 - Creating and executing practical automated tests.
 - Recording evidence and results.
+- Maintaining the task activity log for meaningful events.
+- Producing a final report with acceptance status and evidence links.
 - Maintaining application and project documentation.
 - Reporting incomplete work honestly.
 
@@ -592,11 +642,11 @@ and verification.
 | `buildKnowledge.md` | Verified technical knowledge |
 | `prerequisites.md` | Mandatory preparation |
 | `themeSpecification.md` | Theme system specification |
-| `knownIssue.md` | Known technical issues |
+| `knownIssues.md` | Known technical issues |
 | `failuresAndBlocks.md` | Investigation and blocker records |
 | `ignoredIssues.md` | User-approved ignored findings |
 | `todos.md` | Deferred work |
-| `instructions/` | Original instructions and agent interpretations |
+| `instructions/` | Original instructions, interpretations, activity logs, final reports |
 | `acceptanceCriteria/` | Task completion conditions |
 | `rules/` | Document-specific governance rules |
 | `templates/` | Reusable document templates |
