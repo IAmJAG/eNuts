@@ -31,6 +31,7 @@ The following templates are maintained:
 | `instructionRecord.md` | Instruction record overview and references |
 | `activityLog.md` | Chronological task activity and decision journal |
 | `finalReport.md` | Task outcome, evidence, and acceptance summary |
+| `projectSummary.md` | Agent map of the entire `.project/` directory |
 
 ## 3. Maintenance
 

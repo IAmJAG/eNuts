@@ -16,10 +16,11 @@ Automated tests and related resources are maintained in `.test/`.
 | `codingStandards.md` | `.project/codingStandards.md` |
 | `documentationStandards.md` | `.project/documentationStandards.md` and `.docs/` |
 | `failuresAndBlocks.md` | `.project/failuresAndBlocks.md` |
-| `ignoredKnowIssues.md` | `.project/ignoredKnowIssues.md` |
+| `ignoredIssues.md` | `.project/ignoredIssues.md` |
 | `inventory.md` | `.project/inventory.md` |
-| `knowIssues.md` | `.project/knowIssues.md` |
+| `knownIssues.md` | `.project/knownIssues.md` |
 | `prerequisites.md` | `.project/prerequisites.md` |
+| `summary.md` | `.project/summary.md` |
 | `templates.md` | `.project/templates/` |
 | `themeSpecification.md` | `.project/themeSpecification.md` |
 | `todos.md` | `.project/todos.md` |

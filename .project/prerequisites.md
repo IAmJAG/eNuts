@@ -21,7 +21,13 @@ Before beginning work:
 
 ## 2. Read Mandatory Documentation
 
-Before searching source code, read:
+Before searching source code:
+
+0. Read `.project/summary.md` to orient to `.project/` and select which
+   governance documents apply. Do not read the entire `.project/` tree by
+   default; open only what the task requires after orientation.
+
+Then read:
 
 1. `.project/inventory.md`
 2. `.project/buildKnowledge.md`
@@ -38,6 +44,34 @@ the source and record verified findings during the work.
 For investigation-only tasks, read the documentation relevant to the
 questions being investigated. Explain any document that is not applicable
 to the investigation.
+
+## 2.1 Canonical Project Paths for Briefs and Instructions
+
+Briefs, task instructions, and agent references must use these
+authoritative repository paths. Do not cite obsolete locations such as
+`.docs/rules/`, `.kilocode/`, or former separate naming/coding-style
+documents.
+
+| Path | Role |
+|---|---|
+| `.project/summary.md` | Agent map of `.project/` (orient first; selective deep reads) |
+| `.project/inventory.md` | Generated source and asset inventory |
+| `.project/buildKnowledge.md` | Accumulated technical knowledge |
+| `.project/codingStandards.md` | Naming conventions and coding style |
+| `.project/documentationStandards.md` | Documentation responsibilities |
+| `.project/prerequisites.md` | Mandatory preparation before implementation |
+| `.project/failuresAndBlocks.md` | Findings requiring disposition |
+| `.project/knownIssues.md` | Recognized technical issues |
+| `.project/ignoredIssues.md` | User-approved ignored findings |
+| `.project/todos.md` | Approved or deferred future work |
+| `.project/readme.md` | Project governance overview |
+| `.project/rules/` | Document-specific governance rules |
+| `.project/templates/` | Reusable document templates |
+| `.docs/` | Source-code documentation |
+| `.scripts/updateInventory.py` | Inventory generator |
+
+Governing rules for each maintained document live under `.project/rules/`
+with matching filenames (for example `.project/rules/knownIssues.md`).
 
 ## 3. Understand the Existing Implementation
 

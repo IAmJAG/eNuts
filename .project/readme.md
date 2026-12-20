@@ -83,11 +83,15 @@ These documents define how the project is developed and maintained.
 
 | Document | Responsibility |
 |---|---|
+| `summary.md` | Agent map of `.project/`; orient first, then selective deep reads |
 | `codingStandards.md` | Naming conventions and coding style |
 | `documentationStandards.md` | Documentation locations, structure, and maintenance |
 | `prerequisites.md` | Mandatory preparation before implementation |
 | `rules/` | Document-specific maintenance and governance rules |
 | `templates/` | Reusable document formats |
+
+Agents should read `summary.md` to select documents rather than reading the
+entire `.project/` tree by default. See `rules/summary.md`.
 
 The rules directory contains the rules for their respective documents.
 It is not intended to become a duplicate collection of project content.
@@ -636,6 +640,7 @@ and verification.
 
 | Document | Purpose |
 |---|---|
+| `summary.md` | Agent map of `.project/` for selective document access |
 | `codingStandards.md` | Naming and coding conventions |
 | `documentationStandards.md` | Documentation structure and responsibilities |
 | `inventory.md` | Source and resource locations |
