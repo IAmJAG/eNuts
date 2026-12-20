@@ -1,348 +1,186 @@
-# KGRecorder — Configurable Recording Storage and Session Management
+# Brief and Task Instruction Guide
 
-## Objective
+## Purpose
 
-Implement reliable, configurable recording storage and session management for KGRecorder.
+This document explains how agents should interpret, document, and organize
+instructions received for work on eNuts.
 
-Recording output must be saved to a user-configurable root. Session metadata and artifacts must remain consistent, and users must be able to organize and manage sessions safely.
+A brief is a record of requested work. It is not necessarily a formally
+structured specification.
 
-Existing implementation details and suspected defects must be rechecked against the current source before changes are made.
+Instructions may be provided as:
 
-## Prerequisites
+- Paragraphs or conversational messages.
+- Numbered or unordered lists.
+- Technical specifications.
+- User stories or scenarios.
+- Code comments or annotations.
+- Bug descriptions and reproduction steps.
+- Corrections to previous instructions.
+- Enhancements to existing functionality.
+- References to files, screenshots, or other supporting material.
+- A combination of these formats.
 
-**Before implementation, read and satisfy every requirement in `.project/rules/BRIEF_PREREQUISITES.md`.**
+Do not reject or unnecessarily restructure an instruction because it does
+not follow a preferred format.
 
-Also read:
-- `.project/inventory.md`
-- `.project/buildKnowledge.md`
-- `.project/rules/namingConventions.md`
-- `.project/rules/codingStyle.md`
-- `.project/rules/documentation.md`
+## 1. Instruction Record
 
-Do not begin implementation until the mandatory prerequisites and task-specific architecture review are complete.
+Every actionable instruction must be preserved in `.project/instructions/`.
 
-# Build Instructions
+The record must retain two distinct representations:
 
-## 1. Functional Requirements
+1. **Original Instruction** — the user's instruction, preserved as received.
+2. **Agent Interpretation** — the agent's articulated understanding of the
+   requested work.
 
-### 1.1 Storage and Session Identity
+These records must remain distinguishable. The agent must not silently
+rewrite the original instruction to match its interpretation.
 
-- Use a configurable recording root directory.
-- Each session receives a full UUID that remains stable for the lifetime of that session, including rename operations.
-- Store each session in a dedicated directory beneath its category.
-- Use a readable directory/display name in the form `<category>_<last-four-UUID-characters>`, subject to safe-name and collision validation.
-- Each session directory contains:
-  - `recording.mp4`
-  - `events.jsonl`
-  - `meta.json`
-- A new recording always creates a new session.
-- Do not implement pause/resume or append-to-existing-session behavior unless separately approved.
-- The filesystem is the source of truth unless investigation demonstrates a compelling reason for another persistence mechanism.
+See `.project/rules/instructions.md`.
 
-### 1.2 Metadata
+## 2. Acceptance Criteria
 
-`meta.json` should capture, as applicable:
+Acceptance criteria are maintained separately from the instruction record.
 
-- stable session UUID;
-- category;
-- display name;
-- device identity;
-- creation/start/end timestamps;
-- recording status;
-- expected artifact names and artifact validation state;
-- frame/event counts and relevant diagnostics;
-- pinned state.
+They define the observable conditions that determine whether the work is
+complete.
 
-Use a versioned or otherwise forward-compatible schema if required by existing project patterns.
+If the original instruction does not provide sufficient acceptance criteria,
+the agent should propose them based on the instruction and its interpretation.
 
-Validate metadata before trusting it during session discovery.
+The agent must distinguish explicit criteria from inferred criteria.
+Material assumptions or scope changes require user clarification or approval.
 
-### 1.3 Recording Lifecycle and Integrity
+See `.project/rules/acceptanceCriteria.md`.
 
-- A START request must not be acknowledged as successful until the session and writer have initialized successfully.
-- A STOP request must not be acknowledged as successful until the writer has completed, metadata has been written, and required artifacts have been validated.
-- Validate that the MP4 is actually decodable, not merely present or non-empty.
-- Validate JSONL structure and metadata consistency.
-- Define and test the zero-frame outcome explicitly.
-- Do not silently treat an empty or invalid video as a successful recording.
-- Writer failures must be surfaced to the owning service and reflected in session status/diagnostics.
-- Prevent overlapping writers or unsafe cleanup while a writer is still active or finalizing.
+## 3. Types of Work
 
-### 1.4 KGRecorder Page
+A task may belong to one or more of the following categories.
 
-The right panel should contain:
+### 3.1 Build
 
-- device selection;
-- recording state;
-- category selection;
-- Current Sessions filtered by the selected category.
+Introduces a new component, subsystem, capability, or substantial workflow.
 
-Each session row should provide:
+The record should clarify the intended outcome, affected areas, integration
+requirements, dependencies, lifecycle responsibilities, and verification.
 
-- session display name;
-- a small edit/pencil icon;
-- a small pin icon;
-- a small delete icon.
+### 3.2 Correction
 
-**Do not display textual `Pinned` or `Unpinned` labels. The pin icon alone communicates the state.**
+Changes existing behavior to correct a defect or deviation from intended
+behavior.
 
-Sort sessions with pinned sessions first, then newest-created first within each group.
+The record should preserve the observed problem, expected behavior,
+reproduction details, relevant evidence, and regression expectations.
 
-Pin state must persist across application restart.
+### 3.3 Enhancement
 
-Pinning must not change the session UUID, display name, or creation timestamp.
+Extends or improves an existing capability without necessarily correcting
+a defect.
 
-### 1.5 Rename
+The record should distinguish existing behavior from the requested behavior
+and identify compatibility or regression considerations.
 
-- The edit icon activates inline name editing.
-- Enter commits.
-- Escape cancels.
-- Focus loss commits if consistent with the existing UI convention.
-- Reject empty, unsafe, invalid, or duplicate names.
-- Rename the session directory and update metadata safely.
-- Preserve the stable UUID.
-- Do not allow rename while the session is active, stopping, or finalizing.
-- Handle filesystem errors without leaving metadata and directory names inconsistent.
+### 3.4 Refactoring
 
-### 1.6 Delete
+Changes internal structure or implementation while intending to preserve
+observable behavior.
 
-- Require confirmation before deletion.
-- Do not allow deletion of an active, stopping, or finalizing session.
-- If deletion fails, retain the session in the UI and report the failure.
-- Avoid partial deletion that makes a recoverable session undiscoverable.
-- Define safe behavior for partial filesystem failures.
+The record should identify the behavior that must remain unchanged and
+the reasons for the structural change.
 
-### 1.7 Session Manager in Settings
+### 3.5 Maintenance
 
-Provide a full Session Manager under Settings with:
+Covers dependency updates, compatibility work, cleanup, configuration,
+performance, reliability, or other maintenance activities.
 
-- configurable recording root path;
-- validation and persistence of the root path;
-- category creation, rename, and deletion;
-- session listing and management;
-- metadata and artifact inspection;
-- clear identification of incomplete or failed sessions.
+The record should identify affected dependencies, constraints, risks, and
+verification requirements.
 
-Do not add a Session Manager button to the KGRecorder BottomBar.
+### 3.6 Investigation or Research
 
-### 1.8 BottomBar
+Requests analysis without necessarily authorizing implementation.
 
-Keep Start/Stop controls left-aligned and at their natural/fixed size.
+The record should define the questions to investigate, evidence to collect,
+expected findings, and any decision required from the user.
 
-Do not let the addition of session management controls distort the existing command bar layout.
+Do not treat an investigation request as authorization to modify code.
 
-## 2. Architecture Constraints
+### 3.7 Documentation or Test Work
 
-- Establish one authoritative owner for recording storage and session filesystem operations.
-- Keep recording lifecycle/writer responsibilities in the appropriate recording service.
-- Keep UI code responsible for user interaction and presentation, not direct low-level filesystem lifecycle management.
-- Explicitly pass the configured destination across process boundaries.
-- Do not assume separate UI and Tensor processes resolve `Path.home()` to the same location or share equivalent configuration.
-- Preserve existing message contracts where possible.
-- Document and test any contract changes.
-- Avoid introducing a registry database unless source investigation proves the filesystem representation is insufficient.
+Changes project documentation, source documentation, test coverage,
+test infrastructure, or verification processes.
 
-## 3. Investigation Starting Points
+The record should identify the authoritative documents or behaviors affected.
 
-Use `.docs/rules/inventory.md` first to confirm current paths and ownership.
+### 3.8 Other
 
-Previously identified likely starting points include:
+Use this category when the instruction does not fit the above descriptions.
+Describe the work directly rather than forcing it into an unsuitable category.
 
-- `src/eNuts/services/recorder/__kgRecorderService.py`
-- `src/eNuts/services/relays/tensorService/__tensorClient.py`
-- `src/eNuts/services/serviceMessasges/streamer/__recordingControl.py`
-- `src/eNuts/UI/pages/__kgRecorder.py`
-- `src/eNuts/UI/navigation/__sideBarMenuBuilder.py`
-- `src/eNuts/UI/navigation/__navigation.py`
-- `src/eNuts/UI/navigation/__pageKeys.py`
-- `src/jAGQt/widgets/page/__page.py`
-- `src/jAGQt/widgets/commandBar/__commandBar.py`
-- `src/jAGQt/widgets/commandBar/__commandBarGroup.py`
-- `.test/kg_recorder/test_kg_recorder.py`
+## 4. Recommended Information
 
-These are investigation leads, not a substitute for tracing actual callers and dependencies.
+A brief may contain any useful combination of:
 
-Confirm current names and locations before relying on them.
+- Objective and expected outcome.
+- Background and context.
+- Existing behavior.
+- Requested behavior.
+- Scope and affected components.
+- Constraints and exclusions.
+- Dependencies and integration points.
+- Design preferences or decisions.
+- Risks and edge cases.
+- Acceptance criteria.
+- Verification expectations.
+- References and supporting material.
 
-## 4. Implementation Phases and Independent Verification
+These are guidance points, not mandatory headings for every instruction.
 
-Each phase must be independently testable and must meet the global phase requirements in `.docs/rules/BRIEF_PREREQUISITES.md`.
+## 5. Build Instructions and Prerequisites
 
-### Phase 1 — Storage Model and Destination Configuration
+When implementation is requested, keep mandatory prerequisites separate
+from task-specific build instructions.
 
-Implement:
+The task record must identify the applicable prerequisites and the actual
+implementation scope.
 
-- storage root configuration;
-- category/session path model;
-- stable UUID identity;
-- safe path/name validation;
-- explicit destination handoff design.
+See `.project/prerequisites.md`.
 
-Tests:
+## 6. Implementation and Verification
 
-- valid and invalid roots;
-- unavailable/unwritable roots;
-- path traversal and unsafe names;
-- duplicate names and suffix collisions;
-- stable UUID generation and path derivation;
-- configured destination propagation across process boundaries.
+The agent must:
 
-### Phase 2 — Session Manager Service
+- Verify the existing implementation before proposing changes.
+- Use the inventory to locate relevant source code.
+- Inspect callers, dependencies, and integration points.
+- Establish a test baseline.
+- Create or update tests for applicable acceptance criteria.
+- Record actual verification results.
+- Update relevant project and source documentation.
+- Record unresolved failures and blockers.
 
-Implement:
+See `.project/rules/testing.md`.
 
-- session discovery;
-- session CRUD operations;
-- category operations;
-- metadata handling;
-- pin persistence;
-- sorting;
-- safe failure behavior.
+## 7. Changes to Existing Instructions
 
-Tests:
+Corrections, clarifications, and additional instructions must be preserved
+without destroying the original record.
 
-- create/list/rename/pin/unpin/delete;
-- persistence after service reconstruction;
-- duplicate/invalid rename;
-- category deletion policy;
-- active-session protection;
-- malformed or missing metadata;
-- filesystem failures and partial-operation recovery;
-- pinned-first/newest-first ordering.
+When a later instruction changes an earlier one:
 
-### Phase 3 — Recording Lifecycle and Artifact Validation
+- Preserve the earlier original instruction.
+- Record the new instruction separately or as a clearly identified addition.
+- Update the agent interpretation with a traceable explanation.
+- Identify superseded requirements without deleting their history.
+- Update acceptance criteria when the approved scope changes.
 
-Integrate session creation with recording START/STOP/abort lifecycle and validate generated artifacts.
+## 8. Flexibility
 
-Tests:
+This guide is intended to help agents understand and preserve instructions.
 
-- writer initialization, frame write, event write, finalization;
-- synthetic frames and events without Android hardware;
-- MP4 decode validation using the project's available video stack;
-- JSONL parse and metadata consistency;
-- zero-frame behavior;
-- writer initialization/write/finalization failures;
-- STOP acknowledgment only after finalization and validation;
-- abort/finalize races and protection against overlapping writers.
+It must not be used as a rigid template that forces every user instruction
+into the same structure.
 
-### Phase 4 — KGRecorder Right-Panel UI
-
-Implement:
-
-- category filtering;
-- current session rows;
-- inline rename;
-- pin;
-- delete confirmation;
-- status presentation.
-
-Tests:
-
-- programmatic Qt tests for rendering and signal/handler behavior;
-- category filtering and sorting;
-- inline edit commit/cancel;
-- pin icon state without textual Pinned/Unpinned labels;
-- active-session restrictions;
-- deletion failure presentation.
-
-### Phase 5 — BottomBar Layout
-
-Adjust the command bar so Start/Stop remain left-aligned and natural/fixed size, with no Session Manager button.
-
-Tests:
-
-- programmatic layout assertions where feasible;
-- regression tests for existing command bar actions and sizing.
-
-### Phase 6 — Settings Session Manager
-
-Add the Settings page/navigation integration and full management workflow.
-
-Tests:
-
-- navigation registration and page reachability;
-- root path validation and persistence;
-- category/session management;
-- metadata/artifact inspection;
-- incomplete/failed session identification;
-- navigation regression tests.
-
-### Phase 7 — Integration and Regression
-
-Run the full relevant test suite and verify end-to-end behavior across UI, services, storage, and process boundaries.
-
-Tests:
-
-- create, record, stop, validate, restart, discover, pin, rename, and delete;
-- configured root used consistently by all participating processes;
-- failure recovery and incomplete-session visibility;
-- existing KGRecorder, navigation, and command bar regression suites.
-
-## 5. Cross-Phase Safety Requirements
-
-- Never acknowledge successful START before successful initialization.
-- Never acknowledge successful STOP before finalization and validation.
-- Never rename or delete a session while it is active or finalizing.
-- Preserve recoverability when filesystem operations fail.
-- Keep session UUID stable across rename.
-- Persist pin state without mutating creation time.
-- Do not silently discard writer errors.
-- Keep UI and Tensor-side destination configuration consistent through explicit configuration/message handoff.
-- Ensure asynchronous writer shutdown and queue draining are bounded and observable.
-
-## 6. Known Areas Requiring Source Verification
-
-The following were previously identified as possible defects or weak test areas.
-
-They are investigation prompts, not assertions that the current code still contains these defects.
-
-- queue drop-oldest behavior and dropped-frame accounting;
-- task completion accounting for discarded queue entries;
-- counters incremented before successful enqueue or counted more than once;
-- STOP boundary behavior for delayed pre-STOP events;
-- START acknowledgment behavior when writer initialization fails;
-- abort behavior while writer finalization is in progress;
-- queue-drain code swallowing writer exceptions;
-- MP4 close/finalization suppressing mux errors;
-- weak artifact validation, especially zero-frame handling;
-- unbounded event buffering;
-- PTS adjustment not being observable;
-- distinction between ingress and capture timestamps;
-- Qt modifier-key event dispatch and modifier conversion;
-- mouse release outside the image leaving pressed state set;
-- key-release focus eligibility;
-- test fixtures using bytes where ndarray shape is expected;
-- stale JPEG tests;
-- event round-trip tests swallowing decode exceptions;
-- UI tests that do not dispatch handlers;
-- timestamp tests that test monotonic clock calls without exercising application behavior;
-- MP4 integration tests that do not adequately validate the produced file;
-- absence of live Android IPC coverage.
-
-Verify each item against current source and tests before deciding whether it is relevant.
-
-Record confirmed findings in `.docs/rules/FAILURES_AND_BLOCKS.md` with evidence and `Action: Pending Discussion`.
-
-## 7. Documentation Deliverables
-
-During implementation:
-
-- update `.docs/rules/inventory.md` when structure or ownership changes;
-- update `.docs/rules/BUILD_KNOWLEDGE.md` with verified architecture, library, lifecycle, and testing knowledge;
-- maintain `.docs/rules/FAILURES_AND_BLOCKS.md`;
-- keep all references consistent with `.docs/rules/`.
-
-## 8. Completion Criteria
-
-The work is complete only when:
-
-- all phases meet their acceptance criteria;
-- relevant automated tests have been run and results reported accurately;
-- recording output is stored at the configured destination across process boundaries;
-- session metadata and artifacts are consistent and validated;
-- rename, pin, delete, category management, and restart persistence work safely;
-- Settings Session Manager and KGRecorder UI integration are verified;
-- BottomBar layout requirements are met;
-- unresolved failures and verification gaps are recorded in `.docs/rules/FAILURES_AND_BLOCKS.md`;
-- `.docs/rules/inventory.md` and `.docs/rules/BUILD_KNOWLEDGE.md` reflect verified changes;
-- final reporting distinguishes completed work, failed tests, unrun tests, and remaining risks.
+The original instruction takes precedence as the audit reference. The agent
+interpretation exists to make the intended work explicit and verifiable.

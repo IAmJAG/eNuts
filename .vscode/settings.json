@@ -12,7 +12,7 @@
         "**/git": true,
         "**/kilo": true,
         "**/kilocode": true,
-        "readme.md": true,
+        "readme.md": false,
         "requirements.txt": true,
         ".env": true,
         ".gitignore": false,
