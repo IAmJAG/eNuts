@@ -21,7 +21,7 @@ Each TODO must identify:
 - Expected verification.
 - Current status.
 
-Use the TODO template in `.project/templates/documentTemplates.md`.
+Use the TODO template in `.project/templates/todo.md`.
 
 ## Creation Authority
 

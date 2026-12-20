@@ -112,7 +112,7 @@ If a test is obsolete or incorrect, document the reason for changing it.
 ## 9. Test Results
 
 Store reusable test-result records using the template in
-`.project/templates/documentTemplates.md`.
+`.project/templates/testResult.md`.
 
 Task-specific test results should be linked to the relevant instruction and
 acceptance criteria.

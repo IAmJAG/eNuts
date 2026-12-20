@@ -23,7 +23,8 @@ Each finding must contain:
 - Current Action.
 
 Use the corresponding failure or blocker template in
-`.project/templates/documentTemplates.md`.
+- `.project/templates/failureReport.md`
+- `.project/templates/blockerReport.md`
 
 ## Action Values
 

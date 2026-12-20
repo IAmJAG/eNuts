@@ -22,7 +22,7 @@ Each entry must preserve:
 - Link to the original failure or blocker record.
 
 Use the ignored-issue template in
-`.project/templates/documentTemplates.md`.
+`.project/templates/ignoredIssue.md`.
 
 ## Authority
 

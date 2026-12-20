@@ -395,7 +395,7 @@ Test results must be preserved as evidence associated with the task.
 
 They must not be confused with acceptance criteria.
 
-Use the test-result template in `templates/documentTemplates.md`.
+Use the test-result template in `templates/testResult.md`.
 
 See `rules/testing.md`.
 
