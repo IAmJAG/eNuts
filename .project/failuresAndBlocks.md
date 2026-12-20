@@ -14,7 +14,10 @@ The agent records findings and evidence. The user decides the disposition.
 - **Ignore** — the user decided no further action is required.
 - **Move to TODOs** — the user decided to defer the finding.
 
-Use the templates in `.project/templates/documentTemplates.md`.
+Use the corresponding templates:
+
+- `.project/templates/failureReport.md`
+- `.project/templates/blockerReport.md`
 
 ## Findings
 
