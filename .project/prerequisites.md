@@ -1,14 +1,19 @@
 # Implementation Prerequisites
 
-**Do not begin implementation until all mandatory prerequisites are completed.**
+**Do not begin implementation until all applicable mandatory prerequisites are completed.**
+
+These prerequisites establish the minimum preparation required to make
+implementation informed, traceable, and independently verifiable.
 
 Task-specific prerequisites may extend these requirements but must not
-remove or weaken them.
+remove, weaken, or bypass them.
 
 ## 1. Establish the Baseline
 
-- Confirm repository, target branch, and current commit.
-- Compare against the last recorded checkpoint when available.
+Before beginning work:
+
+- Confirm the repository, target branch, and current commit.
+- Compare the current commit against the last recorded checkpoint when available.
 - Review relevant intervening changes.
 - Preserve existing user work.
 - Do not fabricate a commit or baseline.
@@ -16,7 +21,7 @@ remove or weaken them.
 
 ## 2. Read Mandatory Documentation
 
-Before source-code search, read:
+Before searching source code, read:
 
 1. `.project/inventory.md`
 2. `.project/buildKnowledge.md`
@@ -30,11 +35,16 @@ Read the corresponding document-specific rules where relevant.
 If BuildKnowledge does not yet contain the relevant information, inspect
 the source and record verified findings during the work.
 
+For investigation-only tasks, read the documentation relevant to the
+questions being investigated. Explain any document that is not applicable
+to the investigation.
+
 ## 3. Understand the Existing Implementation
 
-Inspect relevant source files, callers, dependencies, and integration points.
+For work involving existing application behavior or source code, inspect
+the relevant source files, callers, dependencies, and integration points.
 
-Establish:
+Establish the applicable details:
 
 - Module and service responsibilities.
 - Data ownership and persistence.
@@ -48,7 +58,13 @@ Establish:
 
 Trace execution paths. Do not infer behavior from filenames alone.
 
+For documentation-only or investigation-only work, inspect the source
+material necessary to establish the accuracy of the requested result.
+Do not require unrelated implementation analysis.
+
 ## 4. Establish a Test Baseline
+
+For implementation or test-related work:
 
 - Identify relevant existing tests.
 - Run feasible tests before implementation.
@@ -56,7 +72,17 @@ Trace execution paths. Do not infer behavior from filenames alone.
 - Identify environment limitations and hardware requirements.
 - Do not describe an unexecuted test as passing.
 
+For documentation-only work, determine whether automated documentation,
+link, formatting, or consistency checks are applicable.
+
+For investigation-only work, run tests only when they provide evidence
+needed to answer the investigation questions.
+
+If testing is not applicable, state why.
+
 ## 5. Define Acceptance and Verification
+
+Before implementation:
 
 - Read the task's acceptance criteria.
 - If criteria are missing, propose them according to
@@ -65,9 +91,18 @@ Trace execution paths. Do not infer behavior from filenames alone.
 - Map applicable criteria to automated tests.
 - Define alternative verification for criteria that cannot be automated.
 
+For investigation-only work, define the questions to be answered and
+the evidence required to support the findings.
+
+For documentation-only work, define the documents, references, and
+consistency conditions that must be verified.
+
+Do not treat an investigation conclusion or documentation update as
+authorization for unrelated implementation.
+
 ## 6. Independently Verifiable Implementation Phases
 
-When a task has multiple phases, each phase must define:
+When a task has multiple implementation phases, each phase must define:
 
 - Scope and intended behavior.
 - Completion and acceptance conditions.
@@ -81,9 +116,12 @@ Prefer automation.
 If automation is not feasible, document the reason, consequences,
 alternative verification, and remaining gap.
 
+For tasks that do not involve implementation phases, define an appropriate
+independent verification approach instead.
+
 ## 7. Maintain Project Documentation
 
-During implementation:
+During implementation or other work that changes project knowledge:
 
 - Update `.project/inventory.md` using `.scripts/updateInventory.py` when
   source structure or declarations change.
@@ -94,7 +132,18 @@ During implementation:
 - Update TODOs or ignored issues only according to the user's decision.
 - Keep cross-references current.
 
+For documentation-only work, update the affected authoritative documents
+and their references.
+
+For investigation-only work, record findings in the appropriate project
+document when the task or user requires persistent documentation.
+
+Do not create unrelated documentation changes merely to satisfy a
+requirement that does not apply to the task.
+
 ## 8. Readiness Gate
+
+### 8.1 Implementation Tasks
 
 Begin implementation only when the following are understood:
 
@@ -105,10 +154,56 @@ Begin implementation only when the following are understood:
 - Task scope and acceptance criteria.
 - Verification plans and known risks.
 
-If a prerequisite is blocked, report the blocker rather than silently
-proceeding.
+### 8.2 Investigation-Only Tasks
+
+Begin the investigation when the following are understood:
+
+- Repository baseline.
+- Relevant documentation and source material.
+- Questions to be answered.
+- Evidence needed to support conclusions.
+- Investigation scope and exclusions.
+
+An investigation-only task does not require implementation readiness.
+It must not modify application behavior unless the user separately
+authorizes implementation.
+
+### 8.3 Documentation-Only Tasks
+
+Begin documentation changes when the following are understood:
+
+- Repository baseline.
+- Authoritative document locations.
+- Applicable documentation standards and rules.
+- Source material needed to verify accuracy.
+- Required references and consistency checks.
+
+A documentation-only task does not require an unrelated application
+implementation test baseline.
+
+### 8.4 Applicability and Exceptions
+
+Prerequisites must be applied according to the actual task scope.
+
+When a prerequisite does not apply:
+
+- Identify the prerequisite.
+- Explain why it is not applicable.
+- Identify the alternative verification, if any.
+- Do not silently omit it.
+
+When a prerequisite is blocked:
+
+- Identify the blocker.
+- Explain its effect on the task.
+- State whether work can safely continue.
+- Do not silently bypass the requirement.
 
 ## Mandatory Rule
 
 Task-specific instructions may extend these prerequisites but must not
 remove, weaken, bypass, or silently reinterpret them.
+
+If the task changes from investigation or documentation into implementation,
+the implementation prerequisites and readiness gate apply before that
+implementation begins.
