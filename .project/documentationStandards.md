@@ -1,83 +1,114 @@
 # Documentation Standards
 
-## Purpose
+This document governs `.project/documentationStandards.md` and the
+organization and maintenance of `.docs/`.
 
-eNuts maintains separate documentation locations according to responsibility.
+## 1. Documentation Responsibilities
 
-The goal is to make project information discoverable, avoid duplication,
-and preserve a clear distinction between implementation documentation,
-project governance, and task history.
-
-## Documentation Locations
+Documentation is divided by responsibility.
 
 ### `.docs/` — Source-Code Documentation
 
-Contains technical documentation for source modules, components, interfaces,
-workflows, requirements, and implementation details.
-
-Its directory structure should follow the source-code hierarchy.
-
-### `.project/` — Project Documentation
-
-Contains project-wide documentation and records, including:
-
-- Coding and documentation standards.
-- Inventory and accumulated technical knowledge.
-- Prerequisites and technical specifications.
-- Instruction history and acceptance criteria.
-- Failures, blockers, ignored issues, and TODOs.
-- Rules and reusable templates.
-
-### `.project/templates/` — Document Templates
-
-Contains reusable document formats.
-
-Templates should support consistent documentation without forcing every
-document into an identical structure.
-
-### `.project/rules/` — Document-Specific Rules
-
-Contains rules governing their respective documents and workflows.
-
-See `.project/rules/readme.md` for the rule index.
-
-### `.project/instructions/` — Instruction History
-
-Preserves original user instructions and the agent's articulated
-interpretations.
-
-### `.project/acceptanceCriteria/` — Acceptance Criteria
-
-Contains task-specific acceptance criteria, separately from instructions.
-
-### `.test/` — Automated Verification
-
-Contains executable tests, fixtures, and test utilities.
-
-## Single Source of Truth
-
-Each information category must have one authoritative location.
-
-Other documents should reference that location instead of maintaining
-competing copies.
+Use `.docs/` for documentation directly related to source code and technical
+implementation.
 
 Examples:
 
-- Source locations: `.project/inventory.md`
-- Source component behavior: `.docs/`
-- Project-wide technical knowledge: `.project/buildKnowledge.md`
-- Coding conventions: `.project/codingStandards.md`
-- Task instructions: `.project/instructions/`
-- Task completion conditions: `.project/acceptanceCriteria/`
-- Test execution evidence: `.project/` test-result records
-- Investigation findings: `.project/failuresAndBlocks.md`
+- Component and module responsibilities.
+- Interfaces and contracts.
+- Component requirements.
+- Implementation details.
+- Workflows and data flow.
+- Component-specific design decisions.
+- Technical integration details.
 
-## Maintenance
+Preserve the existing hierarchy that mirrors the source structure.
 
-Documentation is part of implementation.
+### `.project/` — Project-Wide Documentation
 
-When implementation changes, update the corresponding documentation,
-cross-references, and verification records.
+Use `.project/` for project-wide standards, governance, architecture knowledge,
+instructions, specifications, investigation records, and work tracking.
 
-See `.project/rules/documentationStandards.md` for the detailed maintenance
-requirements.
+Do not move project governance or task history into `.docs/`.
+
+### Root `README.md`
+
+The repository-root README introduces the project and explains its
+documentation structure.
+
+It must provide links to the relevant project documentation.
+
+## 2. Source Documentation Organization
+
+Documentation paths should correspond to their source locations, omitting
+the `src/` prefix where appropriate.
+
+For example:
+
+`src/eNuts/application/__shell.py`
+
+maps to:
+
+`.docs/eNuts/application/shell.md`
+
+Use the existing documentation hierarchy and naming conventions.
+
+Do not create duplicate documents for the same component.
+
+## 3. Documentation Content
+
+Use the applicable templates under `.project/templates/` as guidance.
+See `.project/rules/templates.md` for the maintained template collection.
+
+Templates are starting points, not mandatory structures. Adapt them to the
+component and the information being documented.
+
+Documentation should explain actual behavior, responsibilities, interfaces,
+constraints, and important implementation decisions.
+
+## 4. Accuracy
+
+- Verify implementation details against source code or executed tests.
+- Distinguish current behavior from intended behavior.
+- Identify assumptions and unverified observations.
+- Do not document proposed behavior as implemented behavior.
+- Do not claim tests passed unless they were executed.
+- Keep source paths and cross-references current.
+
+## 5. Maintenance
+
+Update relevant documentation when:
+
+- A component is introduced or removed.
+- A component's responsibilities change.
+- An interface or contract changes.
+- A workflow or lifecycle changes.
+- An architectural decision changes.
+- A documented limitation is resolved or discovered.
+- A test or verification approach changes materially.
+
+Documentation maintenance is part of implementation completion.
+
+## 6. References
+
+Use repository-root-relative paths.
+
+Prefer links to authoritative documents rather than copying their contents.
+
+The inventory is the source of truth for source locations.
+BuildKnowledge is the source of truth for accumulated project-wide technical
+knowledge.
+Coding standards are the source of truth for naming and coding conventions.
+
+## 7. Exclusions
+
+Do not use `.docs/` for:
+
+- Project governance and general coding standards.
+- Build-specific instruction history.
+- Acceptance criteria records.
+- Inventory generation rules.
+- General failure and TODO tracking.
+- Accumulated project-wide architecture knowledge.
+
+Runtime and diagnostic log directories are not documentation locations.
