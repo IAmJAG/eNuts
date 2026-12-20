@@ -6,27 +6,196 @@
 eNuts/
 ├── .bin/
 │   └── scrcpy-server.jar
-├── .gitignore
-├── .project/
-│   ├── buildKnowledge.md
-│   ├── instructions/
-│   ├── inventory.md
-│   ├── knownIssue.md
-│   ├── rules/
-│   │   ├── breifPrerequisite.md
-│   │   ├── buildBrief.md
-│   │   ├── buildKnowledge.md
-│   │   ├── codingStyle.md
-│   │   ├── documentation.md
-│   │   ├── failuesAndBloks.md
-│   │   ├── inventory.md
-│   │   ├── namingConventions.md
-│   │   └── readme.md
-│   ├── templates/
-│   │   └── documentTemplates.md
-│   └── themeSpecification.md
+├── .docs/
+│   ├── eNuts/
+│   │   ├── UI/
+│   │   │   ├── navigation/
+│   │   │   │   ├── implementation.md
+│   │   │   │   ├── navigation.md
+│   │   │   │   ├── pageKeys.md
+│   │   │   │   ├── requirement.md
+│   │   │   │   └── sideBarMenuBuilder.md
+│   │   │   ├── pages/
+│   │   │   │   ├── implementation.md
+│   │   │   │   ├── kgRecorderPage.md
+│   │   │   │   └── requirement.md
+│   │   │   └── widgets/
+│   │   │       ├── implementation.md
+│   │   │       └── requirement.md
+│   │   ├── application/
+│   │   │   ├── ENUTSServices.md
+│   │   │   ├── implementation.md
+│   │   │   ├── requirement.md
+│   │   │   └── shell/
+│   │   │       ├── implementation.md
+│   │   │       ├── requirement.md
+│   │   │       └── shell.md
+│   │   ├── recorder/
+│   │   │   └── streamPipeline/
+│   │   │       └── AI_HANDOFF.md
+│   │   └── services/
+│   │       ├── device/
+│   │       │   ├── deviceManager.md
+│   │       │   ├── implementation.md
+│   │       │   └── requirement.md
+│   │       ├── proxies/
+│   │       │   ├── deviceManager/
+│   │       │   │   ├── deviceManager.md
+│   │       │   │   ├── implementation.md
+│   │       │   │   └── requirement.md
+│   │       │   └── streamer/
+│   │       │       ├── implementation.md
+│   │       │       ├── requirement.md
+│   │       │       └── streamer.md
+│   │       ├── recorder/
+│   │       │   ├── implementation.md
+│   │       │   ├── kgRecorderService.md
+│   │       │   └── requirement.md
+│   │       └── relays/
+│   │           └── streamer/
+│   │               ├── implementation.md
+│   │               ├── requirement.md
+│   │               └── streamer.md
+│   ├── fluxCore/
+│   │   ├── device/
+│   │   │   ├── SCRCPYDevice.md
+│   │   │   ├── device.md
+│   │   │   ├── implementation.md
+│   │   │   └── requirement.md
+│   │   ├── emitters/
+│   │   │   ├── implementation.md
+│   │   │   ├── opEmitter.md
+│   │   │   ├── outOfProcessEmitter.md
+│   │   │   ├── requirement.md
+│   │   │   └── scrcpy/
+│   │   │       ├── bridge.md
+│   │   │       ├── footprint.md
+│   │   │       ├── implementation.md
+│   │   │       ├── implementationPlan.md
+│   │   │       ├── messages.md
+│   │   │       ├── requirement.md
+│   │   │       └── scrcpyEmitter.md
+│   │   ├── policy/
+│   │   │   ├── README.md
+│   │   │   ├── dcPolicy.md
+│   │   │   ├── dcPolicyCore.md
+│   │   │   ├── design.md
+│   │   │   ├── implementation.md
+│   │   │   ├── policyOption.md
+│   │   │   ├── requirement.md
+│   │   │   ├── term-store.md
+│   │   │   ├── utilities.md
+│   │   │   └── vocabulary/
+│   │   │       ├── implementation.md
+│   │   │       ├── requirement.md
+│   │   │       ├── vocabulary.md
+│   │   │       └── vocabularyItem.md
+│   │   └── stream/
+│   │       ├── deviceStream.md
+│   │       ├── frameBuffer/
+│   │       │   ├── frameBuffer.md
+│   │       │   ├── implementation.md
+│   │       │   └── requirement.md
+│   │       ├── frameRing/
+│   │       │   ├── frameRing.md
+│   │       │   ├── implementation.md
+│   │       │   ├── requirement.md
+│   │       │   └── slot/
+│   │       │       ├── implementation.md
+│   │       │       ├── requirement.md
+│   │       │       ├── ringSlot.md
+│   │       │       └── slotFlag.md
+│   │       ├── frameSlot.md
+│   │       ├── implementation.md
+│   │       ├── presenter/
+│   │       │   ├── implementation.md
+│   │       │   ├── presenter.md
+│   │       │   └── requirement.md
+│   │       └── requirement.md
+│   ├── jAGFx/
+│   │   ├── IPC/
+│   │   │   ├── IPC.md
+│   │   │   ├── control/
+│   │   │   │   ├── control.md
+│   │   │   │   ├── implementation.md
+│   │   │   │   └── requirement.md
+│   │   │   ├── endpoint/
+│   │   │   │   ├── ClientEndpoint.md
+│   │   │   │   ├── ServerEndpoint.md
+│   │   │   │   ├── implementation.md
+│   │   │   │   └── requirement.md
+│   │   │   ├── implementation.md
+│   │   │   ├── implementationPlan.md
+│   │   │   ├── message/
+│   │   │   │   ├── error.md
+│   │   │   │   ├── handshake.md
+│   │   │   │   ├── heartBeat.md
+│   │   │   │   ├── implementation.md
+│   │   │   │   ├── information.md
+│   │   │   │   ├── requirement.md
+│   │   │   │   └── terminate.md
+│   │   │   ├── processHost.md
+│   │   │   ├── proxy/
+│   │   │   │   ├── implementation.md
+│   │   │   │   ├── manager.md
+│   │   │   │   ├── proxy.md
+│   │   │   │   └── requirement.md
+│   │   │   ├── relay/
+│   │   │   │   ├── client.md
+│   │   │   │   ├── implementation.md
+│   │   │   │   ├── proxy.md
+│   │   │   │   ├── relay.md
+│   │   │   │   └── requirement.md
+│   │   │   ├── relayManager.md
+│   │   │   └── requirement.md
+│   │   ├── logging/
+│   │   │   └── formatters/
+│   │   │       ├── defaultFormatter.md
+│   │   │       ├── implementation.md
+│   │   │       └── requirement.md
+│   │   ├── services/
+│   │   │   ├── asyncService.md
+│   │   │   ├── implementation.md
+│   │   │   └── requirement.md
+│   │   └── workflow/
+│   │       ├── implementation.md
+│   │       ├── requirement.md
+│   │       └── workflow.md
+│   ├── jAGQt/
+│   │   ├── animations/
+│   │   │   ├── animationBase.md
+│   │   │   ├── implementation.md
+│   │   │   └── requirement.md
+│   │   ├── options/
+│   │   │   ├── animationOptions.md
+│   │   │   ├── implementation.md
+│   │   │   ├── optionsBase.md
+│   │   │   ├── requirement.md
+│   │   │   └── sideBarOptions.md
+│   │   └── widgets/
+│   │       ├── header/
+│   │       │   ├── header.md
+│   │       │   ├── implementation.md
+│   │       │   └── requirement.md
+│   │       ├── page/
+│   │       │   ├── implementation.md
+│   │       │   ├── page.md
+│   │       │   └── requirement.md
+│   │       └── sideBar/
+│   │           ├── components/
+│   │           │   ├── sideBarHeader.md
+│   │           │   └── sideBarItem.md
+│   │           ├── eSideBarState.md
+│   │           ├── implementation.md
+│   │           ├── menu/
+│   │           │   └── sideBarMenu.md
+│   │           ├── requirement.md
+│   │           └── sideBar.md
+│   └── policy/
+│       ├── implementation.md
+│       ├── policy.md
+│       └── requirement.md
 ├── .pytest_cache/
-│   ├── .gitignore
 │   ├── CACHEDIR.TAG
 │   ├── README.md
 │   └── v/
@@ -54,6 +223,7 @@ eNuts/
 │   ├── results/
 │   │   └── kg_recorder/
 │   │       └── 20261219T130000Z_cd87a07/
+│   │           └── baseline-console.log
 │   └── smoke/
 │       └── policy/
 │           ├── __init__.py
@@ -66,6 +236,35 @@ eNuts/
 │           ├── test_game_object_scope.py
 │           ├── test_game_object_taxonomy.py
 │           └── test_yolo_detector.py
+├── LOGS/
+│   ├── archive/
+│   ├── backup/
+│   ├── deviceManager.20261215.log
+│   ├── deviceManager.20261217.log
+│   ├── deviceManager.20261219.log
+│   ├── deviceManager.20261220.log
+│   ├── eNuts.apps.main.20261215.log
+│   ├── eNuts.apps.main.20261217.log
+│   ├── eNuts.apps.main.20261219.log
+│   ├── eNuts.apps.main.20261220.log
+│   ├── emulator-5554.20261215.log
+│   ├── emulator-5554.20261217.log
+│   ├── emulator-5554.20261219.log
+│   ├── emulator-5554.20261220.log
+│   ├── emulator-5556.20261215.log
+│   ├── emulator-5556.20261219.log
+│   ├── emulator-5558.20261215.log
+│   ├── emulator-5558.20261217.log
+│   ├── emulator-5558.20261219.log
+│   ├── emulator-5560.20261215.log
+│   ├── emulator-5560.20261219.log
+│   ├── emulator-5562.20261215.log
+│   ├── emulator-5562.20261219.log
+│   ├── emulator-5564.20261215.log
+│   ├── tensorProcess.20261215.log
+│   ├── tensorProcess.20261217.log
+│   ├── tensorProcess.20261219.log
+│   └── tensorProcess.20261220.log
 ├── README.md
 ├── assets/
 │   ├── gameInfo.json
@@ -2671,6 +2870,11 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+e89006b:
+	feat: Update inventory management and documentation paths in updateInventory script
+		.project/inventory.md
+		.scripts/updateInventory.py
+
 e043161:
 	feat: Add comprehensive project documentation and rules
 		.docs/rules/Documentation.md
@@ -2763,9 +2967,5 @@ f2cfbe7:
 	feat: Disable ruff.enable in settings for improved linting control
 		.docs/inventory.md
 		.vscode/settings.json
-
-f535426:
-	feat: Update G_SCRCPY_MAX_SIZE to 720 for optimized performance
-		src/fluxCore/globals/scrcpy.py
 
 ```
