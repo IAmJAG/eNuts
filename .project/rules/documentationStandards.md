@@ -57,7 +57,8 @@ Do not create duplicate documents for the same component.
 
 ## 3. Documentation Content
 
-Use the templates in `.project/templates/documentTemplates.md` as guidance.
+Use the applicable templates under `.project/templates/` as guidance.
+See `.project/rules/templates.md` for the maintained template collection.
 
 Templates are starting points, not mandatory structures. Adapt them to the
 component and the information being documented.
