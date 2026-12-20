@@ -52,6 +52,7 @@ def _runGitCommand(commandList):
             text=True,
         )
         return lResult.stdout.strip().split("\n")
+    
     except Exception as lErr:
         print(f"Git command error: {lErr}")
         return []

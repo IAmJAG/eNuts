@@ -65,8 +65,10 @@
 
     "ruff.organizeImports": true,
     // "ruff.lineLength": 180, // disabled in lint.ignore
-    "ruff.lint.ignore": [        
+    "ruff.lint.ignore": [                
+        "BLE001", // Do not catch blind exception:
         "UP007", // non-pep604-annotation-union (UP007)
+        "UP022", // Replace with `capture_output` keyword argument
         "UP045", // non-pep604-annotation-optional (UP045)
         "F401", // imported but unused
         "F403", // unable to detect undefined names

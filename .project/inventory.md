@@ -2870,6 +2870,14 @@ src/utilities/pyav:
 ## Change Summary
 
 ```text
+c6e2e10:
+	feat: Consolidate coding standards into a single document and remove outdated rules
+		.project/codingStandards.md
+		.project/inventory.md
+		.project/rules/codingStandards.md
+		.project/rules/codingStyle.md
+		.project/rules/namingConventions.md
+
 e89006b:
 	feat: Update inventory management and documentation paths in updateInventory script
 		.project/inventory.md
@@ -2962,10 +2970,5 @@ aef662c:
 		src/eNuts/types/__init__.py
 		src/eNuts/types/__misc.py
 		src/eNuts/types/__recoderState.py
-
-f2cfbe7:
-	feat: Disable ruff.enable in settings for improved linting control
-		.docs/inventory.md
-		.vscode/settings.json
 
 ```
