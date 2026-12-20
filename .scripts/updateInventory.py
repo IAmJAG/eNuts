@@ -1,221 +1,240 @@
 import ast
-import datetime
 import os
-import subprocess
 
 C_TARGET_DIR = "."
-C_DOCS_DIR = os.path.join(C_TARGET_DIR, ".project")
-C_OUTPUT_FILE = os.path.join(C_DOCS_DIR, "inventory.md")
+C_PROJECT_DIR = os.path.abspath(C_TARGET_DIR)
+C_DOCS_DIR = os.path.join(C_PROJECT_DIR, ".docs")
+C_OUTPUT_FILE = os.path.join(C_PROJECT_DIR, ".project", "inventory.md")
 
 # --- Customization Controls ---
-C_MAX_COMMITS = 10
-C_EXCLUDED_EXTENSIONS = {
-    ".tmp",
-    ".cache",
-    ".pyc",
-}  # File extensions to filter out
 
 C_EXCLUDED_DIRECTORIES = {
     ".git",
     ".project",
-    "__pycache__",
+    ".docs",
     ".idea",
     ".vscode",
-    "objects",
     ".github",
     ".kilo",
-}  # Directories to skip entirely during inventory scanning
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".tox",
+    "LOGS",
+    "logs",
+    "instructions",
+    "node_modules",
+    "venv",
+    ".venv",
+    "env",
+    "dist",
+    "build",
+}
+
+C_EXCLUDED_PATHS = {
+    os.path.normpath(".test/results"),
+}
+
+C_EXCLUDED_EXTENSIONS = {
+    ".tmp",
+    ".cache",
+    ".pyc",
+    ".pyo",
+    ".log",
+}
 
 C_EXCLUDED_FILES = {
-    ".f",
-    ".ff",
-    ".fff",
-    ".ffff",    
     ".DS_Store",
+    "Thumbs.db",
     ".gitignore",
-}  # Specific filenames to exclude from the inventory
+}
 
 C_EXCLUDED_VARIABLES = {
     "__all__",
-}  # Repetitive or standard module variables/constants to omit from inventory
+}
+
 # ------------------------------
 
 
-def _runGitCommand(commandList):
-    """Executes a git command and returns standard output lines."""
-    try:
-        lResult = subprocess.run(
-            commandList,
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        return lResult.stdout.strip().split("\n")
-    
-    except Exception as lErr:
-        print(f"Git command error: {lErr}")
-        return []
+def _getRelativePath(filePath):
+    """Returns a normalized path relative to the project root."""
+    return os.path.normpath(os.path.relpath(filePath, C_PROJECT_DIR))
+
+
+def _isExcludedPath(filePath):
+    """Checks whether a path belongs to an excluded directory or subtree."""
+    lRelativePath = _getRelativePath(filePath)
+    lPathParts = lRelativePath.split(os.sep)
+
+    for lPart in lPathParts[:-1]:
+        if lPart in C_EXCLUDED_DIRECTORIES:
+            return True
+
+    for lExcludedPath in C_EXCLUDED_PATHS:
+        if lRelativePath == lExcludedPath or lRelativePath.startswith(
+            lExcludedPath + os.sep
+        ):
+            return True
+
+    return False
 
 
 def _shouldIncludeFile(filePath):
-    """Checks if a file path has an excluded extension or filename."""
+    """Checks whether a file is allowed in the inventory."""
+    if _isExcludedPath(filePath):
+        return False
+
     lBaseName = os.path.basename(filePath)
+
     if lBaseName in C_EXCLUDED_FILES:
         return False
-    _, lExt = os.path.splitext(filePath)
-    return lExt.lower() not in C_EXCLUDED_EXTENSIONS
+
+    _, lExtension = os.path.splitext(lBaseName)
+
+    if lExtension.lower() in C_EXCLUDED_EXTENSIONS:
+        return False
+
+    return True
 
 
 def _findDocPath(filePath):
-    """Maps a source file path to its optional documentation path under .project/."""
-    lNormPath = os.path.normpath(filePath)
-    lParts = list(os.path.split(lNormPath))
+    """Finds an optional matching source document under .docs/."""
+    lRelativePath = _getRelativePath(filePath)
+    lPathParts = lRelativePath.split(os.sep)
 
-    lDocParts = []
-    for lPart in lParts:
-        if lPart == "src":
-            continue
-        lDocParts.append(lPart)
+    if lPathParts[0] == "src":
+        lPathParts = lPathParts[1:]
 
-    if lDocParts and lDocParts[0] == ".":
-        lDocParts.pop(0)
-
-    if not lDocParts:
+    if not lPathParts:
         return ""
 
-    lFileName = lDocParts[-1]
+    lFileName = lPathParts[-1]
     lFileStem, _ = os.path.splitext(lFileName)
+
     if lFileStem.startswith("__"):
         lFileStem = lFileStem[2:]
     elif lFileStem.startswith("_"):
         lFileStem = lFileStem[1:]
 
-    lDocParts[-1] = f"{lFileStem}.md"
-    lCandidateDocPath = (
-        os.path.join(C_DOCS_DIR, *lDocParts[1:])
-        if len(lDocParts) > 1
-        else os.path.join(C_DOCS_DIR, f"{lFileStem}.md")
+    lPathParts[-1] = f"{lFileStem}.md"
+
+    lCandidatePath = os.path.join(
+        C_DOCS_DIR,
+        *lPathParts,
     )
 
-    if os.path.exists(lCandidateDocPath):
-        return os.path.relpath(lCandidateDocPath, C_TARGET_DIR).replace("\\", "/")
+    if os.path.isfile(lCandidatePath):
+        return os.path.relpath(
+            lCandidatePath,
+            C_PROJECT_DIR,
+        ).replace("\\", "/")
+
     return ""
 
 
+def _classifyVariable(variableName, components):
+    """Classifies a module-level variable as a constant or global."""
+    if variableName in C_EXCLUDED_VARIABLES:
+        return
+
+    # Check G_ before the generic uppercase condition.
+    if variableName.startswith("G_"):
+        components["globals"].append(variableName)
+
+    elif variableName.startswith("C_") or variableName.isupper():
+        components["constants"].append(variableName)
+
+    else:
+        components["globals"].append(variableName)
+
+
 def _parsePythonFile(filePath):
-    """Parses a Python file using AST to extract classes, functions, constants, and global variables."""
-    lComponents = {"classes": [], "functions": [], "constants": [], "globals": []}
+    """Extracts top-level classes, functions, constants, and globals."""
+    lComponents = {
+        "classes": [],
+        "functions": [],
+        "constants": [],
+        "globals": [],
+    }
 
-    try:
-        with open(filePath, "r", encoding="utf-8") as lFile:
-            lTree = ast.parse(lFile.read(), filename=filePath)
-    except Exception:
-        return lComponents
+    with open(filePath, "r", encoding="utf-8-sig") as lFile:
+        tree = ast.parse(
+            lFile.read(),
+            filename=filePath,
+        )
 
-    for lNode in lTree.body:
+    for lNode in tree.body:
         if isinstance(lNode, ast.ClassDef):
             lComponents["classes"].append(lNode.name)
-        elif isinstance(lNode, (ast.FunctionDef, ast.AsyncFunctionDef)):
+
+        elif isinstance(
+            lNode,
+            (ast.FunctionDef, ast.AsyncFunctionDef),
+        ):
             lComponents["functions"].append(lNode.name)
+
         elif isinstance(lNode, ast.Assign):
             for lTarget in lNode.targets:
                 if isinstance(lTarget, ast.Name):
-                    lName = lTarget.id
-                    if lName in C_EXCLUDED_VARIABLES:
-                        continue
-                    if lName.startswith("C_") or lName.isupper():
-                        lComponents["constants"].append(lName)
-                    elif lName.startswith("G_"):
-                        lComponents["globals"].append(lName)
-                    else:
-                        lComponents["globals"].append(lName)
-        elif isinstance(lNode, ast.AnnAssign):
+                    _classifyVariable(
+                        lTarget.id,
+                        lComponents,
+                    )
+
+        elif isinstance(lNode, ast.AnnAssign):  # noqa: SIM102
             if isinstance(lNode.target, ast.Name):
-                lName = lNode.target.id
-                if lName in C_EXCLUDED_VARIABLES:
-                    continue
-                if lName.startswith("C_") or lName.isupper():
-                    lComponents["constants"].append(lName)
-                else:
-                    lComponents["globals"].append(lName)
+                _classifyVariable(
+                    lNode.target.id,
+                    lComponents,
+                )
 
     return lComponents
 
 
-def _parseChangeHistory(commitLimit):
-    """Retrieves recent push/commit history up to commitLimit and formats detailed change logs."""
-    lGitLogRaw = _runGitCommand(
-        [
-            "git",
-            "log",
-            "-n",
-            str(commitLimit),
-            "--name-status",
-            "--pretty=format:COMMIT_START|%h|%an|%ad|%s",
-            "--date=short",
-        ]
-    )
-
-    lHistoryEntries = []
-    lCurrentCommit = None
-
-    for lLine in lGitLogRaw:
-        if not lLine:
-            continue
-        if lLine.startswith("COMMIT_START|"):
-            _, lHash, lAuthor, lDate, lSubject = lLine.split("|", 4)
-            lCurrentCommit = {
-                "hash": lHash,
-                "author": lAuthor,
-                "date": lDate,
-                "subject": lSubject,
-                "files": [],
-            }
-            lHistoryEntries.append(lCurrentCommit)
-        elif lCurrentCommit:
-            lParts = lLine.split("\t")
-            if len(lParts) >= 2:
-                lStatus = lParts[0][0]
-                lFilePath = lParts[1]
-                if not _shouldIncludeFile(lFilePath):
-                    continue
-                if lStatus == "R" and len(lParts) >= 3:
-                    lFilePath = f"{lParts[1]} -> {lParts[2]}"
-                lCurrentCommit["files"].append(lFilePath)
-
-    return lHistoryEntries
-
-
 def _buildTreeLines(startDir, prefix=""):
-    """Recursively builds pure tree structure lines."""
+    """Builds a directory tree containing only included files."""
     lTreeLines = []
+    lEntries = []
+
     try:
-        lEntries = sorted(os.listdir(startDir))
-    except OSError:
-        return lTreeLines
+        lNames = sorted(os.listdir(startDir))
+    except OSError as lError:
+        raise RuntimeError(f"Unable to inspect directory: {startDir}") from lError
 
-    lValidEntries = []
-    for lEntry in lEntries:
-        lFullPath = os.path.join(startDir, lEntry)
-        if os.path.isdir(lFullPath):
-            if lEntry in C_EXCLUDED_DIRECTORIES:
-                continue
-            lValidEntries.append((lEntry, True))
-        else:
-            if not _shouldIncludeFile(lEntry):
-                continue
-            lValidEntries.append((lEntry, False))
-
-    for lIdx, (lName, lIsDir) in enumerate(lValidEntries):
-        lIsLast = lIdx == len(lValidEntries) - 1
-        lConnector = "└── " if lIsLast else "├── "
+    for lName in lNames:
         lFullPath = os.path.join(startDir, lName)
 
-        if lIsDir:
+        if os.path.islink(lFullPath):
+            continue
+
+        if os.path.isdir(lFullPath):
+            if lName in C_EXCLUDED_DIRECTORIES:
+                continue
+
+            if _isExcludedPath(lFullPath):
+                continue
+
+            lChildren = _buildTreeLines(lFullPath)
+
+            if lChildren:
+                lEntries.append((lName, True, lChildren))
+
+        elif _shouldIncludeFile(lFullPath):
+            lEntries.append((lName, False, []))
+
+    for lIndex, (lName, lIsDirectory, lChildren) in enumerate(lEntries):
+        lIsLast = lIndex == len(lEntries) - 1
+        lConnector = "└── " if lIsLast else "├── "
+
+        if lIsDirectory:
             lTreeLines.append(f"{prefix}{lConnector}{lName}/")
+
             lExtension = "    " if lIsLast else "│   "
-            lTreeLines.extend(_buildTreeLines(lFullPath, prefix + lExtension))
+
+            for lChildLine in lChildren:
+                lTreeLines.append(f"{prefix}{lExtension}{lChildLine}")
+
         else:
             lTreeLines.append(f"{prefix}{lConnector}{lName}")
 
@@ -223,72 +242,110 @@ def _buildTreeLines(startDir, prefix=""):
 
 
 def _buildFileDetailsLines():
-    """Builds the file details section matching the requested categorized format with proper indentation."""
+    """Builds Python file details and declaration references."""
     lDetailLines = []
+    lParseErrors = []
 
-    for lRoot, lDirs, lFiles in os.walk(C_TARGET_DIR):
-        lDirs[:] = [lDir for lDir in lDirs if lDir not in C_EXCLUDED_DIRECTORIES]
+    for lRoot, lDirs, lFiles in os.walk(C_PROJECT_DIR):
+        lDirs[:] = sorted(
+            [
+                lDir
+                for lDir in lDirs
+                if (
+                    lDir not in C_EXCLUDED_DIRECTORIES
+                    and not _isExcludedPath(os.path.join(lRoot, lDir))
+                    and not os.path.islink(os.path.join(lRoot, lDir))
+                )
+            ]
+        )
+
         lFilteredFiles = sorted(
             [
-                lF
-                for lF in lFiles
-                if _shouldIncludeFile(os.path.join(lRoot, lF)) and lF.endswith(".py")
+                lFile
+                for lFile in lFiles
+                if (
+                    lFile.endswith(".py")
+                    and _shouldIncludeFile(os.path.join(lRoot, lFile))
+                )
             ]
         )
 
         if not lFilteredFiles:
             continue
 
-        lRelRoot = os.path.relpath(lRoot, C_TARGET_DIR)
-        lDirPath = "." if lRelRoot == "." else lRelRoot.replace(os.sep, "/")
+        lRelativeRoot = os.path.relpath(
+            lRoot,
+            C_PROJECT_DIR,
+        )
 
-        # Directory path header
-        lDetailLines.append(f"{lDirPath}:")
+        lDirectoryPath = (
+            "." if lRelativeRoot == "." else lRelativeRoot.replace(os.sep, "/")
+        )
+
+        lDetailLines.append(f"{lDirectoryPath}:")
 
         for lFile in lFilteredFiles:
             lFullPath = os.path.join(lRoot, lFile)
+            lRelativeFile = _getRelativePath(lFullPath).replace("\\", "/")
+
+            try:
+                lComponents = _parsePythonFile(lFullPath)
+
+            except (SyntaxError, UnicodeError, OSError) as lError:
+                lParseErrors.append(f"{lRelativeFile}: {lError}")
+                continue
+
             lDocPath = _findDocPath(lFullPath)
 
-            # File entry
-            lDetailLines.append(f"\t{lFile} - {lDocPath}")
+            lDetailLines.append(f"\t{lFile}")
 
-            lComps = _parsePythonFile(lFullPath)
+            if lDocPath:
+                lDetailLines.append(f"\t\tDocumentation: {lDocPath}")
 
-            # CLASSE(S) Section
-            if lComps["classes"]:
+            if lComponents["classes"]:
                 lDetailLines.append("\t\tCLASSE(S):")
-                for lCls in lComps["classes"]:
-                    lDetailLines.append(f"\t\t\t{lCls} -> {lDocPath}: {lCls.lower()}")
 
-            # FUNCTION(S) Section
-            if lComps["functions"]:
+                for lClass in lComponents["classes"]:
+                    lDetailLines.append(f"\t\t\t{lClass} -> {lRelativeFile}")
+
+            if lComponents["functions"]:
                 lDetailLines.append("\t\tFUNCTION(S):")
-                for lFunc in lComps["functions"]:
-                    lDetailLines.append(f"\t\t\t{lFunc} -> {lDocPath}: {lFunc.lower()}")
 
-            # CONSTANTS(S)/GLOBAL(S) Section
-            if lComps["constants"] or lComps["globals"]:
-                lDetailLines.append("\t\tCONSTANTS(S)/GLOBAL(S)")
-                for lConst in lComps["constants"]:
-                    lDetailLines.append(
-                        f"\t\t\t{lConst} -> {lDocPath}: {lConst.lower()}"
-                    )
-                for lGlob in lComps["globals"]:
-                    lDetailLines.append(f"\t\t\t{lGlob} -> {lDocPath}: {lGlob.lower()}")
+                for lFunction in lComponents["functions"]:
+                    lDetailLines.append(f"\t\t\t{lFunction} -> {lRelativeFile}")
+
+            if lComponents["constants"] or lComponents["globals"]:
+                lDetailLines.append("\t\tCONSTANTS(S)/GLOBAL(S):")
+
+                for lConstant in lComponents["constants"]:
+                    lDetailLines.append(f"\t\t\t{lConstant} -> {lRelativeFile}")
+
+                for lGlobal in lComponents["globals"]:
+                    lDetailLines.append(f"\t\t\t{lGlobal} -> {lRelativeFile}")
 
         lDetailLines.append("")
+
+    if lParseErrors:
+        lErrorReport = "\n".join(f"  - {lError}" for lError in lParseErrors)
+
+        raise RuntimeError(
+            "Inventory generation stopped because some Python "
+            "files could not be inspected:\n"
+            f"{lErrorReport}"
+        )
 
     return lDetailLines
 
 
 def generateInventory():
-    os.makedirs(C_DOCS_DIR, exist_ok=True)
-    lCurrentTime = datetime.datetime.now(datetime.UTC).strftime(
-        "%Y-%m-%d %H:%M:%S UTC"
+    """Generates the project source and asset inventory."""
+    os.makedirs(
+        os.path.dirname(C_OUTPUT_FILE),
+        exist_ok=True,
     )
 
     lLines = [
-        "# eNuts Asset & Directory Inventory",        
+        "# eNuts Source & Asset Inventory",
         "",
         "## Current Directory Structure",
         "",
@@ -296,28 +353,34 @@ def generateInventory():
         "eNuts/",
     ]
 
-    lLines.extend(_buildTreeLines(C_TARGET_DIR))
-    lLines.append("```")
+    lLines.extend(_buildTreeLines(C_PROJECT_DIR))
 
-    lLines.extend(["", "---", "", "## File Details & Code Components", "", "```text"])
+    lLines.extend(
+        [
+            "```",
+            "",
+            "---",
+            "",
+            "## Python File Details & Code Components",
+            "",
+            "```text",
+        ]
+    )
+
     lLines.extend(_buildFileDetailsLines())
-    lLines.append("```")
 
-    lLines.extend(["", "---", "", "## Change Summary", "", "```text"])
+    lLines.extend(
+        [
+            "```",
+            "",
+        ]
+    )
 
-    lHistory = _parseChangeHistory(C_MAX_COMMITS)
-    if not lHistory:
-        lLines.append("*No recent commit history found.*")
-    else:
-        for lEntry in lHistory:
-            lLines.append(f"{lEntry['hash']}:")
-            lLines.append(f"\t{lEntry['subject']}")
-            for lFileInvolve in lEntry["files"]:
-                lLines.append(f"\t\t{lFileInvolve}")
-            lLines.append("")
-    lLines.append("```")
-
-    with open(C_OUTPUT_FILE, "w", encoding="utf-8") as lFileHandle:
+    with open(
+        C_OUTPUT_FILE,
+        "w",
+        encoding="utf-8",
+    ) as lFileHandle:
         lFileHandle.write("\n".join(lLines))
 
     print(f"Successfully generated {C_OUTPUT_FILE}")

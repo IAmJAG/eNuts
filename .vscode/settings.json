@@ -66,6 +66,8 @@
     "ruff.organizeImports": true,
     // "ruff.lineLength": 180, // disabled in lint.ignore
     "ruff.lint.ignore": [                
+        "TRY203", // error is immediately re-raised
+        "LOG015", // Use own logger instead
         "BLE001", // Do not catch blind exception:
         "UP007", // non-pep604-annotation-union (UP007)
         "UP022", // Replace with `capture_output` keyword argument

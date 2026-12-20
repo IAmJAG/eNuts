@@ -2,7 +2,7 @@
 from logging import log as LOG
 from threading import RLock
 from types import FrameType
-from typing import Dict, List, Set, Tuple
+from typing import Optional
 
 # ==================================================================================
 from utilities import StripAnsi, formatTrace, getCallersFrame, getFrameInfo
@@ -18,7 +18,7 @@ LOGLOCK: RLock = RLock()
 
 
 # ==================================================================================
-def _log(messages: List[str] | str, level: int, extra: Dict):
+def _log(messages: list[str] | str, level: int, extra: dict):
     if not isListOfT(messages, str) and not isinstance(messages, str):
         raise TypeError(
             f"Expected an string or list of strings got {type(messages).__name__}."
@@ -34,18 +34,14 @@ def _log(messages: List[str] | str, level: int, extra: Dict):
             LOG(level, LF.join(messages), extra=extra)
 
         except Exception as ex:
-            raise ex
+            raise 
 
 
 # ==================================================================================
 def log(
-    messages: str | List[str] | Tuple[str] | Dict[str, str] | Set[str],
-    level: int,
-    err: Exception = None,
-    frame: FrameType = None,
-    color: str | None = None,
-    *args,
-    **kwargs,
+    messages: str | list[str] | tuple[str] | dict[str, str] | set[str],
+    level: int, err: Optional[Exception] = None, frame: Optional[FrameType] = None,
+    color: str | None = None
 ) -> None:
     if frame is None: frame = getCallersFrame()
 
@@ -55,7 +51,7 @@ def log(
     frameInfo = getFrameInfo(frame)
     callerInfo: BaseSourceInformation = CallerInformation(**frameInfo)    
 
-    lExtra: Dict[str, str] = dict[str, str](
+    lExtra: dict[str, str] = dict[str, str](
         {
             "caller": callerInfo,
             "sns": callerInfo.sns,
@@ -73,13 +69,13 @@ def log(
     if isinstance(messages, str):
         messages = [messages]
 
-    if isinstance(messages, Tuple):
+    if isinstance(messages, tuple):
         messages = list(messages)
 
-    if isinstance(messages, Dict):
+    if isinstance(messages, dict):
         messages = [f"{key}: {value}" for key, value in messages.items()]
 
-    if isinstance(messages, Set):
+    if isinstance(messages, set):
         messages = list(messages)
 
     if err is not None:
