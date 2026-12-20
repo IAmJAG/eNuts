@@ -1,4 +1,3 @@
-
 # eNuts Source & Asset Inventory
 
 This document defines the scope, generation, and maintenance rules for
@@ -63,7 +62,12 @@ Do not include:
 - `.docs/` — source-code documentation.
 - `instructions/` — separate instructions repository and build briefs.
 - `.git/` — repository metadata.
-- `LOGS/` and other runtime log directories.
+- `.github/` — repository hosting, automation, and workflow configuration.
+- `.gitignore` — Git file-exclusion rules, not application source or runtime
+  configuration.
+- `LOGS/`, `logs/`, and other runtime log directories — including diagnostic
+  logs retained locally for investigation. Their diagnostic usefulness does
+  not make them maintained source or runtime resources.
 - `.test/results/` and generated test-result artifacts.
 - Python bytecode and cache directories.
 - Generated output, temporary files, and build artifacts.
