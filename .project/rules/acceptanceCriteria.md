@@ -107,15 +107,32 @@ If automation is not practical, document:
 
 See `.project/rules/testing.md`.
 
-## 7. Completion Status
+## 7. Status Model
 
-Use these statuses:
+Distinguish three levels of status. Do not collapse them into one field.
+
+### 7.1 Document-level status (acceptance criteria file header)
+
+| Field | Meaning |
+|---|---|
+| **Criteria status** | Lifecycle of the criteria set itself: Proposed, User-approved, Superseded |
+| **Verification status** | Aggregate of criterion results: Not started, In progress, Verified, Partially verified, Failed |
+| **User acceptance** | Whether the user has formally accepted the task outcome: Pending, Accepted, Rejected |
+
+A task may have **implementation complete** and **criteria verified** while
+**user acceptance** remains Pending. Do not equate agent verification with
+user acceptance.
+
+### 7.2 Criterion-level status
+
+Use these statuses on individual criteria:
 
 - **Proposed** — drafted by the agent, not yet approved where approval is
   required.
-- **Approved** — accepted as the criterion for the task.
+- **Approved** — accepted as a criterion for the task (by the user when
+  material, or as an objective derivation from explicit requirements).
 - **In Progress** — implementation or verification is underway.
-- **Passed** — the criterion has been verified successfully.
+- **Passed** — the criterion has been verified successfully with evidence.
 - **Failed** — verification demonstrates that the criterion is not satisfied.
 - **Blocked** — verification cannot proceed because of a documented blocker.
 - **Not Applicable** — justified and explicitly explained.
@@ -123,16 +140,26 @@ Use these statuses:
 
 Do not mark a criterion as Passed without evidence.
 
+### 7.3 Instruction-record and final-report status
+
+- **Implementation status** (task README / final report): Open, In progress,
+  Complete, Partial, Blocked, Cancelled.
+- **User acceptance** remains separate and defaults to Pending until the user
+  explicitly accepts or rejects the outcome.
+
 ## 8. Completion
 
-A task must not be reported as fully accepted while required criteria remain
-Failed, Blocked, or unverified.
+A task must not be reported as fully accepted by the user while required
+criteria remain Failed, Blocked, or unverified, or while user acceptance is
+still Pending unless the user has waived formal acceptance.
 
 The final report must summarize:
 
+- Implementation status.
 - Criteria passed.
 - Criteria failed.
 - Criteria blocked or not run.
+- User acceptance status.
 - Manual verification still required.
 - Known limitations and unresolved risks.
 

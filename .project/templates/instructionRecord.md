@@ -5,7 +5,8 @@
 - **Type:** Build / Correction / Enhancement / Refactoring / Maintenance /
   Investigation / Documentation / Testing / Other
 - **Date Received:** YYYY-MM-DD
-- **Status:** Open
+- **Implementation status:** Open / In progress / Complete / Partial / Blocked / Cancelled
+- **User acceptance:** Pending / Accepted / Rejected
 - **Acceptance Criteria:** <Repository-relative path>
 - **Activity Log:** <Repository-relative path>
 - **Final Report:** <Repository-relative path>

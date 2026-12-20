@@ -4,7 +4,8 @@
 - **Title:** Add task activity log and final report to project governance
 - **Type:** Documentation / Maintenance
 - **Date Received:** 2026-12-20
-- **Status:** Complete
+- **Implementation status:** Complete
+- **User acceptance:** Pending
 - **Acceptance Criteria:** `.project/acceptanceCriteria/GOV-001-activity-audit.md`
 - **Activity Log:** `.project/instructions/GOV-001-activity-audit/activityLog.md`
 - **Final Report:** `.project/instructions/GOV-001-activity-audit/finalReport.md`

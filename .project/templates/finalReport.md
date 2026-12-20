@@ -2,7 +2,8 @@
 
 - **Task ID:** <Stable task identifier>
 - **Title:** <Task title>
-- **Status:** Complete / Partial / Blocked / Cancelled
+- **Implementation status:** Complete / Partial / Blocked / Cancelled
+- **User acceptance:** Pending / Accepted / Rejected
 - **Date:** YYYY-MM-DD
 - **Instruction record:** <Repository-relative path>
 - **Acceptance criteria:** <Repository-relative path>
