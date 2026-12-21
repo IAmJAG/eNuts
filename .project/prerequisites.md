@@ -12,8 +12,6 @@ remove, weaken, or bypass them.
 
 Before beginning work:
 
-- Confirm the repository, target branch, and current commit.
-- Compare the current commit against the last recorded checkpoint when available.
 - Review relevant intervening changes.
 - Preserve existing user work.
 - Do not fabricate a commit or baseline.
