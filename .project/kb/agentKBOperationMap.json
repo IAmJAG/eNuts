@@ -1,69 +1,166 @@
 {
-  "schema_version": 1,
-  "hash_algo": "sha256",
-  "n_reload_default": 5,
-  "prerequisite_file": "kb/prerequisite.md",
-  "authoritative_source": "disk",
-  "cache_mirror_scope": "session_loaded_only",
-  "entries": [
-    {
-      "id": ".project/Inventory.md",
-      "role": "inventory",
-      "know_which": "Repository files, modules, and .docs-to-kb/kw coverage",
-      "know_where": ".project/Inventory.md",
-      "generated_by": ".scripts/updateInventory.py"
-    }
-  ],
-  "id_rules": {
-    "kw_id": "kw-<sha256(sorted_canonical_locators)[:12]>",
-    "op_id": "op-<sha256(v|category:action:target_kw_id|sorted_assertions)[:10]>",
-    "kb_id": "kb-<sha256(v|op_id|target_kw_id|sorted_kw_ids|sorted_assertions)[:12]>"
-  },
-  "kw_registry": {
-    "kw-7c4e19a02b81": {
-      "locator": "slice:kb/kw/ui/commandBarButton.md#usage",
-      "source_doc": ".docs/ui/command-bar.md",
-      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
-      "derived_assertions": ["export_valid", "typecheck_pass", "accessible_label_present"],
-      "supersedes": null
+    "schema_version": 1,
+    "hash_algo": "sha256",
+    "n_reload_default": 5,
+    "prerequisite_file": ".project/kb/prerequisite.md",
+    "lru_state_file": ".project/kb/lru-state.json",
+    "authoritative_source": "disk",
+    "cache_mirror_scope": "session_loaded_only",
+    "entries": [
+        {
+            "id": ".project/Inventory.md",
+            "role": "inventory",
+            "know_which": "Repository files, modules, specs, templates, and KB coverage",
+            "know_where": ".project/kb/inventory.md",
+            "generated_by": ".scripts/updateInventory.py"
+        }
+    ],
+    "kw_registry": {
+        "kw-edc865c26c4f": {
+            "locator": "slice:kw/eNuts/application/shell.md#usage",
+            "sources": {
+                "code": "src/eNuts/application/__shell.py",
+                "docs": ".docs/eNuts/application/shell/shell.md"
+            },
+            "verification_status": "verified",
+            "distill_sections": [
+                "what_it_is",
+                "what_it_does",
+                "how_to_use_it",
+                "verification"
+            ],
+            "derived_assertions": [
+                "call_pattern_documented",
+                "code_matches_docs",
+                "typecheck_pass"
+            ],
+            "content_hash": "e2b511bfa6fa450fa482196a053177a180d3be5b96378c08ae8bed9fb3006125",
+            "supersedes": null
+        },
+        "kw-8d0a18ded7fb": {
+            "locator": "slice:kw/eNuts/services/recorder/kgRecorderService.md#usage",
+            "sources": {
+                "code": "src/eNuts/services/recorder/__kgRecorderService.py",
+                "docs": ".docs/eNuts/services/recorder/kgRecorderService.md"
+            },
+            "verification_status": "drifted",
+            "distill_sections": [
+                "what_it_is",
+                "what_it_does",
+                "how_to_use_it",
+                "verification"
+            ],
+            "derived_assertions": [
+                "atomic_manifest_write",
+                "queue_fifo_ordering",
+                "typecheck_pass"
+            ],
+            "content_hash": "1233662649f76a7d8b7474d4970ee5fd3bba76d7718137838a6a73aa8b8cf32f",
+            "supersedes": null
+        },
+        "kw-ab4c22b2a54b": {
+            "locator": "slice:kw/eNuts/application/eNutsServices.md#usage",
+            "sources": {
+                "code": "src/eNuts/application/__ENUTSServices.py",
+                "docs": ".docs/eNuts/application/ENUTSServices.md"
+            },
+            "verification_status": "verified",
+            "distill_sections": [
+                "what_it_is",
+                "what_it_does",
+                "how_to_use_it",
+                "verification"
+            ],
+            "derived_assertions": [
+                "code_matches_docs",
+                "sections_present",
+                "shorter_than_source"
+            ],
+            "content_hash": "e6f2846aea2ba9b5eb581a4afb77c7b23b3106252cc14fe0e2dd114ec99c7dfc",
+            "supersedes": null
+        }
     },
-    "kw-3a91f04d6c22": {
-      "locator": "slice:kb/kw/ui/bottomBar.md#usage",
-      "source_doc": ".docs/ui/layout.md",
-      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
-      "derived_assertions": ["slot_contract_satisfied", "no_layout_overflow", "render_test_pass"],
-      "supersedes": null
+    "standards_registry": {
+        "specs": {
+            "kw-9dcf4618d222": {
+                "locator": "file:kb/standards/specs/theme.md",
+                "source": "kb/specifications/themeSpecification.md",
+                "content_hash": "226b63116007cd4be2d32faa6d4442a761fd98906840d3d3b8fb3ba4cdc73e7e",
+                "supersedes": null
+            }
+        },
+        "templates": {
+            "kw-2a6b624f4e69": {
+                "locator": "file:kb/standards/templates/requirements.md",
+                "source": "kb/templates/requirements.md",
+                "content_hash": "f889bbe476fd07418cd154c11c3a081c2496c402456e9c112bc8c0248a6a6b49",
+                "supersedes": null
+            },
+            "kw-23065e5c4084": {
+                "locator": "file:kb/standards/templates/sourceCodeDocumentation.md",
+                "source": "kb/templates/sourceCodeDocumentation.md",
+                "content_hash": "15f7f8f8b6caf9e40a7961fbc7f76869ecc97e48a2f085facfa313eaf87ea666",
+                "supersedes": null
+            }
+        }
     },
-    "kw-5e20b817d9a4": {
-      "locator": "file:kb/kw/standards/codingStandard.md",
-      "source_doc": ".docs/standards/coding.md",
-      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
-      "derived_assertions": ["lint_pass", "unit_test_pass"],
-      "supersedes": null
-    }
-  },
-  "operations": [
-    {
-      "op_pattern": "ui:create:kw-7c4e19a02b81",
-      "category": "ui",
-      "action": "create",
-      "target_kw_id": "kw-7c4e19a02b81",
-      "include_gates": ["task:code", "ui:commandBar"],
-      "exclude_gates": ["-docs-only"],
-      "kw_bundle": ["kw-7c4e19a02b81", "kw-5e20b817d9a4"],
-      "extracted_assertion_hints": ["recording_mode_supported", "recording_state_indicator"],
-      "derived_assertions": ["export_valid", "typecheck_pass", "accessible_label_present", "lint_pass", "unit_test_pass"]
-    },
-    {
-      "op_pattern": "ui:attach:kw-3a91f04d6c22",
-      "category": "ui",
-      "action": "attach",
-      "target_kw_id": "kw-3a91f04d6c22",
-      "include_gates": ["task:code", "ui:bottomBar"],
-      "exclude_gates": ["-docs-only"],
-      "kw_bundle": ["kw-3a91f04d6c22", "kw-7c4e19a02b81", "kw-5e20b817d9a4"],
-      "extracted_assertion_hints": ["placed_in_bottomBar", "slot_order_preserved"],
-      "derived_assertions": ["slot_contract_satisfied", "no_layout_overflow", "render_test_pass", "lint_pass"]
-    }
-  ]
+    "operations": [
+        {
+            "id": "op-fbe6a03774",
+            "category": "code",
+            "action": "read",
+            "target_kw_id": "kw-edc865c26c4f",
+            "kb_id": "kb-f4f99a1903e7",
+            "assertions": [
+                "call_pattern_documented",
+                "code_matches_docs",
+                "typecheck_pass"
+            ],
+            "extracted_assertions": [
+                "call_pattern_documented"
+            ],
+            "derived_assertions": [
+                "code_matches_docs",
+                "typecheck_pass"
+            ]
+        },
+        {
+            "id": "op-f954790f3a",
+            "category": "code",
+            "action": "read",
+            "target_kw_id": "kw-8d0a18ded7fb",
+            "kb_id": "kb-cf443d58bd98",
+            "assertions": [
+                "atomic_manifest_write",
+                "queue_fifo_ordering",
+                "typecheck_pass"
+            ],
+            "extracted_assertions": [
+                "atomic_manifest_write",
+                "queue_fifo_ordering"
+            ],
+            "derived_assertions": [
+                "typecheck_pass"
+            ]
+        },
+        {
+            "id": "op-4fc447b991",
+            "category": "doc",
+            "action": "distill",
+            "target_kw_id": "kw-ab4c22b2a54b",
+            "kb_id": "kb-3a347f572d96",
+            "assertions": [
+                "code_matches_docs",
+                "sections_present",
+                "shorter_than_source"
+            ],
+            "extracted_assertions": [
+                "sections_present"
+            ],
+            "derived_assertions": [
+                "code_matches_docs",
+                "shorter_than_source"
+            ]
+        }
+    ]
 }
