@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "hash_algo": "sha256",
+  "n_reload_default": 5,
+  "prerequisite_file": "kb/prerequisite.md",
+  "authoritative_source": "disk",
+  "cache_mirror_scope": "session_loaded_only",
+  "entries": [
+    {
+      "id": ".project/Inventory.md",
+      "role": "inventory",
+      "know_which": "Repository files, modules, and .docs-to-kb/kw coverage",
+      "know_where": ".project/Inventory.md",
+      "generated_by": ".scripts/updateInventory.py"
+    }
+  ],
+  "id_rules": {
+    "kw_id": "kw-<sha256(sorted_canonical_locators)[:12]>",
+    "op_id": "op-<sha256(v|category:action:target_kw_id|sorted_assertions)[:10]>",
+    "kb_id": "kb-<sha256(v|op_id|target_kw_id|sorted_kw_ids|sorted_assertions)[:12]>"
+  },
+  "kw_registry": {
+    "kw-7c4e19a02b81": {
+      "locator": "slice:kb/kw/ui/commandBarButton.md#usage",
+      "source_doc": ".docs/ui/command-bar.md",
+      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
+      "derived_assertions": ["export_valid", "typecheck_pass", "accessible_label_present"],
+      "supersedes": null
+    },
+    "kw-3a91f04d6c22": {
+      "locator": "slice:kb/kw/ui/bottomBar.md#usage",
+      "source_doc": ".docs/ui/layout.md",
+      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
+      "derived_assertions": ["slot_contract_satisfied", "no_layout_overflow", "render_test_pass"],
+      "supersedes": null
+    },
+    "kw-5e20b817d9a4": {
+      "locator": "file:kb/kw/standards/codingStandard.md",
+      "source_doc": ".docs/standards/coding.md",
+      "distill_sections": ["what_it_is", "what_it_does", "how_to_use_it"],
+      "derived_assertions": ["lint_pass", "unit_test_pass"],
+      "supersedes": null
+    }
+  },
+  "operations": [
+    {
+      "op_pattern": "ui:create:kw-7c4e19a02b81",
+      "category": "ui",
+      "action": "create",
+      "target_kw_id": "kw-7c4e19a02b81",
+      "include_gates": ["task:code", "ui:commandBar"],
+      "exclude_gates": ["-docs-only"],
+      "kw_bundle": ["kw-7c4e19a02b81", "kw-5e20b817d9a4"],
+      "extracted_assertion_hints": ["recording_mode_supported", "recording_state_indicator"],
+      "derived_assertions": ["export_valid", "typecheck_pass", "accessible_label_present", "lint_pass", "unit_test_pass"]
+    },
+    {
+      "op_pattern": "ui:attach:kw-3a91f04d6c22",
+      "category": "ui",
+      "action": "attach",
+      "target_kw_id": "kw-3a91f04d6c22",
+      "include_gates": ["task:code", "ui:bottomBar"],
+      "exclude_gates": ["-docs-only"],
+      "kw_bundle": ["kw-3a91f04d6c22", "kw-7c4e19a02b81", "kw-5e20b817d9a4"],
+      "extracted_assertion_hints": ["placed_in_bottomBar", "slot_order_preserved"],
+      "derived_assertions": ["slot_contract_satisfied", "no_layout_overflow", "render_test_pass", "lint_pass"]
+    }
+  ]
+}

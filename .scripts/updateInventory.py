@@ -4,7 +4,7 @@ import os
 C_TARGET_DIR = "."
 C_PROJECT_DIR = os.path.abspath(C_TARGET_DIR)
 C_DOCS_DIR = os.path.join(C_PROJECT_DIR, ".docs")
-C_OUTPUT_FILE = os.path.join(C_PROJECT_DIR, ".project", "inventory.md")
+C_OUTPUT_FILE = os.path.join(C_PROJECT_DIR, ".project", "kb", "inventory.md")
 
 # --- Customization Controls ---
 
@@ -61,8 +61,8 @@ def _validateProjectRoot():
     """Validates that the selected target is an eNuts project root."""
     requiredPaths = {
         ".project": os.path.isdir(os.path.join(C_PROJECT_DIR, ".project")),
-        ".project/rules/inventory.md": os.path.isfile(
-            os.path.join(C_PROJECT_DIR, ".project", "rules", "inventory.md")
+        ".project/kb/inventory.md": os.path.isfile(
+            os.path.join(C_PROJECT_DIR, ".project", "kb", "inventory.md")
         ),
         ".scripts": os.path.isdir(os.path.join(C_PROJECT_DIR, ".scripts")),
         "src": os.path.isdir(os.path.join(C_PROJECT_DIR, "src")),
