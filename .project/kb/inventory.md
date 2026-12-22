@@ -15,27 +15,11 @@ eNuts/
 │   ├── conftest.py
 │   ├── fixtures/
 │   │   ├── __init__.py
-│   │   ├── ipc/
-│   │   │   ├── __init__.py
-│   │   │   └── payloads.py
-│   │   └── policy/
+│   │   └── ipc/
 │   │       ├── __init__.py
-│   │       ├── builders.py
-│   │       └── seeds.py
-│   ├── kg_recorder/
-│   │   └── test_kg_recorder.py
-│   └── smoke/
-│       └── policy/
-│           ├── __init__.py
-│           ├── conftest.py
-│           ├── test_game_object_classification.py
-│           ├── test_game_object_detection.py
-│           ├── test_game_object_frame_lifecycle.py
-│           ├── test_game_object_package.py
-│           ├── test_game_object_persistence.py
-│           ├── test_game_object_scope.py
-│           ├── test_game_object_taxonomy.py
-│           └── test_yolo_detector.py
+│   │       └── payloads.py
+│   └── kg_recorder/
+│       └── test_kg_recorder.py
 ├── README.md
 ├── assets/
 │   ├── gameInfo.json
@@ -732,17 +716,6 @@ eNuts/
 		CLASSE(S):
 			SmokePayload -> .test/fixtures/ipc/payloads.py
 
-.test/fixtures/policy:
-	__init__.py
-	builders.py
-		FUNCTION(S):
-			buildOptions -> .test/fixtures/policy/builders.py
-	seeds.py
-		CONSTANTS(S)/GLOBAL(S):
-			SEED_ACTIONS -> .test/fixtures/policy/seeds.py
-			SEED_ARGUMENT_KINDS -> .test/fixtures/policy/seeds.py
-			SEED_INTENTS -> .test/fixtures/policy/seeds.py
-
 .test/kg_recorder:
 	test_kg_recorder.py
 		CLASSE(S):
@@ -776,84 +749,6 @@ eNuts/
 			TestEventsJsonlAtomicWrite -> .test/kg_recorder/test_kg_recorder.py
 			TestSessionLifecycle -> .test/kg_recorder/test_kg_recorder.py
 			TestEndToEndDataset -> .test/kg_recorder/test_kg_recorder.py
-
-.test/smoke/policy:
-	__init__.py
-	conftest.py
-		CLASSE(S):
-			FakeDetector -> .test/smoke/policy/conftest.py
-			FakeClassifier -> .test/smoke/policy/conftest.py
-		FUNCTION(S):
-			makeDetection -> .test/smoke/policy/conftest.py
-			makeClassification -> .test/smoke/policy/conftest.py
-	test_game_object_classification.py
-		FUNCTION(S):
-			test_classification_valid -> .test/smoke/policy/test_game_object_classification.py
-			test_classification_attributes_default_empty -> .test/smoke/policy/test_game_object_classification.py
-	test_game_object_detection.py
-		FUNCTION(S):
-			test_detection_valid -> .test/smoke/policy/test_game_object_detection.py
-			test_detection_invalid_rejected -> .test/smoke/policy/test_game_object_detection.py
-			test_detection_confidence_bounds_inclusive -> .test/smoke/policy/test_game_object_detection.py
-	test_game_object_frame_lifecycle.py
-		CLASSE(S):
-			FakeFrame -> .test/smoke/policy/test_game_object_frame_lifecycle.py
-		FUNCTION(S):
-			_build_wrapper -> .test/smoke/policy/test_game_object_frame_lifecycle.py
-			test_frame_indices_increase_within_session -> .test/smoke/policy/test_game_object_frame_lifecycle.py
-			test_explicit_frame_index_must_increase -> .test/smoke/policy/test_game_object_frame_lifecycle.py
-			test_failed_processing_does_not_advance_wrapper_index -> .test/smoke/policy/test_game_object_frame_lifecycle.py
-	test_game_object_package.py
-		FUNCTION(S):
-			test_package_imports_succeed -> .test/smoke/policy/test_game_object_package.py
-			test_all_expected_names_exported -> .test/smoke/policy/test_game_object_package.py
-			test___all___matches_exports -> .test/smoke/policy/test_game_object_package.py
-		CONSTANTS(S)/GLOBAL(S):
-			EXPECTED_NAMES -> .test/smoke/policy/test_game_object_package.py
-	test_game_object_persistence.py
-		FUNCTION(S):
-			_taxonomy_with -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_first_appearance_creates_record -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_continued_visibility_updates_last_seen -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_disappearance_marks_invisible -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_reappearance_restores_visible -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_duplicate_track_id_in_frame_raises -> .test/smoke/policy/test_game_object_persistence.py
-			test_persistence_clear_scope_removes_records -> .test/smoke/policy/test_game_object_persistence.py
-			test_duplicate_track_id_does_not_partially_update_records -> .test/smoke/policy/test_game_object_persistence.py
-	test_game_object_scope.py
-		CLASSE(S):
-			FakeFrame -> .test/smoke/policy/test_game_object_scope.py
-		FUNCTION(S):
-			test_scope_isolation_different_screens -> .test/smoke/policy/test_game_object_scope.py
-			test_scope_isolation_different_sessions -> .test/smoke/policy/test_game_object_scope.py
-	test_game_object_taxonomy.py
-		FUNCTION(S):
-			test_taxonomy_parent_child_path -> .test/smoke/policy/test_game_object_taxonomy.py
-			test_taxonomy_get_category_and_contains -> .test/smoke/policy/test_game_object_taxonomy.py
-			test_taxonomy_duplicate_category_id_raises -> .test/smoke/policy/test_game_object_taxonomy.py
-			test_taxonomy_missing_parent_raises -> .test/smoke/policy/test_game_object_taxonomy.py
-			test_taxonomy_get_path_unknown_category_raises -> .test/smoke/policy/test_game_object_taxonomy.py
-		CONSTANTS(S)/GLOBAL(S):
-			SEED_CATEGORIES -> .test/smoke/policy/test_game_object_taxonomy.py
-	test_yolo_detector.py
-		CLASSE(S):
-			FakeBox -> .test/smoke/policy/test_yolo_detector.py
-			FakeResult -> .test/smoke/policy/test_yolo_detector.py
-			FakeModel -> .test/smoke/policy/test_yolo_detector.py
-			FakeFrame -> .test/smoke/policy/test_yolo_detector.py
-		FUNCTION(S):
-			makeConfig -> .test/smoke/policy/test_yolo_detector.py
-			makeDetector -> .test/smoke/policy/test_yolo_detector.py
-			test_detector_implements_interface -> .test/smoke/policy/test_yolo_detector.py
-			test_valid_detection_output -> .test/smoke/policy/test_yolo_detector.py
-			test_empty_detection_output -> .test/smoke/policy/test_yolo_detector.py
-			test_missing_tracker_ids_are_handled -> .test/smoke/policy/test_yolo_detector.py
-			test_bounding_box_clipped_to_frame -> .test/smoke/policy/test_yolo_detector.py
-			test_confidence_converted_correctly -> .test/smoke/policy/test_yolo_detector.py
-			test_metadata_preserved -> .test/smoke/policy/test_yolo_detector.py
-			test_model_inference_error_propagated -> .test/smoke/policy/test_yolo_detector.py
-			test_injected_fake_runtime -> .test/smoke/policy/test_yolo_detector.py
-			test_config_validation -> .test/smoke/policy/test_yolo_detector.py
 
 config/emitter:
 	sizeBitrateMap.py
