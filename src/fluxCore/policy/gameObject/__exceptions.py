@@ -1,15 +1,14 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__exceptions.py
-# ==================================================================================
 # Custom exceptions for the game-object detection policy.
 # ==================================================================================
 from __future__ import annotations
 
 
+# ==================================================================================
 class GameObjectPolicyError(Exception):
     """Base exception for all game-object policy errors."""
 
-
+# ==================================================================================
 class GameObjectInputError(GameObjectPolicyError):
     """Raised for invalid caller input (rank, channels, dtype, range, device).
 
@@ -18,7 +17,7 @@ class GameObjectInputError(GameObjectPolicyError):
     operational warning/recovery mechanism.
     """
 
-
+# ==================================================================================
 class GameObjectInferenceError(GameObjectPolicyError):
     """Raised for operational inference failures.
 
@@ -26,7 +25,7 @@ class GameObjectInferenceError(GameObjectPolicyError):
     is preserved for diagnostics.
     """
 
-
+# ==================================================================================
 class GameObjectHaltedError(GameObjectPolicyError):
     """Raised when the policy has halted due to reaching the operational
     failure threshold.

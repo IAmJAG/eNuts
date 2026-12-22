@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__preprocessing.py
-# ==================================================================================
 # Aspect-ratio-preserving letterbox preprocessing and coordinate restoration.
 #
 # Model input target: 640 x 384 (width x height), per requirements.md section 3.
@@ -9,13 +7,20 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from dataclasses import dataclass
 
+# ==================================================================================
 import torch
-from torch import Tensor
+
+# ==================================================================================
 import torch.nn.functional as F
 
+# ==================================================================================
+from torch import Tensor
 
+
+# ==================================================================================
 @dataclass(frozen=True)
 class RestoreInfo:
     """Metadata needed to restore detector coordinates to the original frame.
@@ -42,7 +47,7 @@ class RestoreInfo:
     targetWidth: int
     targetHeight: int
 
-
+# ==================================================================================
 def letterboxResize(
     frame: Tensor,
     targetWidth: int,
@@ -110,7 +115,7 @@ def letterboxResize(
     )
     return letterboxed, restore
 
-
+# ==================================================================================
 def restoreBoxes(
     boxes: Tensor,
     restore: RestoreInfo,
@@ -164,7 +169,7 @@ def restoreBoxes(
     )
     return restored
 
-
+# ==================================================================================
 def preprocessBatch(
     frames: Tensor,
     targetWidth: int,

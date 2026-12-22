@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__detectorAdapter.py
-# ==================================================================================
 # Detector adapter boundary.
 #
 # The GameObjectPolicy depends only on the Detector protocol. Concrete detector
@@ -10,13 +8,19 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+# ==================================================================================
 import torch
+
+# ==================================================================================
 from torch import Tensor
 
+# ==================================================================================
 
+# ==================================================================================
 @dataclass(frozen=True)
 class RawDetection:
     """Detector-native output for one candidate detection.
@@ -35,7 +39,7 @@ class RawDetection:
     scores: Tensor
     classIds: Tensor
 
-
+# ==================================================================================
 @runtime_checkable
 class Detector(Protocol):
     """Protocol for an object-detection model adapter.
@@ -73,7 +77,7 @@ class Detector(Protocol):
         """Model input height (preprocessing target)."""
         ...
 
-
+# ==================================================================================
 class FakeDetector:
     """Deterministic fake detector for tests that must not depend on a real
     model or GPU availability.
@@ -133,7 +137,7 @@ class FakeDetector:
             results.append(self._outputs.get(frameIndex, []))
         return results
 
-
+# ==================================================================================
 def makeRawDetection(
     boxes: list[list[float]],
     scores: list[float],

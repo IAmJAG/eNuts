@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__operational.py
-# ==================================================================================
 # Operational failure tracking, warning reporting, and threshold halt behavior.
 #
 # Invalid caller input is an input error and is NOT counted as an operational
@@ -11,14 +9,17 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from jAGFx.logging import warning
 
+# ==================================================================================
 from .__exceptions import (
     GameObjectHaltedError,
     GameObjectInferenceError,
 )
 
 
+# ==================================================================================
 class OperationalTracker:
     """Tracks operational inference failures and enforces the halt threshold."""
 

@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__runtimeConfig.py
-# ==================================================================================
 # Runtime detection and operational settings for GameObjectPolicy.
 #
 # Settings are changeable between inference calls without model reload or
@@ -8,19 +6,22 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from dataclasses import dataclass
 from typing import Literal
 
+# ==================================================================================
 from .__exceptions import GameObjectPolicyError
 
-
+# ==================================================================================
 RetentionMode = Literal["ALL", "TOP_K"]
+# ==================================================================================
 
-
+# ==================================================================================
 class GameObjectConfigError(GameObjectPolicyError):
     """Raised when a runtime configuration value is invalid."""
 
-
+# ==================================================================================
 @dataclass(frozen=True)
 class GameObjectRuntimeConfig:
     """Immutable runtime detection settings.

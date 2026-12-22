@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__gameObjectPolicy.py
-# ==================================================================================
 # GameObjectPolicy: the eNuts game-object detection policy adapter.
 #
 # Accepts image tensors (CHW / BCHW) and returns public DetectionResult
@@ -10,12 +8,16 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from typing import Sequence
 
+# ==================================================================================
 import torch
+
+# ==================================================================================
 from torch import Tensor
 
-from .__detectorAdapter import Detector, RawDetection
+# ==================================================================================
 from .__detectionSemantics import (
     RetentionMode,
     capDetections,
@@ -23,10 +25,11 @@ from .__detectionSemantics import (
     filterAndRetain,
     toDetectionTuples,
 )
+from .__detectorAdapter import Detector, RawDetection
 from .__exceptions import (
     GameObjectHaltedError,
-    GameObjectInputError,
     GameObjectInferenceError,
+    GameObjectInputError,
 )
 from .__operational import OperationalTracker
 from .__preprocessing import preprocessBatch, restoreBoxes
@@ -39,6 +42,7 @@ from .__resultTypes import (
 from .__runtimeConfig import GameObjectRuntimeConfig
 
 
+# ==================================================================================
 class GameObjectPolicy:
     """Game-object detection policy.
 

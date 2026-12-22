@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__detectionSemantics.py
-# ==================================================================================
 # Detection semantics: confidence filtering, prediction retention, class-aware
 # NMS, and maximum-detections capping.
 #
@@ -10,18 +8,22 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from dataclasses import dataclass
 from typing import Literal
 
+# ==================================================================================
 import torch
 from torch import Tensor
 
+# ==================================================================================
 from .__detectorAdapter import RawDetection
 
-
+# ==================================================================================
 RetentionMode = Literal["ALL", "TOP_K"]
+# ==================================================================================
 
-
+# ==================================================================================
 @dataclass(frozen=True)
 class _Candidate:
     """Internal representation of one candidate detection before NMS."""
@@ -30,7 +32,7 @@ class _Candidate:
     predictions: list[tuple[int, float]]  # [(classId, confidence), ...]
     score: float  # leading (highest) retained prediction confidence
 
-
+# ==================================================================================
 def _iou(boxA: Tensor, boxB: Tensor) -> float:
     """Intersection-over-union of two XYXY boxes."""
     x1 = max(float(boxA[0]), float(boxB[0]))
@@ -53,7 +55,7 @@ def _iou(boxA: Tensor, boxB: Tensor) -> float:
         return 0.0
     return inter / union
 
-
+# ==================================================================================
 def filterAndRetain(
     raw: RawDetection,
     confidenceThreshold: float,
@@ -114,7 +116,7 @@ def filterAndRetain(
     retained.sort(key=lambda c: c.score, reverse=True)
     return retained
 
-
+# ==================================================================================
 def classAwareNMS(
     candidates: list[_Candidate],
     iouThreshold: float,
@@ -155,7 +157,7 @@ def classAwareNMS(
 
     return kept
 
-
+# ==================================================================================
 def capDetections(
     candidates: list[_Candidate],
     maxDetections: int,
@@ -169,7 +171,7 @@ def capDetections(
         return list(candidates)
     return candidates[:maxDetections]
 
-
+# ==================================================================================
 def toDetectionTuples(
     candidates: list[_Candidate],
 ) -> list[tuple[Tensor, tuple[tuple[int, float], ...]]]:

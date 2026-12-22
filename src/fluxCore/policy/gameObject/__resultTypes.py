@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/fluxCore/policy/gameObject/__resultTypes.py
-# ==================================================================================
 # Public result contract for the eNuts game-object detection policy.
 #
 # These structures are independent of any detector implementation (YOLO26 or
@@ -9,10 +7,12 @@
 # ==================================================================================
 from __future__ import annotations
 
+# ==================================================================================
 from dataclasses import dataclass
 from typing import Tuple
 
 
+# ==================================================================================
 @dataclass(frozen=True)
 class ClassPrediction:
     """A single class hypothesis for one localized object.
@@ -24,7 +24,7 @@ class ClassPrediction:
     classId: int
     confidence: float
 
-
+# ==================================================================================
 @dataclass(frozen=True)
 class BoundingBox:
     """Normalized XYXY bounding box in the original frame coordinate space.
@@ -37,7 +37,7 @@ class BoundingBox:
     x2: float
     y2: float
 
-
+# ==================================================================================
 @dataclass(frozen=True)
 class ObjectDetection:
     """One localized object with one box and one or more ranked class hypotheses.
@@ -49,7 +49,7 @@ class ObjectDetection:
     boundingBox: BoundingBox
     predictions: Tuple[ClassPrediction, ...]
 
-
+# ==================================================================================
 @dataclass(frozen=True)
 class DetectionResult:
     """One result per input frame.
