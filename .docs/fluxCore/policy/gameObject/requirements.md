@@ -7,7 +7,6 @@ This document defines the boundary of the game-object detection policy. The poli
 ## 1. Policy boundary
 
 The policy's concern is limited to:
-
 - the input tensor contract;
 - the detection output contract;
 - the behavior necessary to transform valid inputs into valid outputs.
@@ -19,7 +18,6 @@ Training workflows, model selection, model persistence, GPU scheduling, and othe
 ## 2. Input contract
 
 The public input is a PyTorch tensor with:
-
 - RGB channel order;
 - `float32` data type, normalized to `[0, 1]`;
 - channels-first layout;
@@ -39,10 +37,13 @@ The implementation may perform internal preprocessing without changing the publi
 4. Resize while preserving aspect ratio and letterbox to the configured model input dimensions.
 5. Use a model-compatible precision.
 6. Run object detection.
-7. Apply confidence filtering and class-aware non-maximum suppression (NMS).
-8. Restore boxes to original-frame coordinates.
-9. Normalize coordinates against the original frame dimensions.
-10. Construct one result per input frame.
+7. Apply the configured candidate confidence threshold.
+8. Retain class hypotheses according to the configured prediction-retention mode.
+9. Apply class-aware non-maximum suppression (NMS) using the configured IoU threshold.
+10. Enforce the configured maximum number of returned detections.
+11. Restore boxes to original-frame coordinates.
+12. Normalize coordinates against the original frame dimensions.
+13. Construct one result per input frame.
 
 The initial model input target is **640 × 384 (width × height)**, subject to model/runtime compatibility validation. It is a configurable implementation choice, not a fixed property of the public policy input.
 
@@ -79,14 +80,13 @@ BoundingBox(
 ```
 
 Contract requirements:
-
 - `frameWidth` and `frameHeight` describe the original input frame.
 - `frameIndex` identifies the input frame; it is supplied by the caller and does not imply persistent identity.
 - Boxes use normalized XYXY coordinates in the original frame coordinate space. Each coordinate is in `[0, 1]`; the first point is top-left and the second is bottom-right.
 - One detection represents one localized object and contains one bounding box.
 - One detection may contain multiple alternative class predictions.
 - Each prediction contains an integer `classId` and confidence in `[0, 1]`.
-- Predictions are sorted by descending confidence. Detections are sorted by the confidence of their leading prediction, descending.
+- Predictions are sorted by descending confidence. Detections are sorted by the confidence of their leading (highest-confidence retained) prediction, descending.
 - Class names are not repeated in each detection. Integer IDs are interpreted using taxonomy metadata associated with the model that produced the result.
 - A valid frame with no detections returns an empty detections collection.
 - A batch returns one result per input frame, in input order, with the corresponding frame index.
@@ -108,19 +108,41 @@ The policy exposes class IDs and confidence values. It does not assign applicati
 
 The following inference settings are configurable and affect subsequent processing without changing the public tensor or result structures:
 
-- confidence threshold;
-- IoU threshold for NMS;
-- maximum number of returned detections.
+- **Candidate confidence threshold:** the minimum confidence for an individual class prediction to qualify for a detection.
+- **IoU threshold:** the overlap threshold used by NMS.
+- **Maximum detections:** the maximum number of detection records returned per frame.
+- **Prediction retention mode:** either `ALL` or `TOP_K`.
+- **Prediction retention K:** a positive integer required when the mode is `TOP_K`; ignored when the mode is `ALL`.
 
-NMS is class-aware: overlap between different classes must not by itself cause one class to suppress another.
+Candidate filtering and prediction retention are distinct operations. For each candidate detection:
 
-The exact rule for retaining alternative class hypotheses (for example, top-K or all hypotheses above a candidate threshold) remains open and must be specified and tested before implementation is considered complete.
+1. Remove class predictions below the candidate confidence threshold.
+2. Sort the remaining predictions by descending confidence.
+3. In `ALL` mode, retain every qualifying prediction. In `TOP_K` mode, retain at most K qualifying predictions.
+4. Discard the candidate detection if no predictions remain.
+
+NMS is class-aware: overlap between different classes must not by itself cause one class to suppress another. NMS uses the confidence scores of qualifying class predictions and the configured IoU threshold. The highest-confidence retained prediction is the detection's ranking score; it does **not** introduce a second, independent detection-confidence threshold.
+
+The maximum-detections setting limits detection records, not the number of class predictions within each record. The final detection list is ordered by descending highest-retained-prediction confidence.
+
+Changing runtime detection settings applies to subsequent inference and does not require model reload or retraining.
 
 ## 7. Error behavior
 
-Invalid caller input must be reported as an input error and must not be confused with an operational inference failure.
+Invalid caller input is an input error. It must not be counted as an operational inference failure or reported through the operational warning/recovery mechanism.
 
-Operational inference errors must be reported. The current recovery requirement is a configurable persistent error threshold: failures increase an error counter, successful processing decreases it by one (minimum zero), and reaching the threshold stops the inference routine with a reported reason. The exact error representation and public failure API remain to be designed.
+For each operational inference failure:
+
+1. Catch the exception raised during inference.
+2. Increment the operational failure counter.
+3. Immediately report the failure using the global `warning(message, err=exception)` function. The original exception object is supplied through the `err` argument.
+4. Continue processing while the counter remains below the configured threshold.
+5. When an inference succeeds, decrement the counter by one, never below zero.
+6. When the counter reaches the configured threshold, halt further inference and raise the threshold exception, preserving the triggering inference exception as its cause.
+
+The failure that reaches the threshold is also reported as a warning before the threshold exception is raised. Once halted, subsequent inference calls fail immediately rather than invoking the failing model again.
+
+The maximum tolerated operational failure threshold is persistent configuration, not a silent code-only constant. The exact public exception class/name remains an implementation detail to be settled during implementation.
 
 ## 8. Performance and validation
 
@@ -129,15 +151,15 @@ The initial use case is low-latency processing of live frames. Single-frame proc
 The discussed development environment is an NVIDIA GeForce RTX 4060 with 1920 × 1080 input at approximately 71 FPS. These are benchmark conditions, not a guaranteed throughput requirement.
 
 Validate at least:
-
 1. CHW and BCHW input handling.
 2. RGB, float32, normalized range, variable dimensions, and CPU/CUDA behavior.
 3. 640 × 384 model-input compatibility and preprocessing correctness.
 4. Original-frame normalized XYXY coordinates.
 5. Empty results and batch ordering.
-6. Multiple class hypotheses and class-aware NMS.
-7. Runtime setting changes and error behavior.
-8. End-to-end single-frame latency and batch throughput.
+6. Multiple class hypotheses, candidate thresholding, `ALL`/`TOP_K` retention, and class-aware NMS.
+7. Runtime setting changes without model reload/retraining.
+8. Warning emission, exception attachment, failure-counter recovery, threshold halt, and post-halt behavior.
+9. End-to-end single-frame latency and batch throughput.
 
 ## 9. Explicit exclusions
 
@@ -150,4 +172,4 @@ Validate at least:
 
 ---
 
-**Change control:** These requirements are a working contract, not a frozen architecture. Review and revise decisions when implementation evidence or new constraints justify a change. Update this document when the agreed public input/output contract changes.
+**Change control:** These requirements are a working contract, not a frozen architecture. Review and revise decisions when implementation evidence or new constraints justify change. Update this document when the agreed public input/output contract or processing behavior changes.

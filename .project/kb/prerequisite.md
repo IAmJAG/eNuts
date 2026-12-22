@@ -9,4 +9,5 @@
 - **Remote process images:** Images from remote processes must **not** pass through the IPC queue; allocate shared memory and send only the handle/metadata through the queue.
 - **Authority order:** Live code and `kb/kw/` invariants supersede `kb/kh/` notes.
 - **KB loading:** Only currently loaded KB units are tracked in `lru-state.json` (`loaded_entries`); never pre-populate unloaded KB units.
+- **builtins and monkeypatch:**: read typings and src/__monkeyPatch.py
 
