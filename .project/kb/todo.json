@@ -1,1 +1,12 @@
-{}
+{
+  "tasks": [
+    {
+      "id": "JAGFX-CONFIG-DOCS-001",
+      "title": "Document jAGFx.configuration usage and persistence conventions",
+      "category": "enhancement",
+      "reason": "The game-object policy will need persistent configuration, and the existing jAGFx.configuration implementation should be understood and reused consistently rather than replaced or modified unnecessarily.",
+      "effect": "Provides a reliable reference for configuration objects, persisted Properties, sections, and load/save usage; no runtime behavior or existing configuration implementation is changed.",
+      "status": "pending"
+    }
+  ]
+}
