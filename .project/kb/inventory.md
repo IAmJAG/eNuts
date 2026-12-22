@@ -308,14 +308,6 @@ eNuts/
 │   │   │       │   ├── descreteContinues/
 │   │   │       │   │   ├── __init__.py
 │   │   │       │   │   └── __policy.py
-│   │   │       │   ├── gameObject/
-│   │   │       │   │   ├── __init__.py
-│   │   │       │   │   ├── __objectCategory.py
-│   │   │       │   │   ├── __objectClassification.py
-│   │   │       │   │   ├── __objectClassifier.py
-│   │   │       │   │   ├── __objectDetection.py
-│   │   │       │   │   ├── __objectDetector.py
-│   │   │       │   │   └── __objectTaxonomy.py
 │   │   │       │   └── vocabulary/
 │   │   │       │       ├── __init__.py
 │   │   │       │       ├── __vocabulary.py
@@ -1535,27 +1527,6 @@ src/fluxCore/types/interface/policy/descreteContinues:
 	__policy.py
 		CLASSE(S):
 			iPolicy -> src/fluxCore/types/interface/policy/descreteContinues/__policy.py
-
-src/fluxCore/types/interface/policy/gameObject:
-	__init__.py
-	__objectCategory.py
-		CLASSE(S):
-			iObjectCategory -> src/fluxCore/types/interface/policy/gameObject/__objectCategory.py
-	__objectClassification.py
-		CLASSE(S):
-			iObjectClassification -> src/fluxCore/types/interface/policy/gameObject/__objectClassification.py
-	__objectClassifier.py
-		CLASSE(S):
-			iObjectClassifier -> src/fluxCore/types/interface/policy/gameObject/__objectClassifier.py
-	__objectDetection.py
-		CLASSE(S):
-			iObjectDetection -> src/fluxCore/types/interface/policy/gameObject/__objectDetection.py
-	__objectDetector.py
-		CLASSE(S):
-			iObjectDetector -> src/fluxCore/types/interface/policy/gameObject/__objectDetector.py
-	__objectTaxonomy.py
-		CLASSE(S):
-			iObjectTaxonomy -> src/fluxCore/types/interface/policy/gameObject/__objectTaxonomy.py
 
 src/fluxCore/types/interface/policy/vocabulary:
 	__init__.py
