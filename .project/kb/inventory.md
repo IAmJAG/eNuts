@@ -75,8 +75,6 @@ eNuts/
 │           ├── page.css
 │           └── sideBar.css
 ├── src/
-│   ├── TEST/
-│   │   └── __init__.py
 │   ├── __monkeyPatch.py
 │   ├── eNuts/
 │   │   ├── .ff
@@ -894,9 +892,6 @@ src:
 		CONSTANTS(S)/GLOBAL(S):
 			LOG_LEVEL -> src/main.py
 	poc.py
-
-src/TEST:
-	__init__.py
 
 src/eNuts/UI/navigation:
 	__init__.py
