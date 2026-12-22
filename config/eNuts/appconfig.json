@@ -1,5 +1,12 @@
 {
-    "sections": {},
+    "sections": {
+        "policies": {
+            "gameObject": {
+            "currentModelLocation": "models/gameObject/current",
+            "bestModelLocation": "models/gameObject/best"
+            }
+        }
+    },
     "title": " e N u t s",
     "company": "jAG",
     "applicationId": "JAG-ENUTS",
