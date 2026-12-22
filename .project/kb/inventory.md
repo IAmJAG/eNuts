@@ -246,23 +246,6 @@ eNuts/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
-│   │   │   ├── gameObject/
-│   │   │   │   ├── __gameObjectPolicy.py
-│   │   │   │   ├── __gameObjectPolicyCore.py
-│   │   │   │   ├── __init__.py
-│   │   │   │   ├── __objectCategory.py
-│   │   │   │   ├── __objectClassification.py
-│   │   │   │   ├── __objectDetection.py
-│   │   │   │   ├── __objectPersistence.py
-│   │   │   │   ├── __objectRecord.py
-│   │   │   │   ├── __objectResult.py
-│   │   │   │   ├── __objectTaxonomy.py
-│   │   │   │   └── adapters/
-│   │   │   │       ├── __init__.py
-│   │   │   │       └── detector/
-│   │   │   │           ├── __init__.py
-│   │   │   │           ├── __yolodetector.py
-│   │   │   │           └── __yolodetectorconfig.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -1370,48 +1353,6 @@ src/fluxCore/policy/descreteContinues:
 			G_PARAM_DIM -> src/fluxCore/policy/descreteContinues/__utilities.py
 			G_DEFAULT_STACK_SIZE -> src/fluxCore/policy/descreteContinues/__utilities.py
 			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/descreteContinues/__utilities.py
-
-src/fluxCore/policy/gameObject:
-	__gameObjectPolicy.py
-		CLASSE(S):
-			GameObjectPolicy -> src/fluxCore/policy/gameObject/__gameObjectPolicy.py
-	__gameObjectPolicyCore.py
-		CLASSE(S):
-			GameObjectPolicyCore -> src/fluxCore/policy/gameObject/__gameObjectPolicyCore.py
-	__init__.py
-	__objectCategory.py
-		CLASSE(S):
-			ObjectCategory -> src/fluxCore/policy/gameObject/__objectCategory.py
-	__objectClassification.py
-		CLASSE(S):
-			ObjectClassification -> src/fluxCore/policy/gameObject/__objectClassification.py
-	__objectDetection.py
-		CLASSE(S):
-			ObjectDetection -> src/fluxCore/policy/gameObject/__objectDetection.py
-	__objectPersistence.py
-		CLASSE(S):
-			ObjectPersistence -> src/fluxCore/policy/gameObject/__objectPersistence.py
-	__objectRecord.py
-		CLASSE(S):
-			ObjectRecord -> src/fluxCore/policy/gameObject/__objectRecord.py
-	__objectResult.py
-		CLASSE(S):
-			ObjectResult -> src/fluxCore/policy/gameObject/__objectResult.py
-	__objectTaxonomy.py
-		CLASSE(S):
-			ObjectTaxonomy -> src/fluxCore/policy/gameObject/__objectTaxonomy.py
-
-src/fluxCore/policy/gameObject/adapters:
-	__init__.py
-
-src/fluxCore/policy/gameObject/adapters/detector:
-	__init__.py
-	__yolodetector.py
-		CLASSE(S):
-			YoloObjectDetector -> src/fluxCore/policy/gameObject/adapters/detector/__yolodetector.py
-	__yolodetectorconfig.py
-		CLASSE(S):
-			YoloDetectorConfig -> src/fluxCore/policy/gameObject/adapters/detector/__yolodetectorconfig.py
 
 src/fluxCore/policy/vocabulary:
 	__init__.py

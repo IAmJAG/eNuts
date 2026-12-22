@@ -1,71 +1,54 @@
 # Game Object Detection Policy — Requirements
 
-**Status:** Agreed requirements; implementation and model compatibility still require validation.
+**Status:** Working requirements. The contract and design may be revised as implementation and validation progress.
 
-**Related source area:** `src/fluxCore/policy/gameObject/`
+This document defines the boundary of the game-object detection policy. The policy accepts image tensors and returns frame-local object detections. It has no knowledge of who supplies the tensors or what consumes the results.
 
-This document records the requirements agreed during the game-object detector design discussion. It describes the intended target, not a claim that the current implementation already satisfies it.
+## 1. Policy boundary
 
-## 1. Purpose
+The policy's concern is limited to:
 
-The policy accepts game-screen frames and returns localized objects with one or more possible class predictions. The initial implementation prioritizes low-latency detection and a straightforward build. The bot consumes detections from the current frame and does not require persistent object identities.
+- the input tensor contract;
+- the detection output contract;
+- the behavior necessary to transform valid inputs into valid outputs.
 
-## 2. System boundaries
+The policy does not know about an application, bot, game-control flow, screen/session ownership, packet transport, or downstream decisions. It does not interpret detection results or decide what should happen next.
 
-The ML work has three primary concerns:
+Training workflows, model selection, model persistence, GPU scheduling, and other ML infrastructure are separate concerns. They may provide or operate the model used by inference, but they are not part of this policy contract.
 
-1. **Policy:** model-independent input/output contract and the meaning of predictions.
-2. **Training:** dataset preparation, training, evaluation, and model selection.
-3. **Inference:** device selection, preprocessing, model execution, post-processing, and result construction.
-
-Supporting ML infrastructure includes configuration, model initialization and persistence, best-model tracking, and GPU scheduling.
-
-The policy does not own packet/transport handling, OCR or text interpretation, bot decision-making, or object tracking. A quest icon is an ordinary visual object class; changing text/content is outside this policy and any OCR is downstream.
-
-## 3. Input contract
-
-### 3.1 Tensor representation
+## 2. Input contract
 
 The public input is a PyTorch tensor with:
 
-- RGB channel order.
-- `float32` data type, normalized to `[0, 1]`.
-- Channels-first layout.
-- CHW for one frame and BCHW for a batch.
-- Variable, positive height and width.
+- RGB channel order;
+- `float32` data type, normalized to `[0, 1]`;
+- channels-first layout;
+- CHW for one frame and BCHW for a batch;
+- variable, positive height and width;
+- CPU or CUDA device support, subject to runtime availability.
 
-Both CPU and CUDA tensors must be supported. At initialization, detect CUDA availability and select the execution device; CPU execution remains supported when CUDA is unavailable. Validate rank, channel count, dimensions, dtype, value range, and device compatibility. Invalid caller input is reported as an input error and does not increment the inference runtime error counter.
+The implementation validates rank, channel count, dimensions, dtype, value range, and device compatibility. A CHW tensor represents one frame; BCHW represents an ordered batch of frames.
 
-### 3.2 Batches and latency
+## 3. Input processing behavior
 
-Support both single-frame and batch inputs. The live video path defaults to single-frame inference because low response latency for the current frame is more important than aggregate throughput. Batch inference is available for workloads that can tolerate batch waiting and benefit from throughput; it must not impose batching delay on the normal live path.
+The implementation may perform internal preprocessing without changing the public input contract. The current working baseline is:
 
-Each frame in a batch produces its own `DetectionResult` with its own `frameIndex`. A batch result is an ordered collection of per-frame results.
+1. Validate the tensor.
+2. Normalize a CHW input to an internal one-frame batch.
+3. Move data to the selected execution device when required.
+4. Resize while preserving aspect ratio and letterbox to the configured model input dimensions.
+5. Use a model-compatible precision.
+6. Run object detection.
+7. Apply confidence filtering and class-aware non-maximum suppression (NMS).
+8. Restore boxes to original-frame coordinates.
+9. Normalize coordinates against the original frame dimensions.
+10. Construct one result per input frame.
 
-## 4. Internal inference processing
+The initial model input target is **640 × 384 (width × height)**, subject to model/runtime compatibility validation. It is a configurable implementation choice, not a fixed property of the public policy input.
 
-Preprocessing is internal to inference and does not change the public input contract. The expected sequence is:
+## 4. Detection output contract
 
-1. Validate the input tensor.
-2. Add an internal batch dimension for CHW input; preserve BCHW order.
-3. Transfer to the selected execution device when necessary.
-4. Resize each frame while preserving aspect ratio.
-5. Letterbox-pad to the configured model input dimensions.
-6. Select a model-compatible precision. FP16 may be used on compatible CUDA hardware; CPU inference initially uses FP32.
-7. Run model inference.
-8. Apply confidence filtering and class-aware non-maximum suppression (NMS).
-9. Reverse resize/padding transforms to map boxes to the original frame.
-10. Normalize coordinates against original frame dimensions and construct per-frame results.
-
-### 4.1 Initial model input dimensions
-
-The agreed initial target is **640 × 384 (width × height)**, subject to confirming that the selected model and training pipeline support it. Target dimensions are configurable, not hard-coded policy assumptions. Model metadata must record the target dimensions and all preprocessing parameters that affect model interpretation. Training and inference must use matching preprocessing.
-
-This is an initial baseline, not a guaranteed accuracy or performance result; benchmark it.
-
-## 5. Detection result contract
-
-A valid frame always produces a result, including an empty detections collection when nothing is detected.
+A valid input frame produces one result, including when no objects are detected.
 
 Conceptual structure:
 
@@ -95,91 +78,76 @@ BoundingBox(
 )
 ```
 
-Requirements:
+Contract requirements:
 
-- Width and height describe the original input frame.
-- `frameIndex` identifies the source frame; batched frames have distinct indices.
-- Boxes use normalized XYXY coordinates in the original frame's coordinate space, with each coordinate in `[0, 1]`. `(x1, y1)` is top-left and `(x2, y2)` bottom-right.
-- One detection represents one localized object and has one box.
-- A detection may contain multiple class hypotheses. Each has an integer `classId` and confidence in `[0, 1]`.
-- Class hypotheses are sorted by descending confidence. Detections are sorted by their leading prediction's confidence, descending.
-- Class names are not repeated in each detection; consumers resolve IDs through model taxonomy metadata.
-- Return detections surviving configured filtering and limits. Consumer-specific class filtering belongs to the consumer.
-- Alternative hypotheses must not be represented as duplicate detections with duplicated boxes. Retaining alternatives supports later failure review and positive/negative dataset feedback.
+- `frameWidth` and `frameHeight` describe the original input frame.
+- `frameIndex` identifies the input frame; it is supplied by the caller and does not imply persistent identity.
+- Boxes use normalized XYXY coordinates in the original frame coordinate space. Each coordinate is in `[0, 1]`; the first point is top-left and the second is bottom-right.
+- One detection represents one localized object and contains one bounding box.
+- One detection may contain multiple alternative class predictions.
+- Each prediction contains an integer `classId` and confidence in `[0, 1]`.
+- Predictions are sorted by descending confidence. Detections are sorted by the confidence of their leading prediction, descending.
+- Class names are not repeated in each detection. Integer IDs are interpreted using taxonomy metadata associated with the model that produced the result.
+- A valid frame with no detections returns an empty detections collection.
+- A batch returns one result per input frame, in input order, with the corresponding frame index.
 
-## 6. Taxonomy and model metadata
+Alternative class hypotheses belong to one detection; they must not be represented as duplicate boxes.
+
+## 5. Taxonomy interpretation
 
 Class IDs are positional integers with an explicit ordered mapping in model metadata.
 
-- Metadata maps each ID to its class identity/name and relevant description.
 - Preserve an ID when the same class changes visual appearance.
 - Assign a new ID to a newly introduced class.
-- The taxonomy and class count may change as the game is updated.
-- Record taxonomy version/fingerprint, class count, ordered ID mapping, model architecture/version, checkpoint version, input dimensions, and preprocessing specification.
-- Taxonomy changes must not automatically require discarding all learned weights. Training/model migration should preserve compatible parameters where technically possible, adapt the detection head for class additions/removals/reordering, and fine-tune against the updated dataset.
-- Embedding-based taxonomy is not part of this initial design.
+- The class count and taxonomy may change over time.
+- Results must be interpreted against the taxonomy metadata belonging to the model that produced them.
 
-## 7. Runtime inference configuration
+The policy exposes class IDs and confidence values. It does not assign application meaning to class names or predictions.
 
-The following settings are runtime-adjustable and affect subsequent frames without model reload or retraining:
+## 6. Runtime detection settings
 
-- **Confidence threshold:** minimum confidence for retaining a class hypothesis/detection.
-- **IoU threshold:** threshold used by NMS.
-- **Maximum detections:** configurable upper bound; default to the maximum supported by the selected model/inference implementation, not an unnecessarily small application-level cap.
+The following inference settings are configurable and affect subsequent processing without changing the public tensor or result structures:
 
-NMS is **class-aware**: overlapping detections from different classes must not suppress one another solely because their boxes overlap.
+- confidence threshold;
+- IoU threshold for NMS;
+- maximum number of returned detections.
 
-A frame already being processed uses a consistent snapshot of settings; updates apply to subsequent frames.
+NMS is class-aware: overlap between different classes must not by itself cause one class to suppress another.
 
-The exact multi-label candidate-retention policy (for example, top-K hypotheses or all hypotheses above a candidate threshold) must be explicit and tested. It must preserve meaningful alternative class hypotheses. This is an implementation validation item, not a settled numerical setting.
+The exact rule for retaining alternative class hypotheses (for example, top-K or all hypotheses above a candidate threshold) remains open and must be specified and tested before implementation is considered complete.
 
-## 8. Error handling and recovery
+## 7. Error behavior
 
-The inference runtime reports operational errors and maintains an error counter.
+Invalid caller input must be reported as an input error and must not be confused with an operational inference failure.
 
-- The maximum tolerated error count is configurable through a persistent configuration file, not only a hard-coded constant.
-- An operational inference failure increments the counter.
-- A successfully processed frame decreases the counter by one, never below zero.
-- When the counter reaches the configured threshold, stop the inference routine and report the stop reason.
-- Caller input validation errors are reported but do not increment the operational error counter.
-- The persistent configuration must provide a valid threshold and a defined default when no user value has been stored. Exact filename/schema is an implementation detail.
+Operational inference errors must be reported. The current recovery requirement is a configurable persistent error threshold: failures increase an error counter, successful processing decreases it by one (minimum zero), and reaching the threshold stops the inference routine with a reported reason. The exact error representation and public failure API remain to be designed.
 
-Example: `0 → failure → 1 → failure → 2 → success → 1 → success → 0`.
+## 8. Performance and validation
 
-## 9. GPU scheduling and process ownership
+The initial use case is low-latency processing of live frames. Single-frame processing is the default path; batch processing is supported when throughput is more important than batch wait latency.
 
-Training and inference run in the same dedicated ML worker process and are mutually exclusive GPU workloads.
+The discussed development environment is an NVIDIA GeForce RTX 4060 with 1920 × 1080 input at approximately 71 FPS. These are benchmark conditions, not a guaranteed throughput requirement.
 
-- Training must not use the GPU while inference owns it, and vice versa.
-- The scheduler coordinates GPU ownership and transitions; it does not schedule CUDA kernels.
-- During inference, candidate samples (such as low-confidence detections or user-reported misclassifications) may be collected and queued for later review/training.
-- Actual GPU training starts only after inference stops and the scheduler grants training ownership.
-- Do not swap models during an active inference stream. Load/select the best model at a safe transition between inference sessions or phases.
+Validate at least:
 
-## 10. Performance and operating context
+1. CHW and BCHW input handling.
+2. RGB, float32, normalized range, variable dimensions, and CPU/CUDA behavior.
+3. 640 × 384 model-input compatibility and preprocessing correctness.
+4. Original-frame normalized XYXY coordinates.
+5. Empty results and batch ordering.
+6. Multiple class hypotheses and class-aware NMS.
+7. Runtime setting changes and error behavior.
+8. End-to-end single-frame latency and batch throughput.
 
-The target use case is live game-screen video. The discussed development environment is an NVIDIA GeForce RTX 4060, a 1920 × 1080 screen, and a game rate of approximately 71 FPS (about 14.1 ms per frame). These are test-environment facts, not a guaranteed detector throughput requirement.
+## 9. Explicit exclusions
 
-Benchmark end-to-end latency and throughput, including preprocessing, transfers, model execution, post-processing, and result construction. The initial priority is fast, practical detection with a simple implementation. A fixed 120 FPS guarantee is not part of this specification.
-
-## 11. Explicit exclusions
-
-- Tracking IDs, trajectories, track lifecycle, or cross-frame identity persistence.
+- Application, bot, or game-control logic.
+- Screen/session ownership or application state.
+- Tracking IDs, trajectories, or cross-frame object identity.
 - OCR and text/content interpretation.
 - Packet handling and video transport.
-- Bot policy or decision logic.
-- Evolutionary/population-based model selection.
-- Combining arbitrary model weights.
-
-## 12. Validation before implementation is considered complete
-
-1. Confirm the selected YOLO model supports 640 × 384 without silently changing effective dimensions.
-2. Define and test multi-class hypothesis retention and its interaction with confidence filtering and class-aware NMS.
-3. Establish the implementation's maximum supported detection count and use it as the default maximum.
-4. Benchmark single-frame latency and batch throughput on target hardware.
-5. Verify training and inference use identical resize, letterbox, normalization, and channel-order conventions.
-6. Verify error-counter behavior and scheduler ownership transitions under success, operational failure, and threshold-stop scenarios.
+- Training orchestration, model evolution, GPU scheduling, and model lifecycle management as policy responsibilities.
 
 ---
 
-**Change control:** This document records decisions made during the detector policy design conversation. Changes to the public input/output contract or scope should be reflected here before implementation changes are treated as authoritative.
+**Change control:** These requirements are a working contract, not a frozen architecture. Review and revise decisions when implementation evidence or new constraints justify a change. Update this document when the agreed public input/output contract changes.
