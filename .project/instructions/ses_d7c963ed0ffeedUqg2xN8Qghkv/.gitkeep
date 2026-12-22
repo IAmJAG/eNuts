@@ -1,0 +1,8 @@
+# Session Directory Placeholder
+
+This directory holds the three mandatory session files:
+- `original-instructions.md` (verbatim user instruction)
+- `agent-interpretation.md` (implementation plan)
+- `acceptance-criteria.md` (criteria + programmatic test plan)
+
+These files are written at session start, per the KB Instruction System setup instructions.
