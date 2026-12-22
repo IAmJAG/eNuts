@@ -18,11 +18,13 @@ from fluxCore.policy.gameObject import (
     BoundingBox,
     ClassPrediction,
     DetectionResult,
-    FakeDetector,
     GameObjectPolicy,
     GameObjectRuntimeConfig,
-    makeRawDetection,
     ObjectDetection,
+)
+from fluxCore.policy.gameObject.__detectorAdapter import (
+    FakeDetector,
+    makeRawDetection,
 )
 
 

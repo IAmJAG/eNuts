@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from fluxCore.policy.gameObject import (
+from fluxCore.policy.gameObject.__preprocessing import (
     letterboxResize,
     restoreBoxes,
     preprocessBatch,

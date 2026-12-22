@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from fluxCore.policy.gameObject import makeRawDetection
+from fluxCore.policy.gameObject.__detectorAdapter import makeRawDetection
 from fluxCore.policy.gameObject.__detectionSemantics import (
     capDetections,
     classAwareNMS,

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="36" skipped="2" tests="131" time="1.629" timestamp="2026-12-23T02:32:43.271041+08:00" hostname="jAG"><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_python_version" time="0.001" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_torch_import" time="0.001" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_cuda_availability_reported" time="0.021" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_gpu_device_init_when_available" time="0.087" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_torch_device_cpu" time="0.001" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_environment_info_captured" time="0.006" /><testcase classname=".test.policy.gameObject.acceptance.test_yolo26_smoke" name="test_yolo26_can_be_imported" time="0.002"><skipped type="pytest.skip" message="YOLO26 (or ultralytics) is not installed in this environment; real-model tests are deferred until a detector is available.">D:\WS\PyLab\eNuts\.test\policy\gameObject\acceptance\test_yolo26_smoke.py:34: YOLO26 (or ultralytics) is not installed in this environment; real-model tests are deferred until a detector is available.</skipped></testcase><testcase classname=".test.policy.gameObject.acceptance.test_yolo26_smoke" name="test_yolo26_minimal_inference" time="0.002"><skipped type="pytest.skip" message="YOLO26 is not installed; cannot run real-model smoke test.">D:\WS\PyLab\eNuts\.test\policy\gameObject\acceptance\test_yolo26_smoke.py:46: YOLO26 is not installed; cannot run real-model smoke test.</skipped></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_batch_size_one" time="0.012"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_size_one():
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="36" skipped="2" tests="131" time="1.631" timestamp="2026-12-23T02:35:18.943669+08:00" hostname="jAG"><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_python_version" time="0.002" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_torch_import" time="0.001" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_cuda_availability_reported" time="0.022" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_gpu_device_init_when_available" time="0.084" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_torch_device_cpu" time="0.001" /><testcase classname=".test.policy.gameObject.acceptance.test_environment" name="test_environment_info_captured" time="0.004" /><testcase classname=".test.policy.gameObject.acceptance.test_yolo26_smoke" name="test_yolo26_can_be_imported" time="0.003"><skipped type="pytest.skip" message="YOLO26 (or ultralytics) is not installed in this environment; real-model tests are deferred until a detector is available.">D:\WS\PyLab\eNuts\.test\policy\gameObject\acceptance\test_yolo26_smoke.py:34: YOLO26 (or ultralytics) is not installed in this environment; real-model tests are deferred until a detector is available.</skipped></testcase><testcase classname=".test.policy.gameObject.acceptance.test_yolo26_smoke" name="test_yolo26_minimal_inference" time="0.002"><skipped type="pytest.skip" message="YOLO26 is not installed; cannot run real-model smoke test.">D:\WS\PyLab\eNuts\.test\policy\gameObject\acceptance\test_yolo26_smoke.py:46: YOLO26 is not installed; cannot run real-model smoke test.</skipped></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_batch_size_one" time="0.011"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_size_one():
         outputs = _make_outputs(1, 2)
         pol = _policy(outputs)
         frames = torch.rand(1, 3, 480, 640, dtype=torch.float32)
@@ -6,13 +6,13 @@
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:49: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0])), RawDetection(boxes=tensor([[30., 10., 60., 40.]]), scores=tensor([0.8000]), classIds=tensor([1]))]
 confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
@@ -38,7 +38,7 @@ confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_batch_size_greater_than_one" time="0.031"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_size_greater_than_one():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_batch_size_greater_than_one" time="0.029"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_size_greater_than_one():
         outputs = _make_outputs(4, 2)
         pol = _policy(outputs)
         frames = torch.rand(4, 3, 480, 640, dtype=torch.float32)
@@ -46,13 +46,13 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:59: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0])), RawDetection(boxes=tensor([[30., 10., 60., 40.]]), scores=tensor([0.8000]), classIds=tensor([1]))]
 confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
@@ -78,7 +78,7 @@ confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_results_preserve_input_order" time="0.038"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_results_preserve_input_order():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_results_preserve_input_order" time="0.023"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_results_preserve_input_order():
         outputs = _make_outputs(3, 1)
         pol = _policy(outputs)
         frames = torch.rand(3, 3, 480, 640, dtype=torch.float32)
@@ -86,16 +86,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:70: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -118,7 +118,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_empty_detections_within_batch" time="0.018"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_empty_detections_within_batch():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_empty_detections_within_batch" time="0.013"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_empty_detections_within_batch():
         # Frame 0 has detections, frame 1 has none.
         outputs = {
             0: [
@@ -134,16 +134,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:86: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[ 0.,  0., 10., 10.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[ 0.,  0., 10., 10.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -175,7 +175,7 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                  ^^^^^^^^^^^^^^^^^^^^^
 E       RuntimeError: stack expects each tensor to be equal size, but got [3, 1080, 1920] at entry 0 and [3, 480, 640] at entry 1
 
-.test\policy\gameObject\integration\test_batch.py:96: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_chw_and_bchw_consistency_single_frame" time="0.007"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_and_bchw_consistency_single_frame():
+.test\policy\gameObject\integration\test_batch.py:96: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_chw_and_bchw_consistency_single_frame" time="0.008"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_and_bchw_consistency_single_frame():
         # Same frame processed individually vs as batch of 1 should match.
         outputs = {
             0: [
@@ -193,16 +193,16 @@ E       RuntimeError: stack expects each tensor to be equal size, but got [3, 10
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:118: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -225,7 +225,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_chw_and_bchw_consistency_multi_frame" time="0.019"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_and_bchw_consistency_multi_frame():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_batch" name="test_chw_and_bchw_consistency_multi_frame" time="0.022"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_and_bchw_consistency_multi_frame():
         outputs = _make_outputs(3, 1)
         pol = _policy(outputs)
         frames = torch.rand(3, 3, 480, 640, dtype=torch.float32)
@@ -234,16 +234,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_batch.py:136: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[10., 10., 40., 40.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -266,7 +266,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_single_frame_benchmark_reproducible" time="0.032"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_single_frame_benchmark_reproducible():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_single_frame_benchmark_reproducible" time="0.039"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_single_frame_benchmark_reproducible():
         """Benchmark single-frame latency; warm-up excluded from steady state."""
         pol = _policy()
         frame = torch.rand(3, 1080, 1920, dtype=torch.float32)
@@ -276,16 +276,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
 &gt;           pol.processFrame(frame, frameIndex=0)
 
 .test\policy\gameObject\integration\test_benchmark.py:47: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -324,16 +324,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
 &gt;               pol.processBatch(frames, frameIndices=indices)
 
 .test\policy\gameObject\integration\test_benchmark.py:84: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -356,7 +356,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_peak_gpu_memory_reported_when_available" time="0.068"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_peak_gpu_memory_reported_when_available():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_peak_gpu_memory_reported_when_available" time="0.063"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_peak_gpu_memory_reported_when_available():
         """Peak GPU memory is reported when CUDA is available."""
         if not torch.cuda.is_available():
             pytest.skip("CUDA not available")
@@ -366,16 +366,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
 &gt;       pol.processFrame(frame, frameIndex=0)
 
 .test\policy\gameObject\integration\test_benchmark.py:113: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -398,7 +398,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_batch_does_not_reorder_frames" time="0.032"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_does_not_reorder_frames():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_benchmark" name="test_batch_does_not_reorder_frames" time="0.027"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_batch_does_not_reorder_frames():
         """Batch processing preserves input order (no artificial accumulation)."""
         outputs = {i: [_one_detection_output()] for i in range(4)}
         pol = _policy_with(outputs)
@@ -407,16 +407,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_benchmark.py:124: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -439,7 +439,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_eNuts_configuration_loads" time="0.029" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_game_object_model_paths_resolved" time="0.001"><failure message="AssertionError: assert 'currentModelLocation' in {}">def test_game_object_model_paths_resolved():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_eNuts_configuration_loads" time="0.030" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_game_object_model_paths_resolved" time="0.001"><failure message="AssertionError: assert 'currentModelLocation' in {}">def test_game_object_model_paths_resolved():
         """Game-object model storage paths are resolved from configuration."""
         from eNuts.configuration import eNutsConfiguration
         cfg = eNutsConfiguration()
@@ -450,7 +450,7 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
 &gt;           assert "currentModelLocation" in go
 E           AssertionError: assert 'currentModelLocation' in {}
 
-.test\policy\gameObject\integration\test_config_integration.py:34: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_runtime_config_values_are_valid" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_config_can_be_instantiated_from_appconfig_values" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_missing_or_invalid_configuration_handled_deterministically" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_policy_returns_public_result_structures" time="0.033"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_policy_returns_public_result_structures():
+.test\policy\gameObject\integration\test_config_integration.py:34: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_runtime_config_values_are_valid" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_config_can_be_instantiated_from_appconfig_values" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_config_integration" name="test_missing_or_invalid_configuration_handled_deterministically" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_policy_returns_public_result_structures" time="0.039"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_policy_returns_public_result_structures():
         # One object detected.
         outputs = {
             0: [
@@ -467,16 +467,16 @@ E           AssertionError: assert 'currentModelLocation' in {}
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:48: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -499,7 +499,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_empty_detections_without_exception" time="0.006"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_empty_detections_without_exception():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_empty_detections_without_exception" time="0.010"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_empty_detections_without_exception():
         outputs = {0: []}  # no detections
         pol, _ = _policy_with_outputs(outputs)
         frame = torch.rand(3, 480, 640, dtype=torch.float32)
@@ -507,13 +507,13 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:75: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
 
@@ -538,7 +538,7 @@ raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_detector_internals_do_not_escape" time="0.008"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_detector_internals_do_not_escape():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_detector_internals_do_not_escape" time="0.010"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_detector_internals_do_not_escape():
         # The FakeDetector's RawDetection is internal; the policy returns only
         # eNuts public types. Verify no torch.Tensor or RawDetection leaks into
         # the public result.
@@ -557,16 +557,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:95: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -589,7 +589,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_config_change_affects_subsequent_inference_no_reload" time="0.009"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_config_change_affects_subsequent_inference_no_reload():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_config_change_affects_subsequent_inference_no_reload" time="0.015"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_config_change_affects_subsequent_inference_no_reload():
         # Start with permissive threshold -&gt; detection returned.
         outputs = {
             0: [
@@ -616,16 +616,16 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:132: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -648,7 +648,7 @@ retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_multiple_class_hypotheses_one_detection" time="0.007"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_multiple_class_hypotheses_one_detection():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_multiple_class_hypotheses_one_detection" time="0.010"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_multiple_class_hypotheses_one_detection():
         outputs = {
             0: [
                 makeRawDetection(
@@ -673,13 +673,13 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:167: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.9000]), classIds=tensor([0])), RawDetection(boxes=tensor([[100.,  50., 200., 150.]]), scores=tensor([0.6000]), classIds=tensor([1]))]
 confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
@@ -731,13 +731,13 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:194: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [RawDetection(boxes=tensor([[ 0.,  0., 50., 50.]]), scores=tensor([0.5000]), classIds=tensor([0])), RawDetection(boxes...ds=tensor([1])), RawDetection(boxes=tensor([[200., 200., 250., 250.]]), scores=tensor([0.7000]), classIds=tensor([2]))]
 confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
@@ -763,7 +763,7 @@ confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_failure_increments_operational_counter" time="0.010" /><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_warning_emitted_on_inference_failure" time="0.006"><failure message="AttributeError: &lt;module 'fluxCore.policy.gameObject.__gameObjectPolicy' from 'D:\\WS\\PyLab\\eNuts\\src\\fluxCore\\policy\\gameObject\\__gameObjectPolicy.py'&gt; does not have the attribute 'warning'">def test_warning_emitted_on_inference_failure():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_failure_increments_operational_counter" time="0.010" /><testcase classname=".test.policy.gameObject.integration.test_policy_adapter" name="test_warning_emitted_on_inference_failure" time="0.007"><failure message="AttributeError: &lt;module 'fluxCore.policy.gameObject.__gameObjectPolicy' from 'D:\\WS\\PyLab\\eNuts\\src\\fluxCore\\policy\\gameObject\\__gameObjectPolicy.py'&gt; does not have the attribute 'warning'">def test_warning_emitted_on_inference_failure():
         detector = FakeDetector(
             failOnFrame={0},
             failureException=RuntimeError("detector down"),
@@ -774,13 +774,13 @@ src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failu
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_adapter.py:219: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py:1467: in __enter__
     original, local = self.get_original()
                       ^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = &lt;unittest.mock._patch object at 0x0000020936807C20&gt;
+self = &lt;unittest.mock._patch object at 0x000001FBD1943C50&gt;
 
     def get_original(self):
         target = self.getter()
@@ -805,7 +805,7 @@ self = &lt;unittest.mock._patch object at 0x0000020936807C20&gt;
             )
 E           AttributeError: &lt;module 'fluxCore.policy.gameObject.__gameObjectPolicy' from 'D:\\WS\\PyLab\\eNuts\\src\\fluxCore\\policy\\gameObject\\__gameObjectPolicy.py'&gt; does not have the attribute 'warning'
 
-C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py:1437: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_import_policy_independently" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_instantiate_without_application_services" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_run_inference_using_supplied_tensor" time="0.008"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_run_inference_using_supplied_tensor():
+C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py:1437: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_import_policy_independently" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_instantiate_without_application_services" time="0.001" /><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_run_inference_using_supplied_tensor" time="0.010"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_run_inference_using_supplied_tensor():
         """Run inference using a caller-supplied tensor; no stream needed."""
         detector = FakeDetector(
             outputs={0: [makeRawDetection(
@@ -818,16 +818,16 @@ C:\Users\jAG\AppData\Local\Python\pythoncore-3.12-64\Lib\unittest\mock.py:1437: 
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\integration\test_policy_isolation.py:54: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-raw = [RawDetection(boxes=tensor([[ 0.,  0., 10., 10.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25, retentionMode = 'ALL'
-retentionK = 1
+raw = [RawDetection(boxes=tensor([[ 0.,  0., 10., 10.]]), scores=tensor([0.9000]), classIds=tensor([0]))], confidenceThreshold = 0.25
+retentionMode = 'ALL', retentionK = 1
 
     def filterAndRetain(
         raw: RawDetection,
@@ -892,7 +892,7 @@ E               # structures. detector internals (yolo26 or otherwise) are hidde
 E             
 E             ...Full output truncated (289 lines hidden), use '-vv' to show
 
-.test\policy\gameObject\integration\test_policy_isolation.py:91: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_policy_does_not_perform_ocr" time="0.002"><failure message="AssertionError: Policy must not perform OCR (found 'ocr')&#10;assert 'ocr' not in '# =========...rn results\n'&#10;  &#10;  'ocr' is contained here:&#10;    # ==================================================================================&#10;    # gameobjectpolicy: the enuts game-object detection policy adapter.&#10;    #&#10;    # accepts image tensors (chw / bchw) and returns public detectionresult&#10;    # structures. detector internals (yolo26 or otherwise) are hidden behind the...&#10;  &#10;  ...Full output truncated (289 lines hidden), use '-vv' to show">def test_policy_does_not_perform_ocr():
+.test\policy\gameObject\integration\test_policy_isolation.py:91: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.integration.test_policy_isolation" name="test_policy_does_not_perform_ocr" time="0.003"><failure message="AssertionError: Policy must not perform OCR (found 'ocr')&#10;assert 'ocr' not in '# =========...rn results\n'&#10;  &#10;  'ocr' is contained here:&#10;    # ==================================================================================&#10;    # gameobjectpolicy: the enuts game-object detection policy adapter.&#10;    #&#10;    # accepts image tensors (chw / bchw) and returns public detectionresult&#10;    # structures. detector internals (yolo26 or otherwise) are hidden behind the...&#10;  &#10;  ...Full output truncated (289 lines hidden), use '-vv' to show">def test_policy_does_not_perform_ocr():
         """Policy does not perform OCR or text interpretation."""
         import fluxCore.policy.gameObject.__gameObjectPolicy as gp
         with open(gp.__file__, "r") as f:
@@ -934,7 +934,7 @@ E               # structures. detector internals (yolo26 or otherwise) are hidde
 E             
 E             ...Full output truncated (289 lines hidden), use '-vv' to show
 
-.test\policy\gameObject\integration\test_policy_isolation.py:113: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_below_threshold_removed" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_equal_to_threshold_kept" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_above_threshold_kept" time="0.003"><failure message="assert 0.8999999761581421 == 0.9&#10; +  where 0.8999999761581421 = _Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421).score">def test_confidence_filter_above_threshold_kept():
+.test\policy\gameObject\integration\test_policy_isolation.py:113: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_below_threshold_removed" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_equal_to_threshold_kept" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_confidence_filter_above_threshold_kept" time="0.002"><failure message="assert 0.8999999761581421 == 0.9&#10; +  where 0.8999999761581421 = _Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421).score">def test_confidence_filter_above_threshold_kept():
         raw = _raw(
             boxes=[[0, 0, 10, 10]],
             scores=[0.9],
@@ -960,7 +960,7 @@ E        +  where 0.8999999761581421 = _Candidate(box=tensor([ 0.,  0., 10., 10.
 E       assert 0.8999999761581421 == 0.9
 E        +  where 0.8999999761581421 = _Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421).score
 
-.test\policy\gameObject\unit\test_detection_semantics.py:78: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_candidates_sorted_by_leading_confidence_descending" time="0.039"><failure message="AssertionError: assert [0.8999999761...88079071, 0.5] == [0.9, 0.7, 0.5]&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m0.8999999761581421#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m0.9#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  &#10;  Full diff:&#10;  #x1B[0m#x1B[90m #x1B[39;49;00m [#x1B[90m#x1B[39;49;00m&#10;  #x1B[91m-     0.9,#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[91m-     0.7,#x1B[39;49;00m#x1B[90m#x1B[39;49;00m...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_candidates_sorted_by_leading_confidence_descending():
+.test\policy\gameObject\unit\test_detection_semantics.py:78: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_candidates_sorted_by_leading_confidence_descending" time="0.032"><failure message="AssertionError: assert [0.8999999761...88079071, 0.5] == [0.9, 0.7, 0.5]&#10;  &#10;  At index 0 diff: #x1B[0m#x1B[94m0.8999999761581421#x1B[39;49;00m#x1B[90m#x1B[39;49;00m != #x1B[0m#x1B[94m0.9#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  &#10;  Full diff:&#10;  #x1B[0m#x1B[90m #x1B[39;49;00m [#x1B[90m#x1B[39;49;00m&#10;  #x1B[91m-     0.9,#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[91m-     0.7,#x1B[39;49;00m#x1B[90m#x1B[39;49;00m...&#10;  &#10;  ...Full output truncated (4 lines hidden), use '-vv' to show">def test_candidates_sorted_by_leading_confidence_descending():
         raw = _raw(
             boxes=[[0, 0, 10, 10], [20, 20, 30, 30], [40, 40, 50, 50]],
             scores=[0.5, 0.9, 0.7],
@@ -979,7 +979,7 @@ E         #x1B[91m-     0.7,#x1B[39;49;00m#x1B[90m#x1B[39;49;00m...
 E         
 E         ...Full output truncated (4 lines hidden), use '-vv' to show
 
-.test\policy\gameObject\unit\test_detection_semantics.py:89: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_all_mode_retains_all_qualifying" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_top_k_retains_at_most_k" time="0.003"><failure message="assert 3 == 2&#10; +  where 3 = len([_Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421), _Candidate(box=tensor([20., 20., 30., 30.]), predictions=[(1, 0.800000011920929)], score=0.800000011920929), _Candidate(box=tensor([40., 40., 50., 50.]), predictions=[(2, 0.699999988079071)], score=0.699999988079071)])">def test_top_k_retains_at_most_k():
+.test\policy\gameObject\unit\test_detection_semantics.py:89: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_all_mode_retains_all_qualifying" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_top_k_retains_at_most_k" time="0.002"><failure message="assert 3 == 2&#10; +  where 3 = len([_Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421), _Candidate(box=tensor([20., 20., 30., 30.]), predictions=[(1, 0.800000011920929)], score=0.800000011920929), _Candidate(box=tensor([40., 40., 50., 50.]), predictions=[(2, 0.699999988079071)], score=0.699999988079071)])">def test_top_k_retains_at_most_k():
         raw = _raw(
             boxes=[[0, 0, 10, 10], [20, 20, 30, 30], [40, 40, 50, 50]],
             scores=[0.9, 0.8, 0.7],
@@ -1001,20 +1001,20 @@ E        +  where 3 = len([_Candidate(box=tensor([ 0.,  0., 10., 10.]), predicti
 E       assert 2 == 1
 E        +  where 2 = len([_Candidate(box=tensor([ 0.,  0., 10., 10.]), predictions=[(0, 0.8999999761581421)], score=0.8999999761581421), _Candidate(box=tensor([20., 20., 30., 30.]), predictions=[(1, 0.800000011920929)], score=0.800000011920929)])
 
-.test\policy\gameObject\unit\test_detection_semantics.py:121: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_top_k_greater_than_available" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_retention_happens_after_confidence_filtering" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_suppresses_same_class_overlap" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_does_not_suppress_different_classes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_below_iou_threshold_keeps_both" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_empty_candidates" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_multiple_class_hypotheses_per_detection" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_no_detections" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_fewer_than_max" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_more_than_max" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_does_not_cap_predictions_within_detection" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_to_detection_tuples" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_chw_input_accepted" time="0.010"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_input_accepted():
+.test\policy\gameObject\unit\test_detection_semantics.py:121: AssertionError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_top_k_greater_than_available" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_retention_happens_after_confidence_filtering" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_suppresses_same_class_overlap" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_does_not_suppress_different_classes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_below_iou_threshold_keeps_both" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_empty_candidates" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_nms_multiple_class_hypotheses_per_detection" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_no_detections" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_fewer_than_max" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_more_than_max" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_max_detections_does_not_cap_predictions_within_detection" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_detection_semantics" name="test_to_detection_tuples" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_chw_input_accepted" time="0.008"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_chw_input_accepted():
         pol = _policy()
         frame = torch.rand(3, 480, 640, dtype=torch.float32)
 &gt;       result = pol.processFrame(frame, frameIndex=0)
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\unit\test_input_validation.py:26: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:94: in processFrame
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
 
@@ -1039,20 +1039,20 @@ raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_bchw_input_accepted" time="0.020"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_bchw_input_accepted():
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_bchw_input_accepted" time="0.015"><failure message="AttributeError: 'list' object has no attribute 'boxes'">def test_bchw_input_accepted():
         pol = _policy()
         frames = torch.rand(2, 3, 480, 640, dtype=torch.float32)
 &gt;       results = pol.processBatch(frames, frameIndices=[0, 1])
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\unit\test_input_validation.py:35: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:104: in processBatch
     results = self._processBatchInternal(batch, indices)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src\fluxCore\policy\gameObject\__gameObjectPolicy.py:243: in _processBatchInternal
     candidates = filterAndRetain(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
 
@@ -1077,7 +1077,7 @@ raw = [], confidenceThreshold = 0.25, retentionMode = 'ALL', retentionK = 1
                 ^^^^^^^^^
 E       AttributeError: 'list' object has no attribute 'boxes'
 
-src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_rank_2d_rejected" time="0.004" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_rank_5d_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_channel_count_rejected" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_dtype_rejected" time="0.013" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_out_of_range_values_rejected" time="0.009" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_negative_values_rejected" time="0.006" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_zero_sized_spatial_dimensions_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_input_error_not_operational_failure" time="0.004" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_non_tensor_input_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_frame_index_mismatch_rejected" time="0.011" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_tracker_initial_count_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_record_success_no_failures_no_change" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_record_failure_increments_counter" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_multiple_consecutive_failures_increment" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_success_after_failure_decrements_by_one" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_counter_never_below_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_warning_emitted_on_failure" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_warning_emitted_for_threshold_reaching_failure" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_threshold_halt_preserves_cause" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_check_halted_after_threshold" time="0.001"><failure message="fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 1 consecutive operational inference failures (threshold=1)">RuntimeError: boom
+src\fluxCore\policy\gameObject\__detectionSemantics.py:76: AttributeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_rank_2d_rejected" time="0.003" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_rank_5d_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_channel_count_rejected" time="0.003" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_invalid_dtype_rejected" time="0.012" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_out_of_range_values_rejected" time="0.007" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_negative_values_rejected" time="0.005" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_zero_sized_spatial_dimensions_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_input_error_not_operational_failure" time="0.003" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_non_tensor_input_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_input_validation" name="test_frame_index_mismatch_rejected" time="0.014" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_tracker_initial_count_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_record_success_no_failures_no_change" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_record_failure_increments_counter" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_multiple_consecutive_failures_increment" time="0.004" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_success_after_failure_decrements_by_one" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_counter_never_below_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_warning_emitted_on_failure" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_warning_emitted_for_threshold_reaching_failure" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_threshold_halt_preserves_cause" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_check_halted_after_threshold" time="0.002"><failure message="fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 1 consecutive operational inference failures (threshold=1)">RuntimeError: boom
 
 The above exception was the direct cause of the following exception:
 
@@ -1086,9 +1086,9 @@ The above exception was the direct cause of the following exception:
 &gt;       t.recordFailure(RuntimeError("boom"))
 
 .test\policy\gameObject\unit\test_operational.py:99: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x00000209368E9B50&gt;, exception = RuntimeError('boom')
+self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x000001FBE3357DD0&gt;, exception = RuntimeError('boom')
 
     def recordFailure(self, exception: Exception) -&gt; None:
         """Record an operational inference failure.
@@ -1112,7 +1112,7 @@ self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at
             ) from exception
 E           fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 1 consecutive operational inference failures (threshold=1)
 
-src\fluxCore\policy\gameObject\__operational.py:69: GameObjectHaltedError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_continues_below_threshold" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_processing_stops_after_halt" time="0.001"><failure message="fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 2 consecutive operational inference failures (threshold=2)">RuntimeError: boom
+src\fluxCore\policy\gameObject\__operational.py:69: GameObjectHaltedError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_continues_below_threshold" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_operational" name="test_processing_stops_after_halt" time="0.002"><failure message="fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 2 consecutive operational inference failures (threshold=2)">RuntimeError: boom
 
 The above exception was the direct cause of the following exception:
 
@@ -1123,9 +1123,9 @@ The above exception was the direct cause of the following exception:
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .test\policy\gameObject\unit\test_operational.py:116: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x0000020936917560&gt;, exception = RuntimeError('boom')
+self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x000001FBE86434D0&gt;, exception = RuntimeError('boom')
 
     def recordFailure(self, exception: Exception) -&gt; None:
         """Record an operational inference failure.
@@ -1158,9 +1158,9 @@ The above exception was the direct cause of the following exception:
 &gt;       t.recordFailure(RuntimeError("boom"))
 
 .test\policy\gameObject\unit\test_operational.py:124: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x0000020936915FD0&gt;, exception = RuntimeError('boom')
+self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at 0x000001FBE8641F10&gt;, exception = RuntimeError('boom')
 
     def recordFailure(self, exception: Exception) -&gt; None:
         """Record an operational inference failure.
@@ -1184,15 +1184,15 @@ self = &lt;fluxCore.policy.gameObject.__operational.OperationalTracker object at
             ) from exception
 E           fluxCore.policy.gameObject.__exceptions.GameObjectHaltedError: GameObjectPolicy halted after 1 consecutive operational inference failures (threshold=1)
 
-src\fluxCore\policy\gameObject\__operational.py:69: GameObjectHaltedError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_returns_target_dimensions" time="0.036" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_preserves_aspect_ratio" time="0.007" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_wide_image" time="0.015" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_invalid_rank" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_zero_spatial_dim" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_identity_when_no_padding_scale_one" time="0.008" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_with_letterbox_padding" time="0.040" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_within_bounds" time="0.031" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_empty" time="0.006" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_uniform_output" time="0.034"><failure message="RuntimeError: stack expects each tensor to be equal size, but got [3, 1080, 1920] at entry 0 and [3, 480, 640] at entry 1">def test_preprocess_batch_uniform_output():
+src\fluxCore\policy\gameObject\__operational.py:69: GameObjectHaltedError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_returns_target_dimensions" time="0.033" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_preserves_aspect_ratio" time="0.008" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_wide_image" time="0.015" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_invalid_rank" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_letterbox_zero_spatial_dim" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_identity_when_no_padding_scale_one" time="0.007" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_with_letterbox_padding" time="0.037" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_within_bounds" time="0.030" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_restore_boxes_empty" time="0.006" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_uniform_output" time="0.033"><failure message="RuntimeError: stack expects each tensor to be equal size, but got [3, 1080, 1920] at entry 0 and [3, 480, 640] at entry 1">def test_preprocess_batch_uniform_output():
 &gt;       frames = torch.stack([_make_frame(1920, 1080), _make_frame(640, 480)])
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       RuntimeError: stack expects each tensor to be equal size, but got [3, 1080, 1920] at entry 0 and [3, 480, 640] at entry 1
 
-.test\policy\gameObject\unit\test_preprocessing.py:132: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_different_dimensions" time="0.017"><failure message="RuntimeError: stack expects each tensor to be equal size, but got [3, 720, 1280] at entry 0 and [3, 480, 640] at entry 1">def test_preprocess_batch_different_dimensions():
+.test\policy\gameObject\unit\test_preprocessing.py:132: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_different_dimensions" time="0.018"><failure message="RuntimeError: stack expects each tensor to be equal size, but got [3, 720, 1280] at entry 0 and [3, 480, 640] at entry 1">def test_preprocess_batch_different_dimensions():
         # Different original dimensions are letterboxed to the same target.
 &gt;       frames = torch.stack([_make_frame(1280, 720), _make_frame(640, 480)])
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       RuntimeError: stack expects each tensor to be equal size, but got [3, 720, 1280] at entry 0 and [3, 480, 640] at entry 1
 
-.test\policy\gameObject\unit\test_preprocessing.py:144: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_invalid_rank" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_cuda_if_available" time="0.004" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_confidence_range" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_xyxy_ordering" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_normalized_range" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_multiple_class_hypotheses" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_not_duplicate_boxes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_empty_detections" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_detections_ordered_by_leading_confidence" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_default_config_valid" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_valid_config_all_modes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_confidence_threshold_below_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_confidence_threshold_above_one" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_iou_threshold" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_max_detections_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_max_detections_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_mode" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_k_for_top_k" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_k_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_operational_threshold_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_with_changes_returns_new_config" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_with_changes_invalid_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_config_immutable" time="0.002" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_operational_threshold_persistence_roundtrip" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_operational_threshold_default_is_deterministic" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_threshold_values_rejected" time="0.001" /></testsuite></testsuites>
+.test\policy\gameObject\unit\test_preprocessing.py:144: RuntimeError</failure></testcase><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_invalid_rank" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_preprocessing" name="test_preprocess_batch_cuda_if_available" time="0.004" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_confidence_range" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_class_prediction_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_xyxy_ordering" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_normalized_range" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_bounding_box_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_multiple_class_hypotheses" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_not_duplicate_boxes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_object_detection_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_construction" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_empty_detections" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_result_types" name="test_detection_result_detections_ordered_by_leading_confidence" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_default_config_valid" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_valid_config_all_modes" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_confidence_threshold_below_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_confidence_threshold_above_one" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_iou_threshold" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_max_detections_zero" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_max_detections_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_mode" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_k_for_top_k" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_retention_k_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_operational_threshold_negative" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_with_changes_returns_new_config" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_with_changes_invalid_rejected" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_config_immutable" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_operational_threshold_persistence_roundtrip" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_operational_threshold_default_is_deterministic" time="0.001" /><testcase classname=".test.policy.gameObject.unit.test_runtime_config" name="test_invalid_threshold_values_rejected" time="0.001" /></testsuite></testsuites>

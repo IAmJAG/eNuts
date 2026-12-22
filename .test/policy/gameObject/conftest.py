@@ -9,9 +9,11 @@ import pytest
 import torch
 
 from fluxCore.policy.gameObject import (
-    FakeDetector,
     GameObjectPolicy,
     GameObjectRuntimeConfig,
+)
+from fluxCore.policy.gameObject.__detectorAdapter import (
+    FakeDetector,
     makeRawDetection,
 )
 
