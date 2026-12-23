@@ -7,18 +7,18 @@ from multiprocessing import Process, Queue
 from multiprocessing.queues import Queue
 from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
-from time import monotonic_ns
 
 # ====================================================================================================
 from av import VideoCodecContext
 from numpy import ndarray
+from torch import Tensor
 
 # ====================================================================================================
 from fluxCore.packets import ImagePacket
-from fluxCore.types.interface.action import iAndroidAction
+from fluxCore.policy.gameObject import GameObjectCore
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
-from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager, NDArrayCacheSlot
+from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager
 from jAGFx.IPC.cache.messages import SlotStateChanged, SlotUpdated
 from jAGFx.IPC.relay import MESSAGE_HANDLER_MAP, Client
 from jAGFx.logging import debug
@@ -58,16 +58,13 @@ class TensorServerClient(Client):
 
         self._codecs: dict[str, str] = {}
         self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
+        self._detector: GameObjectCore = GameObjectCore(device="cuda:0")
         debug("EXIT")
 
     @classmethod
     def createProxy(
         cls,
-        clientId: str,
-        process: Process,
-        shutdownEvent: syncEvent,
-        inQueue: Queue,
-        outQueue: Queue,
+        clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue,
     ) -> iProxy:
         return TensorServerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
 
@@ -144,18 +141,24 @@ class TensorServerClient(Client):
         self._ndarrayManagers[deviceId] = memManager
         decoder: VideoCodecContext = await self._getDecoder(deviceId)
 
-        async def _writeImage(slot: iSharedMemorySlot):
+        def _detectImage(image: Tensor):
+            detector: GameObjectCore = self._detector
+            return detector.infer(image)
+
+        async def _extractImage(slot: iSharedMemorySlot):
             if slot is not None:
                 verbose(f"Processing slot: {slot.name}")
                 slot.state = eSharedMemoryState.WRITING
                 sm: SharedMemory = SharedMemory(slot.name, create=False)
                 try:
+                    tensorPacket: iImagePacket = ImagePacket[Tensor]()                    
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
                     imagePacket.fromBytes(sm.buf[: slot.length])
-                    img: ndarray | None = imagePacket.decode(decoder)
+                    img: ndarray | None = imagePacket.decode(decoder)                    
                     if img is None:
                         return None
 
+                    
                     nslot = await memManager.write(img)
                     return nslot
 
@@ -176,7 +179,7 @@ class TensorServerClient(Client):
 
                 slot: iSharedMemorySlot = msg.slot
                 try:
-                    nslot: iSharedMemorySlot | None = await _writeImage(slot)
+                    nslot: iSharedMemorySlot | None = await _extractImage(slot)
                     if nslot is not None:
                         debug(f"STATE: {slot.state}, {slot.name}/{nslot.name}")
 
@@ -189,7 +192,6 @@ class TensorServerClient(Client):
         except Exception as ex:
             error(f"Failed slot process for device {deviceId}", ex)
             raise
-
 
 # ====================================================================================================
 __all__ = ["TensorServerClient"]

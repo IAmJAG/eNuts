@@ -1,5 +1,5 @@
 # ==================================================================================
-from .__gameObjectCore import GameObject
+from .__gameObjectCore import GameObjectCore
 
 # ==================================================================================
-__all__ = ["GameObject"]
+__all__ = ["GameObjectCore"]

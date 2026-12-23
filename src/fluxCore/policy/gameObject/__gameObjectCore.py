@@ -25,13 +25,12 @@ DEFAULT_YOLO: str = "yolo26n.pt"
 # ====================================================================================================
 
 # ====================================================================================================
-class GameObjectCore(iDetector, YOLO):
+class GameObjectCore(iDetector):
     VERSION: str = "0.0.1"
     def __init__(
         self, weights: Optional[str] = DEFAULT_YOLO,
         device: str | torch.device = "cuda:0"
-    ) -> None:
-        
+    ) -> None:        
         self._device = torch.device(device)
         assert self._device.type != "cuda" or torch.cuda.is_available(), "CUDA is not available"
 

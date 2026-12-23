@@ -9,8 +9,7 @@ from torch import Tensor
 
 
 # ==================================================================================
-@runtime_checkable
-class iBoundingBox(list[Tensor], Protocol):
+class iBoundingBox(list[Tensor]):
     @property
     def box(self) -> Tensor: ...
 
