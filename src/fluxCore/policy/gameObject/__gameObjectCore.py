@@ -25,21 +25,16 @@ from ..__boundingBoxes import BoundingBoxes
 DEFAULT_YOLO: str = "yolo26n.pt"
 # ==================================================================================
 
-
 # ==================================================================================
 class GameObject(iDetector, YOLO):
     VERSION: str = "0.0.1"
-
     def __init__(
-        self,
-        weights: Optional[str] = DEFAULT_YOLO,
-        device: str | torch.device = "cuda:0",
+        self, weights: Optional[str] = DEFAULT_YOLO,
+        device: str | torch.device = "cuda:0"
     ) -> None:
+        
         self._device = torch.device(device)
-
-        assert self._device.type != "cuda" or torch.cuda.is_available(), (
-            "CUDA is not available"
-        )
+        assert self._device.type != "cuda" or torch.cuda.is_available(), "CUDA is not available"
 
         weights = DEFAULT_YOLO if weights is None else str(weights).strip()
 
@@ -58,17 +53,13 @@ class GameObject(iDetector, YOLO):
             )
 
         self._module: YOLO | Module = yolo.model.to(self._device)
-        assert hasattr(self._module, "end2end"), (
-            "Loaded model does not expose the YOLO26 end2end setting"
-        )
+        assert hasattr(self._module, "end2end"), "Loaded model does not expose the YOLO26 end2end setting"
 
         self._module.end2end = False
         self._module.eval()
 
         head = self._module.model[-1]
-        assert hasattr(head, "nc"), (
-            "Loaded model does not expose a detection class count"
-        )
+        assert hasattr(head, "nc"),"Loaded model does not expose a detection class count"
 
         self._classes = int(head.nc)
         assert self._classes > 0, "Invalid YOLO26 class count"
@@ -159,7 +150,6 @@ class GameObject(iDetector, YOLO):
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-
         torch.save(
             {
                 "VERSION": self.VERSION,

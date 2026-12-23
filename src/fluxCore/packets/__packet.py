@@ -16,7 +16,6 @@ from ..types.interface.packets import iPacket
 # ==================================================================================
 class Packet(iPacket):
     HEADER: Struct = Struct("!QI")
-
     def __init__(self, data: bytes):
         self._createdAt: int = monotonic_ns()
         self._payload: bytes = data

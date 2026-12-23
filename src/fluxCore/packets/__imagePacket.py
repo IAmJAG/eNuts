@@ -4,18 +4,15 @@ from __future__ import annotations
 # ==================================================================================
 from fractions import Fraction
 from struct import Struct
-from typing import Optional, get_args, overload
+from typing import overload
 
 # ==================================================================================
 from av import Packet as AVPacket
 from av import VideoCodecContext, VideoFrame
-from numpy import ndarray
-from torch import Tensor
 
 # ==================================================================================
-from jAGFx.workflow import workflow, workflowMethod
 from utilities.generic import getGenericType
-from utilities.pyav import createCodecContext, getCUDADevices
+from utilities.pyav import getCUDADevices
 
 # ==================================================================================
 from ..types import DECODEFORMAT
@@ -32,12 +29,11 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
     HEADER: Struct = Struct("!QqIB")
     FLAG_CONFIG: int = 0x01
     FLAG_KEYFRAME: int = 0x02    
+
     @overload
     def __init__(self): ...        
 
-    def __init__(
-        self, data: bytes | None = None, pts: int = 0, isConfig: bool = False, isKeyFrame: bool = False
-    ):
+    def __init__(self, data: bytes | None = None, pts: int = 0, isConfig: bool = False, isKeyFrame: bool = False):
         Packet.__init__(self, data)
         self._isKeyFrame: bool = isKeyFrame
         self._isConfig: bool = isConfig
@@ -48,9 +44,7 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         minUtilGPUIndex: int = 0
         minUtilGPU: int = 0
         for index, cnt in GPU_REGISTER.items():
-            if minUtilGPU < cnt:
-                minUtilGPUIndex = index
-
+            if minUtilGPU < cnt: minUtilGPUIndex = index
         return minUtilGPUIndex                
         
     @property
@@ -106,25 +100,20 @@ class ImagePacket[T: DECODEFORMAT](iImagePacket[T], Packet):
         return IMAGE_FORMAT_MAP[TType](vFrame)        
 
     def toBytes(self) -> bytes:
-        flags = (self.FLAG_CONFIG if self._isConfig else 0) | (
-            self.FLAG_KEYFRAME if self._isKeyFrame else 0
-        )
-
+        flags = (self.FLAG_CONFIG if self._isConfig else 0) | (self.FLAG_KEYFRAME if self._isKeyFrame else 0)
         header = self.HEADER.pack(self._createdAt, self._pts, len(self._payload), flags)
-
         return header + self._payload
     
     def fromBytes(self, data: bytes) -> iImagePacket:
         createdAt, pts, payloadSize, flags = self.HEADER.unpack_from(data)
-        
+
         offset = self.HEADER.size
         end = offset + payloadSize
 
-        if end > len(data):
-            raise ValueError("Incomplete image packet")
+        if end > len(data): raise ValueError("Incomplete image packet")
 
         self._createdAt = createdAt
-        self._pts = pts  
+        self._pts = pts
         self._isConfig = bool(flags & self.FLAG_CONFIG)
         self._isKeyFrame = bool(flags & self.FLAG_KEYFRAME)
         self._payload = bytes(data[offset:end])

@@ -23,19 +23,15 @@ G_DEFAULT_FEATURE_DIMENSION: int = 576
 
 def getFeatureDimension(module: nn.Module) -> int:
     if isinstance(module, models.MobileNetV3): return int(module.last_channel)    
-    if isinstance(module, models.ResNet): return int(module.fc.in_features)
-    
+    if isinstance(module, models.ResNet): return int(module.fc.in_features)    
     raise ValueError(f"Unsupported backbone type: {type(module)!r}")
 
 def buildBackbone(module: nn.Module) -> nn.Module:
-    if isinstance(module, models.MobileNetV3):
-        return nn.Sequential(module.features, nn.AdaptiveAvgPool2d(1), nn.Flatten())
-    
+    if isinstance(module, models.MobileNetV3): return nn.Sequential(module.features, nn.AdaptiveAvgPool2d(1), nn.Flatten())    
     if isinstance(module, models.ResNet):
         return nn.Sequential(
             module.conv1, module.bn1, module.relu, module.maxpool, module.layer1,
             module.layer2, module.layer3, module.layer4, module.avgpool,
             nn.Flatten(),
         )
-
     raise ValueError(f"Unsupported backbone: {type(module)!r}")

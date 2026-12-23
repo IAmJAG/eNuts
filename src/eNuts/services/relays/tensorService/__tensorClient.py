@@ -127,7 +127,7 @@ class TensorServerClient(Client):
         codecId: str = self._codecs.get(deviceId)
         if not codecId:
             raise KeyError(f"Codec not found for device {deviceId}")
-        return createCodecContext(codecId, False)
+        return createCodecContext(codecId, True)
 
     async def _slotProcess(self, deviceId: str):
         def isShuttingdown() -> bool: ...

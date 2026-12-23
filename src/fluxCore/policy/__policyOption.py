@@ -42,12 +42,9 @@ class PolicyOptions(Serializable):
     def __init__(self) -> None: ...
     @overload
     def __init__(self, module: nn.Module, kwargs: Dict) -> None:...
-
     def __init__(self, module: Optional[nn.Module] = None, kwargs: Optional[Dict] = {}) -> None:
         super().__init__()
-
         if module is None and not kwargs: return        
-
         self._module = module
         if "featureDimension" in kwargs:
             kwargs.pop("featureDimension", getFeatureDimension(module))
