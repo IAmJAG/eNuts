@@ -1,4 +1,5 @@
 # ==================================================================================
-# .test/policy/gameObject/fixtures/__init__.py
+from .__detector import iDetector
+
 # ==================================================================================
-from __future__ import annotations
+__all__ = ["iDetector"]
