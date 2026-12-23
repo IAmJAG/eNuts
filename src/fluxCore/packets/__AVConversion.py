@@ -35,7 +35,7 @@ def toQImage(frame: VideoFrame) -> QImage:
 
 # ==================================================================================
 def _CPUFrameToCUDATensor(frame: VideoFrame) -> Tensor:        
-    ndArray: ndarray = ToNDArray(frame)
+    ndArray: ndarray = toNDArray(frame)
     tensor = from_numpy(ndArray).to("cuda", non_blocking=True)
     return tensor
 

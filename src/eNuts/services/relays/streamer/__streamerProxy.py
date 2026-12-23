@@ -31,7 +31,6 @@ from ...serviceMessasges.streamer import (
     DeviceStreamStarted,
     DeviceStreamStopped,
     InputEvent,
-    RecordingControlAck,
 )
 from ...serviceMessasges.tensor import FinishedDecoding
 
@@ -39,8 +38,12 @@ from ...serviceMessasges.tensor import FinishedDecoding
 # ====================================================================================================
 class StreamerProxy(iStreamer, Proxy, SCRCPY):
     def __init__(
-        self, clientId: str, process: Process, shutdownEvent: syncEvent,
-        inQueue: Queue, outQueue: Queue,
+        self,
+        clientId: str,
+        process: Process,
+        shutdownEvent: syncEvent,
+        inQueue: Queue,
+        outQueue: Queue,
     ):
         Proxy.__init__(self, clientId, process, shutdownEvent, inQueue, outQueue)
         SCRCPY.__init__(self, serial=clientId)
@@ -48,12 +51,14 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         self._device: AdbDevice = createTask(ADBDevice, clientId)
 
         setProxyHandler(clientId, Error, self._error)
-        setProxyHandler(clientId, DeviceStreamInitialized, self._deviceStreamInitialized)
+        setProxyHandler(
+            clientId, DeviceStreamInitialized, self._deviceStreamInitialized
+        )
         setProxyHandler(clientId, DeviceStreamStarted, self._deviceStreamStarted)
         setProxyHandler(clientId, DeviceStreamStopped, self._deviceStreamStopped)
         setProxyHandler(clientId, FinishedDecoding, self._finishDecoding)
         setProxyHandler(clientId, SlotUpdated, self._slotUpdated)
-        setProxyHandler(clientId, RecordingControlAck, self._recordingControlAck)
+        setProxyHandler(clientId, InputEvent, self._)
 
     @property
     def device(self) -> AdbDevice:
@@ -115,31 +120,16 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
 
         finally:
             slot.state = eSharedMemoryState.READY
-            await self.dispatch(
-                SlotStateChanged(slot=slot, ownerId=message.ownerId)
-            )
+            await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))
 
         return True
+
     # endregion
 
-    async def _recordingControlAck(self, message: RecordingControlAck) -> bool:
-        """Handle a RecordingControlAck message: raise event for UI subscribers."""
-        self.raiseEvent("RECORDING_CONTROL_ACK", message)
-        return True
-
     # region [INPUT DISPATCH]
-    async def dispatchInputEvent(self, action: AndroidAction, inputTimestampNs: int) -> None:
-        """Dispatch an input action to the Streamer process for execution.
-
-        The action is wrapped in an InputEvent message and sent via the
-        existing control-channel IPC path. The Streamer will execute the
-        action against its control socket and forward the event to Tensor
-        for recording.
-
-        inputTimestampNs is the source UI event time captured at the KG
-        Recorder event handler. It is preserved in the InputEvent envelope
-        and is distinct from Message.timestamp (transport time).
-        """
+    async def dispatchInputEvent(
+        self, action: AndroidAction, inputTimestampNs: int
+    ) -> None:
         if not self.isActive:
             raise RuntimeError(f"StreamerProxy {self.clientId} is not active")
 

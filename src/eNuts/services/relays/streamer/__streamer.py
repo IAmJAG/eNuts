@@ -18,8 +18,8 @@ from numpy import ndarray
 # ====================================================================================================
 from fluxCore.configurations.scrcpy import SCRCPYConfig
 from fluxCore.device import SCRCPY
-from fluxCore.packets import ImagePacket
 from fluxCore.sockets import ControlSocket, VideoSocket
+from fluxCore.types.interface.action import iAndroidAction
 from fluxCore.types.interface.configuration.scrcpy import iSCRCPYConfig
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
@@ -41,8 +41,6 @@ from ...serviceMessasges.streamer import (
     DeviceStreamStarted,
     DeviceStreamStopped,
     InputEvent,
-    RecordingControl,
-    RecordingControlAck,
 )
 from ...serviceMessasges.tensor import FinishedDecoding
 from .__exceptions import DeviceUnavailableException, SCRCPYServerDepoymentException
@@ -83,8 +81,6 @@ class Streamer(iStreamer, Client, SCRCPY):
         MESSAGE_HANDLER_MAP[FinishedDecoding] = self._finishDecoding
         MESSAGE_HANDLER_MAP[SlotStateChanged] = self._slotStateChanged
         MESSAGE_HANDLER_MAP[InputEvent] = self._inputEvent
-        MESSAGE_HANDLER_MAP[RecordingControl] = self._recordingControl
-        MESSAGE_HANDLER_MAP[RecordingControlAck] = self._recordingControlAck
         debug("EXIT")
 
     @classmethod
@@ -302,96 +298,60 @@ class Streamer(iStreamer, Client, SCRCPY):
         return True
 
     async def _inputEvent(self, message: InputEvent) -> bool:
-        """Handle an InputEvent: enqueue for ordered execution and forward to Tensor.
-
-        The action is enqueued for serialized execution against this Streamer's
-        control socket. The same InputEvent envelope is then forwarded to Tensor
-        via serverDispatch so the Tensor-side recorder can associate it with frames.
-        """
-        action: AndroidAction = message.action
-
-        # Validate device ownership
         if message.ownerId != self.clientId:
             error(f"InputEvent owner mismatch: expected {self.clientId}, got {message.ownerId}")
             return False
 
-        # Enqueue for ordered execution (non-blocking)
         try:
-            self._actionQueue.put_nowait((message, action))
+            self._actionQueue.put_nowait(message)
+
         except Exception as ex:
             error(f"Action queue full for device {self.clientId}, dropping input event", ex)
-            # Could emit an overflow event here
             return False
 
-        # Forward to Tensor for recording (same envelope, preserved timestamps/IDs)
         await self.serverDispatch(message)
-
-        return True
-
-    async def _recordingControl(self, message: RecordingControl) -> bool:
-        """Handle a RecordingControl message: forward to Tensor for session management."""
-        # Validate device ownership
-        if message.ownerId != self.clientId:
-            error(f"RecordingControl owner mismatch: expected {self.clientId}, got {message.ownerId}")
-            return False
-
-        # Forward to Tensor for session management
-        await self.serverDispatch(message)
-        return True
-
-    async def _recordingControlAck(self, message: RecordingControlAck) -> bool:
-        """Handle a RecordingControlAck message: forward to UI proxy."""
-        await self.dispatch(message)
         return True
 
     async def _actionWorker(self):
-        """Background worker that executes actions in FIFO order.
+        def isShuttingdown() -> bool: ...
+        isShuttingdown = self._shutdownEvent.is_set
 
-        Runs until shutdown. Ensures per-device action ordering and non-blocking
-        execution. Drains queue on shutdown.
-        """
         verbose(f"Action worker started for {self.clientId}")
+        actionQueue: asyncioQueue = self._actionQueue
+        cSocket: iControlSocket = self._cSocket
+        if cSocket is None: 
+            raise Exception("Unable to acquire control socket...")
+        
         try:
-            while not self._shutdownEvent.is_set():
+            while not isShuttingdown():
                 try:
-                    message, action = await self._actionQueue.get()
+                    message: InputEvent = await actionQueue.get()
+                    action: iAndroidAction = message.action
                     
                     # Update action with current device resolution before execution
                     if hasattr(action, 'updateResolution'):
                         action.updateResolution(self.width, self.height)
                     
                     # Execute action against control socket
-                    if self._cSocket is not None:
-                        try:
-                            await action.execute(self._cSocket)
-                        except Exception as ex:
-                            error(f"Failed to execute action {action.name}", ex)
-                            # Continue processing queue; don't let one failure block others
-                    else:
-                        error(f"No control socket available for device {self.clientId}")
+                    await action.execute(cSocket)
+                    actionQueue.task_done()
                     
-                    self._actionQueue.task_done()
-                    
-                except CancelledError:
-                    break
+                except CancelledError: break
                 except Exception as ex:
                     error(f"Action worker error for {self.clientId}", ex)
-                    # Continue processing
                     
         finally:
-            # Drain remaining items on shutdown
+            
             verbose(f"Action worker draining queue for {self.clientId}")
-            while not self._actionQueue.empty():
+            while not actionQueue.empty():
                 try:
-                    message, action = self._actionQueue.get_nowait()
+                    message, action = actionQueue.get_nowait()
                     if hasattr(action, 'updateResolution'):
                         action.updateResolution(self.width, self.height)
-                    if self._cSocket is not None:
-                        try:
-                            await action.execute(self._cSocket)
-                        except Exception as ex:
-                            error(f"Failed to execute drained action {action.name}", ex)
-                    self._actionQueue.task_done()
+
+                    await action.execute(cSocket)
+                    actionQueue.task_done()
+
                 except Exception:
                     break
             verbose(f"Action worker stopped for {self.clientId}")
@@ -399,3 +359,4 @@ class Streamer(iStreamer, Client, SCRCPY):
     
 # ====================================================================================================
 __all__ = ["Streamer"]
+

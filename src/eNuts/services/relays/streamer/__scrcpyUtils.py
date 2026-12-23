@@ -48,10 +48,11 @@ async def deployServer(
         raise SCRCPYPushException(device.serial)
 
     cmds: list[str] = cfg.buildCommands()
-    lCmd: str = " ".join(cmds)
-    trace(f"cmd={lCmd!r} field_scid={cfg._scid!r}")
-    strmServer: AdbConnection = device.shell(lCmd, stream=True)
-    if strmServer is None: raise Coun
+    cmd: str = " ".join(cmds)
+    debug(f"cmd={cmd!r} field_scid={cfg.scid!r}")
+    strmServer: AdbConnection = device.shell(cmd, stream=True)
+
+    if strmServer is None: raise Exception("Unable to start Stream Server(SCRCPY)")
     return strmServer
 
 # ====================================================================================================
@@ -74,9 +75,7 @@ async def pushSCRCPYServer(
             debug(f"Error pushing scrcpy server {ex}")
             raise SCRCPYStreamException(device.serial)
 
-    raise ConnectionError(
-        f"Failed to push scrcpy server file after {timeout / 1000} seconds"
-    )
+    raise ConnectionError(f"Failed to push scrcpy server file after {timeout / 1000} seconds")
 
 # ====================================================================================================
 async def isSCRCPYServerDeployed(device: AdbDevice, path: str = G_SCRCPY_ANDROID_PATH, JARName: str = G_SCRCPY_JAR_NAME):

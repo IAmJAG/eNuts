@@ -27,11 +27,11 @@ class VideoSocket(SocketBase, iVideoSocket):
             pts, isConfig, isKeyFrame, payload = result
             return ImagePacket[T](payload, pts, isConfig, isKeyFrame)
         
-        except KeyError as ex:  # noqa: TRY203
+        except KeyError:  
             raise
 
-        except Exception as ex:  # noqa: TRY203
-            raise
+        except Exception:
+            raise 
             
 
     def receiveSingleFrame(self) -> iImagePacket:

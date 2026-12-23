@@ -235,8 +235,8 @@ eNuts/
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
 │   │   │   ├── gameObject/
-│   │   │   │   ├── __gameObject.py
-│   │   │   │   └── __gameObjectCore.py
+│   │   │   │   ├── __gameObjectCore.py
+│   │   │   │   └── __init__.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -1280,14 +1280,12 @@ src/fluxCore/policy/descreteContinues:
 			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/descreteContinues/__utilities.py
 
 src/fluxCore/policy/gameObject:
-	__gameObject.py
-		CLASSE(S):
-			DCPolicy -> src/fluxCore/policy/gameObject/__gameObject.py
 	__gameObjectCore.py
 		CLASSE(S):
 			GameObject -> src/fluxCore/policy/gameObject/__gameObjectCore.py
 		CONSTANTS(S)/GLOBAL(S):
 			DEFAULT_YOLO -> src/fluxCore/policy/gameObject/__gameObjectCore.py
+	__init__.py
 
 src/fluxCore/policy/vocabulary:
 	__init__.py
