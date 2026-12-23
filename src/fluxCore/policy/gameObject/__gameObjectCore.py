@@ -1,32 +1,31 @@
-# ==================================================================================
+# ====================================================================================================
 from __future__ import annotations
 
+# ====================================================================================================
 from pathlib import Path
-
-# ==================================================================================
 from re import IGNORECASE, fullmatch
 from typing import Dict, Optional, Union
 
-# ==================================================================================
+# ====================================================================================================
 import torch
 
-# ==================================================================================
+# ====================================================================================================
 from torch import Tensor
 from torch import device as torchDevice
 from torch.nn import Module
 from ultralytics import YOLO
 
-# ==================================================================================
+# ====================================================================================================
 from ...types.interface.policy.boundingBoxes import iBoundingBoxes
 from ...types.interface.policy.gameObject import iDetector
 from ..__boundingBoxes import BoundingBoxes
 
-# ==================================================================================
+# ====================================================================================================
 DEFAULT_YOLO: str = "yolo26n.pt"
-# ==================================================================================
+# ====================================================================================================
 
-# ==================================================================================
-class GameObject(iDetector, YOLO):
+# ====================================================================================================
+class GameObjectCore(iDetector, YOLO):
     VERSION: str = "0.0.1"
     def __init__(
         self, weights: Optional[str] = DEFAULT_YOLO,
@@ -63,8 +62,7 @@ class GameObject(iDetector, YOLO):
 
         self._classes = int(head.nc)
         assert self._classes > 0, "Invalid YOLO26 class count"
-
-    # ------------------------------------------------------------------
+    
     @property
     def classes(self) -> int:
         return self._classes
@@ -73,7 +71,6 @@ class GameObject(iDetector, YOLO):
     def device(self) -> torch.device:
         return self._device
 
-    # ------------------------------------------------------------------
     def infer(self, batch: Tensor) -> list[iBoundingBoxes]:
         device: torchDevice = self._device
 
@@ -82,17 +79,13 @@ class GameObject(iDetector, YOLO):
         assert batch.shape[1] == 3, "Expected three RGB channels"
 
         self._module.eval()
-        with torch.inference_mode():
-            output = self._module(batch)
-
+        with torch.inference_mode(): output = self._module(batch)
         return self._decode(output)
 
-    # ------------------------------------------------------------------
     def _decode(self, output) -> list[iBoundingBoxes]:
         if not isinstance(output, tuple) or len(output) != 2:
             raise RuntimeError(
-                "Unexpected YOLO26 output structure. "
-                "Expected (predictions, raw_features)."
+                "Unexpected YOLO26 output structure. Expected (predictions, raw_features)."
             )
 
         predictions, _ = output
@@ -122,10 +115,8 @@ class GameObject(iDetector, YOLO):
         # Convert XYWH -> XYXY.
         boxes = torch.stack(
             (
-                cx - width * 0.5,
-                cy - height * 0.5,
-                cx + width * 0.5,
-                cy + height * 0.5,
+                cx - width * 0.5, cy - height * 0.5,
+                cx + width * 0.5, cy + height * 0.5,
             ),
             dim=-1,
         )
@@ -146,7 +137,6 @@ class GameObject(iDetector, YOLO):
             for index in range(batchSize)
         ]
 
-    # ------------------------------------------------------------------
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,10 +148,7 @@ class GameObject(iDetector, YOLO):
             path,
         )
 
-    # ------------------------------------------------------------------
-    def load(
-        self, path: str | Path, device: Optional[Union[str, torchDevice]] = "cuda:0"
-    ) -> None:
+    def load(self, path: str | Path, device: Optional[Union[str, torchDevice]] = "cuda:0") -> None:
         cls: type[iDetector] = self.__class__
         device = torch.device(device)
 
