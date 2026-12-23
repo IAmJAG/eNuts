@@ -224,12 +224,19 @@ eNuts/
 │   │   │   ├── __init__.py
 │   │   │   └── __packet.py
 │   │   ├── policy/
+│   │   │   ├── __boundingBox.py
+│   │   │   ├── __boundingBoxes.py
+│   │   │   ├── __policyOption.py
+│   │   │   ├── __utilities.py
 │   │   │   ├── descreteContinues/
 │   │   │   │   ├── __dcPolicy.py
 │   │   │   │   ├── __dcPolicyCore.py
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
+│   │   │   ├── gameObject/
+│   │   │   │   ├── __gameObject.py
+│   │   │   │   └── __gameObjectCore.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -289,9 +296,15 @@ eNuts/
 │   │   │       │   ├── __init__.py
 │   │   │       │   └── __packet.py
 │   │   │       ├── policy/
-│   │   │       │   ├── descreteContinues/
-│   │   │       │   │   ├── __init__.py
-│   │   │       │   │   └── __policy.py
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── __policy.py
+│   │   │       │   ├── boundingBoxes/
+│   │   │       │   │   ├── __boundingBox.py
+│   │   │       │   │   ├── __boundingBoxes.py
+│   │   │       │   │   └── __init__.py
+│   │   │       │   ├── gameObject/
+│   │   │       │   │   ├── __detector.py
+│   │   │       │   │   └── __init__.py
 │   │   │       │   └── vocabulary/
 │   │   │       │       ├── __init__.py
 │   │   │       │       ├── __vocabulary.py
@@ -1215,6 +1228,31 @@ src/fluxCore/packets:
 		CLASSE(S):
 			Packet -> src/fluxCore/packets/__packet.py
 
+src/fluxCore/policy:
+	__boundingBox.py
+		CLASSE(S):
+			BoundingBox -> src/fluxCore/policy/__boundingBox.py
+	__boundingBoxes.py
+		CLASSE(S):
+			BoundingBoxes -> src/fluxCore/policy/__boundingBoxes.py
+	__policyOption.py
+		CLASSE(S):
+			PolicyOptions -> src/fluxCore/policy/__policyOption.py
+	__utilities.py
+		FUNCTION(S):
+			getFeatureDimension -> src/fluxCore/policy/__utilities.py
+			buildBackbone -> src/fluxCore/policy/__utilities.py
+		CONSTANTS(S)/GLOBAL(S):
+			G_DEFAULT_EMBEDDING_DIMENSION -> src/fluxCore/policy/__utilities.py
+			G_DEFAULT_FREEZE_BACKBONE -> src/fluxCore/policy/__utilities.py
+			G_DEFAULT_SPATIAL_OUTPUT_DIMENSION -> src/fluxCore/policy/__utilities.py
+			G_NORMALIZE_MEAN -> src/fluxCore/policy/__utilities.py
+			G_NORMALIZE_STD -> src/fluxCore/policy/__utilities.py
+			G_DEFAULT_IMAGE_RESIZE -> src/fluxCore/policy/__utilities.py
+			G_PARAM_DIM -> src/fluxCore/policy/__utilities.py
+			G_DEFAULT_STACK_SIZE -> src/fluxCore/policy/__utilities.py
+			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/__utilities.py
+
 src/fluxCore/policy/descreteContinues:
 	__dcPolicy.py
 		CLASSE(S):
@@ -1240,6 +1278,16 @@ src/fluxCore/policy/descreteContinues:
 			G_PARAM_DIM -> src/fluxCore/policy/descreteContinues/__utilities.py
 			G_DEFAULT_STACK_SIZE -> src/fluxCore/policy/descreteContinues/__utilities.py
 			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/descreteContinues/__utilities.py
+
+src/fluxCore/policy/gameObject:
+	__gameObject.py
+		CLASSE(S):
+			DCPolicy -> src/fluxCore/policy/gameObject/__gameObject.py
+	__gameObjectCore.py
+		CLASSE(S):
+			GameObject -> src/fluxCore/policy/gameObject/__gameObjectCore.py
+		CONSTANTS(S)/GLOBAL(S):
+			DEFAULT_YOLO -> src/fluxCore/policy/gameObject/__gameObjectCore.py
 
 src/fluxCore/policy/vocabulary:
 	__init__.py
@@ -1417,11 +1465,26 @@ src/fluxCore/types/interface/packets:
 		CLASSE(S):
 			iPacket -> src/fluxCore/types/interface/packets/__packet.py
 
-src/fluxCore/types/interface/policy/descreteContinues:
+src/fluxCore/types/interface/policy:
 	__init__.py
 	__policy.py
 		CLASSE(S):
-			iPolicy -> src/fluxCore/types/interface/policy/descreteContinues/__policy.py
+			iPolicy -> src/fluxCore/types/interface/policy/__policy.py
+
+src/fluxCore/types/interface/policy/boundingBoxes:
+	__boundingBox.py
+		CLASSE(S):
+			iBoundingBox -> src/fluxCore/types/interface/policy/boundingBoxes/__boundingBox.py
+	__boundingBoxes.py
+		CLASSE(S):
+			iBoundingBoxes -> src/fluxCore/types/interface/policy/boundingBoxes/__boundingBoxes.py
+	__init__.py
+
+src/fluxCore/types/interface/policy/gameObject:
+	__detector.py
+		CLASSE(S):
+			iDetector -> src/fluxCore/types/interface/policy/gameObject/__detector.py
+	__init__.py
 
 src/fluxCore/types/interface/policy/vocabulary:
 	__init__.py
