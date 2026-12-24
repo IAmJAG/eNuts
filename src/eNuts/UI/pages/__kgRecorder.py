@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
+from collections import defaultdict
 from os import path
 from threading import Lock
 from time import monotonic_ns
@@ -76,6 +77,10 @@ class KGRecorder(PlaybackBase):
         self._btnStartStop: QPushButton | None = None
         self._lblState: QLabel | None = None
         self._cboDevices: QComboBox | None = None
+
+        # In __init__
+        self._perfFrames: int = 0
+        self._perfTotals: dict[str, int] = defaultdict(int)
 
     @property
     def settings(self):
@@ -163,6 +168,25 @@ class KGRecorder(PlaybackBase):
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
+
+    def _recordPerf(self, timings: dict[str, int]) -> None:
+        self._perfFrames += 1
+
+        for name, elapsed in timings.items():
+            self._perfTotals[name] += elapsed
+
+        if self._perfFrames < 120:
+            return
+
+        averages = {
+            name: round(total / self._perfFrames / 1_000_000, 3)
+            for name, total in self._perfTotals.items()
+        }
+
+        trace(f"FRAME PERF ms/frame: {averages}")
+
+        self._perfFrames = 0
+        self._perfTotals.clear()
 
     def _infer(self, frame: ndarray):
         # Preserve the decoded pixels.
