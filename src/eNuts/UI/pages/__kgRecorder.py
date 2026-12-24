@@ -188,22 +188,25 @@ class KGRecorder(PlaybackBase):
         self._perfFrames = 0
         self._perfTotals.clear()
 
-    def _infer(self, frame: ndarray):
-        # Preserve the decoded pixels.
-        # original: ndarray = img.copy()
+    def _infer(self, frame: ndarray) -> dict[str, int]:
+        timings: dict[str, int] = {}
+
         device: torchDevice = torchDevice("cuda:0")
 
+        # NumPy -> PyTorch, channel reversal and copy
+        start = monotonic_ns()
         image: Tensor = fromNumpy(frame[:, :, ::-1].copy())
         image = image.permute(2, 0, 1).unsqueeze(0).to(device)
+        timings["tensor_conversion"] = monotonic_ns() - start
 
+        # Letterbox transformation
+        start = monotonic_ns()
         batch: Tensor = letterBox(
             image,
             targetWidth=640,
             targetHeight=384,
         )
-
-        prediction = self._detector.infer(batch)
-        trace(f"predictions: {prediction}")
+        timings["letterbox"] = monotonic_ns() - start
 
     def _onFrame(self, streamer: iStreamer, frame: ndarray):        
         if streamer is not self._currentStreamer: return
