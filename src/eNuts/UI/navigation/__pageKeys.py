@@ -5,7 +5,7 @@ from __future__ import annotations
 PAGE_DASHBOARD = "dashboard"
 PAGE_DEVICES = "devices"
 PAGE_TOOLS = "tools"
-PAGE_ANNOTATOR = "annotator"
+PAGE_TRAINING = "training"
 PAGE_KG_RECORDER = "kg-recorder"
 PAGE_SETTINGS = "settings"
 

@@ -10,11 +10,11 @@ from jAGQt.widgets.page import Page
 
 # ==================================================================================
 from .__pageKeys import (
-    PAGE_ANNOTATOR,
     PAGE_DASHBOARD,
     PAGE_KG_RECORDER,
     PAGE_SETTINGS,
     PAGE_TOOLS,
+    PAGE_TRAINING,
 )
 
 # ==================================================================================
@@ -42,11 +42,11 @@ PAGE_AND_MENU: dict[str, dict[str, Any]] = {
                     "type": "eNuts.UI.pages.KGRecorder",
                     "commandBar": True,
                 },
-                PAGE_ANNOTATOR: {
-                    "title": "Annotator",
-                    "description": "Video/Image Annotator",
+                PAGE_TRAINING: {
+                    "title": "Training",
+                    "description": "Video/Image Training",
                     "icon": "annotation.png",
-                    "type": "eNuts.UI.pages.Annotator",
+                    "type": "eNuts.UI.pages.Training",
                     "commandBar": True,
                 },
             },

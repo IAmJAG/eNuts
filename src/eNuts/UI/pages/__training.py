@@ -18,7 +18,7 @@ ICON_TYPE: type = Union[QIcon, QPixmap, str]
 # ==================================================================================
 
 # ==================================================================================
-class Annotator(PlaybackBase):
+class Training(PlaybackBase):
     def __init__(
         self, title: str, description: str = "",
         icon: Optional[ICON_TYPE] = None, commandBarOn: bool = False,
@@ -32,4 +32,4 @@ class Annotator(PlaybackBase):
     @workflowMethod
     def InitializeUI(self) -> None:
         super().InitializeUI()
-        verbose(f"[pages] Annotator page id={self.Id!r}")
+        verbose(f"[pages] Training page id={self.Id!r}")

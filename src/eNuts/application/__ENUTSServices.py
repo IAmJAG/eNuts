@@ -32,7 +32,6 @@ class eNutsServices(iENUTSServices, RelayManager):
         if CLIENT_DEVICE_MANAGER not in self.clients:
             debug(f"Starting device manager with clientId '{CLIENT_DEVICE_MANAGER}'")
             self._deviceManager = self.start(CLIENT_DEVICE_MANAGER, DeviceDiscovery)
-
         return self.clients[CLIENT_DEVICE_MANAGER]
 
     def getStreamer(self, clientId: str, cfg: iSCRCPYConfig | None = None) -> iStreamer: 

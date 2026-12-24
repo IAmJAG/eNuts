@@ -20,9 +20,9 @@ from .workspace import WorkSpace
 # ==================================================================================
 class Shell(iShell, ApplicationInformation):
     @workflowMethod
-    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:                
+    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
+        verbose("ENTER")
         try:
-            verbose("ENTER")
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
