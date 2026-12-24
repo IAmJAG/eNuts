@@ -155,17 +155,16 @@ class TensorServerClient(Client):
                     imagePacket.fromBytes(sm.buf[: slot.length])
                     img: ndarray | None = imagePacket.decode(decoder)
                     if img is None: return None
-
-                    ndImage: ndarray = img.copy()
-                    image: Tensor = fromNumpy(ndImage[:, :, ::-1].copy())                    
-                    image = image.permute(2, 0, 1).unsqueeze(0).to(device)
                     
+                    image: Tensor = fromNumpy(img[:, :, ::-1].copy())
+                    image = image.permute(2, 0, 1).unsqueeze(0).to(device)
+
                     batch: Tensor = letterBox(image, targetWidth=640, targetHeight=384)
-                    trace(f"batch: {batch.shape}")
 
                     try:
-                        detections = detector.infer(batch)
-                        trace(f"Detections: {detections}")
+                        # Prediction belongs to this decoded frame.
+                        prediction = detector.infer(batch)
+                        trace(f"Detections: {prediction}")
 
                     except Exception as ex:
                         error("Detection failed", ex)
