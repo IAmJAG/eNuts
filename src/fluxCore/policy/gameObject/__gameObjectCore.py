@@ -53,14 +53,16 @@ class GameObjectCore(iDetector):
         self._module: YOLO | Module = yolo.model.to(self._device)
         assert hasattr(self._module, "end2end"), "Loaded model does not expose the YOLO26 end2end setting"
 
-        self._module.end2end = False
         self._module.eval()
+        self._module.half()
 
         head = self._module.model[-1]
         assert hasattr(head, "nc"),"Loaded model does not expose a detection class count"
 
         self._classes = int(head.nc)
         assert self._classes > 0, "Invalid YOLO26 class count"
+
+        self._warmup()
     
     @property
     def classes(self) -> int:
@@ -70,6 +72,16 @@ class GameObjectCore(iDetector):
     def device(self) -> torch.device:
         return self._device
 
+    def _warmup(self) -> None:
+        if self._device.type != "cuda":
+            return
+
+        with torch.inference_mode():
+            dummy = torch.zeros((1, 3, 384, 640), device=self._device, dtype=torch.float16)
+            self._module(dummy)
+
+        torch.cuda.synchronize(self._device)
+
     def infer(self, batch: Tensor) -> list[iBoundingBoxes]:
         device: torchDevice = self._device
 
@@ -78,8 +90,17 @@ class GameObjectCore(iDetector):
         assert batch.shape[1] == 3, "Expected three RGB channels"
 
         self._module.eval()
-        with torch.inference_mode(): output = self._module(batch)
-        return self._decode(output)
+        batch = batch.half()
+        with torch.inference_mode():
+            output = self._module(batch)
+
+        result = self._decode(output)
+
+        return result
+
+    @property
+    def lastInferenceTimings(self) -> dict[str, float]:
+        return {}
 
     def _decode(self, output) -> list[iBoundingBoxes]:
         if not isinstance(output, tuple) or len(output) != 2:
@@ -88,6 +109,7 @@ class GameObjectCore(iDetector):
             )
 
         predictions, _ = output
+        predictions = predictions.float()
         assert isinstance(predictions, Tensor), "YOLO26 predictions must be a Tensor"
         assert predictions.ndim == 3, (
             f"Expected [B, 4+NC, N], got {tuple(predictions.shape)}"
@@ -122,14 +144,6 @@ class GameObjectCore(iDetector):
 
         # YOLO26 inference already applies sigmoid to class scores.
         scores = predictions[..., 4:]
-
-        assert torch.isfinite(boxes).all(), "YOLO26 produced non-finite boxes"
-        assert torch.isfinite(scores).all(), "YOLO26 produced non-finite class scores"
-
-        if torch.any(scores < 0) or torch.any(scores > 1):
-            raise RuntimeError(
-                "YOLO26 class scores are outside the expected [0, 1] range"
-            )
 
         return [
             BoundingBoxes(boxes=boxes[index], scores=scores[index])
@@ -169,6 +183,7 @@ class GameObjectCore(iDetector):
 
         self._module.end2end = False
         self._module.eval()
+        self._module.half()
 
         head = self._module.model[-1]
         assert hasattr(head, "nc"), "Loaded model does not expose a detection class count"

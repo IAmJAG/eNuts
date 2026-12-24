@@ -18,8 +18,11 @@ eNuts/
 │   │   └── ipc/
 │   │       ├── __init__.py
 │   │       └── payloads.py
-│   └── kg_recorder/
-│       └── test_kg_recorder.py
+│   ├── kg_recorder/
+│   │   └── test_kg_recorder.py
+│   └── smoke/
+│       └── policy/
+│           └── test_game_object_core_images.py
 ├── README.md
 ├── assets/
 │   ├── gameInfo.json
@@ -237,6 +240,10 @@ eNuts/
 │   │   │   ├── gameObject/
 │   │   │   │   ├── __gameObjectCore.py
 │   │   │   │   └── __init__.py
+│   │   │   ├── transformers/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __letterBox.py
+│   │   │   │   └── __transformer.py
 │   │   │   └── vocabulary/
 │   │   │       ├── __init__.py
 │   │   │       ├── __intent.py
@@ -633,8 +640,9 @@ eNuts/
 │       └── pyav/
 │           ├── __init__.py
 │           └── __pyAV.py
-└── typings/
-    └── __builtins__.pyi
+├── typings/
+│   └── __builtins__.pyi
+└── yolo26n.pt
 ```
 
 ---
@@ -762,6 +770,20 @@ eNuts/
 			TestEventsJsonlAtomicWrite -> .test/kg_recorder/test_kg_recorder.py
 			TestSessionLifecycle -> .test/kg_recorder/test_kg_recorder.py
 			TestEndToEndDataset -> .test/kg_recorder/test_kg_recorder.py
+
+.test/smoke/policy:
+	test_game_object_core_images.py
+		FUNCTION(S):
+			processImage -> .test/smoke/policy/test_game_object_core_images.py
+			main -> .test/smoke/policy/test_game_object_core_images.py
+		CONSTANTS(S)/GLOBAL(S):
+			IMAGE_DIR -> .test/smoke/policy/test_game_object_core_images.py
+			OUTPUT_DIR -> .test/smoke/policy/test_game_object_core_images.py
+			IMAGE_EXTENSIONS -> .test/smoke/policy/test_game_object_core_images.py
+			TARGET_WIDTH -> .test/smoke/policy/test_game_object_core_images.py
+			TARGET_HEIGHT -> .test/smoke/policy/test_game_object_core_images.py
+			CONFIDENCE_THRESHOLD -> .test/smoke/policy/test_game_object_core_images.py
+			IOU_THRESHOLD -> .test/smoke/policy/test_game_object_core_images.py
 
 config/emitter:
 	sizeBitrateMap.py
@@ -1282,10 +1304,20 @@ src/fluxCore/policy/descreteContinues:
 src/fluxCore/policy/gameObject:
 	__gameObjectCore.py
 		CLASSE(S):
-			GameObject -> src/fluxCore/policy/gameObject/__gameObjectCore.py
+			GameObjectCore -> src/fluxCore/policy/gameObject/__gameObjectCore.py
 		CONSTANTS(S)/GLOBAL(S):
 			DEFAULT_YOLO -> src/fluxCore/policy/gameObject/__gameObjectCore.py
 	__init__.py
+
+src/fluxCore/policy/transformers:
+	__init__.py
+	__letterBox.py
+		FUNCTION(S):
+			letterBox -> src/fluxCore/policy/transformers/__letterBox.py
+	__transformer.py
+		CLASSE(S):
+			TransformMetadata -> src/fluxCore/policy/transformers/__transformer.py
+			YOLOImageTransformer -> src/fluxCore/policy/transformers/__transformer.py
 
 src/fluxCore/policy/vocabulary:
 	__init__.py

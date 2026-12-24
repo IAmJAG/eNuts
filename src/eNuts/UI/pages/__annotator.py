@@ -13,21 +13,19 @@ from jAGFx.workflow import workflowMethod
 # ==================================================================================
 from .__playbackBase import PlaybackBase
 
+# ==================================================================================
+ICON_TYPE: type = Union[QIcon, QPixmap, str]
+# ==================================================================================
 
 # ==================================================================================
 class Annotator(PlaybackBase):
-    """
-    Video / image annotator page (view only).
-
-    Inherits playback layout (Page chrome + GLImage). Annotation tools and
-    stream attach are deferred.
-    """
     def __init__(
         self, title: str, description: str = "",
-        icon: Optional[Union[QIcon, QPixmap, str]] = None, commandBarOn: bool = False,
+        icon: Optional[ICON_TYPE] = None, commandBarOn: bool = False,
         id: Optional[str] = None, *args, **kwargs,
     ) -> None:
-        super().__init__(title=title, description=description, icon=icon,
+        super().__init__(
+            title=title, description=description, icon=icon,
             commandBarOn=commandBarOn, id=id, *args, **kwargs,
         )
 

@@ -9,11 +9,11 @@
 - `InitializeSettings()` / `RestoreWindowsState()` — QSettings lifecycle for geometry/window state.
 - `saveWindowState()` / `restoreWindowsState()` — persist/restore geometry and window state; invalid `windowState` logged as warning.
 - `closeEvent(event)` — saves state, sets `_shutdownEvent`, calls `relayManager.stop()`.
-- `WaitForShutdown()` — awaits `iRelayManager.WaitForShutdown()`.
+- `waitForShutdown()` — awaits `iRelayManager.waitForShutdown()`.
 - `services` / `settings` properties expose the service container and settings store.
 
 ## How to use it
-Instantiate as the main-window shell; call `InitializeUI → InitializeServices → InitializeSettings → RestoreWindowsState` at startup. Access via `shell.services` and `shell.settings`; `saveWindowState` on `closeEvent`; `WaitForShutdown` at teardown.
+Instantiate as the main-window shell; call `InitializeUI → InitializeServices → InitializeSettings → RestoreWindowsState` at startup. Access via `shell.services` and `shell.settings`; `saveWindowState` on `closeEvent`; `waitForShutdown` at teardown.
 
 ## Verification
 - **Status:** verified (.src/ and .docs/ are complementary; no contradiction)

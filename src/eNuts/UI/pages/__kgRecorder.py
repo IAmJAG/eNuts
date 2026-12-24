@@ -30,7 +30,7 @@ from torch import from_numpy as fromNumpy
 
 # ==================================================================================
 from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
-from fluxCore.action.android.gesture import Tap, Touch
+from fluxCore.action.android.gesture import Touch
 from fluxCore.action.android.injectKey import InjectKeyPress, InjectKeyRelease
 from fluxCore.geometry import Point
 from fluxCore.policy.gameObject import GameObjectCore
@@ -77,10 +77,6 @@ class KGRecorder(PlaybackBase):
         self._btnStartStop: QPushButton | None = None
         self._lblState: QLabel | None = None
         self._cboDevices: QComboBox | None = None
-
-        # In __init__
-        self._perfFrames: int = 0
-        self._perfTotals: dict[str, int] = defaultdict(int)
 
     @property
     def settings(self):
@@ -168,50 +164,7 @@ class KGRecorder(PlaybackBase):
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
-
-    def _recordPerf(self, timings: dict[str, int]) -> None:
-        self._perfFrames += 1
-
-        for name, elapsed in timings.items():
-            self._perfTotals[name] += elapsed
-
-        if self._perfFrames < 120:
-            return
-
-        averages = {
-            name: round(total / self._perfFrames / 1_000_000, 3)
-            for name, total in self._perfTotals.items()
-        }
-
-        trace(f"FRAME PERF ms/frame: {averages}")
-
-        self._perfFrames = 0
-        self._perfTotals.clear()
-
-    def _infer(self, frame: ndarray) -> dict[str, int]:
-        timings: dict[str, int] = {}
-
-        device: torchDevice = torchDevice("cuda:0")
-
-        start = monotonic_ns()
-        image: Tensor = fromNumpy(frame[:, :, ::-1].copy())
-        image = image.permute(2, 0, 1).unsqueeze(0).to(device)
-        timings["tensor_conversion"] = monotonic_ns() - start
-
-        start = monotonic_ns()
-        batch: Tensor = letterBox(
-            image,
-            targetWidth=640,
-            targetHeight=384,
-        )
-        timings["letterbox"] = monotonic_ns() - start
-
-        start = monotonic_ns()
-        prediction = self._detector.infer(batch)
-        timings["inference"] = monotonic_ns() - start
-
-        return timings
-
+    
     def _onFrame(self, streamer: iStreamer, frame: ndarray):
         if streamer is not self._currentStreamer:
             return
@@ -224,19 +177,6 @@ class KGRecorder(PlaybackBase):
         timings["lock_wait"] = monotonic_ns() - start
 
         try:
-            frameStart = monotonic_ns()
-
-            if frame.ndim != 3 or frame.shape[2] != 3:
-                raise ValueError(
-                    f"Unsupported decoded frame shape: {frame.shape}"
-                )
-
-            # Inference
-            timings.update(self._infer(frame))
-
-            # QImage construction and ownership copy
-            start = monotonic_ns()
-
             height, width, _ = frame.shape
             bytesPerLine: int = int(frame.strides[0])
 
@@ -248,24 +188,14 @@ class KGRecorder(PlaybackBase):
                 QImage.Format.Format_RGB888,
             ).copy()
 
-            timings["qimage_copy"] = monotonic_ns() - start
-
             self._latestFrame = image
             self._cmdScrSht.setEnabled(image is not None)
-
-            timings["frame_processing"] = monotonic_ns() - frameStart
 
         finally:
             self._frameMailboxLock.release()
 
-        # Signal emission is measured separately
-        start = monotonic_ns()
         self.frameReady.emit()
-        timings["frame_signal"] = monotonic_ns() - start
 
-        # Aggregate measurements
-        self._recordPerf(timings)
-        
     def _presentLatestFrame(self) -> None:
         with self._frameMailboxLock:
             image: QImage | None = self._latestFrame
@@ -275,7 +205,7 @@ class KGRecorder(PlaybackBase):
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
         trace(f"DEVICE INITIALIZED {device.encode()}")
-        self._detector: GameObjectCore = GameObjectCore()
+        self._detector: GameObjectCore = GameObjectCore(device="cpu")
 
     async def _deviceChanging(self, key: str):
         trace(f"Device changing... {key}")

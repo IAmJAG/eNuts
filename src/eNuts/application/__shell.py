@@ -53,10 +53,10 @@ class Shell(iShell, ApplicationInformation):
         self.settings.setValue("geometry", self.saveGeometry())
         self.settings.setValue("windowState", int(self.windowState().value))
 
-    async def WaitForShutdown(self) -> None:
+    async def waitForShutdown(self) -> None:
         relayManager: iRelayManager | None = getattr(self, "_relayManager", None)
         if relayManager is not None:
-            await relayManager.WaitForShutdown()
+            await relayManager.waitForShutdown()
 
     def restoreWindowsState(self) -> None:
         if self.settings.contains("geometry"):

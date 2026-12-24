@@ -333,7 +333,7 @@ class RelayManager(Subscription, iRelayManager):
         self._stopTask.add_done_callback(self._onStopTaskDone)
         return self._stopTask
 
-    async def WaitForShutdown(self) -> None:
+    async def waitForShutdown(self) -> None:
         event: asyncEvent | None = self._applicationShutdownEvent
         if event is not None:
             await event.wait()

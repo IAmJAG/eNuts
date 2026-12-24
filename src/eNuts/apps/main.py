@@ -39,7 +39,7 @@ async def main(app: eNutsApplication, *args, **kwargs):
         win.show()
 
         await shutdownEvent.wait()
-        if win is not None: await win.WaitForShutdown()
+        if win is not None: await win.waitForShutdown()
 
     except CancelledError:
         verbose("Shutdown initiated.")
