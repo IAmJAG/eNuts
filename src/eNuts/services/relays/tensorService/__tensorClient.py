@@ -10,7 +10,7 @@ from multiprocessing.synchronize import Event as syncEvent
 
 # ====================================================================================================
 from av import VideoCodecContext
-from numpy import ndarray
+from numpy import array_equal, ndarray
 from torch import Tensor
 from torch import device as torchDevice
 from torch import from_numpy as fromNumpy
@@ -154,22 +154,28 @@ class TensorServerClient(Client):
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
                     imagePacket.fromBytes(sm.buf[: slot.length])
                     img: ndarray | None = imagePacket.decode(decoder)
-                    if img is None: return None
-                    
+                    if img is None:
+                        return None
+
+                    # Preserve the decoded pixels.
+                    original: ndarray = img.copy()
+
                     image: Tensor = fromNumpy(img[:, :, ::-1].copy())
                     image = image.permute(2, 0, 1).unsqueeze(0).to(device)
 
-                    batch: Tensor = letterBox(image, targetWidth=640, targetHeight=384)
+                    batch: Tensor = letterBox(
+                        image,
+                        targetWidth=640,
+                        targetHeight=384,
+                    )
 
-                    try:
-                        # Prediction belongs to this decoded frame.
-                        prediction = detector.infer(batch)
-                        trace(f"Detections: {prediction}")
+                    prediction = detector.infer(batch)
 
-                    except Exception as ex:
-                        error("Detection failed", ex)
+                    # Check whether inference affected the decoded image.
+                    if not array_equal(img, original):
+                        error("Decoded image changed during inference")
 
-                    nslot = await memManager.write(img)
+                    nslot = await memManager.write(original)
                     return nslot
 
                 except Exception as ex:
