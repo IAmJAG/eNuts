@@ -208,18 +208,34 @@ class KGRecorder(PlaybackBase):
         )
         timings["letterbox"] = monotonic_ns() - start
 
-    def _onFrame(self, streamer: iStreamer, frame: ndarray):        
-        if streamer is not self._currentStreamer: return
+    def _onFrame(self, streamer: iStreamer, frame: ndarray):
+        if streamer is not self._currentStreamer:
+            return
 
-        with self._frameMailboxLock: 
+        timings: dict[str, int] = {}
+
+        # Time waiting for the mailbox lock
+        start = monotonic_ns()
+        self._frameMailboxLock.acquire()
+        timings["lock_wait"] = monotonic_ns() - start
+
+        try:
+            frameStart = monotonic_ns()
 
             if frame.ndim != 3 or frame.shape[2] != 3:
-                raise ValueError(f"Unsupported decoded frame shape: {frame.shape}")
+                raise ValueError(
+                    f"Unsupported decoded frame shape: {frame.shape}"
+                )
 
-            self._infer(frame)
+            # Inference
+            timings.update(self._infer(frame))
+
+            # QImage construction and ownership copy
+            start = monotonic_ns()
 
             height, width, _ = frame.shape
             bytesPerLine: int = int(frame.strides[0])
+
             image: QImage = QImage(
                 frame.data,
                 width,
@@ -228,9 +244,23 @@ class KGRecorder(PlaybackBase):
                 QImage.Format.Format_RGB888,
             ).copy()
 
+            timings["qimage_copy"] = monotonic_ns() - start
+
             self._latestFrame = image
             self._cmdScrSht.setEnabled(image is not None)
+
+            timings["frame_processing"] = monotonic_ns() - frameStart
+
+        finally:
+            self._frameMailboxLock.release()
+
+        # Signal emission is measured separately
+        start = monotonic_ns()
         self.frameReady.emit()
+        timings["frame_signal"] = monotonic_ns() - start
+
+        # Aggregate measurements
+        self._recordPerf(timings)
         
     def _presentLatestFrame(self) -> None:
         with self._frameMailboxLock:
