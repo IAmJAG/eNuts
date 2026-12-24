@@ -85,21 +85,36 @@ class cacheManagerBase(iSharedMemoryManager):
     def capacity(self, value: int):
         self._capacity = value
     
+    # async def write(self, payload: bytes):
+    #     slot: iSharedMemorySlot = self._nextSlot()
+    #     try:        
+    #         slot = await slot.write(payload)            
+    #         self.slots[slot.name] = slot            
+    #         return self.slots[slot.name]
+        
+    #     finally:            
+    #         try:
+    #             verbose("Send the updated slot info")
+    #             slot.state = eSharedMemoryState.READING
+    #             await self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+
+    #         except Exception as ex:
+    #             error(f"Failed to dispatch slot update{slot.name}...", ex)
+
     async def write(self, payload: bytes):
         slot: iSharedMemorySlot = self._nextSlot()
-        try:        
-            slot = await slot.write(payload)            
-            self.slots[slot.name] = slot            
-            return self.slots[slot.name]
-        
-        finally:            
-            try:
-                verbose("Send the updated slot info")
-                slot.state = eSharedMemoryState.READING
-                await self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+        slot = await slot.write(payload)
+        self.slots[slot.name] = slot
 
-            except Exception as ex:
-                error(f"Failed to dispatch slot update{slot.name}...", ex)
+        try:
+            verbose("Send the updated slot info")
+            slot.state = eSharedMemoryState.READING
+            await self.dispatch(SlotUpdated(slot=slot, ownerId=self.clientId))
+
+        except Exception as ex:
+            error(f"Failed to dispatch slot update{slot.name}...", ex)
+
+        return slot
 
     def destroy(self, name: str):        
         slot: iSharedMemoryManager = self.slots.get(name, None)                
