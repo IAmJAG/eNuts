@@ -32,7 +32,7 @@ class NDArrayCacheManager(cacheManagerBase):
     #     except Exception as ex:  # noqa: BLE001
     #         error("Failed segment assignment", ex)
 
-    async def _onPayloadUpdate(self, name: str, payload: ndarray):
+    def _onPayloadUpdate(self, name: str, payload: ndarray):
         lSegment: SharedMemory = self._segments.get(name, None)
         if lSegment is None:
             raise IndexError(f"{name} not found! info and slot not sync.")
@@ -43,12 +43,8 @@ class NDArrayCacheManager(cacheManagerBase):
         if lArrLen > lSegment.size:
             lSegment = self.reAllocate(name, lArrLen)
 
-        try:
-            lSegment.buf[:lArrLen] = lArray.tobytes(order="C")
-            self._segments[name] = lSegment
-
-        except Exception as ex:  # noqa: BLE001
-            error("Failed segment assignment", ex)
+        lSegment.buf[:lArrLen] = lArray.tobytes(order="C")
+        self._segments[name] = lSegment
 
     def _getSlot(self, indexedName: str, capacity: int) -> NDArrayCacheSlot:
         return NDArrayCacheSlot(indexedName, capacity)
