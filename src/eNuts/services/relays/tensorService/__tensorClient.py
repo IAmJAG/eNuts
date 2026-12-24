@@ -18,7 +18,6 @@ from torch import from_numpy as fromNumpy
 # ====================================================================================================
 from fluxCore.packets import ImagePacket
 from fluxCore.policy.gameObject import GameObjectCore
-from fluxCore.policy.transformers import letterBox
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager
@@ -154,28 +153,9 @@ class TensorServerClient(Client):
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
                     imagePacket.fromBytes(sm.buf[: slot.length])
                     img: ndarray | None = imagePacket.decode(decoder)
-                    if img is None:
-                        return None
+                    if img is None: return None                   
 
-                    # Preserve the decoded pixels.
-                    original: ndarray = img.copy()
-
-                    image: Tensor = fromNumpy(img[:, :, ::-1].copy())
-                    image = image.permute(2, 0, 1).unsqueeze(0).to(device)
-
-                    batch: Tensor = letterBox(
-                        image,
-                        targetWidth=640,
-                        targetHeight=384,
-                    )
-
-                    prediction = detector.infer(batch)
-
-                    # Check whether inference affected the decoded image.
-                    if not array_equal(img, original):
-                        error("Decoded image changed during inference")
-
-                    nslot = await memManager.write(original)
+                    nslot = await memManager.write(img)
                     return nslot
 
                 except Exception as ex:

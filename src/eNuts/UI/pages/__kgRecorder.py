@@ -10,7 +10,7 @@ from typing import Optional
 
 # ==================================================================================
 from cv2 import imwrite
-from numpy import ndarray
+from numpy import array_equal, ndarray
 
 # ==================================================================================
 from PySide6.QtCore import Qt, Signal
@@ -23,12 +23,17 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QWidget,
 )
+from torch import Tensor
+from torch import device as torchDevice
+from torch import from_numpy as fromNumpy
 
 # ==================================================================================
 from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
 from fluxCore.action.android.gesture import Tap, Touch
 from fluxCore.action.android.injectKey import InjectKeyPress, InjectKeyRelease
 from fluxCore.geometry import Point
+from fluxCore.policy.gameObject import GameObjectCore
+from fluxCore.policy.transformers import letterBox
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
 from jAGFx.workflow import workflow, workflowMethod
@@ -159,10 +164,43 @@ class KGRecorder(PlaybackBase):
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
 
-    def _onFrame(self, streamer: iStreamer, image: QImage):
+    def _infer(self, frame: ndarray):
+        # Preserve the decoded pixels.
+        # original: ndarray = img.copy()
+        device: torchDevice = torchDevice("cuda:0")
 
+        image: Tensor = fromNumpy(frame[:, :, ::-1].copy())
+        image = image.permute(2, 0, 1).unsqueeze(0).to(device)
+
+        batch: Tensor = letterBox(
+            image,
+            targetWidth=640,
+            targetHeight=384,
+        )
+
+        prediction = self._detector.infer(batch)
+        trace(f"predictions: {prediction}")
+
+    def _onFrame(self, streamer: iStreamer, frame: ndarray):        
         if streamer is not self._currentStreamer: return
+
         with self._frameMailboxLock: 
+
+            if frame.ndim != 3 or frame.shape[2] != 3:
+                raise ValueError(f"Unsupported decoded frame shape: {frame.shape}")
+
+            self._infer(frame)
+
+            height, width, _ = frame.shape
+            bytesPerLine: int = int(frame.strides[0])
+            image: QImage = QImage(
+                frame.data,
+                width,
+                height,
+                bytesPerLine,
+                QImage.Format.Format_RGB888,
+            ).copy()
+
             self._latestFrame = image
             self._cmdScrSht.setEnabled(image is not None)
         self.frameReady.emit()
@@ -176,6 +214,7 @@ class KGRecorder(PlaybackBase):
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
         trace(f"DEVICE INITIALIZED {device.encode()}")
+        self._detector: GameObjectCore = GameObjectCore()
 
     async def _deviceChanging(self, key: str):
         trace(f"Device changing... {key}")

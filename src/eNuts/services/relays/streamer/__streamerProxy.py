@@ -11,7 +11,6 @@ from adbutils import AdbDevice
 
 # ====================================================================================================
 from numpy import ndarray
-from PySide6.QtGui import QImage
 
 # ====================================================================================================
 from fluxCore.action.android import AndroidAction
@@ -103,20 +102,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         try:
             # View onto SHM only; QImage.copy() takes ownership before slot ack.
             frame: ndarray = slot.read()
-            if frame.ndim != 3 or frame.shape[2] != 3:
-                raise ValueError(f"Unsupported decoded frame shape: {frame.shape}")
-
-            height, width, _ = frame.shape
-            bytesPerLine: int = int(frame.strides[0])
-            image: QImage = QImage(
-                frame.data,
-                width,
-                height,
-                bytesPerLine,
-                QImage.Format.Format_RGB888,
-            ).copy()
-
-            self.raiseEvent("FRAME", self, image)
+            self.raiseEvent("FRAME", self, frame)
 
         finally:
             slot.state = eSharedMemoryState.READY
