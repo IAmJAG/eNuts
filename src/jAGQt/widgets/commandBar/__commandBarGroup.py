@@ -27,9 +27,9 @@ class CommandBarGroup(QWidget, ComponentBase, _commandBarBase):
         self._name: str = name
 
     @property
-    def Name(self) -> str:
+    def name(self) -> str:
         return self._name
 
-    @Name.setter
-    def Name(self, value: str) -> None:
+    @name.setter
+    def name(self, value: str) -> None:
         self._name = value

@@ -17,9 +17,9 @@ from ..types import DECODEFORMAT
 
 # ====================================================================================================
 def ToCUDATensor(frame: VideoFrame) -> Tensor:
-    if _isHWFrame(frame):
-        return _CPUFrameToCUDATensor(frame)
-    return _GPUFrameToCUDATensor(frame)
+    # if _isHWFrame(frame):
+    return _CPUFrameToCUDATensor(frame)
+    # return _GPUFrameToCUDATensor(frame)
 
 def toNDArray(frame: VideoFrame) :
     rgbFrame: VideoFrame = frame.reformat(format="rgb24")

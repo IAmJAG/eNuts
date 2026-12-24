@@ -52,14 +52,17 @@ class CommandBar(QWidget, ComponentBase, _commandBarBase):
             return super().addButton(button)
         return lGroup.addButton(button)
 
-    def addGroup(self, name: str) -> ICBG:
-        if name.strip() == "":
-            raise ValueError("addGroup: Group name cannot be empty")
+    def addGroup(self, name: str | ICBG) -> ICBG:
+        group: ICBG = name
+        if isinstance(name, str):
+            if name.strip() == "":
+                raise ValueError("addGroup: Group name cannot be empty")
 
-        if name in self._groups:
+            group: ICBG = CommandBarGroup(name)
+
+        if group.name in self._groups:
             return self._groups[name]
 
-        group: ICBG = CommandBarGroup(name)
         self._groups[name] = group
         self.Layout.addWidget(group)
         return group

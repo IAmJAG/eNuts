@@ -17,7 +17,9 @@ class CommandBarButton(ObjectName, QPushButton):
         super().__init__(text=text, objectName=OBJNAME, *args, **kwargs)
         self._lock = RLock()
 
-    def emit(self: QPushButton, signal: str, *args, **kwargs) -> None:
+    
+
+    def emit(self: QPushButton, signal: str, *args, **kwargs) -> None:        
         with self._lock:
             self.setDisabled(True)
             try:

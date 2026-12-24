@@ -3,10 +3,14 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
+from os import path
 from threading import Lock
 from time import monotonic_ns
 from typing import Optional
 from uuid import UUID
+
+# ==================================================================================
+from cv2 import imwrite
 
 # ==================================================================================
 from PySide6.QtCore import Qt, Signal
@@ -28,7 +32,8 @@ from fluxCore.geometry import Point
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
 from jAGFx.workflow import workflow, workflowMethod
-from jAGQt.widgets.commandBar import CommandBarButton
+from jAGQt.types.interface.widgets.commandBar import iCommandBarButton, iCommandBarGroup
+from jAGQt.widgets.commandBar import CommandBarButton, CommandBarGroup
 from utilities import createTask
 
 # ==================================================================================
@@ -155,9 +160,13 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask = changingTask
 
     def _onFrame(self, streamer: iStreamer, image: QImage):
+
         if streamer is not self._currentStreamer: return
-        with self._frameMailboxLock: self._latestFrame = image        
+        with self._frameMailboxLock: 
+            self._latestFrame = image
+            self._cmdScrSht.setEnabled(image is not None)
         self.frameReady.emit()
+        
 
     def _presentLatestFrame(self) -> None:
         with self._frameMailboxLock:
@@ -377,4 +386,21 @@ class KGRecorder(PlaybackBase):
 
         self.addWidget(sideWidget)
 
+        grp: iCommandBarGroup = CommandBarGroup("basic")
+        scrSht: iCommandBarButton | QPushButton = CommandBarButton("Screenshot")
+        scrSht.clicked.connect(self._saveImage)
+        scrSht.setEnabled(False)
+
+        self.addCommand(scrSht, group=grp)
+        self.addCommandStretch()
+
         self._cboDevices = cboDevices
+        self._cmdScrSht: iCommandBarButton | QPushButton = scrSht
+
+    def _saveImage(self):        
+        if self._latestFrame is not None:
+            saveDir: str = "D:/images/lordnine"
+            saveFilename: str = f"{monotonic_ns()}"
+            fileName: str = path.join(saveDir, saveFilename, ".png")
+
+            imwrite(self._latestFrame, fileName)

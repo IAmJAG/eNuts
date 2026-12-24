@@ -12,10 +12,13 @@ from multiprocessing.synchronize import Event as syncEvent
 from av import VideoCodecContext
 from numpy import ndarray
 from torch import Tensor
+from torch import device as torchDevice
+from torch import from_numpy as fromNumpy
 
 # ====================================================================================================
 from fluxCore.packets import ImagePacket
 from fluxCore.policy.gameObject import GameObjectCore
+from fluxCore.policy.transformers import letterBox
 from fluxCore.types.interface.device import iSCRCPY
 from fluxCore.types.interface.packets import iImagePacket
 from jAGFx.IPC.cache.cacheNDArray import NDArrayCacheManager
@@ -64,7 +67,8 @@ class TensorServerClient(Client):
     @classmethod
     def createProxy(
         cls,
-        clientId: str, process: Process, shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue,
+        clientId: str, process: Process, 
+        shutdownEvent: syncEvent, inQueue: Queue, outQueue: Queue,
     ) -> iProxy:
         return TensorServerProxy(clientId, process, shutdownEvent, outQueue, inQueue)
 
@@ -120,15 +124,13 @@ class TensorServerClient(Client):
 
         await slotQueue.put(message)
 
-    async def _getDecoder(self, deviceId: str) -> VideoCodecContext:
+    async def _getDecoder(self, deviceId: str, GPUReady=False) -> VideoCodecContext:
         codecId: str = self._codecs.get(deviceId)
-        if not codecId:
-            raise KeyError(f"Codec not found for device {deviceId}")
-        return createCodecContext(codecId, True)
+        if not codecId: raise KeyError(f"Codec not found for device {deviceId}")
+        return createCodecContext(codecId, GPUReady)
 
     async def _slotProcess(self, deviceId: str):
         def isShuttingdown() -> bool: ...
-
         isShuttingdown = self._shutdownEvent.is_set
 
         slotQueue: asyncQueue = self._slotQueues.get(deviceId)
@@ -139,11 +141,9 @@ class TensorServerClient(Client):
             deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
         )
         self._ndarrayManagers[deviceId] = memManager
-        decoder: VideoCodecContext = await self._getDecoder(deviceId)
-
-        def _detectImage(image: Tensor):
-            detector: GameObjectCore = self._detector
-            return detector.infer(image)
+        decoder: VideoCodecContext = await self._getDecoder(deviceId, False)
+        detector: GameObjectCore = self._detector
+        device: torchDevice = torchDevice("cuda:0")
 
         async def _extractImage(slot: iSharedMemorySlot):
             if slot is not None:
@@ -151,14 +151,27 @@ class TensorServerClient(Client):
                 slot.state = eSharedMemoryState.WRITING
                 sm: SharedMemory = SharedMemory(slot.name, create=False)
                 try:
-                    tensorPacket: iImagePacket = ImagePacket[Tensor]()                    
                     imagePacket: iImagePacket = ImagePacket[ndarray]()
                     imagePacket.fromBytes(sm.buf[: slot.length])
-                    img: ndarray | None = imagePacket.decode(decoder)                    
-                    if img is None:
-                        return None
+                    img: ndarray | None = imagePacket.decode(decoder)
+                    if img is None: return None
 
-                    
+                    # ndImage: ndarray = img.copy()
+                    # image = fromNumpy(ndImage[:, :, ::-1].copy())
+                    # image: Tensor = image.permute(2, 0, 1).unsqueeze(0).to(device)
+
+                    # # tHeight, tWidth = 384, 640
+                    # batch = letterBox(image, targetWidth=640, targetHeight=384)
+                    # trace(f"batch: {batch.shape}")
+
+                    # try:
+                    #     detections = detector.infer(batch)
+                    #     trace(f"Detections: {detections}")
+
+                    # except Exception as ex:
+                    #     error("Detection failed", ex)                        
+
+
                     nslot = await memManager.write(img)
                     return nslot
 

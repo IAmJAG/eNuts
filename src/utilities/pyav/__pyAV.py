@@ -75,9 +75,17 @@ def createCodecContext(codecId: str, GPUReady: bool = True, GPUID: int = 0) -> V
         return CodecContext.create(codec, "r")
 
     lHwaccel = HWAccel(
-        device_type="cuda", device=str(GPUID),
+        device_type="cuda", device=GPUID,
         allow_software_fallback=False, is_hw_owned=True,
     )
-    lCtx = CodecContext.create(codec, "r", hwaccel=lHwaccel)
-    lCtx.options = {"flags": "low_delay"}    
+    try:
+        lCtx = CodecContext.create(codec, "r", hwaccel=lHwaccel)
+    except OSError as exc:
+        warning(
+            "Unable to initialize GPU Ready codec context "
+            f"(codec={codec}, GPUID={GPUID}): {exc}. "
+            "Falling back to regular software codec context."
+        )
+        return CodecContext.create(codec, "r")
+    lCtx.options = {"flags": "low_delay"}
     return lCtx

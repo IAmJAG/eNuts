@@ -4,7 +4,7 @@ import torch.nn.functional as F
 
 
 # ====================================================================================================
-def letterbox(images: torch.Tensor, targetWidth: int = 640, targetHeight: int = 384, fill: float = 114) -> torch.Tensor:
+def letterBox(images: torch.Tensor, targetWidth: int = 640, targetHeight: int = 384, fill: float = 114) -> torch.Tensor:
     _, _, originalH, originalW = images.shape
 
     scale = min(targetWidth / originalW, targetHeight / originalH)

@@ -8,6 +8,8 @@ from .__commandBarButton import iCommandBarButton
 
 # ==================================================================================
 class iCommandBarGroup: 
+    @property
+    def name(self) -> str: ...
     @overload
     def addButton(self, button: str) -> iCommandBarButton: ...
     @overload
