@@ -156,21 +156,19 @@ class TensorServerClient(Client):
                     img: ndarray | None = imagePacket.decode(decoder)
                     if img is None: return None
 
-                    # ndImage: ndarray = img.copy()
-                    # image = fromNumpy(ndImage[:, :, ::-1].copy())
-                    # image: Tensor = image.permute(2, 0, 1).unsqueeze(0).to(device)
+                    ndImage: ndarray = img.copy()
+                    image: Tensor = fromNumpy(ndImage[:, :, ::-1].copy())                    
+                    image = image.permute(2, 0, 1).unsqueeze(0).to(device)
+                    
+                    batch: Tensor = letterBox(image, targetWidth=640, targetHeight=384)
+                    trace(f"batch: {batch.shape}")
 
-                    # # tHeight, tWidth = 384, 640
-                    # batch = letterBox(image, targetWidth=640, targetHeight=384)
-                    # trace(f"batch: {batch.shape}")
+                    try:
+                        detections = detector.infer(batch)
+                        trace(f"Detections: {detections}")
 
-                    # try:
-                    #     detections = detector.infer(batch)
-                    #     trace(f"Detections: {detections}")
-
-                    # except Exception as ex:
-                    #     error("Detection failed", ex)                        
-
+                    except Exception as ex:
+                        error("Detection failed", ex)
 
                     nslot = await memManager.write(img)
                     return nslot

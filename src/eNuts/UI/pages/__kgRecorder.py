@@ -7,10 +7,10 @@ from os import path
 from threading import Lock
 from time import monotonic_ns
 from typing import Optional
-from uuid import UUID
 
 # ==================================================================================
 from cv2 import imwrite
+from numpy import ndarray
 
 # ==================================================================================
 from PySide6.QtCore import Qt, Signal
@@ -167,11 +167,9 @@ class KGRecorder(PlaybackBase):
             self._cmdScrSht.setEnabled(image is not None)
         self.frameReady.emit()
         
-
     def _presentLatestFrame(self) -> None:
         with self._frameMailboxLock:
             image: QImage | None = self._latestFrame
-            self._latestFrame = None
 
         if image is None or image.isNull(): return        
         self._streamView.present(image)
@@ -399,8 +397,13 @@ class KGRecorder(PlaybackBase):
 
     def _saveImage(self):        
         if self._latestFrame is not None:
-            saveDir: str = "D:/images/lordnine"
-            saveFilename: str = f"{monotonic_ns()}"
-            fileName: str = path.join(saveDir, saveFilename, ".png")
+            saveDir: str = "D:\\images\\lordnine\\"
+            saveFilename: str = f"{monotonic_ns()}.png"
+            fileName: str = path.join(saveDir, saveFilename)
+            try:
+                img: QImage = self._latestFrame                
+                trace(f"saving {fileName}")            
+                img.save(fileName)
 
-            imwrite(self._latestFrame, fileName)
+            except Exception as ex:
+                error(f"Failed to save {fileName}...")
