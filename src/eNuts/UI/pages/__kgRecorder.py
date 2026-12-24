@@ -193,13 +193,11 @@ class KGRecorder(PlaybackBase):
 
         device: torchDevice = torchDevice("cuda:0")
 
-        # NumPy -> PyTorch, channel reversal and copy
         start = monotonic_ns()
         image: Tensor = fromNumpy(frame[:, :, ::-1].copy())
         image = image.permute(2, 0, 1).unsqueeze(0).to(device)
         timings["tensor_conversion"] = monotonic_ns() - start
 
-        # Letterbox transformation
         start = monotonic_ns()
         batch: Tensor = letterBox(
             image,
@@ -207,6 +205,12 @@ class KGRecorder(PlaybackBase):
             targetHeight=384,
         )
         timings["letterbox"] = monotonic_ns() - start
+
+        start = monotonic_ns()
+        prediction = self._detector.infer(batch)
+        timings["inference"] = monotonic_ns() - start
+
+        return timings
 
     def _onFrame(self, streamer: iStreamer, frame: ndarray):
         if streamer is not self._currentStreamer:
