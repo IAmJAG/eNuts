@@ -3,12 +3,15 @@
 #
 # Each test class targets one independently testable change:
 #   1. cacheManagerBase honors requested capacity as a floor (not a ceiling).
-#   2. StreamerProxy ACKs the shared-memory slot BEFORE raising FRAME
-#      (decouples slot reuse from consumer delivery).
-#   3. KGRecorder drops stale frames (latest-frame-only) via sequence tracking.
-#   4. letterBox promotes a 3D (HxWxC) image to a 4D batch.
-#   5. GameObjectCore.infer promotes a 3D frame to a batch before letterBox.
-#   6. TensorServerClient pre-sizes the NDArrayCacheManager from device dims.
+#   2. StreamerProxy _slotUpdated schedules _process_frame as a task (non-blocking
+#      handler) so the proxy can keep up with incoming SlotUpdated messages.
+#   3. StreamerProxy _process_frame copies the frame out of shared memory, releases
+#      the slot immediately after the copy, then delivers FRAME from the task.
+#   4. KGRecorder _onFrame takes ownership via QImage.copy() before the slot is
+#      reused by the writer (no frame dropping, no seq tracking).
+#   5. letterBox promotes a 3D (HxWxC) image to a 4D batch.
+#   6. GameObjectCore.infer promotes a 3D frame to a batch before letterBox.
+#   7. TensorServerClient pre-sizes the NDArrayCacheManager from device dims.
 #
 # Run with:  python -m pytest .test/streamer_throttle/
 # ==================================================================================
@@ -27,14 +30,10 @@ class TestCacheManagerCapacityFloor:
 
     def _new_mgr(self, capacity):
         from jAGFx.IPC.cache.cacheBytes import BytesCacheManager
-        # Unique clientId per call avoids Windows named shared-memory collisions
-        # across repeated test runs (segments persist until unlinked/reboot).
         return BytesCacheManager(f"cap-{uuid.uuid4().hex}", 16, capacity, 0.05, 10, 0.8, lambda m: None)
 
     def test_requested_capacity_above_minimum_is_kept(self):
         mgr = self._new_mgr(2000)
-        # 2000B request -> previously capped at MINIMUM_CAPACITY (256) via min();
-        # now kept as floor via max().
         assert mgr.capacity == 2000, f"Expected capacity 2000, got {mgr.capacity}"
 
     def test_requested_capacity_below_minimum_uses_floor(self):
@@ -51,11 +50,11 @@ class TestCacheManagerCapacityFloor:
 
 
 # ------------------------------------------------------------------------------
-# Test 2: StreamerProxy decouples slot ACK from FRAME delivery
+# Test 2: StreamerProxy _slotUpdated schedules _process_frame (non-blocking)
 # ------------------------------------------------------------------------------
-class TestStreamerProxyAckBeforeFrame:
-    """_slotUpdated must release the slot (READY + SlotStateChanged) before
-    raising FRAME, so the writer is not blocked by the consumer."""
+class TestStreamerProxyNonBlockingHandler:
+    """_slotUpdated must return immediately by delegating to _process_frame
+    as a background task, so the proxy's message loop is never blocked."""
 
     def _make_proxy(self):
         from eNuts.services.relays.streamer.__streamerProxy import StreamerProxy
@@ -63,113 +62,40 @@ class TestStreamerProxyAckBeforeFrame:
         proxy._probesMask = 1
         proxy._suppressEvent = False
         proxy._callbacks = {}
-        proxy._frameSeq = 0
-        # width/height are read-only properties backed by _width/_height;
-        # set the backing fields directly (we bypass __init__).
         object.__setattr__(proxy, "_width", 640)
         object.__setattr__(proxy, "_height", 480)
         proxy.dispatch = AsyncMock()
         return proxy
 
-    def test_slot_acked_before_frame_raised(self):
-        from jAGFx.types import eSharedMemoryState
-        from jAGFx.IPC.cache.messages import SlotStateChanged
+    def test_slot_updated_returns_immediately(self):
+        """_slotUpdated must not await _process_frame; it schedules it via
+        createTask and returns True immediately."""
+        from eNuts.services.relays.streamer.__streamerProxy import StreamerProxy
+        from jAGFx.IPC.cache.messages import SlotUpdated
 
         proxy = self._make_proxy()
-        order = []
+
+        # createTask is injected as a builtin by __monkeyPatch at runtime.
+        # Inject a mock here so _slotUpdated can call it.
+        import builtins
+        builtins.createTask = Mock()
 
         slot = Mock()
         slot.name = f"slot-{uuid.uuid4().hex}"
         slot.read.return_value = b"\x00" * (640 * 480 * 3)
         slot.state = None
 
-        def frame_cb(streamer, frame, seq):
-            order.append("frame")
-
-        proxy._callbacks["FRAME"] = [frame_cb]
-
-        async def dispatch(msg):
-            order.append("ack")
-            assert isinstance(msg, SlotStateChanged)
-            assert slot.state == eSharedMemoryState.READY
-
-        proxy.dispatch = dispatch
-
-        asyncio.run(proxy._slotUpdated(
+        result = asyncio.run(proxy._slotUpdated(
             type("Msg", (), {"slot": slot, "ownerId": "dev-1", "deviceId": "dev-1"})()
         ))
 
-        assert order == ["ack", "frame"], f"Expected ACK before FRAME, got {order}"
-        assert slot.state == eSharedMemoryState.READY
-        assert proxy._frameSeq == 1
+        assert result is True
+        builtins.createTask.assert_called_once()
+        call_args = builtins.createTask.call_args
+        assert call_args[0][1] is slot, "_process_frame must receive the slot as 2nd arg"
+        assert call_args[0][3] == "dev-1", "_process_frame must receive ownerId as 4th arg"
 
-    def test_frame_is_owned_ndarray_with_right_shape(self):
-        proxy = self._make_proxy()
-        received = {}
-
-        def frame_cb(streamer, frame, seq):
-            received["frame"] = frame
-            received["seq"] = seq
-
-        proxy._callbacks["FRAME"] = [frame_cb]
-
-        slot = Mock()
-        slot.name = f"slot-{uuid.uuid4().hex}"
-        slot.read.return_value = b"\x00" * (640 * 480 * 3)
-        slot.state = None
-
-        async def dispatch(msg):
-            pass
-
-        proxy.dispatch = dispatch
-
-        asyncio.run(proxy._slotUpdated(
-            type("Msg", (), {"slot": slot, "ownerId": "dev-1", "deviceId": "dev-1"})()
-        ))
-
-        frame = received["frame"]
-        assert isinstance(frame, np.ndarray)
-        assert frame.shape == (480, 640, 3)
-        assert frame.flags.writeable
-        assert received["seq"] == 1
-
-    def test_slot_read_returns_ndarray_is_copied(self):
-        """NDArrayCacheSlot.read() returns an ndarray view onto shared memory;
-        the proxy must copy it before releasing the slot."""
-        proxy = self._make_proxy()
-        received = {}
-
-        def frame_cb(streamer, frame, seq):
-            received["frame"] = frame
-
-        proxy._callbacks["FRAME"] = [frame_cb]
-
-        ndarray_frame = np.zeros((480, 640, 3), dtype=np.uint8)
-        ndarray_frame[:] = 42
-
-        slot = Mock()
-        slot.name = f"slot-{uuid.uuid4().hex}"
-        slot.read.return_value = ndarray_frame
-        slot.state = None
-
-        async def dispatch(msg):
-            pass
-
-        proxy.dispatch = dispatch
-
-        asyncio.run(proxy._slotUpdated(
-            type("Msg", (), {"slot": slot, "ownerId": "dev-1", "deviceId": "dev-1"})()
-        ))
-
-        frame = received["frame"]
-        assert isinstance(frame, np.ndarray)
-        assert frame.shape == (480, 640, 3)
-        assert np.all(frame == 42)
-        # The copy must be independent: mutating the original must not affect it
-        ndarray_frame[:] = 0
-        assert np.all(received["frame"] == 42)
-
-    def test_read_failure_still_acks_slot(self):
+    def test_slot_read_failure_still_acks_slot(self):
         from jAGFx.types import eSharedMemoryState
 
         proxy = self._make_proxy()
@@ -194,65 +120,125 @@ class TestStreamerProxyAckBeforeFrame:
 
 
 # ------------------------------------------------------------------------------
-# Test 3: KGRecorder latest-frame-only stale drop
+# Test 3: StreamerProxy _process_frame copies, releases slot, then delivers FRAME
 # ------------------------------------------------------------------------------
-class TestKGRecorderStaleDrop:
-    """_onFrame must ignore frames whose sequence is not newer than the last
-    consumed one, preventing backlog on the shared-memory writer."""
+class TestStreamerProxyProcessFrame:
+    """_process_frame must: (a) copy frame from shared memory, (b) release the
+    slot immediately after the copy, (c) deliver FRAME from the task context."""
+
+    def _make_proxy(self):
+        from eNuts.services.relays.streamer.__streamerProxy import StreamerProxy
+        proxy = StreamerProxy.__new__(StreamerProxy)
+        proxy._probesMask = 1
+        proxy._suppressEvent = False
+        proxy._callbacks = {}
+        object.__setattr__(proxy, "_width", 640)
+        object.__setattr__(proxy, "_height", 480)
+        proxy.dispatch = AsyncMock()
+        return proxy
+
+    def test_process_frame_copies_and_releases_slot(self):
+        from jAGFx.types import eSharedMemoryState
+
+        proxy = self._make_proxy()
+        slot = Mock()
+        slot.name = f"slot-{uuid.uuid4().hex}"
+        ndarray_frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        ndarray_frame[:] = 42
+        slot.read.return_value = ndarray_frame
+        slot.state = None
+
+        received = {}
+        def frame_cb(streamer, frame):
+            received["frame"] = frame
+
+        proxy._callbacks["FRAME"] = [frame_cb]
+
+        dispatched = []
+        async def dispatch(msg):
+            dispatched.append(msg)
+
+        proxy.dispatch = dispatch
+
+        asyncio.run(proxy._process_frame(slot, ndarray_frame, "dev-1"))
+
+        # Slot was released (READY + SlotStateChanged dispatched)
+        assert slot.state == eSharedMemoryState.READY
+        assert len(dispatched) == 1
+
+        # FRAME was delivered with an independent copy
+        frame = received["frame"]
+        assert isinstance(frame, np.ndarray)
+        assert frame.shape == (480, 640, 3)
+        assert np.all(frame == 42)
+        # Mutating the original must not affect the delivered copy
+        ndarray_frame[:] = 0
+        assert np.all(frame == 42)
+
+    def test_process_frame_releases_slot_on_copy_error(self):
+        from jAGFx.types import eSharedMemoryState
+
+        proxy = self._make_proxy()
+        slot = Mock()
+        slot.name = f"slot-{uuid.uuid4().hex}"
+        slot.read.return_value = b"\x00" * 100  # Wrong size -> _imageBytesToFrame raises
+        slot.state = None
+
+        dispatched = []
+        async def dispatch(msg):
+            dispatched.append(msg)
+
+        proxy.dispatch = dispatch
+
+        with pytest.raises(ValueError):
+            asyncio.run(proxy._process_frame(slot, b"\x00" * 100, "dev-1"))
+
+        # Even on error, slot must be released
+        assert slot.state == eSharedMemoryState.READY
+        assert len(dispatched) == 1
+
+
+# ------------------------------------------------------------------------------
+# Test 4: KGRecorder _onFrame takes ownership via QImage.copy() (no frame drop)
+# ------------------------------------------------------------------------------
+class TestKGRecorderFrameOwnership:
+    """_onFrame must accept every frame (no seq-based dropping) and copy it via
+    QImage.copy() so the shared-memory slot can be safely reused."""
 
     def _make_recorder(self):
-        # Build a minimal object exposing the attributes _onFrame touches,
-        # without constructing the full Qt widget tree.
-        from threading import Lock
-
         recorder = Mock()
         recorder._currentStreamer = "streamer-1"
-        recorder._lastFrameSeq = 0
-        recorder._frameMailboxLock = Lock()
         recorder._latestFrame = None
-        recorder._latestFrameNdarray = None
         recorder._cmdScrSht = Mock()
         emitted = []
         recorder.frameReady = Mock()
         recorder.frameReady.emit = lambda *a, **k: emitted.append("frameReady")
         return recorder, emitted
 
-    def test_newer_frame_accepted_and_seq_advances(self):
+    def test_every_frame_accepted_no_drop(self):
         recorder, emitted = self._make_recorder()
         frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        frame[:] = 42
 
         from eNuts.UI.pages.__kgRecorder import KGRecorder
-        KGRecorder._onFrame(recorder, "streamer-1", frame, seq=5)
+        KGRecorder._onFrame(recorder, "streamer-1", frame)
 
-        assert recorder._lastFrameSeq == 5
-        assert recorder._latestFrameNdarray is frame
+        assert recorder._latestFrame is not None
         assert emitted == ["frameReady"]
-
-    def test_stale_frame_dropped(self):
-        recorder, emitted = self._make_recorder()
-        recorder._lastFrameSeq = 10
-        frame = np.zeros((480, 640, 3), dtype=np.uint8)
-
-        from eNuts.UI.pages.__kgRecorder import KGRecorder
-        KGRecorder._onFrame(recorder, "streamer-1", frame, seq=5)
-
-        assert recorder._lastFrameSeq == 10  # unchanged
-        assert recorder._latestFrame is None
-        assert emitted == []
 
     def test_wrong_streamer_ignored(self):
         recorder, emitted = self._make_recorder()
         frame = np.zeros((480, 640, 3), dtype=np.uint8)
 
         from eNuts.UI.pages.__kgRecorder import KGRecorder
-        KGRecorder._onFrame(recorder, "other-streamer", frame, seq=5)
+        KGRecorder._onFrame(recorder, "other-streamer", frame)
 
-        assert recorder._lastFrameSeq == 0
+        assert recorder._latestFrame is None
         assert emitted == []
 
 
 # ------------------------------------------------------------------------------
-# Test 4: letterBox promotes 3D (HxWxC) to 4D (NxHxWxC)
+# Test 5: letterBox promotes 3D (HxWxC) to 4D (NxHxWxC)
 # ------------------------------------------------------------------------------
 class TestLetterBoxBatchDim:
     def test_3d_input_promoted_to_batch_of_one(self):
@@ -275,7 +261,7 @@ class TestLetterBoxBatchDim:
 
 
 # ------------------------------------------------------------------------------
-# Test 5: GameObjectCore.infer promotes 3D frame to batch
+# Test 6: GameObjectCore.infer promotes 3D frame to batch
 # ------------------------------------------------------------------------------
 class TestGameObjectCoreInferBatchDim:
     def test_infer_promotes_3d_frame_to_4d_before_letterbox(self):
@@ -283,7 +269,6 @@ class TestGameObjectCoreInferBatchDim:
         from unittest.mock import Mock
         from fluxCore.policy.gameObject.__gameObjectCore import GameObjectCore
 
-        # Bypass __init__ (which loads YOLO) to keep the test hermetic.
         core = GameObjectCore.__new__(GameObjectCore)
         core._device = torch.device("cpu")
 
@@ -307,7 +292,7 @@ class TestGameObjectCoreInferBatchDim:
 
 
 # ------------------------------------------------------------------------------
-# Test 6: TensorServerClient pre-sizes NDArrayCacheManager from device dims
+# Test 7: TensorServerClient pre-sizes NDArrayCacheManager from device dims
 # ------------------------------------------------------------------------------
 class TestTensorClientPreSizedCapacity:
     def test_device_stream_initialized_stores_dims(self):
@@ -319,8 +304,6 @@ class TestTensorClientPreSizedCapacity:
         client._dims = {}
         client.dispatch = AsyncMock()
 
-        # createTask is injected as a builtin by __monkeyPatch at runtime.
-        # Inject a mock here so _deviceStreamInitialized can call it.
         import builtins
         builtins.createTask = Mock(return_value=Mock())
 
