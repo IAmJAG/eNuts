@@ -59,8 +59,7 @@ class TensorServerClient(Client):
         MESSAGE_HANDLER_MAP[InputEvent] = self._inputEvent
 
         self._codecs: dict[str, str] = {}
-        self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
-        self._detector: GameObjectCore = GameObjectCore(device="cuda:0")
+        self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}        
         debug("EXIT")
 
     @classmethod

@@ -66,7 +66,8 @@ class Trainer:
         return self._device
 
     # ==============================================================================
-    def train(self, epochs: int = 30, batchSize: int = BATCH_SIZE,
+    def train(
+        self, epochs: int = 30, batchSize: int = BATCH_SIZE,
         learningRate: float = LEARNING_RATE, validationRatio: float = VALIDATION_RATIO,
         seed: int = 42,        
     ) -> list[dict[str, float]]:

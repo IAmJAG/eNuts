@@ -2,14 +2,10 @@
 from __future__ import annotations
 
 # ==================================================================================
-from typing import Optional, Type, Union
-
-# ==================================================================================
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.workflow import workflow, workflowMethod
+from jAGFx.workflow import workflowMethod
 from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.page import Page
 
@@ -36,14 +32,12 @@ class PlaybackBase(Page):
     def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
         super().InitializeUI()
 
-        streamView: QWidget = view(bg="##1a1a1a")
-        streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")
-        streamView.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.addWidget(streamView, stretch=1)
-        streamView.setMinimumSize(320, 240)
+        
+    @property
+    def settings(self):
+        mainWindow: iShell = self.mainwindow
+        return mainWindow.settings
 
-        self._streamView = streamView
-        verbose(
-            f"[{self.className()}] PlaybackBase id={self.Id!r} "
-            f"class={self.className()} stream={streamView.objectName()!r}"
-        )
+    @property
+    def mainwindow(self) -> iShell:
+        return super().mainwindow

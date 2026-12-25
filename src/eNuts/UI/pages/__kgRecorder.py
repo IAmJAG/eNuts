@@ -3,8 +3,7 @@ from __future__ import annotations
 
 # ==================================================================================
 from asyncio import Task
-from collections import defaultdict
-from os import path
+from os import makedirs, path
 from threading import Lock
 from time import monotonic_ns
 from typing import Optional
@@ -24,9 +23,6 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QWidget,
 )
-from torch import Tensor
-from torch import device as torchDevice
-from torch import from_numpy as fromNumpy
 
 # ==================================================================================
 from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
@@ -34,24 +30,22 @@ from fluxCore.action.android.gesture import Touch
 from fluxCore.action.android.injectKey import InjectKeyPress, InjectKeyRelease
 from fluxCore.geometry import Point
 from fluxCore.policy.gameObject import GameObjectCore
-from fluxCore.policy.transformers import letterBox
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
 from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.types.interface.widgets.commandBar import iCommandBarButton, iCommandBarGroup
+from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.commandBar import CommandBarButton, CommandBarGroup
 from utilities import createTask
 
 # ==================================================================================
 from ...types import ICON_TYPE
-from ...types.interface.application import iShell
 from ...types.interface.services import iDeviceManager, iStreamer
 from .__playbackBase import PlaybackBase
 
 # ==================================================================================
 _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
 # ==================================================================================
-
 
 # ==================================================================================
 @workflow("InitializeUI")
@@ -77,15 +71,6 @@ class KGRecorder(PlaybackBase):
         self._btnStartStop: QPushButton | None = None
         self._lblState: QLabel | None = None
         self._cboDevices: QComboBox | None = None
-
-    @property
-    def settings(self):
-        mainWindow: iShell = self.mainwindow
-        return mainWindow.settings
-
-    @property
-    def mainwindow(self) -> iShell:
-        return super().mainwindow
 
     @property
     def deviceManager(self) -> iDeviceManager:
@@ -166,33 +151,18 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask = changingTask
     
     def _onFrame(self, streamer: iStreamer, frame: ndarray):
-        if streamer is not self._currentStreamer:
-            return
+        if streamer is not self._currentStreamer: return
 
-        timings: dict[str, int] = {}
-
-        # Time waiting for the mailbox lock
-        start = monotonic_ns()
-        self._frameMailboxLock.acquire()
-        timings["lock_wait"] = monotonic_ns() - start
-
-        try:
+        with self._frameMailboxLock:
             height, width, _ = frame.shape
+            self._detector.infer(frame)
             bytesPerLine: int = int(frame.strides[0])
-
             image: QImage = QImage(
-                frame.data,
-                width,
-                height,
-                bytesPerLine,
+                frame.data, width, height, bytesPerLine,
                 QImage.Format.Format_RGB888,
             ).copy()
-
             self._latestFrame = image
             self._cmdScrSht.setEnabled(image is not None)
-
-        finally:
-            self._frameMailboxLock.release()
 
         self.frameReady.emit()
 
@@ -370,12 +340,24 @@ class KGRecorder(PlaybackBase):
     # endregion
 
     @workflowMethod
-    def InitializeUI(self) -> None:
+    def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
         super().InitializeUI()
 
         self.frameReady.connect(
             self._presentLatestFrame,
             Qt.ConnectionType.QueuedConnection,
+        )
+
+        streamView: QWidget = view(bg="##1a1a1a")
+        streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")
+        streamView.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.addWidget(streamView, stretch=1)
+        streamView.setMinimumSize(320, 240)
+
+        self._streamView = streamView
+        verbose(
+            f"[{self.className()}] PlaybackBase id={self.Id!r} "
+            f"class={self.className()} stream={streamView.objectName()!r}"
         )
 
         # Connect input signals from GLCanvas
@@ -426,12 +408,13 @@ class KGRecorder(PlaybackBase):
         self._cmdScrSht: iCommandBarButton | QPushButton = scrSht
 
     def _saveImage(self):        
-        if self._latestFrame is not None:
-            saveDir: str = "D:\\images\\lordnine\\"
+        img: QImage = self._latestFrame
+        if img is not None:
+            saveDir: str = "D:\\WS\\dataLab\\lordnine\\screenshots\\"
+            makedirs(saveDir, exist_ok=True)
             saveFilename: str = f"{monotonic_ns()}.png"
-            fileName: str = path.join(saveDir, saveFilename)
-            try:
-                img: QImage = self._latestFrame                
+            fileName: str = path.join(saveDir, saveFilename)            
+            try:                
                 trace(f"saving {fileName}")            
                 img.save(fileName)
 

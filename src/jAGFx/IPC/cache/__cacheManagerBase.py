@@ -43,6 +43,8 @@ class cacheManagerBase(iSharedMemoryManager):
         self, clientId: str, slots: int, capacity: int, growthFactor: float, maxGrowCap: int,
         maxMemoryUtilization: float, dispatcher: Callable[[iMessage], None]
     ) -> None:
+        # mem: SharedMemory = SharedMemory("ndarray_emulator-5576_00", create=False)        
+        # mem.close()
         self._tempSlots: int = max(int(slots), MINIMUM_SLOTS)
         self._capacity: int = min(int(capacity), MINIMUM_CAPACITY)
 

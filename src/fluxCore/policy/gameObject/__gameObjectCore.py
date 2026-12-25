@@ -27,168 +27,110 @@ DEFAULT_YOLO: str = "yolo26n.pt"
 # ====================================================================================================
 class GameObjectCore(iDetector):
     VERSION: str = "0.0.1"
-    def __init__(
-        self, weights: Optional[str] = DEFAULT_YOLO,
-        device: str | torch.device = "cuda:0"
-    ) -> None:        
-        self._device = torch.device(device)
-        assert self._device.type != "cuda" or torch.cuda.is_available(), "CUDA is not available"
+    def __init__(self, weights: Optional[str] = DEFAULT_YOLO, device: str | torchDevice = "cpu") -> None:
+        targetDevice = torchDevice(device)
+        assert targetDevice.type != "cuda" or torch.cuda.is_available(), (
+            "CUDA is not available"
+        )
 
-        weights = DEFAULT_YOLO if weights is None else str(weights).strip()
+        weights = DEFAULT_YOLO if weights is None else str(weights).strip()        
 
-        yolo: YOLO | Module
-        if fullmatch(r"yolo.+(?:\.pt)?", weights, IGNORECASE):
-            yolo = YOLO(weights)
-
-        elif Path(weights).is_file():
-            self.load(weights, self._device)
+        if Path(weights).is_file():
+            self.load(weights, targetDevice)
             return
 
-        else:
+        if not fullmatch(r"yolo.+(?:\.pt)?", weights, IGNORECASE):
             raise ValueError(
-                f"Invalid weights: '{weights}'. Expected a YOLO model identifier "
-                "or an existing checkpoint path."
+                f"Invalid weights: '{weights}'. Expected a YOLO model identifier or checkpoint path."
             )
 
-        self._module: YOLO | Module = yolo.model.to(self._device)
-        assert hasattr(self._module, "end2end"), "Loaded model does not expose the YOLO26 end2end setting"
-
+        yolo = YOLO(weights)
+        self._module: Module = yolo.model.to(targetDevice)
         self._module.eval()
-        self._module.half()
 
-        head = self._module.model[-1]
-        assert hasattr(head, "nc"),"Loaded model does not expose a detection class count"
-
-        self._classes = int(head.nc)
-        assert self._classes > 0, "Invalid YOLO26 class count"
-
+        self._device = targetDevice
         self._warmup()
-    
+
     @property
     def classes(self) -> int:
-        return self._classes
+        module: Module = self._module
+        return int(getattr(module, "model", [module])[-1].nc)        
 
     @property
     def device(self) -> torch.device:
         return self._device
 
     def _warmup(self) -> None:
-        if self._device.type != "cuda":
-            return
-
-        with torch.inference_mode():
-            dummy = torch.zeros((1, 3, 384, 640), device=self._device, dtype=torch.float16)
-            self._module(dummy)
-
-        torch.cuda.synchronize(self._device)
-
-    def infer(self, batch: Tensor) -> list[iBoundingBoxes]:
+        if self._device.type != "cuda": return
         device: torchDevice = self._device
 
-        assert batch.ndim == 4, f"Expected BCHW input, got {tuple(batch.shape)}"
-        assert batch.device == device, f"Expected input on {device}, got {batch.device}"
-        assert batch.shape[1] == 3, "Expected three RGB channels"
-
-        self._module.eval()
-        batch = batch.half()
         with torch.inference_mode():
-            output = self._module(batch)
+            dummy = torch.zeros(
+                (1, 3, 384, 640),
+                device=device,
+                dtype=next(self._module.parameters()).dtype,
+            )
+            self._module(dummy)
+        torch.cuda.synchronize(device)
 
-        result = self._decode(output)
+    def infer(self, batch: Tensor) -> list[iBoundingBoxes]:
+        module: Module = self._module
+        device: torchDevice = self._device
 
-        return result
-
-    @property
-    def lastInferenceTimings(self) -> dict[str, float]:
-        return {}
+        module.eval()        
+        dtype = next(module.parameters()).dtype
+        with torch.inference_mode(): output = self._module(batch.to(device=device, dtype=dtype))
+        return self._decode(output)
 
     def _decode(self, output) -> list[iBoundingBoxes]:
-        if not isinstance(output, tuple) or len(output) != 2:
-            raise RuntimeError(
-                "Unexpected YOLO26 output structure. Expected (predictions, raw_features)."
-            )
+        predictions = output[0] if isinstance(output, (tuple, list)) else output
+        
+        assert isinstance(predictions, Tensor) and predictions.ndim == 3, (
+            "Expected [B, 4+NC, N] predictions tensor"
+        )
 
-        predictions, _ = output
         predictions = predictions.float()
-        assert isinstance(predictions, Tensor), "YOLO26 predictions must be a Tensor"
-        assert predictions.ndim == 3, (
-            f"Expected [B, 4+NC, N], got {tuple(predictions.shape)}"
-        )
-
         batchSize, channels, _ = predictions.shape
-        expectedChannels = 4 + self._classes
+        assert channels == 4 + self.classes, (f"Expected {4 + self.classes} channels, got {channels}")
 
-        assert channels == expectedChannels, (
-            f"Expected {expectedChannels} prediction channels, got {channels}"
-        )
-
-        # [B, 4+NC, N] -> [B, N, 4+NC]
-        predictions = predictions.transpose(1, 2)
-
-        # Extract decoded center-based boxes.
-        xywh = predictions[..., :4]
-
-        cx = xywh[..., 0]
-        cy = xywh[..., 1]
-        width = xywh[..., 2]
-        height = xywh[..., 3]
-
-        # Convert XYWH -> XYXY.
+        preds = predictions.transpose(1, 2)
+        cx, cy, w, h = preds[..., 0], preds[..., 1], preds[..., 2], preds[..., 3]
         boxes = torch.stack(
-            (
-                cx - width * 0.5, cy - height * 0.5,
-                cx + width * 0.5, cy + height * 0.5,
-            ),
-            dim=-1,
+            (cx - w * 0.5, cy - h * 0.5, cx + w * 0.5, cy + h * 0.5), dim=-1
         )
+        scores = preds[..., 4:]
 
-        # YOLO26 inference already applies sigmoid to class scores.
-        scores = predictions[..., 4:]
-
-        return [
-            BoundingBoxes(boxes=boxes[index], scores=scores[index])
-            for index in range(batchSize)
-        ]
+        return [BoundingBoxes(boxes=boxes[i], scores=scores[i]) for i in range(batchSize)]
 
     def save(self, path: str | Path) -> None:
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
         torch.save(
             {
                 "VERSION": self.VERSION,
                 "MODELSTATE": self._module.state_dict(),
             },
-            path,
+            out,
         )
 
-    def load(self, path: str | Path, device: Optional[Union[str, torchDevice]] = "cuda:0") -> None:
-        cls: type[iDetector] = self.__class__
-        device = torch.device(device)
+    def load(self, path: str | Path, device: Optional[Union[str, torchDevice]] = "cpu") -> None:
+        targetDevice = torch.device("cpu" if device is None else device)
+        
+        assert targetDevice.type != "cuda" or torch.cuda.is_available(), ("CUDA is not available")
 
-        assert device.type != "cuda" or torch.cuda.is_available(), "CUDA is not available"
+        checkpoint: Dict = torch.load(path, map_location=targetDevice, weights_only=False)
+        assert isinstance(checkpoint, dict) and checkpoint.get("VERSION") == self.VERSION, ("Invalid checkpoint")
+        assert "MODELSTATE" in checkpoint, "Checkpoint missing MODELSTATE"
 
-        model: Dict = torch.load(path, map_location=device, weights_only=False)
-        assert isinstance(model, dict), "Invalid policy checkpoint"
+        module: Module = YOLO(DEFAULT_YOLO).model
+        incompatible = module.load_state_dict(checkpoint["MODELSTATE"], strict=False)
+        if incompatible.missing_keys or incompatible.unexpected_keys:
+            raise RuntimeError(
+                f"Checkpoint mismatch (missing={len(incompatible.missing_keys)}, "
+                f"unexpected={len(incompatible.unexpected_keys)})"
+            )
 
-        version = model.get("VERSION")
-        assert version == cls.VERSION, f"Unsupported policy checkpoint version: {version!r}"
-        assert "MODELSTATE" in model, "Policy checkpoint missing MODELSTATE"
-
-        yolo: YOLO = YOLO(DEFAULT_YOLO)
-        self._module: YOLO = yolo.model.to(device)
-
-        self._module.load_state_dict(model["MODELSTATE"])
-
-        assert hasattr(self._module, "end2end"), "Loaded model does not expose the YOLO26 end2end setting"
-
-        self._module.end2end = False
-        self._module.eval()
-        self._module.half()
-
-        head = self._module.model[-1]
-        assert hasattr(head, "nc"), "Loaded model does not expose a detection class count"
-
-        self._classes = int(head.nc)
-
-        assert self._classes > 0, "Invalid YOLO26 class count"
-        self._device = device
+        module.to(targetDevice).eval()
+        self._module = module        
+        self._device = targetDevice
+        self._warmup()
