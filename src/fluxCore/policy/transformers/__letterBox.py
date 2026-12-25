@@ -5,6 +5,11 @@ import torch.nn.functional as F
 
 # ====================================================================================================
 def letterBox(images: torch.Tensor, targetWidth: int = 640, targetHeight: int = 384, fill: float = 114) -> torch.Tensor:
+    # Accept a single unbatched 3D image (HxWxC) and promote to a batch of one
+    # so callers do not need to manage the batch dimension themselves.
+    if images.ndim == 3:
+        images = images.unsqueeze(0)
+
     _, _, originalH, originalW = images.shape
 
     scale = min(targetWidth / originalW, targetHeight / originalH)

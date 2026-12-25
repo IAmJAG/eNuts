@@ -59,7 +59,8 @@ class TensorServerClient(Client):
         MESSAGE_HANDLER_MAP[InputEvent] = self._inputEvent
 
         self._codecs: dict[str, str] = {}
-        self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}        
+        self._ndarrayManagers: dict[str, NDArrayCacheManager] = {}
+        self._dims: dict[str, tuple[int, int]] = {}
         debug("EXIT")
 
     @classmethod
@@ -79,6 +80,7 @@ class TensorServerClient(Client):
             raise RuntimeError(f"Stream already initialized for device {deviceId}")
 
         self._codecs[deviceId] = device.codecId
+        self._dims[deviceId] = (int(device.width or 0), int(device.height or 0))
         self._slotQueues[deviceId] = asyncQueue()
 
         debug(f"Decoder for {deviceId} {device.codecId} codec initialized")
@@ -135,13 +137,12 @@ class TensorServerClient(Client):
         if slotQueue is None:
             raise KeyError(f"Slot queue not found for device {deviceId}")
 
+        width, height = self._dims.get(deviceId, (0, 0))
         memManager: iSharedMemoryManager = NDArrayCacheManager(
-            deviceId, 8, 1024, 0.05, 10, 0.8, self.dispatch
+            deviceId, 16, max(int(width) * int(height) * 3, 1024), 0.05, 10, 0.8, self.dispatch
         )
         self._ndarrayManagers[deviceId] = memManager
         decoder: VideoCodecContext = await self._getDecoder(deviceId, False)
-        detector: GameObjectCore = self._detector
-        device: torchDevice = torchDevice("cuda:0")
 
         async def _extractImage(slot: iSharedMemorySlot):
             if slot is not None:

@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QWidget,
 )
+from torch import from_numpy as fromNumpy
 
 # ==================================================================================
 from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
@@ -61,7 +62,13 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask: Task | None = None
         self._currentStreamer: iStreamer | None = None
         self._latestFrame: QImage | None = None
+        self._latestFrameNdarray: ndarray | None = None
         self._frameMailboxLock: Lock = Lock()
+
+        # Latest-frame-only sequencing: only the newest frame is presented;
+        # older frames that arrive while the UI is busy are dropped so they
+        # cannot build backpressure on the shared-memory writer.
+        self._lastFrameSeq: int = 0
 
         self._lastMousePos: tuple[float, float] | None = None
         self._mousePressed: bool = False
@@ -87,6 +94,7 @@ class KGRecorder(PlaybackBase):
 
         with self._frameMailboxLock:
             self._latestFrame = None
+            self._latestFrameNdarray = None
 
     def activate(self):
         verbose(f"{self.Name} activated")
@@ -150,17 +158,32 @@ class KGRecorder(PlaybackBase):
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
     
-    def _onFrame(self, streamer: iStreamer, frame: ndarray):
+    def _onFrame(self, streamer: iStreamer, frame: ndarray, seq: int = 0):
         if streamer is not self._currentStreamer: return
+
+        # Latest-frame-only: drop stale frames that arrived while the UI was
+        # still busy with a newer one. Prevents backlog from building on the
+        # shared-memory writer.
+        if seq is not None and seq <= self._lastFrameSeq: return
+        self._lastFrameSeq = seq
 
         with self._frameMailboxLock:
             height, width, _ = frame.shape
-            self._detector.infer(frame)
+
+            # frame is HWC numpy; letterBox/infer expect a 4D NCHW torch tensor
+            # batch = fromNumpy(frame).permute(2, 0, 1).unsqueeze(0).float()
+            # self._detector.infer(batch)
+
+            # The buffer is owned by this process (StreamerProxy copied it out of
+            # shared memory and already released the slot), so QImage can wrap it
+            # directly without a second copy. Keep the ndarray alive so the
+            # QImage's external buffer stays valid until the next frame replaces it.
+            self._latestFrameNdarray = frame
             bytesPerLine: int = int(frame.strides[0])
             image: QImage = QImage(
                 frame.data, width, height, bytesPerLine,
                 QImage.Format.Format_RGB888,
-            ).copy()
+            )
             self._latestFrame = image
             self._cmdScrSht.setEnabled(image is not None)
 

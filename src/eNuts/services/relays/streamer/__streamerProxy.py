@@ -6,11 +6,13 @@ from multiprocessing import Process, Queue
 from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event as syncEvent
 
+import numpy as np
+
 # ====================================================================================================
 from adbutils import AdbDevice
 
 # ====================================================================================================
-from numpy import ndarray
+from numpy import frombuffer, ndarray, uint8
 
 # ====================================================================================================
 from fluxCore.action.android import AndroidAction
@@ -19,6 +21,7 @@ from fluxCore.types.interface.device import iSCRCPY
 from jAGFx.IPC.cache.messages import SlotStateChanged, SlotUpdated
 from jAGFx.IPC.message import Error
 from jAGFx.IPC.relay import Proxy, setProxyHandler
+from jAGFx.logging import trace
 from jAGFx.types import eSharedMemoryState
 from jAGFx.types.interface.communication.buffer import iSharedMemorySlot
 from utilities.asyncADB import ADBDevice
@@ -48,6 +51,7 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
         SCRCPY.__init__(self, serial=clientId)
 
         self._device: AdbDevice = createTask(ADBDevice, clientId)
+        self._frameSeq: int = 0
 
         setProxyHandler(clientId, Error, self._error)
         setProxyHandler(
@@ -99,16 +103,54 @@ class StreamerProxy(iStreamer, Proxy, SCRCPY):
     async def _slotUpdated(self, message: SlotUpdated):
         slot: iSharedMemorySlot = message.slot
 
+        # message.payload is slot metadata (name, state, length...) — NOT the frame.
+        # The actual image bytes live in shared memory; read them via slot.read().
+        # slot.read() returns bytes (BytesCacheSlot) or an ndarray view
+        # (NDArrayCacheSlot) onto the shared-memory segment.
         try:
-            # View onto SHM only; QImage.copy() takes ownership before slot ack.
-            frame: ndarray = slot.read()
-            self.raiseEvent("FRAME", self, frame)
-
-        finally:
+            payload = slot.read()
+        except Exception as ex:
+            # Release the slot so the writer is not stranded, then surface the error
             slot.state = eSharedMemoryState.READY
             await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))
+            raise
+
+        # Convert to an owned ndarray copy before releasing the slot, so the
+        # writer can reuse the shared memory without corrupting the frame.
+        if isinstance(payload, np.ndarray):
+            frame: ndarray = payload.copy()
+        else:
+            frame = self._imageBytesToFrame(payload)
+
+        # ACK the slot BEFORE delivering FRAME to the consumer. The writer is now
+        # free to reuse the slot; FRAME delivery no longer gates slot reuse.
+        slot.state = eSharedMemoryState.READY
+        await self.dispatch(SlotStateChanged(slot=slot, ownerId=message.ownerId))
+
+        self._frameSeq += 1
+        self.raiseEvent("FRAME", self, frame, self._frameSeq)
 
         return True
+
+    def _imageBytesToFrame(self, imageBytes: bytes) -> ndarray:
+        """Convert raw RGB bytes read from shared memory into an owned ndarray.
+
+        The bytes come from ``slot.read()`` in this same process. Copying them into
+        a new ndarray lets the shared-memory slot be released back to the writer
+        without corrupting the frame handed to the consumer.
+        """
+        width: int = int(self.width or 0)
+        height: int = int(self.height or 0)
+        if width <= 0 or height <= 0:
+            raise ValueError(f"Cannot build frame: invalid dimensions {width}x{height}")
+        expected: int = width * height * 3
+        if len(imageBytes) != expected:
+            raise ValueError(
+                f"Image bytes length {len(imageBytes)} does not match "
+                f"{width}x{height}x3 = {expected}"
+            )
+        arr = frombuffer(bytes(imageBytes), dtype=uint8, count=expected).reshape(height, width, 3)
+        return arr.copy()
 
     # endregion
 

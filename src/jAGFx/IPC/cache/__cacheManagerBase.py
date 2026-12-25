@@ -46,7 +46,7 @@ class cacheManagerBase(iSharedMemoryManager):
         # mem: SharedMemory = SharedMemory("ndarray_emulator-5576_00", create=False)        
         # mem.close()
         self._tempSlots: int = max(int(slots), MINIMUM_SLOTS)
-        self._capacity: int = min(int(capacity), MINIMUM_CAPACITY)
+        self._capacity: int = max(int(capacity), MINIMUM_CAPACITY)
 
         self._clientId = clientId
         self._namePrefix: str = clientId

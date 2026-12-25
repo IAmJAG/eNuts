@@ -232,7 +232,7 @@ class Streamer(iStreamer, Client, SCRCPY):
             clientId: str = self.clientId
             await self.dispatch(DeviceStreamStarted(ownerId=clientId))            
             memManager: iSharedMemoryManager = BytesCacheManager(
-                self.clientId, 8, 1024, 0.05, 10, 0.8, self.serverDispatch                
+                self.clientId, 16, max(int(self.width) * int(self.height) * 3, 1024), 0.05, 10, 0.8, self.serverDispatch                
             )
             self._memoryManager = memManager
             while not isShuttingdown():

@@ -9,10 +9,9 @@ import torch
 
 # ==================================================================================
 from fluxCore.policy.gameObject import GameObjectCore
-from fluxCore.policy.transformers import letterBox
 
 # ==================================================================================
-IMAGE_DIR = Path(r"D:\images\lordnine")
+IMAGE_DIR = Path(r"D:\\WS\\dataLab\\lordnine\\screenshots")
 OUTPUT_DIR = IMAGE_DIR / "detections"
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
@@ -46,16 +45,9 @@ def processImage(
         .to(device)
     )
 
-    # Resize and letterbox.
-    batch = letterBox(
-        image,
-        targetWidth=TARGET_WIDTH,
-        targetHeight=TARGET_HEIGHT,
-    )
-
-    # Inference.
+    # Inference (infer handles letterboxing internally).
     start = perf_counter()
-    detections = detector.infer(batch)[0]
+    detections = detector.infer(image)[0]
     inferenceTime = (perf_counter() - start) * 1000
 
     # Reconstruct letterbox geometry.
