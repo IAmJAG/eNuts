@@ -33,8 +33,7 @@ from jAGQt.widgets.page import Page
 from utilities import createTask
 
 # ==================================================================================
-
-
+from ...types import ICON_TYPE
 
 
 # ==================================================================================
