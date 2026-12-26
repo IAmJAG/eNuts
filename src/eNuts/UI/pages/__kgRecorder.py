@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 # ==================================================================================
+import asyncio
 from asyncio import Task
 from os import makedirs, path
+from pathlib import Path
 from time import monotonic_ns
 from typing import Optional
 
@@ -29,6 +31,7 @@ from fluxCore.action.android.enums import eKeyCode, eKeyState, eMetaState
 from fluxCore.action.android.gesture import Touch
 from fluxCore.action.android.injectKey import InjectKeyPress, InjectKeyRelease
 from fluxCore.geometry import Point
+from fluxCore.policy.classifier import Classifier
 from fluxCore.policy.gameObject import GameObjectCore
 from fluxCore.types.interface.device import iDevice, iSCRCPY
 from jAGFx.logging import error, trace, verbose
@@ -61,6 +64,9 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask: Task | None = None
         self._currentStreamer: iStreamer | None = None
         self._latestFrame: QImage | None = None
+
+        self._classifier: Classifier | None = None
+        self._classifying: bool = False
 
         self._lastMousePos: tuple[float, float] | None = None
         self._mousePressed: bool = False
@@ -139,7 +145,7 @@ class KGRecorder(PlaybackBase):
                 self,
                 {
                     "DEVICE_STREAM_INITIALIZED": self._onDeviceStreamInitialized,
-                    "FRAME": self._onFrame,
+                    "FRAME": self._onFrame,                    
                 }
             )
             trace(f"Changed device to {key}")
@@ -147,16 +153,67 @@ class KGRecorder(PlaybackBase):
         changingTask = createTask(self._deviceChanging, key)
         changingTask.add_done_callback(_onDone)
         self._deviceChangingTask = changingTask
-    
-    def _onFrame(self, streamer: iStreamer, frame: ndarray):
+
+    def _classifyScreens(self, frame: ndarray) -> None:
+        # Sync scheduler: _onFrame calls it directly, not via createTask.
+        # Set the guard here so overlapping frames cannot start parallel
+        # classification tasks.
+        if self._classifying: return
+        self._classifying = True
+        createTask(self._runClassification, frame)
+
+    async def _runClassification(self, frame: ndarray) -> None:
+        self._classifying = True
+        try:
+            classifier = await self._ensureClassifier()
+            if classifier is None:
+                self._lblState.setText("Classifier: no model")
+                return
+
+            loop = asyncio.get_running_loop()
+            predictions = await loop.run_in_executor(
+                None, classifier.infer, [frame.copy()]
+            )
+            if not predictions:
+                self._lblState.setText("Classifier: uncertain")
+                return
+
+            result = predictions[0]
+            cls: str = result["class"]
+            conf: float = result["confidence"]
+            trace(f"classify screen -> {cls} (confidence={conf:.3f})")
+            self._lblState.setText(f"Screen: {cls} ({conf:.2f})")
+
+        except Exception as ex:
+            error(f"screen classification failed: {ex}")
+            self._lblState.setText("Classifier: error")
+        finally:
+            self._classifying = False
+
+    async def _ensureClassifier(self) -> Optional[Classifier]:
+        if self._classifier is not None:
+            return self._classifier
+
+        checkpoint: Path = Path("assets/models/classifier/lordnine.pt")
+        if not checkpoint.is_file():
+            trace(f"classifier checkpoint not found: {checkpoint}")
+            return None
+
+        loop = asyncio.get_running_loop()
+        self._classifier = Classifier(str(checkpoint), "cpu")
+        trace(
+            f"loaded classifier checkpoint: {checkpoint} "
+            f"classes={self._classifier.classes}"
+        )
+        return self._classifier
+
+    async def _onFrame(self, streamer: iStreamer, frame: ndarray):
         if streamer is not self._currentStreamer: return
 
+        self._classifyScreens(frame)
+
         height, width, _ = frame.shape
-
-        # frame is HWC numpy; letterBox/infer expect a 4D NCHW torch tensor
-        # batch = fromNumpy(frame).permute(2, 0, 1).unsqueeze(0).float()
-        # self._detector.infer(batch)
-
+                
         # frame.data is a view onto shared memory owned by the streamer process.
         # .copy() takes ownership before the slot can be reused by the writer.
         bytesPerLine: int = int(frame.strides[0])
@@ -166,7 +223,6 @@ class KGRecorder(PlaybackBase):
         ).copy()
         self._latestFrame = image
         self._cmdScrSht.setEnabled(image is not None)
-
         self.frameReady.emit()
 
     def _presentLatestFrame(self) -> None:

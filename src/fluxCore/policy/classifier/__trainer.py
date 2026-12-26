@@ -18,7 +18,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 # ==================================================================================
-from .__dataset import JCDataset
+from .__dataset import JCDataset, defaultTrainTransform
 from .__model import Model
 from .__utilities import (
     BATCH_SIZE,
@@ -69,12 +69,16 @@ class Trainer:
     def train(
         self, epochs: int = 30, batchSize: int = BATCH_SIZE,
         learningRate: float = LEARNING_RATE, validationRatio: float = VALIDATION_RATIO,
-        seed: int = 42,        
+        seed: int = 42,
+        classWeights: Optional[Union[list[float], dict[str, float]]] = None,
+        labelSmoothing: float = 0.0,
+        progressCallback=None,
     ) -> list[dict[str, float]]:
         
         if epochs < 1: raise ValueError("epochs must be greater than zero")
         if batchSize < 1: raise ValueError("batchSize must be greater than zero")
         if not 0.0 < validationRatio < 1.0: raise ValueError("validationRatio must be between 0 and 1")
+        if not 0.0 <= labelSmoothing < 1.0: raise ValueError("labelSmoothing must be in [0, 1)")
 
         random.seed(seed)
         np.random.seed(seed)
@@ -83,11 +87,37 @@ class Trainer:
         if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
 
         self._classes, samples = self._loadSamples()
+        # Class weights must be derived from the *pre-balance* class frequencies.
+        # Count-balancing equalizes the loader by duplicating samples, but
+        # duplication adds no information; weighting compensates for the original
+        # under-sampling so an under-represented (e.g. no-variation) class is
+        # actually favored instead of being drowned out by the varied class.
+        classCounts: dict[int, int] = {}
+        for _, classId in samples:
+            classCounts[classId] = classCounts.get(classId, 0) + 1
+
+        if progressCallback is not None:
+            try:
+                progressCallback({
+                    "type": "start",
+                    "total_samples": len(samples),
+                    "per_class": {self._classes[i]: classCounts.get(i, 0) for i in range(len(self._classes))},
+                    "epochs": epochs,
+                })
+            except Exception:
+                pass
+
+
+        weightTensor = self._resolveClassWeights(
+            classWeights, classCounts, self._classes, self._device,
+        )
+
+        samples = self._balanceSamples(samples)
         trainSamples, validationSamples = self._splitSamples(
             samples, validationRatio, seed
         )
 
-        trainDataset = JCDataset(trainSamples)
+        trainDataset = JCDataset(trainSamples, transform=defaultTrainTransform)
         validationDataset = JCDataset(validationSamples)
 
         trainLoader = DataLoader(
@@ -100,8 +130,10 @@ class Trainer:
             num_workers=0, collate_fn=collateBatch,
         )
 
-        self._module = Model(numClasses=len(self._classes)).to(self._device)
-        criterion = nn.CrossEntropyLoss()
+        self._module = Model(classes=len(self._classes)).to(self._device)
+        criterion = nn.CrossEntropyLoss(
+            weight=weightTensor, label_smoothing=labelSmoothing,
+        )
         optimizer = torch.optim.Adam(
             self._module.parameters(), lr=learningRate,
         )
@@ -126,6 +158,17 @@ class Trainer:
 
             history.append(metrics)
 
+            if progressCallback is not None:
+                try:
+                    progressCallback({
+                        "type": "epoch",
+                        "epoch": epoch + 1,
+                        "epochs": epochs,
+                        **metrics,
+                    })
+                except Exception:
+                    pass
+
             trace(
                 f"Epoch {epoch + 1}/{epochs} | "
                 f"Train loss: {trainLoss:.4f} | "
@@ -143,23 +186,59 @@ class Trainer:
         if not self._datasetPath.is_dir(): raise FileNotFoundError(self._datasetPath)
 
         extensions = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
-        classDirectories = sorted(path for path in self._datasetPath.iterdir() if path.is_dir())
+        manifestPath = self._datasetPath / "classes.json" if (self._datasetPath / "classes.json").is_file() else None
+        # dataset root may be assets/dataset/<dataset> (manifest) or dataLab root; handle both
+        if manifestPath is None:
+            # try parent? assume datasetPath is manifest dir's parent? 
+            pass
 
-        if len(classDirectories) < 2: raise ValueError("At least two class directories are required")
+        # If datasetPath points to manifest directory's parent? We'll search
+        if manifestPath is None:
+            candidate = self._datasetPath / "classes.json"
+            if candidate.is_file(): manifestPath = candidate
+            
+        if manifestPath is None or not manifestPath.is_file():
+            # maybe datasetPath is dataLab dataset root
+            candidate = self._datasetPath / ".assets" / "dataset" / self._datasetPath.name / "classes.json"
+            # fallback not likely
+            pass
 
-        classes = [path.name for path in classDirectories]
+        if manifestPath is None or not manifestPath.is_file():
+            raise FileNotFoundError("classes.json not found")
+
+        import json
+        manifest = json.loads(manifestPath.read_text(encoding="utf-8"))
+        if manifest.get("VERSION") != 1: raise ValueError("Unsupported manifest version")
+        datasetName = manifest.get("DATASET")
+        imageDirRel = manifest.get("IMAGE_DIRECTORY")
+        classesMap = manifest.get("CLASSES")
+        if not isinstance(classesMap, dict): raise ValueError("Invalid CLASSES mapping")
+
+        # resolve image directory relative to dataset root (dataLab dataset root)
+        # dataset root for images: D:/WS/dataLab/<dataset>
+        dataRoot = Path("D:/WS/dataLab") / str(datasetName)
+        imageDir = (dataRoot / imageDirRel).resolve() if imageDirRel else None
+        if imageDir is None or not imageDir.is_dir(): raise FileNotFoundError(imageDir)
+
+        classes = sorted(classesMap.keys())
+        if len(classes) < 2: raise ValueError("At least two classes required")
+
         samples: list[tuple[Path, int]] = []
+        for classId, className in enumerate(classes):
+            files = classesMap.get(className, [])
+            if not isinstance(files, list) or len(files) < 2:
+                raise ValueError(f"Class '{className}' needs at least two images")
+            for name in files:
+                if name in (None,) or not isinstance(name, str):
+                    raise ValueError("Invalid filename")
+                if Path(name).suffix.lower() not in extensions:
+                    raise ValueError(f"Unsupported image extension: {name}")
+                imgPath = imageDir / name
+                if not imgPath.is_file():
+                    raise FileNotFoundError(imgPath)
+                samples.append((imgPath, classId))
 
-        for classId, directory in enumerate(classDirectories):
-            images = sorted(
-                path
-                for path in directory.rglob("*")
-                if path.is_file() and path.suffix.lower() in extensions
-            )
-
-            if len(images) < 2: raise ValueError(f"Class '{directory.name}' needs at least two images")
-            samples.extend((path, classId) for path in images)
-
+        self._classes = classes
         return classes, samples
 
     # ==============================================================================
@@ -187,6 +266,80 @@ class Trainer:
         rng.shuffle(validationSamples)
 
         return trainSamples, validationSamples
+
+    # ==============================================================================
+    @staticmethod
+    def _balanceSamples(
+        samples: list[tuple[Path, int]],
+    ) -> list[tuple[Path, int]]:
+        """Duplicate lesser-count samples so every class has an equal sample count.
+
+        The class with the most samples defines the target count. Every other
+        class is brought up to that count by randomly duplicating (with
+        replacement) its existing samples. This prevents the majority class from
+        dominating the loss during training.
+        """
+        byClass: dict[int, list[tuple[Path, int]]] = {}
+        for sample in samples:
+            byClass.setdefault(sample[1], []).append(sample)
+
+        if not byClass:
+            return samples
+
+        maxCount = max(len(classSamples) for classSamples in byClass.values())
+        balanced: list[tuple[Path, int]] = []
+
+        for classId in sorted(byClass):
+            classSamples = byClass[classId]
+            balanced.extend(classSamples)
+
+            needed = maxCount - len(classSamples)
+            if needed > 0:
+                balanced.extend(random.choices(classSamples, k=needed))
+
+        random.shuffle(balanced)
+        return balanced
+
+    # ==============================================================================
+    @staticmethod
+    def _resolveClassWeights(
+        classWeights: Optional[Union[list[float], dict[str, float]]],
+        classCounts: dict[int, int],
+        classes: list[str],
+        device: torch.device,
+    ) -> Optional[torch.Tensor]:
+        """Resolve per-class CrossEntropyLoss weights.
+
+        ``None`` (default) -> automatic inverse-frequency weights derived from
+        the *pre-balance* class counts, normalized so the mean weight is 1.
+        This up-weights under-represented classes even after count-balancing
+        equalizes the loader, because balancing duplicates samples without
+        adding information.
+
+        A list is aligned to ``classes`` (sorted class-name order). A dict is
+        keyed by class name. The returned tensor is ordered by ``classes`` and
+        lives on ``device``. Returns None when uniform weighting is requested.
+        """
+        if classWeights is None:
+            if not classCounts:
+                return None
+            numClasses = len(classes)
+            raw = [1.0 / float(classCounts.get(i, 1)) for i in range(numClasses)]
+            mean = sum(raw) / numClasses
+            weights = [w / mean for w in raw]
+            return torch.tensor(weights, dtype=torch.float32, device=device)
+
+        if isinstance(classWeights, dict):
+            weights = [float(classWeights.get(name, 1.0)) for name in classes]
+        else:
+            weights = [float(w) for w in classWeights]
+            if len(weights) != len(classes):
+                raise ValueError(
+                    f"classWeights length {len(weights)} != class count {len(classes)}"
+                )
+        if any(w <= 0.0 for w in weights):
+            raise ValueError("classWeights must all be greater than zero")
+        return torch.tensor(weights, dtype=torch.float32, device=device)
 
     # ==============================================================================
     def _trainEpoch(

@@ -17,6 +17,24 @@ QMenu {
     background: transparent;
 }
 
+QRadioButton {
+    color: $text;
+    background: transparent;
+}
+
+QRadioButton::indicator {
+    width: 14px;
+    height: 14px;
+    border: 1px solid $accentAlt;
+    border-radius: 7px;
+    background: $bg;
+}
+
+QRadioButton::indicator:checked {
+    background: $accent;
+    border: 1px solid $accentAlt;
+}
+
 QWidget#Workspace,
 QWidget#W_WORKSPACE {
     background: $bg;
@@ -93,7 +111,7 @@ QGroupBox::title {
     subcontrol-origin: margin;
     left: 10px;
     padding: 0 4px;
-    color: $accentAlt;
+    color: $text;
 }
 
 QTabWidget::pane {

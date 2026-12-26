@@ -6,6 +6,7 @@ PAGE_DASHBOARD = "dashboard"
 PAGE_DEVICES = "devices"
 PAGE_TOOLS = "tools"
 PAGE_TRAINING = "training"
+PAGE_DS_BUILDER = "dsBuilder"
 PAGE_KG_RECORDER = "kg-recorder"
 PAGE_SETTINGS = "settings"
 

@@ -11,6 +11,7 @@ from jAGQt.widgets.page import Page
 # ==================================================================================
 from .__pageKeys import (
     PAGE_DASHBOARD,
+    PAGE_DS_BUILDER,
     PAGE_KG_RECORDER,
     PAGE_SETTINGS,
     PAGE_TOOLS,
@@ -47,6 +48,13 @@ PAGE_AND_MENU: dict[str, dict[str, Any]] = {
                     "description": "Video/Image Training",
                     "icon": "annotation.png",
                     "type": "eNuts.UI.pages.Training",
+                    "commandBar": True,
+                },
+                PAGE_DS_BUILDER: {
+                    "title": "DS Builder",
+                    "description": "Dataset Builder",
+                    "icon": "annotation.png",
+                    "type": "eNuts.UI.pages.DsBuilder",
                     "commandBar": True,
                 },
             },

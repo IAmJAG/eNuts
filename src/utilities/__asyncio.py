@@ -42,6 +42,7 @@ def _getCoroutine(func: Callable) -> Callable[..., Any]:
             return await func(*args, **kwargs)
             
         except Exception as ex:
+            error("failed to run coroutine...", ex)
             raise ex
 
     return _task

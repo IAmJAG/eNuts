@@ -29,7 +29,7 @@ class Classifier:
     def __init__(self, path: str | Path, device: Optional[Union[str, torchDevice]] = None) -> None:        
         device: torchDevice = device if device is not None else ("cuda" if torch.cuda.is_available() else "cpu")
         
-        checkPoint = torch.load(path, map_location=self._device,weights_only=True)
+        checkPoint = torch.load(path, map_location=device,weights_only=True)
         classes: list[str] = checkPoint[ID_CLASSES]
 
         module = Model(len(classes)).to(device)    

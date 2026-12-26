@@ -1,0 +1,230 @@
+# ==================================================================================
+import asyncio
+import json
+import os
+import shutil
+
+# ==================================================================================
+from asyncio import Task
+from pathlib import Path
+
+# ==================================================================================
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtWidgets import (
+    QBoxLayout,
+    QComboBox,
+    QFrame,
+    QGroupBox,
+    QLabel,
+    QPushButton,
+    QRadioButton,
+    QSizePolicy,
+)
+
+# ==================================================================================
+from jAGFx.logging import error, trace
+from jAGFx.workflow import workflowMethod
+from jAGQt.types.interface.widgets.commandBar import iCommandBarButton
+from jAGQt.widgets.commandBar import CommandBarButton
+from jAGQt.widgets.page import Page
+from utilities import createTask
+
+# ==================================================================================
+ICON_TYPE = QIcon | QPixmap | str
+
+
+class DsBuilder(Page):
+    def __init__(
+        self, title: str, description: str = "",
+        icon: ICON_TYPE | None = None, commandBarOn: bool = False,
+        id: str | None = None, *args, **kwargs,
+    ) -> None:
+        super().__init__(
+            title=title, description=description, icon=icon,
+            commandBarOn=commandBarOn, id=id, *args, **kwargs,
+        )
+
+    # ==============================================================================
+    @workflowMethod
+    def InitializeUI(self) -> None:
+        super().InitializeUI()
+        self.Layout.setDirection(QBoxLayout.Direction.TopToBottom)
+        self.Layout.setSpacing(8)
+        self.Layout.setContentsMargins(8, 16, 8, 16)
+
+        group: QGroupBox = QGroupBox("Models")
+        groupLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        groupLayout.setContentsMargins(4, 0, 0, 0)
+        groupLayout.setSpacing(8)
+
+        rbClassifier: QRadioButton = QRadioButton("Screen Classifier")
+        rbDetector: QRadioButton = QRadioButton("Image detector")
+        rbClassifier.setChecked(True)
+
+        groupLayout.addWidget(rbClassifier)
+        groupLayout.addWidget(rbDetector)
+        groupLayout.addStretch()
+        group.setLayout(groupLayout)
+
+        frame: QFrame = QFrame()
+        frame.setFixedHeight(60)
+        frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        frameLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
+        frameLayout.setContentsMargins(0, 0, 0, 0)
+        frameLayout.setSpacing(4)
+        frameLayout.addWidget(group)
+        frame.setLayout(frameLayout)
+
+        # --- Dataset folder combo ---------------------------------------------
+        dsDirectory: Path = Path("assets/dataset/classifier")
+        os.makedirs(dsDirectory, exist_ok=True)
+
+        cboDataset: QComboBox = QComboBox()
+        for path in sorted(dsDirectory.iterdir()):
+            if path.is_dir():
+                cboDataset.addItem(path.name, str(path))
+
+        dsLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        dsLayout.setContentsMargins(0, 0, 0, 0)
+        dsLayout.setSpacing(5)
+
+        dsLayout.addWidget(QLabel("Dataset: "))
+        dsLayout.addWidget(cboDataset)
+        dsLayout.addStretch()
+
+        dsFrame: QFrame = QFrame()
+        dsFrame.setFixedHeight(30)
+        dsFrame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        dsFrame.setLayout(dsLayout)
+
+        btnGenerate: QPushButton | CommandBarButton = CommandBarButton("Generate")        
+
+        def _generate():
+            def _afterGenerate(task: Task):
+                btnGenerate.setEnabled(True)
+                
+            async def _generate(_model: str):
+                loop = asyncio.get_running_loop()
+                if _model == "classifier":
+                    try:                        
+                        await self._generateClassifier(cboDataset.currentData())
+                        
+                        trace("Classifier dataset generation complete")
+
+                    except Exception as ex:
+                        error(f"Classifier dataset generation failed: {ex}")
+
+                elif _model == "detector":
+                    raise NotImplementedError("Detector dataset generation is not implemented")
+                
+                else:
+                    raise ValueError(f"Unsupported model: {_model}")
+
+            model: str = "classifier" if rbClassifier.isChecked() else "detector"
+
+            btnGenerate.setEnabled(False)
+            task: Task = createTask(_generate, model)
+            task.add_done_callback(_afterGenerate)
+
+        btnGenerate.clicked.connect(_generate)
+
+        self.addWidget(frame)
+        self.addWidget(dsFrame)
+        self.addSpacer()
+
+        self.addCommand(btnGenerate, "base")
+        self.addCommandStretch()
+
+    # ==============================================================================
+    async def _generateClassifier(self, datasetPath: str) -> None:        
+        extensions = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
+        dataRoot = Path("D:/WS/dataLab")
+
+        dataset = Path(datasetPath).name if datasetPath else None
+        if not dataset: raise ValueError("No dataset selected")
+        srcClassifiers = dataRoot / dataset / "screenshots" / "classifier"
+        if not srcClassifiers.is_dir(): raise FileNotFoundError(srcClassifiers)
+
+        processed = dataRoot / dataset / "screenshots" / "processed"
+        processed.mkdir(parents=True, exist_ok=True)
+
+        classToFiles: dict[str, list[Path]] = {}
+        for classDir in sorted(p for p in srcClassifiers.iterdir() if p.is_dir()):
+            files = sorted(
+                p for p in classDir.rglob("*")
+                if p.is_file() and p.suffix.lower() in extensions
+            )
+            if files:
+                classToFiles[classDir.name] = files
+        
+        moved: list[tuple[Path, Path]] = []
+        classToNames: dict[str, list[str]] = {}
+        try:
+            for className, files in classToFiles.items():
+                names: list[str] = []
+                for src in files:
+                    destName = src.name
+                    dest = processed / destName
+                    if dest.exists():
+                        stem = src.stem
+                        suffix = src.suffix
+                        i = 1
+                        while (processed / f"{stem}_{i:03d}{suffix}").exists():
+                            i += 1
+                        destName = f"{stem}_{i:03d}{suffix}"
+                        dest = processed / destName
+                    shutil.move(str(src), str(dest))
+                    moved.append((src, dest))
+                    # move corresponding annotation sidecar if present
+                    annSrc = src.with_suffix(".txt")
+                    if annSrc.is_file():
+                        annDest = processed / (Path(destName).stem + ".txt")
+                        if annDest.exists():
+                            i = 1
+                            while (processed / f"{Path(destName).stem}_{i:03d}.txt").exists():
+                                i += 1
+                            annDest = processed / f"{Path(destName).stem}_{i:03d}.txt"
+                        shutil.move(str(annSrc), str(annDest))
+                        moved.append((annSrc, annDest))
+                    names.append(destName)
+                classToNames[className] = sorted(set(names))
+            
+            manifestDir = Path("assets/dataset/classifier") / dataset
+            manifestDir.mkdir(parents=True, exist_ok=True)
+            manifestPath = manifestDir / "classes.json"
+            
+            existing = {}
+
+            if manifestPath.is_file():
+                existing = json.loads(manifestPath.read_text(encoding="utf-8"))
+                if existing.get("DATASET") not in (None, dataset):
+                    raise ValueError("Manifest belongs to another dataset")
+            mergedClasses = dict(existing.get("CLASSES", {})) if isinstance(existing, dict) else {}
+            for cn, names in classToNames.items():
+                cur = mergedClasses.setdefault(cn, [])
+                for n in names:
+                    if n not in cur:
+                        cur.append(n)
+                mergedClasses[cn] = sorted(set(cur))
+
+            manifest = {
+                "VERSION": 1,
+                "DATASET": dataset,
+                "IMAGE_DIRECTORY": "screenshots/processed",
+                "CLASSES": {k: mergedClasses[k] for k in sorted(mergedClasses)},
+            }
+            tmp = manifestPath.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(manifest, indent=4), encoding="utf-8")
+            os.replace(tmp, manifestPath)
+            trace(f"Dataset={dataset} classes={len(classToNames)} images={len(moved)} manifest={manifestPath}")
+
+        except Exception:
+            for src, dest in moved:
+                try:
+                    if dest.exists() and not src.exists():
+                        shutil.move(str(dest), str(src))
+
+                except Exception:
+                    pass
+            raise
