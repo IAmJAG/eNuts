@@ -236,16 +236,33 @@ class DsBuilder(Page):
                 if existing.get("DATASET") not in (None, dataset):
                     raise ValueError("Manifest belongs to another dataset")
             mergedClasses = dict(existing.get("CLASSES", {})) if isinstance(existing, dict) else {}
+            # Preserve existing class indexes; track used indexes for uniqueness.
+            usedIndexes: set[int] = set()
+            for cn, entry in mergedClasses.items():
+                if isinstance(entry, dict) and isinstance(entry.get("index"), int) and entry["index"] >= 0:
+                    usedIndexes.add(entry["index"])
             for cn, names in classToNames.items():
                 entry = mergedClasses.get(cn)
                 if not isinstance(entry, dict):
-                    entry = {"images": [], "regions": []}
+                    entry = {"images": {}, "regions": []}
                     mergedClasses[cn] = entry
-                images = entry.setdefault("images", [])
+                # Assign a permanent index only on first registration.
+                if not isinstance(entry.get("index"), int) or entry["index"] < 0:
+                    nextIndex = 0
+                    while nextIndex in usedIndexes:
+                        nextIndex += 1
+                    entry["index"] = nextIndex
+                    usedIndexes.add(nextIndex)
+                images = entry.get("images")
+                if not isinstance(images, dict):
+                    images = {}
+                    entry["images"] = images
                 manifestRegions = entry.setdefault("regions", [])
                 for n in names:
-                    if n not in images:
-                        images.append(n)
+                    if n not in images.values():
+                        existingKeys = [int(k) for k in images.keys() if str(k).isdigit()]
+                        nextKey = (max(existingKeys) + 1) if existingKeys else len(images)
+                        images[f"{nextKey:07d}"] = n
                 for r in classToRegions.get(cn, []):
                     if not any(
                         isinstance(existingR, dict)
@@ -256,8 +273,21 @@ class DsBuilder(Page):
                         for existingR in manifestRegions
                     ):
                         manifestRegions.append(r)
-                entry["images"] = sorted(set(images))
-                mergedClasses[cn] = entry
+                entry["images"] = {k: images[k] for k in sorted(images)}
+
+            # Backfill any legacy class entry that lacks a valid permanent index.
+            for cn, entry in mergedClasses.items():
+                if not isinstance(entry, dict):
+                    continue
+                if not (isinstance(entry.get("index"), int) and entry["index"] >= 0):
+                    nextIndex = 0
+                    while nextIndex in usedIndexes:
+                        nextIndex += 1
+                    entry["index"] = nextIndex
+                    usedIndexes.add(nextIndex)
+                if not isinstance(entry.get("images"), dict):
+                    entry["images"] = {}
+                entry.setdefault("regions", [])
 
             manifest = {
                 "VERSION": 1,

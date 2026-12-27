@@ -5,6 +5,7 @@
   "required": ["VERSION", "DATASET", "IMAGE_DIRECTORY", "IMAGE_SOURCE", "CLASSES"],
   "additionalProperties": false,
   "properties": {
+    "$schema": { "type": "string" },
     "VERSION": {
       "type": "integer",
       "const": 1

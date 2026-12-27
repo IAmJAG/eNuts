@@ -231,7 +231,14 @@ class Trainer:
         imageDir = (dataRoot / imageDirRel).resolve() if imageDirRel else None
         if imageDir is None or not imageDir.is_dir(): raise FileNotFoundError(imageDir)
 
-        classes = sorted(classesMap.keys())
+        def _classSortKey(name: str) -> tuple[int, str]:
+            entry = classesMap.get(name, {})
+            idx = entry.get("index") if isinstance(entry, dict) else None
+            if not isinstance(idx, int) or idx < 0:
+                idx = 10**9
+            return (idx, name)
+
+        classes = sorted(classesMap.keys(), key=_classSortKey)
         if len(classes) < 2: raise ValueError("At least two classes required")
 
         samples: list[tuple[Path, int]] = []
