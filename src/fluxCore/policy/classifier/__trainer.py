@@ -201,25 +201,21 @@ class Trainer:
         if not self._datasetPath.is_dir(): raise FileNotFoundError(self._datasetPath)
 
         extensions = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
-        manifestPath = self._datasetPath / "classes.json" if (self._datasetPath / "classes.json").is_file() else None
+        manifestPath = self._datasetPath / "manifest.json" if (self._datasetPath / "manifest.json").is_file() else None
         # dataset root may be assets/dataset/<dataset> (manifest) or dataLab root; handle both
         if manifestPath is None:
-            # try parent? assume datasetPath is manifest dir's parent? 
             pass
 
-        # If datasetPath points to manifest directory's parent? We'll search
         if manifestPath is None:
-            candidate = self._datasetPath / "classes.json"
+            candidate = self._datasetPath / "manifest.json"
             if candidate.is_file(): manifestPath = candidate
             
         if manifestPath is None or not manifestPath.is_file():
-            # maybe datasetPath is dataLab dataset root
-            candidate = self._datasetPath / ".assets" / "dataset" / self._datasetPath.name / "classes.json"
-            # fallback not likely
+            candidate = self._datasetPath / ".assets" / "dataset" / self._datasetPath.name / "manifest.json"
             pass
 
         if manifestPath is None or not manifestPath.is_file():
-            raise FileNotFoundError("classes.json not found")
+            raise FileNotFoundError("manifest.json not found")
 
         import json
         manifest = json.loads(manifestPath.read_text(encoding="utf-8"))
@@ -240,7 +236,9 @@ class Trainer:
 
         samples: list[tuple[Path, int]] = []
         for classId, className in enumerate(classes):
-            files = classesMap.get(className, [])
+            entry = classesMap.get(className, {})
+            if not isinstance(entry, dict): raise ValueError(f"Invalid class entry for '{className}'")
+            files = entry.get("images", [])
             if not isinstance(files, list) or len(files) < 2:
                 raise ValueError(f"Class '{className}' needs at least two images")
             for name in files:

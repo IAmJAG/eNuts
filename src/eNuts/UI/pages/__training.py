@@ -84,7 +84,7 @@ class Training(Page):
         frame.setLayout(frameLayout)
 
         # --- Dataset folder combo ---------------------------------------------
-        dsDirectory: Path = Path("assets/dataset/classifier")
+        dsDirectory: Path = Path("assets/dataset")
         os.makedirs(dsDirectory, exist_ok=True)
 
         cboDataset: QComboBox = QComboBox()

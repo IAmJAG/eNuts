@@ -77,7 +77,7 @@ class DsBuilder(Page):
         frame.setLayout(frameLayout)
 
         # --- Dataset folder combo ---------------------------------------------
-        dsDirectory: Path = Path("assets/dataset/classifier")
+        dsDirectory: Path = Path("assets/dataset")
         os.makedirs(dsDirectory, exist_ok=True)
 
         cboDataset: QComboBox = QComboBox()
@@ -136,7 +136,32 @@ class DsBuilder(Page):
         self.addCommand(btnGenerate, "base")
         self.addCommandStretch()
 
-    # ==============================================================================
+    @staticmethod
+    def _parseYoloAnnotation(annPath: Path) -> list[dict]:
+        regions: list[dict] = []
+        text = annPath.read_text(encoding="utf-8")
+        for lineNo, line in enumerate(text.splitlines(), start=1):
+            stripped = line.strip()
+            if not stripped:
+                continue
+            parts = stripped.split()
+            if len(parts) != 5:
+                raise ValueError(
+                    f"Malformed annotation line {lineNo} in {annPath}: {line!r}"
+                )
+            try:
+                x = float(parts[1])
+                y = float(parts[2])
+                w = float(parts[3])
+                h = float(parts[4])
+            except ValueError as ex:
+                raise ValueError(
+                    f"Malformed annotation line {lineNo} in {annPath}: {line!r}"
+                ) from ex
+            regions.append({"x": x, "y": y, "w": w, "h": h})
+        return regions
+
+        # ==============================================================================
     async def _generateClassifier(self, datasetPath: str) -> None:        
         extensions = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
         dataRoot = Path("D:/WS/dataLab")
@@ -160,25 +185,33 @@ class DsBuilder(Page):
         
         moved: list[tuple[Path, Path]] = []
         classToNames: dict[str, list[str]] = {}
+        classToRegions: dict[str, list[dict]] = {}
         try:
             for className, files in classToFiles.items():
                 names: list[str] = []
+                regions: list[dict] = []
+                seq = 1
                 for src in files:
-                    destName = src.name
-                    dest = processed / destName
-                    if dest.exists():
-                        stem = src.stem
-                        suffix = src.suffix
-                        i = 1
-                        while (processed / f"{stem}_{i:03d}{suffix}").exists():
-                            i += 1
-                        destName = f"{stem}_{i:03d}{suffix}"
+                    suffix = src.suffix
+                    # Rename image to <class name>_<sequence><suffix>, avoiding collisions.
+                    while True:
+                        destName = f"{className}_{seq:03d}{suffix}"
                         dest = processed / destName
+                        if not dest.exists():
+                            break
+                        seq += 1
                     shutil.move(str(src), str(dest))
                     moved.append((src, dest))
-                    # move corresponding annotation sidecar if present
-                    annSrc = src.with_suffix(".txt")
-                    if annSrc.is_file():
+                    # locate annotation: rgn<sep><image stem>.txt, sep in {_, -, ''}
+                    image_stem = src.stem
+                    annSrc = None
+                    for sep in ("", "_", "-"):
+                        cand = src.with_name(f"rgn{sep}{image_stem}.txt")
+                        if cand.is_file():
+                            annSrc = cand
+                            break
+                    if annSrc is not None:
+                        regions.extend(self._parseYoloAnnotation(annSrc))
                         annDest = processed / (Path(destName).stem + ".txt")
                         if annDest.exists():
                             i = 1
@@ -188,11 +221,13 @@ class DsBuilder(Page):
                         shutil.move(str(annSrc), str(annDest))
                         moved.append((annSrc, annDest))
                     names.append(destName)
+                    seq += 1
                 classToNames[className] = sorted(set(names))
+                classToRegions[className] = regions
             
-            manifestDir = Path("assets/dataset/classifier") / dataset
+            manifestDir = Path("assets/dataset") / dataset
             manifestDir.mkdir(parents=True, exist_ok=True)
-            manifestPath = manifestDir / "classes.json"
+            manifestPath = manifestDir / "manifest.json"
             
             existing = {}
 
@@ -202,11 +237,27 @@ class DsBuilder(Page):
                     raise ValueError("Manifest belongs to another dataset")
             mergedClasses = dict(existing.get("CLASSES", {})) if isinstance(existing, dict) else {}
             for cn, names in classToNames.items():
-                cur = mergedClasses.setdefault(cn, [])
+                entry = mergedClasses.get(cn)
+                if not isinstance(entry, dict):
+                    entry = {"images": [], "regions": []}
+                    mergedClasses[cn] = entry
+                images = entry.setdefault("images", [])
+                manifestRegions = entry.setdefault("regions", [])
                 for n in names:
-                    if n not in cur:
-                        cur.append(n)
-                mergedClasses[cn] = sorted(set(cur))
+                    if n not in images:
+                        images.append(n)
+                for r in classToRegions.get(cn, []):
+                    if not any(
+                        isinstance(existingR, dict)
+                        and existingR.get("x") == r["x"]
+                        and existingR.get("y") == r["y"]
+                        and existingR.get("w") == r["w"]
+                        and existingR.get("h") == r["h"]
+                        for existingR in manifestRegions
+                    ):
+                        manifestRegions.append(r)
+                entry["images"] = sorted(set(images))
+                mergedClasses[cn] = entry
 
             manifest = {
                 "VERSION": 1,

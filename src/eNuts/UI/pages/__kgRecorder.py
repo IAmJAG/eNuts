@@ -66,7 +66,8 @@ class KGRecorder(PlaybackBase):
         self._latestFrame: QImage | None = None
 
         self._classifier: Classifier | None = None
-        self._classifying: bool = False
+        self._classificationTask: Task | None = None
+        self._presentationTask: Task | None = None
 
         self._lastMousePos: tuple[float, float] | None = None
         self._mousePressed: bool = False
@@ -155,12 +156,16 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask = changingTask
 
     def _classifyScreens(self, frame: ndarray) -> None:
-        if self._classifying: return
-        self._classifying = True
-        createTask(self._runClassification, frame)
+        task: Task | None = self._classificationTask
+        if task is not None and not task.done():
+            return
+        self._classificationTask = createTask(self._runClassification, frame.copy())
+        self._classificationTask.add_done_callback(self._onClassificationDone)
+
+    def _onClassificationDone(self, task: Task) -> None:
+        self._classificationTask = None
 
     async def _runClassification(self, frame: ndarray) -> None:
-        self._classifying = True
         try:
             classifier = await self._ensureClassifier()
             if classifier is None:
@@ -169,7 +174,7 @@ class KGRecorder(PlaybackBase):
 
             loop = asyncio.get_running_loop()
             predictions = await loop.run_in_executor(
-                None, classifier.infer, [frame.copy()]
+                None, classifier.infer, [frame]
             )
             if not predictions:
                 self._lblState.setText("Classifier: uncertain")
@@ -184,8 +189,6 @@ class KGRecorder(PlaybackBase):
         except Exception as ex:
             error(f"screen classification failed: {ex}")
             self._lblState.setText("Classifier: error")
-        finally:
-            self._classifying = False
 
     async def _ensureClassifier(self) -> Optional[Classifier]:
         if self._classifier is not None:
@@ -220,12 +223,21 @@ class KGRecorder(PlaybackBase):
         ).copy()
         self._latestFrame = image
         self._cmdScrSht.setEnabled(image is not None)
-        self.frameReady.emit()
 
-    def _presentLatestFrame(self) -> None:
+        task: Task | None = self._presentationTask
+        if task is None or task.done():
+            self._presentationTask = createTask(self._presentLatestFrameAsync)
+            self._presentationTask.add_done_callback(self._onPresentationDone)
+
+    def _onPresentationDone(self, task: Task) -> None:
+        self._presentationTask = None
+
+    async def _presentLatestFrameAsync(self) -> None:
         image: QImage | None = self._latestFrame
-        if image is None or image.isNull(): return        
-        self._streamView.present(image)
+        if image is None or image.isNull():
+            return
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._streamView.present, image)
 
     async def _onDeviceStreamInitialized(self, device: iSCRCPY):
         trace(f"DEVICE INITIALIZED {device.encode()}")
@@ -394,11 +406,6 @@ class KGRecorder(PlaybackBase):
     @workflowMethod
     def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
         super().InitializeUI()
-
-        self.frameReady.connect(
-            self._presentLatestFrame,
-            Qt.ConnectionType.QueuedConnection,
-        )
 
         streamView: QWidget = view(bg="##1a1a1a")
         streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")
