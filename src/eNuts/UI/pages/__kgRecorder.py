@@ -155,9 +155,6 @@ class KGRecorder(PlaybackBase):
         self._deviceChangingTask = changingTask
 
     def _classifyScreens(self, frame: ndarray) -> None:
-        # Sync scheduler: _onFrame calls it directly, not via createTask.
-        # Set the guard here so overlapping frames cannot start parallel
-        # classification tasks.
         if self._classifying: return
         self._classifying = True
         createTask(self._runClassification, frame)
@@ -227,7 +224,6 @@ class KGRecorder(PlaybackBase):
 
     def _presentLatestFrame(self) -> None:
         image: QImage | None = self._latestFrame
-
         if image is None or image.isNull(): return        
         self._streamView.present(image)
 
@@ -243,9 +239,7 @@ class KGRecorder(PlaybackBase):
     # region [INPUT HANDLING]
     def _onKeyPress(self, event: QKeyEvent) -> None:        
         if not self._streamView.hasFocus(): return
-
         key = event.key()
-
         if key in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
             self._updateMetaStateFromQt(key, pressed=True)
             return

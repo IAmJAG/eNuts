@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader
 # ==================================================================================
 from .__dataset import JCDataset, defaultTrainTransform
 from .__model import Model
+from jAGFx.logging import trace
 from .__utilities import (
     BATCH_SIZE,
     ID_CLASSES,
@@ -86,22 +87,22 @@ class Trainer:
 
         if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
 
-        self._classes, samples = self._loadSamples()
-        # Class weights must be derived from the *pre-balance* class frequencies.
-        # Count-balancing equalizes the loader by duplicating samples, but
-        # duplication adds no information; weighting compensates for the original
-        # under-sampling so an under-represented (e.g. no-variation) class is
-        # actually favored instead of being drowned out by the varied class.
-        classCounts: dict[int, int] = {}
-        for _, classId in samples:
-            classCounts[classId] = classCounts.get(classId, 0) + 1
+        # Original samples are split before balancing: only the training split
+        # is balanced; validation is never balanced or augmented. Class weights
+        # default to uniform (None); explicit classWeights is the only override.
+        originalTrainSamples, validationSamples, balancedTrainSamples, originalClassCounts = (
+            self._prepareTrainingData(validationRatio, seed)
+        )
 
         if progressCallback is not None:
             try:
                 progressCallback({
                     "type": "start",
-                    "total_samples": len(samples),
-                    "per_class": {self._classes[i]: classCounts.get(i, 0) for i in range(len(self._classes))},
+                    "total_samples": sum(originalClassCounts.values()),
+                    "per_class": {self._classes[i]: originalClassCounts.get(i, 0) for i in range(len(self._classes))},
+                    "original_train_samples": len(originalTrainSamples),
+                    "original_validation_samples": len(validationSamples),
+                    "balanced_train_samples": len(balancedTrainSamples),
                     "epochs": epochs,
                 })
             except Exception:
@@ -109,15 +110,10 @@ class Trainer:
 
 
         weightTensor = self._resolveClassWeights(
-            classWeights, classCounts, self._classes, self._device,
+            classWeights, self._classes, self._device,
         )
-
-        samples = self._balanceSamples(samples)
-        trainSamples, validationSamples = self._splitSamples(
-            samples, validationRatio, seed
-        )
-
-        trainDataset = JCDataset(trainSamples, transform=defaultTrainTransform)
+        
+        trainDataset = JCDataset(balancedTrainSamples, transform=defaultTrainTransform)
         validationDataset = JCDataset(validationSamples)
 
         trainLoader = DataLoader(
@@ -138,7 +134,7 @@ class Trainer:
             self._module.parameters(), lr=learningRate,
         )
 
-        history: list[dict[str, float]] = []
+        history: list[dict[str, object]] = []
         for epoch in range(epochs):
             trainLoss, trainAccuracy = self._trainEpoch(
                 trainLoader, criterion, optimizer,
@@ -176,6 +172,25 @@ class Trainer:
                 f"Validation loss: {validationLoss:.4f} | "
                 f"Validation accuracy: {validationAccuracy:.2%}"
             )
+
+        final = self._evaluate(validationLoader, criterion)
+        finalEntry = {
+            "type": "final",
+            "epoch": float(epochs),
+            "validation_loss": final["loss"],
+            "validation_accuracy": final["accuracy"],
+            "per_class": final["per_class"],
+            "confusion_matrix": final["confusion_matrix"],
+            "class_names": final["class_names"],
+            "validation_samples": final["samples"],
+        }
+        history.append(finalEntry)
+
+        if progressCallback is not None:
+            try:
+                progressCallback({"type": "final", **finalEntry})
+            except Exception:
+                pass
 
         self._save()
 
@@ -268,16 +283,32 @@ class Trainer:
         return trainSamples, validationSamples
 
     # ==============================================================================
+    def _prepareTrainingData(
+        self, validationRatio: float, seed: int,
+    ) -> tuple[list[tuple[Path, int]], list[tuple[Path, int]], list[tuple[Path, int]], dict[int, int]]:
+        self._classes, samples = self._loadSamples()
+
+        originalClassCounts: dict[int, int] = {}
+        for _, classId in samples:
+            originalClassCounts[classId] = originalClassCounts.get(classId, 0) + 1
+
+        trainSamples, validationSamples = self._splitSamples(
+            samples, validationRatio, seed,
+        )
+
+        balancedTrainSamples = self._balanceSamples(trainSamples)
+
+        return trainSamples, validationSamples, balancedTrainSamples, originalClassCounts
+
+    # ==============================================================================
     @staticmethod
     def _balanceSamples(
         samples: list[tuple[Path, int]],
     ) -> list[tuple[Path, int]]:
         """Duplicate lesser-count samples so every class has an equal sample count.
 
-        The class with the most samples defines the target count. Every other
-        class is brought up to that count by randomly duplicating (with
-        replacement) its existing samples. This prevents the majority class from
-        dominating the loss during training.
+        TRAINING-ONLY: may duplicate original training samples. Validation samples
+        must never be passed through this method.
         """
         byClass: dict[int, list[tuple[Path, int]]] = {}
         for sample in samples:
@@ -304,30 +335,20 @@ class Trainer:
     @staticmethod
     def _resolveClassWeights(
         classWeights: Optional[Union[list[float], dict[str, float]]],
-        classCounts: dict[int, int],
         classes: list[str],
         device: torch.device,
     ) -> Optional[torch.Tensor]:
         """Resolve per-class CrossEntropyLoss weights.
 
-        ``None`` (default) -> automatic inverse-frequency weights derived from
-        the *pre-balance* class counts, normalized so the mean weight is 1.
-        This up-weights under-represented classes even after count-balancing
-        equalizes the loader, because balancing duplicates samples without
-        adding information.
+        ``None`` (default) -> uniform weighting (returns None, so
+        CrossEntropyLoss uses uniform weights).
 
         A list is aligned to ``classes`` (sorted class-name order). A dict is
         keyed by class name. The returned tensor is ordered by ``classes`` and
         lives on ``device``. Returns None when uniform weighting is requested.
         """
         if classWeights is None:
-            if not classCounts:
-                return None
-            numClasses = len(classes)
-            raw = [1.0 / float(classCounts.get(i, 1)) for i in range(numClasses)]
-            mean = sum(raw) / numClasses
-            weights = [w / mean for w in raw]
-            return torch.tensor(weights, dtype=torch.float32, device=device)
+            return None
 
         if isinstance(classWeights, dict):
             weights = [float(classWeights.get(name, 1.0)) for name in classes]
@@ -400,6 +421,47 @@ class Trainer:
                 total += batchCount
 
         return totalLoss / total, correct / total
+
+    # ==============================================================================
+    def _evaluate(self, loader: DataLoader, criterion: nn.Module) -> dict[str, object]:
+        assert self._module is not None
+        self._module.eval()
+        totalLoss = 0.0
+        correct = 0
+        total = 0
+        perClass: dict[int, dict[str, int]] = {i: {"correct": 0, "total": 0} for i in range(len(self._classes))}
+        confusion = [[0 for _ in range(len(self._classes))] for _ in range(len(self._classes))]
+        with torch.inference_mode():
+            for images, labels in loader:
+                labelTensor = torch.from_numpy(labels).to(self._device)
+                logits = self._module(images)
+                loss = criterion(logits, labelTensor)
+                preds = logits.argmax(dim=1)
+                batchCount = len(labels)
+                totalLoss += loss.item() * batchCount
+                correct += (preds == labelTensor).sum().item()
+                total += batchCount
+                for t, p in zip(labelTensor.tolist(), preds.tolist()):
+                    confusion[t][p] += 1
+                    perClass[t]["total"] += 1
+                    if t == p:
+                        perClass[t]["correct"] += 1
+        lossVal = (totalLoss / total) if total else 0.0
+        accVal = (correct / total) if total else 0.0
+        perClassOut = {}
+        for i, name in enumerate(self._classes):
+            c = perClass[i]["correct"]
+            t = perClass[i]["total"]
+            perClassOut[name] = {"correct": c, "total": t, "accuracy": (c / t) if t else 0.0}
+        samples = total
+        return {
+            "loss": lossVal,
+            "accuracy": accVal,
+            "per_class": perClassOut,
+            "confusion_matrix": confusion,
+            "class_names": list(self._classes),
+            "samples": samples,
+        }
 
     # ==============================================================================
     def _save(self) -> None:

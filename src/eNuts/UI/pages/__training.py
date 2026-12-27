@@ -9,8 +9,7 @@ from asyncio import Task
 from pathlib import Path
 
 # ==================================================================================
-from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
     QBoxLayout,
     QComboBox,
@@ -40,18 +39,13 @@ from ...types import ICON_TYPE
 class _ProgressBridge(QObject):
     started = Signal(dict)
     epoch = Signal(dict)
+    final = Signal(dict)
 
 
 class Training(Page):
     def __init__(
-        self,
-        title: str,
-        description: str = "",
-        icon: ICON_TYPE | None = None,
-        commandBarOn: bool = False,
-        id: str | None = None,
-        *args,
-        **kwargs,
+        self, title: str, description: str = "", icon: ICON_TYPE | None = None,
+        commandBarOn: bool = False, id: str | None = None, *args, **kwargs,
     ) -> None:
         super().__init__(
             title=title, description=description, icon=icon, commandBarOn=commandBarOn,
@@ -134,6 +128,7 @@ class Training(Page):
         self._bridge: _ProgressBridge = _ProgressBridge()
         self._bridge.started.connect(self._onStart)
         self._bridge.epoch.connect(self._onEpoch)
+        self._bridge.final.connect(self._onFinal)
 
         def _train():
             def _afterTrain(task: Task):
@@ -146,29 +141,27 @@ class Training(Page):
                 loop = asyncio.get_running_loop()
                 if _model == "classifier":
                     try:
-                        self._statusLabel.setText("Training...")
-
                         def _progress(info):
-                            if info.get("type") == "start":
+                            t = info.get("type")
+                            if t == "start":
                                 self._bridge.started.emit(info)
+
+                            elif t == "final":
+                                self._bridge.final.emit(info)
+
                             else:
                                 self._bridge.epoch.emit(info)
 
                         await self._train(cboDataset.currentData(), spnEpochs.value(), _progress)
-
-                        self._statusLabel.setText("Done")
                         trace("Classifier training complete")
 
                     except Exception as ex:
-                        self._statusLabel.setText("Error")
                         error(f"Classifier training failed: {ex}")
 
                 elif _model == "detector":
-                    self._statusLabel.setText("Error")
                     raise NotImplementedError("Detector training is not implemented")
 
                 else:
-                    self._statusLabel.setText("Error")
                     raise ValueError(f"Unsupported model: {_model}")
 
             model: str = "classifier" if rbClassifier.isChecked() else "detector"
@@ -187,25 +180,33 @@ class Training(Page):
         self.addWidget(epochFrame)
 
         self._samplesLabel: QLabel = QLabel("Total samples: 0")
+        self._samplesLabel.setFixedHeight(30)
         self.addWidget(self._samplesLabel)
 
         self._perClassLabel: QLabel = QLabel("Per class: -")
+        self._perClassLabel.setFixedHeight(30)
         self.addWidget(self._perClassLabel)
 
+        self._trainAccLabel: QLabel = QLabel("Training accuracy: -")
+        self._trainAccLabel.setFixedHeight(30)
+        self.addWidget(self._trainAccLabel)
+
+        self._valAccLabel: QLabel = QLabel("Validation accuracy: -")
+        self._valAccLabel.setFixedHeight(30)
+        self.addWidget(self._valAccLabel)
+
         self._epochLabel: QLabel = QLabel("Current epoch: 0")
+        self._epochLabel.setFixedHeight(30)
         self.addWidget(self._epochLabel)
 
         self._logBox: QPlainTextEdit = QPlainTextEdit()
         self._logBox.setReadOnly(True)
         self._logBox.setMinimumHeight(120)
-        self.addWidget(self._logBox)
-
-        self._statusLabel: QLabel = QLabel("Idle")
-        self._statusLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.addWidget(self._statusLabel)
+        self.addWidget(self._logBox, 1)
 
         self.addSpacer()
 
+        
         self.addCommand(btnTrain, "base")
         self.addCommandStretch()
 
@@ -228,21 +229,48 @@ class Training(Page):
 
         history = await loop.run_in_executor(None, _run)
 
-        trace(f"Classifier training complete: {checkpointPath} ({len(history)} epochs)")
+        trace(f"Classifier training complete: {checkpointPath} ({epochs} epochs)")
 
     def _onStart(self, info: dict) -> None:
-        self._samplesLabel.setText(f"Total samples: {info.get('total_samples', 0)}")
+        total = info.get("total_samples", 0)
+        ot = info.get("original_train_samples", 0)
+        ov = info.get("original_validation_samples", 0)
+        bt = info.get("balanced_train_samples", 0)
+        self._samplesLabel.setText(
+            f"Total: {total} | Original train: {ot:0.003f} | Validation: {ov:0.003f} | Balanced train: {bt:0.003f}"
+        )
         pc = info.get("per_class", {})
         self._perClassLabel.setText("Per class: " + ", ".join(f"{k}:{v}" for k, v in pc.items()))
-        self._epochLabel.setText(f"Current epoch: 0/{info.get('epochs', 0)}")
+        self._epochLabel.setText(f"Current epoch: {0:02d}/{info.get('epochs', 0)}")
 
     def _onEpoch(self, info: dict) -> None:
+        if info.get("type") != "epoch": return
         epoch = int(info.get("epoch", 0))
         epochs = int(info.get("epochs", 0))
-        self._epochLabel.setText(f"Current epoch: {epoch}/{epochs}")
+        self._epochLabel.setText(f"Current epoch: {epoch:02d}/{epochs}")
+        self._trainAccLabel.setText(f"Training accuracy: {info.get('train_accuracy', 0):.2%}")
+        self._valAccLabel.setText(f"Validation accuracy: {info.get('validation_accuracy', 0):.2%}")
         line = (
-            f"Epoch {epoch}/{epochs} | "
+            f"Epoch {epoch:02d}/{epochs} | "
             f"train acc {info.get('train_accuracy', 0):.2%} loss {info.get('train_loss', 0):.4f} | "
-            f"val acc {info.get('validation_accuracy', 0):.2%} loss {info.get('validation_loss', 0):.4f}"
+            f"valid acc {info.get('validation_accuracy', 0):.2%} loss {info.get('validation_loss', 0):.4f}"
         )
         self._logBox.appendPlainText(line)
+
+    def _onFinal(self, info: dict) -> None:
+        acc = info.get("validation_accuracy", 0)
+        self._valAccLabel.setText(f"Final validation accuracy: {acc:.2%}")
+        pc = info.get("per_class", {})
+        for name, d in pc.items():
+            c = d.get("correct", 0)
+            t = d.get("total", 0)
+            a = d.get("accuracy", 0)
+            self._logBox.appendPlainText(f"{name}: {c}/{t} ({a:.2%})")
+
+        cm = info.get("confusion_matrix", [])
+        classes = info.get("class_names", [])
+        self._logBox.appendPlainText("Confusion matrix (rows=true, cols=pred):")
+        self._logBox.appendPlainText(" " + " ".join(classes))
+        for i, row in enumerate(cm):
+            self._logBox.appendPlainText(f"{classes[i]} " + " ".join(str(x) for x in row))
+

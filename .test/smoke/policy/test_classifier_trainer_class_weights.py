@@ -73,49 +73,41 @@ def _cleanup(dataLabDir: Path, manifestDir: Path, checkpoint: Path | None = None
 # ==================================================================================
 # Unit: weight resolution (pure logic, no filesystem).
 # ==================================================================================
-def test_resolve_class_weights_auto_inverse_frequency():
-    classes = [CLASS_ALPHA, CLASS_BETA]  # sorted order -> classId 0/1
-    counts = {0: 8, 1: 2}  # alpha 8, beta 2
-
-    weight = Trainer._resolveClassWeights(None, counts, classes, torch.device("cpu"))
-    assert weight is not None
-    expected = torch.tensor([0.4, 1.6], dtype=torch.float32)  # 1/8 and 1/2, mean-normalized
-    assert torch.allclose(weight, expected, atol=1e-6)
-    assert abs(float(weight.mean()) - 1.0) < 1e-6
+def test_resolve_class_weights_none_uniform():
+    classes = [CLASS_ALPHA, CLASS_BETA]
+    weight = Trainer._resolveClassWeights(None, classes, torch.device("cpu"))
+    assert weight is None
 
 
 def test_resolve_class_weights_list_aligned():
     classes = [CLASS_ALPHA, CLASS_BETA]
-    counts = {0: 8, 1: 2}
-    weight = Trainer._resolveClassWeights([2.0, 0.5], counts, classes, torch.device("cpu"))
+    weight = Trainer._resolveClassWeights([2.0, 0.5], classes, torch.device("cpu"))
     assert torch.allclose(weight, torch.tensor([2.0, 0.5], dtype=torch.float32))
 
 
 def test_resolve_class_weights_dict_keyed_by_name():
     classes = [CLASS_ALPHA, CLASS_BETA]
-    counts = {0: 8, 1: 2}
-    weight = Trainer._resolveClassWeights({CLASS_BETA: 3.0}, counts, classes, torch.device("cpu"))
+    weight = Trainer._resolveClassWeights({CLASS_BETA: 3.0}, classes, torch.device("cpu"))
     assert torch.allclose(weight, torch.tensor([1.0, 3.0], dtype=torch.float32))
 
 
 def test_resolve_class_weights_validation():
     classes = [CLASS_ALPHA, CLASS_BETA]
-    counts = {0: 8, 1: 2}
     try:
-        Trainer._resolveClassWeights([1.0], counts, classes, torch.device("cpu"))
+        Trainer._resolveClassWeights([1.0], classes, torch.device("cpu"))
         raise AssertionError("expected ValueError for wrong length")
     except ValueError:
         pass
     try:
-        Trainer._resolveClassWeights([0.0, 1.0], counts, classes, torch.device("cpu"))
+        Trainer._resolveClassWeights([0.0, 1.0], classes, torch.device("cpu"))
         raise AssertionError("expected ValueError for non-positive weight")
     except ValueError:
         pass
 
 
 # ==================================================================================
-# Integration: train() wires a weighted CrossEntropyLoss derived from
-# pre-balance class frequencies.
+# Integration: train() defaults to uniform weights (weight=None); explicit
+# classWeights overrides are supported.
 # ==================================================================================
 class _CapturedCE:
     def __init__(self, weight=None, label_smoothing=0.0):
@@ -131,7 +123,7 @@ def _make_trainer(checkpoint: Path) -> Trainer:
     return Trainer(datasetPath, checkpoint, device="cpu")
 
 
-def test_train_wires_auto_class_weights(tmp_path, monkeypatch):
+def test_train_wires_default_weight_none(tmp_path, monkeypatch):
     dataLabDir, manifestDir, alphaFiles, betaFiles = _build_fixture()
     checkpoint = tmp_path / f"{TEST_DATASET}.pt"
     try:
@@ -145,11 +137,9 @@ def test_train_wires_auto_class_weights(tmp_path, monkeypatch):
         monkeypatch.setattr(torch.nn, "CrossEntropyLoss", fake_ce)
 
         trainer = _make_trainer(checkpoint)
-        trainer.train(epochs=EPOCHS)  # classWeights=None -> auto inverse frequency
+        trainer.train(epochs=EPOCHS)  # classWeights=None -> uniform
 
-        assert captured["weight"] is not None
-        expected = torch.tensor([0.4, 1.6], dtype=torch.float32)  # alpha, beta
-        assert torch.allclose(captured["weight"], expected, atol=1e-6)
+        assert captured["weight"] is None
         assert captured["label_smoothing"] == 0.0
     finally:
         _cleanup(dataLabDir, manifestDir, checkpoint)
@@ -185,8 +175,7 @@ def test_train_wires_override_class_weights_and_smoothing(tmp_path, monkeypatch)
 
 
 if __name__ == "__main__":
-    # Allow running without pytest for the pure-logic tests.
-    test_resolve_class_weights_auto_inverse_frequency()
+    test_resolve_class_weights_none_uniform()
     test_resolve_class_weights_list_aligned()
     test_resolve_class_weights_dict_keyed_by_name()
     test_resolve_class_weights_validation()
