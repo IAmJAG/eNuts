@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Classifier Dataset Manifest",
+  "type": "object",
+  "required": ["VERSION", "DATASET", "IMAGE_DIRECTORY", "IMAGE_SOURCE", "CLASSES"],
+  "additionalProperties": false,
+  "properties": {
+    "VERSION": {
+      "type": "integer",
+      "const": 1
+    },
+    "DATASET": {
+      "type": "string",
+      "minLength": 1
+    },
+    "IMAGE_DIRECTORY": {
+      "type": "string",
+      "minLength": 1
+    },
+    "IMAGE_SOURCE": {
+      "type": "string",
+      "minLength": 1
+    },
+    "CLASSES": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z0-9_]+$": {
+          "type": "object",
+          "required": ["index", "images", "regions"],
+          "additionalProperties": false,
+          "properties": {
+            "index": { "type": "integer", "minimum": 0 },
+            "images": {
+              "type": "object",
+              "minProperties": 2,
+              "patternProperties": {
+                "^[0-9]{7}$": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_]+_[0-9]{7}\\.(png|jpg|jpeg|bmp|webp)$"
+                }
+              }
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "additionalProperties": false,
+                "properties": {
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "w": { "type": "number" },
+                  "h": { "type": "number" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
