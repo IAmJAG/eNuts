@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from eNuts.UI.pages.__dsBuilder import DsBuilder  # noqa: E402
+from eNuts.UI.pages import DSBuilder
 
 
 # ------------------------------------------------------------------------------
@@ -70,7 +70,7 @@ def test_parse_single_line():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "image001.txt"
         _write_ann(p, "0 0.498047 0.550694 0.757031 0.684722\n")
-        regions = DsBuilder._parseYoloAnnotation(p)
+        regions = DSBuilder._parseYoloAnnotation(p)
     assert regions == [{"x": 0.498047, "y": 0.550694, "w": 0.757031, "h": 0.684722}], regions
     print("PASS test_parse_single_line")
 
@@ -79,7 +79,7 @@ def test_parse_multiple_lines():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "multi.txt"
         _write_ann(p, "0 0.5 0.3 0.2 0.1\n1 0.7 0.3 0.2 0.1\n")
-        regions = DsBuilder._parseYoloAnnotation(p)
+        regions = DSBuilder._parseYoloAnnotation(p)
     assert regions == [
         {"x": 0.5, "y": 0.3, "w": 0.2, "h": 0.1},
         {"x": 0.7, "y": 0.3, "w": 0.2, "h": 0.1},
@@ -91,7 +91,7 @@ def test_parse_skips_blank_lines():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "blank.txt"
         _write_ann(p, "\n0 0.5 0.3 0.2 0.1\n\n")
-        regions = DsBuilder._parseYoloAnnotation(p)
+        regions = DSBuilder._parseYoloAnnotation(p)
     assert regions == [{"x": 0.5, "y": 0.3, "w": 0.2, "h": 0.1}], regions
     print("PASS test_parse_skips_blank_lines")
 
@@ -101,7 +101,7 @@ def test_parse_malformed_raises_with_file_and_line():
         p = Path(td) / "bad.txt"
         _write_ann(p, "0 0.5 0.3 0.2\n")  # only 4 values
         try:
-            DsBuilder._parseYoloAnnotation(p)
+            DSBuilder._parseYoloAnnotation(p)
         except ValueError as ex:
             assert str(p) in str(ex), ex
             assert "1" in str(ex), ex
@@ -115,7 +115,7 @@ def test_parse_nonfloat_raises_with_file_and_line():
         p = Path(td) / "bad.txt"
         _write_ann(p, "0 abc 0.3 0.2 0.1\n")
         try:
-            DsBuilder._parseYoloAnnotation(p)
+            DSBuilder._parseYoloAnnotation(p)
         except ValueError as ex:
             assert str(p) in str(ex), ex
             print(f"PASS test_parse_nonfloat_raises_with_file_and_line :: {ex}")
@@ -281,7 +281,7 @@ def test_merge_class_id_not_included():
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "x.txt"
         _write_ann(p, "42 0.25 0.25 0.5 0.5\n")
-        regions = DsBuilder._parseYoloAnnotation(p)
+        regions = DSBuilder._parseYoloAnnotation(p)
     assert regions == [{"x": 0.25, "y": 0.25, "w": 0.5, "h": 0.5}], regions
     assert "class_id" not in regions[0]
     print("PASS test_merge_class_id_not_included")

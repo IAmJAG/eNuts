@@ -20,7 +20,7 @@ if str(_repo_src) not in sys.path:
 # Expose the real createTask as a builtin so the core module's generate()
 # (which uses the built-in createTask, never importing from utilities) works
 # under a plain asyncio event loop, whether run via pytest or directly.
-from utilities.__asyncio import createTask as _realCreateTask  # noqa: E402
+from utilities.__asyncio import createTask as _realCreateTask
 
 builtins.createTask = _realCreateTask
 
@@ -87,8 +87,9 @@ class DatasetFixture:
 
     @staticmethod
     def _makeImageBytes(size=(32, 32), fmt="PNG") -> bytes:
-        from PIL import Image
         import io
+
+        from PIL import Image
         im = Image.new("RGB", size, (123, 45, 67))
         buf = io.BytesIO()
         im.save(buf, fmt)
@@ -115,8 +116,8 @@ class DatasetFixture:
         return p
 
     def builder(self) -> "DatasetBuilder":
-        from eNuts.UI.pages.__dsBuilderCore import DatasetBuilder
-        return DatasetBuilder(
+        from eNuts.UI.pages import DSBuilder
+        return DSBuilder(
             dataRoot=self.dataLab,
             datasetName=self.datasetName,
             manifestDir=self.manifestDir,

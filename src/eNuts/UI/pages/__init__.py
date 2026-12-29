@@ -13,7 +13,7 @@ from ..navigation.__pageKeys import (
     devicePageKey,
     devicePageKeyFromId,
 )
-from .__dsBuilder import DsBuilder
+from .__dsBuilder import DSBuilder
 from .__kgRecorder import KGRecorder
 from .__playbackBase import PlaybackBase
 from .__training import Training
@@ -29,7 +29,7 @@ __all__ = [
     "PAGE_SETTINGS",
     "PAGE_TOOLS",
     "PAGE_TRAINING",
-    "DsBuilder",
+    "DSBuilder",
     "KGRecorder",
     "PlaybackBase",
     "Training",

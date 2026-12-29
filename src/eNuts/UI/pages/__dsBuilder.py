@@ -23,12 +23,12 @@ from jAGQt.widgets.page import Page
 
 # ==================================================================================
 from ...types import ICON_TYPE
-from .__const import DATA_ROOT
+from .__const import DATA_ROOT, ROW_HEIGHT
 from .__dsBuilderCore import DSBuilder
 
 
 # ==================================================================================
-class DsBuilder(Page):
+class DSBuilder(Page):
     def __init__(
         self, title: str, description: str = "",
         icon: ICON_TYPE | None = None, commandBarOn: bool = False,
@@ -45,32 +45,33 @@ class DsBuilder(Page):
     @workflowMethod
     def InitializeUI(self) -> None:
         super().InitializeUI()
-        self.Layout.setDirection(QBoxLayout.Direction.TopToBottom)
-        self.Layout.setSpacing(8)
-        self.Layout.setContentsMargins(8, 16, 8, 16)
 
-        group: QGroupBox = QGroupBox("Models")
-        groupLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.LeftToRight)
-        groupLayout.setContentsMargins(4, 0, 0, 0)
-        groupLayout.setSpacing(4)
+        self.Layout.setDirection(QBoxLayout.Direction.TopToBottom)        
+        self.Layout.setContentsMargins(8, 8, 8, 4)
+        self.Layout.setSpacing(4)
 
-        rbClassifier: QRadioButton = QRadioButton("Screen Classifier")
-        rbDetector: QRadioButton = QRadioButton("Image detector")
+        grpModel: QGroupBox = QGroupBox("Models")  # row 1
+        layModel: QBoxLayout = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        layModel.setContentsMargins(4, 0, 0, 0)
+        layModel.setSpacing(16)
+
+        rbClassifier: QRadioButton = QRadioButton("Classifier")
+        rbDetector: QRadioButton = QRadioButton("Detector")
         rbClassifier.setChecked(True)
 
-        groupLayout.addWidget(rbClassifier)
-        groupLayout.addWidget(rbDetector)
-        groupLayout.addStretch()
-        group.setLayout(groupLayout)
+        layModel.addWidget(rbClassifier)
+        layModel.addWidget(rbDetector)
+        layModel.addStretch()
+        grpModel.setLayout(layModel)
 
-        frame: QFrame = QFrame()
-        frame.setFixedHeight(60)
-        frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        frmDataset: QFrame = QFrame()
+        frmDataset.setFixedHeight(60)
+        frmDataset.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
         frameLayout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
         frameLayout.setContentsMargins(0, 0, 0, 0)
         frameLayout.setSpacing(4)
-        frameLayout.addWidget(group)
+        frameLayout.addWidget(grpModel)
         frame.setLayout(frameLayout)
 
         dsDirectory: Path = Path("assets/dataset")

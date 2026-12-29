@@ -54,7 +54,7 @@ PAGE_AND_MENU: dict[str, dict[str, Any]] = {
                     "title": "DS Builder",
                     "description": "Dataset Builder",
                     "icon": "annotation.png",
-                    "type": "eNuts.UI.pages.DsBuilder",
+                    "type": "eNuts.UI.pages.DSBuilder",
                     "commandBar": True,
                 },
             },
