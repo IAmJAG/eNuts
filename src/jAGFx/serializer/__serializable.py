@@ -1,14 +1,18 @@
 # ==================================================================================
-import datetime
-
-# ==================================================================================
+from datetime import datetime
 from enum import Enum
-from typing import Any
+from json import load, loads
+from os import path as osPath
+from pathlib import Path
+from typing import Any, overload
 from uuid import UUID
 from weakref import ref as wref
 
 # ==================================================================================
+from ..exceptions import InvalidArgumentException
 from ..types.interface.serializer import iSerializable
+from ..types.typeCheck import isJSON, isPathLike
+from .__exceptions import SerializerException
 from .__utilities import jsonDecode
 
 
@@ -68,12 +72,45 @@ class Serializable(iSerializable):
         except Exception as ex:
             raise Exception(f"Error encoding {type(self).__name__}") from ex
 
-    def decode(self, dct: Any):
+    @overload
+    def decode(self, dct: str | dict): ...
+    @overload
+    def decode(self, dct: str | dict): ...
+    @overload
+    def decode(self, dct: str | dict): ...
+    
+    def decode(self, dct: str | dict | Path):
+        if isinstance(dct, dict):
+            self._decodeDict(dct)
+            return
+
+        if isinstance(dct, str):
+            if isJSON(dct):
+                self._decodeJSON(dct)
+                return 
+
+            if isPathLike(dct):
+                if osPath.exists(dct):
+                    self._decodeFile(dct)
+                    return 
+
+                raise FileNotFoundError(f"File not found {dct!s}!")
+
+        raise InvalidArgumentException("path, json or dictionary", type(dct).__name__)
+                
+
+    def _decodeFile(self, path: Path):        
+        return self._decodeDict(load(path))
+
+    def _decodeJSON(self, json: str):        
+        return self._decodeDict(loads(json))
+
+    def _decodeDict(self, dct: dict):
         lErrors: list[Exception] = list[Exception]()
         for attrbName in self.Properties:
             if attrbName.startswith("_"): continue
             try:
-                lval = self._decodeProperty(dct, attrbName)
+                lval = self._getProperty(dct, attrbName)
                 if lval is not None:
                     lval = jsonDecode(lval)
                     if not hasattr(self, f"_{attrbName}"):
@@ -96,7 +133,9 @@ class Serializable(iSerializable):
                 )
 
         if lErrors:
-            raise Exception(f"Decoding encountered {len(lErrors)} error(s): {lErrors}")
+            raise SerializerException(
+                f"Decoding encountered {len(lErrors)} error(s): {lErrors}"
+            )
 
     def _encodeProperty(self, prop: str):
         def _exEncode(obj: iSerializable | Any):
@@ -122,7 +161,7 @@ class Serializable(iSerializable):
             if isinstance(obj, UUID):
                 return {"__uuid__": str(obj)}
 
-            if isinstance(obj, datetime.datetime):
+            if isinstance(obj, datetime):
                 return {"__datetime__": obj.isoformat()}
 
             return obj
@@ -130,5 +169,5 @@ class Serializable(iSerializable):
         lProp = _exEncode(getattr(self, f"_{prop}", None))
         return lProp, False
 
-    def _decodeProperty(self, dct: dict, lProp: str):
-        return dct.get(lProp, None)
+    def _getProperty(self, dct: dict, propName: str):
+        return dct.get(propName, None)

@@ -43,7 +43,7 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        self._items: List[SideBarMenuItem] = []
+        self._items: list[SideBarMenuItem] = []
         self._selected: Optional[SideBarMenuItem] = None
         self._selectOnClick: bool = True
         self._column: Optional[QWidget] = None
@@ -52,16 +52,16 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
         self._childIconSize: int = C_CHILD_ICON_SIZE
         self._rootFontPt: int = C_ROOT_FONT_PT
         self._childFontPt: int = C_CHILD_FONT_PT
-        self._itemMargins: Tuple[int, int, int, int] = C_ITEM_MARGIN
+        self._itemMargins: tuple[int, int, int, int] = C_ITEM_MARGIN
         self._childIndent: int = C_CHILD_INDENT
         self._collapsedWidth: int = C_COLLAPSED_WIDTH
         self._chromeCollapsed: bool = False
 
     @workflowMethod
-    def InitializeUI(self) -> None:
+    def initializeUI(self) -> None:
         verbose("[SideBarMenu] InitializeUI ENTER")
         try:
-            super().InitializeUI()
+            super().initializeUI()
             self.setWidgetResizable(True)
             self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             self.setFrameShape(QScrollArea.Shape.NoFrame)
@@ -125,7 +125,7 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
 
     def applyMetrics(
         self, *, rootIconSize: int, childIconSize: int, rootFontPt: int,
-        childFontPt: int, itemMargins: Tuple[int, int, int, int],
+        childFontPt: int, itemMargins: tuple[int, int, int, int],
         childIndent: int, collapsedWidth: int,
     ) -> None:
         self._rootIconSize = int(rootIconSize)
@@ -256,7 +256,7 @@ class SideBarMenu(ComponentBase, ObjectName, QScrollArea):
         self._selectOnClick = bool(value)
 
     @property
-    def Items(self) -> List[SideBarMenuItem]:
+    def Items(self) -> list[SideBarMenuItem]:
         return list(self._items)
 
     @property

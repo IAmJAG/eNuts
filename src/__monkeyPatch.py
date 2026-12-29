@@ -24,7 +24,15 @@ from jAGFx.logging import (
 )
 
 # ==================================================================================================
-from jAGFx.types import Color, Is, isAny, isListOfT, isNone, isNoOpMethod, isUnion
+from jAGFx.types import Color
+from jAGFx.types.typeCheck import (
+    Is,
+    isAny,
+    isListOfT,
+    isNone,
+    isNoOpMethod,
+    isUnion,
+)
 from utilities import (
     ProcessArguments,
     PyCacheClean,

@@ -6,20 +6,9 @@ from json import dumps, load
 from typing import Dict, Optional
 
 # ==================================================================================
+from ..exceptions import WrongArgumentException
 from ..serializer import Serializable
 from ..types.interface.configuration import iConfiguration
-
-
-class Configuration(Serializable, iConfiguration):
-    def __init__(self):
-        super().__init__()
-        self._sections: Dict[str, iConfiguration] = {}
-
-    @property
-    def sections(self) -> Dict[str, iConfiguration]:
-        return self._sections
-
-    
 
 
 # ==================================================================================
@@ -32,18 +21,18 @@ class Configuration(Serializable, iConfiguration):
     def sections(self) -> Dict[str, iConfiguration]:
         return self._sections
 
-    def load(self, path: str = None) -> iConfiguration:            
+    def load(self, path: Optional[str] = None) -> iConfiguration:            
         savePath = path if path else getattr(self, "_savePath", None)        
         if savePath is None: 
-            raise Exception("No save path specified")
+            raise WrongArgumentException("Path not specified")
                 
         with open(path) as file: cfgObj: str = load(fp=file)
         self.decode(cfgObj)
 
-    def save(self, path: str = None) -> None:
+    def save(self, path: Optional[str] = None) -> None:
         savePath = path if path else getattr(self, "_savePath", None)
         if savePath is None: 
-            raise Exception("No save path specified")
+            raise WrongArgumentException("No save path specified")
 
         with open(savePath, "w") as file:
             cfgStr: str = dumps(self.encode())

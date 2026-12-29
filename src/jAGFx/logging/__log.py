@@ -8,7 +8,7 @@ from typing import Optional
 from utilities import StripAnsi, formatTrace, getCallersFrame, getFrameInfo
 
 # ==================================================================================
-from ..types import isListOfT
+from ..types.typeCheck import isListOfT
 from .data import BaseSourceInformation, CallerInformation
 
 # ==================================================================================

@@ -1,16 +1,18 @@
-# ==================================================================================
+# ====================================================================================================
 import os
 
-# ==================================================================================
+# ====================================================================================================
 from jAGFx.configuration import ApplicationConfiguration
 from jAGFx.singleton import SingletonC
 
-# ==================================================================================
+from ..data import ENUTSMenu
+
+# ====================================================================================================
 from ..types.interface.configuration import iENUTSConfiguration
 
-# ==================================================================================
+# ====================================================================================================
 CONFIG_PATH: str = os.path.join(".", "config", "eNuts")
-# ==================================================================================
+# ====================================================================================================
 
 @SingletonC
 class eNutsConfiguration(ApplicationConfiguration, iENUTSConfiguration):
@@ -18,9 +20,14 @@ class eNutsConfiguration(ApplicationConfiguration, iENUTSConfiguration):
         ApplicationConfiguration.__init__(self)
         self._savePath = os.path.join(CONFIG_PATH, "appconfig.json")
         self._theme: str = "dracula"
-        self._assetFolder: str ="assets"        
-        self.Properties.extend(["theme", "assetFolder"])
+        self._assetFolder: str = "assets"
+        self._menuPath: str = "assets/menu/enuts.json"
+        self.Properties.extend(["theme", "assetFolder", ])
         self.load()
+
+    @property
+    def menuPath(self) -> str:
+        return self._menuPath
 
     @property
     def theme(self):
@@ -28,8 +35,8 @@ class eNutsConfiguration(ApplicationConfiguration, iENUTSConfiguration):
 
     @property
     def assetFolder(self):
-        return self._assetFoder
-    
+        return self._assetFolder
+
     def save(self, path=None) -> iENUTSConfiguration:
         super().save(path)
         return self

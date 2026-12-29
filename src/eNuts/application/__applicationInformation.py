@@ -20,20 +20,24 @@ class ApplicationInformation(iApplicationInformation, WindowBase):
         self: WindowBase, shutdownEvent: asyncEvent,
         cfg: iApplicationConfiguration, *args, **kwargs,
     ) -> None:
-        super().__init__(*args, **kwargs)
-        self._config = cfg
-        self._shutdownEvent = shutdownEvent
+        trace("ENTER")
+        super().__init__(*args, **kwargs)        
 
-        self._applicationId = cfg.applicationId
-        self._company = cfg.company
-        self._logo = cfg.logo
+        logoName = cfg.logo or "logo"
+        iconPath = getICONPath(f"{logoName}.png")
+        
+        self._title = cfg.title or self.applicationId or "eNuts"
+        self._icon = QIcon(iconPath)
+        self._company = cfg.company or "jAGQt"
+        self._applicationId = cfg.applicationId or "modernWindow"
+
+        self._shutdownEvent = shutdownEvent
+        self._config = cfg
+        trace("EXIT")
 
     @workflowMethod
-    def InitializeInfo(self) -> None:
-        self.title = self.config.title or self.applicationId or "eNuts"
-        logoName = self.logo or "logo"
-        iconPath = getICONPath(f"{logoName}.png")
-        self.icon = QIcon(iconPath)
+    def initializeUI(self) -> None:        
+        super().initializeUI()
 
     def closeEvent(self, event):
         self._shutdownEvent.set()
@@ -57,7 +61,7 @@ class ApplicationInformation(iApplicationInformation, WindowBase):
 
     @property
     def company(self: WindowBase) -> str:
-        return self.config.company
+        return self._company
 
     @company.setter
     def company(self: WindowBase, value: str):

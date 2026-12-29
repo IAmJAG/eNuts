@@ -1,5 +1,6 @@
 # ==================================================================================
 from asyncio import Event as asyncEvent
+from typing import Optional
 
 # ==================================================================================
 from jAGFx.types.interface.configuration import iApplicationConfiguration
@@ -12,17 +13,20 @@ from ...types.interface.UI.windows import iENUTSWindow
 
 
 # ==================================================================================
-@workflow(    
-    "InitializeInfo",
-    "InitializeServices",
-    "InitializeSettings",
-    "InitializeUI",    
-    "RestoreWindowsState",
+@workflow(
+    "initializeSettings",
+    "initializeUI",  
+    "initializeServices",  
+    "restoreWindowsState",
 )
-class ENUTSWindow(Shell, iENUTSWindow):
+class ENUTSWindow(iENUTSWindow, Shell):
     OBJECT_NAME = "W_ENUTS_WINDOW"
     def __init__(
         self, shutdownEvent: asyncEvent,
-        cfg: iApplicationConfiguration = eNutsConfiguration(), *args, **kwargs
+        cfg: Optional[iApplicationConfiguration] = None, *args, **kwargs
     ) -> None:
+        cfg = eNutsConfiguration() if cfg is None else cfg
+        cfg.save()
         super().__init__(shutdownEvent, cfg, *args, **kwargs)
+
+    

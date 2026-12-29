@@ -48,7 +48,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
 
     def __init__(
         self,
-        icons: Dict[eSideBarState, Optional[Union[QIcon, QPixmap, str]]],
+        icons: dict[eSideBarState, Optional[Union[QIcon, QPixmap, str]]],
         title: str = "",
         description: str = "",
         initialState: eSideBarState = eSideBarState.Expanded,
@@ -68,7 +68,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             super().__init__(*args, **kwargs)
             self._titleText: str = title
             self._descriptionText: str = description
-            self._icons: Dict[eSideBarState, Optional[Union[QIcon, QPixmap, str]]] = (
+            self._icons: dict[eSideBarState, Optional[Union[QIcon, QPixmap, str]]] = (
                 dict(icons)
             )
             self._initialState: eSideBarState = initialState
@@ -82,7 +82,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             self._menuChildIconSize: int = C_DEFAULT_MENU_CHILD_ICON_SIZE
             self._menuFontPt: int = C_DEFAULT_MENU_FONT_PT
             self._menuChildFontPt: int = C_DEFAULT_MENU_CHILD_FONT_PT
-            self._menuItemMargins: Tuple[int, int, int, int] = C_DEFAULT_MENU_ITEM_MARGIN
+            self._menuItemMargins: tuple[int, int, int, int] = C_DEFAULT_MENU_ITEM_MARGIN
             self._menuChildIndent: int = C_DEFAULT_MENU_CHILD_INDENT
             self._sidebarState: eSideBarState = initialState
             self._layoutReady: bool = False
@@ -98,10 +98,10 @@ class SideBar(ComponentBase, ObjectName, QWidget):
         verbose(f"[SideBar] __init__ EXIT objectName={self.objectName()!r}")
 
     @workflowMethod
-    def InitializeUI(self) -> None:
+    def initializeUI(self) -> None:
         verbose("[SideBar] InitializeUI ENTER")
         try:
-            super().InitializeUI()
+            super().initializeUI()
             self.setSizePolicy(QSPolicy.Fixed, QSPolicy.Expanding)
 
             titleText: str = self._titleText
@@ -288,9 +288,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             childIndent=self._menuChildIndent,
             collapsedWidth=self._collapsedWidth,
         )
-        if isinstance(widget, SideBarMenu):
-            widget.applyMetrics(**kwargs)
-        elif isinstance(widget, SideBarMenuItem):
+        if isinstance(widget, SideBarMenu) or isinstance(widget, SideBarMenuItem):
             widget.applyMetrics(**kwargs)
 
     def _pushChromeCollapsed(self, collapsed: bool) -> None:
@@ -298,9 +296,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
             f"[SideBar] pushChrome collapsed={collapsed} "
             f"width={self.width()} state={self._sidebarState!r}"
         )
-        if isinstance(self._content, SideBarMenu):
-            self._content.setChromeCollapsed(collapsed)
-        elif isinstance(self._content, SideBarMenuItem):
+        if isinstance(self._content, SideBarMenu) or isinstance(self._content, SideBarMenuItem):
             self._content.setChromeCollapsed(collapsed)
         if isinstance(self._footer, SideBarMenuItem):
             self._footer.setChromeCollapsed(collapsed)
@@ -316,11 +312,11 @@ class SideBar(ComponentBase, ObjectName, QWidget):
 
         className = str(className).strip()
         try:
-            import jAGQt.animations  # noqa: F401
+            import jAGQt.animations
         except Exception:
             pass
 
-        cls: Optional[Type] = importClass(className)
+        cls: Optional[type] = importClass(className)
         if cls is None:
             raise ValueError(
                 f"SideBar could not resolve animation class {className!r}"
@@ -534,7 +530,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
         return self._menuChildIconSize
 
     @property
-    def MenuItemMargins(self) -> Tuple[int, int, int, int]:
+    def MenuItemMargins(self) -> tuple[int, int, int, int]:
         return self._menuItemMargins
 
     @property

@@ -21,7 +21,7 @@ class ComponentBase:
         except TypeError:
             super().__init__()
 
-        self._widgetSignals: Dict[QWidget, bool] = {}
+        self._widgetSignals: dict[QWidget, bool] = {}
 
     @property
     def Name(self: QWidget | QMainWindow) -> str:

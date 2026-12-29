@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 # ==================================================================================
 from jAGQt.widgets.sideBar import SideBarMenu, SideBarMenuItem, eSideBarMenuRole
@@ -28,7 +28,7 @@ def pageKeyOf(item: object) -> str | None:
     return key or None
 
 # ==================================================================================
-def _iconOf(entry: Dict[str, Any]) -> Optional[str]:
+def _iconOf(entry: dict[str, Any]) -> Optional[str]:
     name = entry.get("icon")
     if not name:
         return None
@@ -36,7 +36,7 @@ def _iconOf(entry: Dict[str, Any]) -> Optional[str]:
 
 # ==================================================================================
 def _addEntry(
-    parent: SideBarMenu | SideBarMenuItem, pageId: str, entry: Dict[str, Any],
+    parent: SideBarMenu | SideBarMenuItem, pageId: str, entry: dict[str, Any],
     *, asHeader: bool
 ) -> SideBarMenuItem:
     title = str(entry.get("title") or pageId)
@@ -62,13 +62,8 @@ def _addEntry(
 
 # ==================================================================================
 def buildSideBarMenu(
-    structure: Optional[Dict[str, Dict[str, Any]]] = None
+    structure: Optional[dict[str, dict[str, Any]]] = None
 ) -> tuple[SideBarMenu, Optional[SideBarMenuItem]]:
-    """
-    Build content + footer from PAGE_AND_MENU (or an injected structure).
-    Returns (contentMenu, footerItem). Footer is the last FOOTER entry when
-    present; callers may wire selectionRequested on it.
-    """
     data = structure if structure is not None else PAGE_AND_MENU
     menu: SideBarMenu = SideBarMenu()
 

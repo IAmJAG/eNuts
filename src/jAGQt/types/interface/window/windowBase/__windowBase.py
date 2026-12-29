@@ -6,6 +6,7 @@ from PySide6.QtCore import QSettings
 
 # ==================================================================================
 from jAGFx.types.interface.configuration import iApplicationConfiguration
+from jAGFx.workflow import workflowMethod
 
 # ==================================================================================
 from ...components import iComponentBase
@@ -21,6 +22,8 @@ class iWindowBase(iComponentBase):
     def __init__(self, frameless: bool = False, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
 
+    @workflowMethod
+    def initializeUI(self) -> None: ...
     def saveWindowState(self) -> None: ...
     def restoreWindowsState(self) -> None: ...    
 

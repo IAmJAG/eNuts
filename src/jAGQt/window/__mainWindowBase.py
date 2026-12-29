@@ -39,11 +39,11 @@ class MainWindowBase(WindowBase):
         self._applicationId = value        
 
     @workflowMethod
-    def InitializeSettings(self) -> None:        
+    def initializeSettings(self) -> None:        
         self._qsettings = QSettings(self.Company, self.ApplicationId)
 
     @workflowMethod
-    def RestoreWindowsState(self) -> None:
+    def restoreWindowsState(self) -> None:
         self.restoreWindowsState()
 
     def saveWindowState(self) -> None:

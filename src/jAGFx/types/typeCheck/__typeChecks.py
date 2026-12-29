@@ -1,6 +1,4 @@
 # ==================================================================================
-# src/jAGFx/types/__typeChecks.py
-# ==================================================================================
 import ast
 import collections.abc
 import inspect
@@ -8,9 +6,30 @@ import inspect
 # ==================================================================================
 from inspect import Parameter as _parameter
 from inspect import isclass
+from json import JSONDecodeError, loads
+from os import PathLike
+from pathlib import Path
 from types import UnionType
 from typing import Any, Union, get_origin
 
+
+# ==================================================================================
+def isJSON(value: str) -> bool:
+    if not isinstance(value, str): return False
+    try:
+        loads(value)
+        return True
+    except JSONDecodeError:
+        return False
+
+def isPathLike(value: str) -> bool:    
+    if not isinstance(value, str) or not value or "\x00" in value: return False
+    try:
+        p = Path(value)        
+        p.stat()
+        return True
+    except OSError:
+        return False
 
 # ==================================================================================
 def isNoOpMethod(fn) -> bool:

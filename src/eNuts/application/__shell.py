@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QMainWindow
 
 # ==================================================================================
 from jAGFx.types.interface.communication import iRelayManager
-from jAGFx.workflow import workflowMethod
+from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.types.interface.window import iMainWindowBase
 
 # ==================================================================================
@@ -18,36 +18,38 @@ from .workspace import WorkSpace
 
 
 # ==================================================================================
-class Shell(iShell, ApplicationInformation):
+@workflow("initializeSettings", "initializeUI", "initializeServices")
+class Shell(iShell, ApplicationInformation):    
     @workflowMethod
-    def InitializeUI(self: iMainWindowBase | QMainWindow) -> None:
-        verbose("ENTER")
+    def initializeUI(self: iMainWindowBase | QMainWindow) -> None:
+        super().initializeUI()
+        trace("ENTER")
         try:
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
         finally:
-            verbose("EXIT")
+            trace("EXIT")
 
     @workflowMethod
-    def InitializeServices(self):
-        verbose("ENTER")
+    def initializeServices(self):
+        trace("ENTER")
         self._services: iENUTSServices = eNutsServices("eNutsRelays")
-        verbose("EXIT")
+        trace("EXIT")
 
     @workflowMethod
-    def InitializeSettings(self) -> None:
-        verbose("ENTER")
+    def initializeSettings(self) -> None:
+        trace("ENTER")
         company = self.company or "jAGQt"
         appId = self.applicationId or "modernWindow"
         self._qsettings = QSettings(company, appId)
-        verbose("EXIT")
+        trace("EXIT")
 
     @workflowMethod
-    def RestoreWindowsState(self) -> None:
-        verbose("ENTER")
+    def restoreWindowsState(self) -> None:
+        trace("ENTER")
         self.restoreWindowsState()
-        verbose("EXIT")
+        trace("EXIT")
 
     def saveWindowState(self) -> None:
         self.settings.setValue("geometry", self.saveGeometry())
