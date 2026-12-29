@@ -12,7 +12,6 @@ from typing import Optional, Union
 # ==================================================================================
 import numpy as np
 import torch
-
 # ==================================================================================
 from torch import nn
 from torch.utils.data import DataLoader
@@ -41,9 +40,16 @@ from .__utilities import (
 # ==================================================================================
 class Trainer:
     VERSION: int = "0.0.1"
-    def __init__( self, datasetPath: str | Path, checkpointPath: str | Path, device: Optional[Union[str, torch.device]] = "cpu") -> None:
+    def __init__(
+        self,
+        datasetPath: str | Path,
+        checkpointPath: str | Path,
+        device: Optional[Union[str, torch.device]] = "cpu",
+        dataRoot: Path | str = Path("D:/WS/dataLab"),
+    ) -> None:
         self._datasetPath = Path(datasetPath)
         self._checkpointPath = Path(checkpointPath)
+        self._dataRoot = Path(dataRoot)
 
         self._device = torch.device(
             device if device is not None
@@ -225,9 +231,9 @@ class Trainer:
         classesMap = manifest.get("CLASSES")
         if not isinstance(classesMap, dict): raise ValueError("Invalid CLASSES mapping")
 
-        # resolve image directory relative to dataset root (dataLab dataset root)
-        # dataset root for images: D:/WS/dataLab/<dataset>
-        dataRoot = Path("D:/WS/dataLab") / str(datasetName)
+        # resolve image directory relative to the dataset data root and
+        # IMAGE_DIRECTORY from the manifest (no hardcoded dataLab path).
+        dataRoot = self._dataRoot / str(datasetName)
         imageDir = (dataRoot / imageDirRel).resolve() if imageDirRel else None
         if imageDir is None or not imageDir.is_dir(): raise FileNotFoundError(imageDir)
 
@@ -241,13 +247,26 @@ class Trainer:
         classes = sorted(classesMap.keys(), key=_classSortKey)
         if len(classes) < 2: raise ValueError("At least two classes required")
 
+        # Duplicate permanent class indexes are rejected.
+        classIndexes = [
+            classesMap[c].get("index")
+            for c in classes
+            if isinstance(classesMap.get(c), dict)
+        ]
+        if len(classIndexes) != len(set(classIndexes)):
+            raise ValueError("Duplicate class indexes in manifest")
+
         samples: list[tuple[Path, int]] = []
         for classId, className in enumerate(classes):
             entry = classesMap.get(className, {})
             if not isinstance(entry, dict): raise ValueError(f"Invalid class entry for '{className}'")
-            files = entry.get("images", [])
-            if not isinstance(files, list) or len(files) < 2:
+            images = entry.get("images")
+            if not isinstance(images, dict) or len(images) < 2:
                 raise ValueError(f"Class '{className}' needs at least two images")
+            for key in images:
+                if not (isinstance(key, str) and len(key) == 7 and key.isdigit()):
+                    raise ValueError(f"Invalid image key '{key}' for class '{className}'")
+            files = list(images.values())
             for name in files:
                 if name in (None,) or not isinstance(name, str):
                     raise ValueError("Invalid filename")

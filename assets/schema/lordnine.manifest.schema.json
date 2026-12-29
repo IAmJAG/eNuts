@@ -34,12 +34,13 @@
             "index": { "type": "integer", "minimum": 0 },
             "images": {
               "type": "object",
-              "minProperties": 2,
+              "minProperties": 0,
+              "additionalProperties": false,
               "patternProperties": {
                 "^[0-9]{7}$": {
                   "type": "string",
                   "minLength": 1,
-                  "pattern": "^[A-Za-z0-9_]+_[0-9]{7}\\.(png|jpg|jpeg|bmp|webp)$"
+                  "pattern": "^[A-Za-z0-9_.-]+\\.(png|jpg|jpeg|bmp|webp)$"
                 }
               }
             },

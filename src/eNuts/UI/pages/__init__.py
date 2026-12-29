@@ -13,26 +13,26 @@ from ..navigation.__pageKeys import (
     devicePageKey,
     devicePageKeyFromId,
 )
+from .__dsBuilder import DsBuilder
 from .__kgRecorder import KGRecorder
 from .__playbackBase import PlaybackBase
 from .__training import Training
-from .__dsBuilder import DsBuilder
 
 # ==================================================================================
 __all__ = [
     "G_DEVICE_KEY_PREFIX",
     "G_DEVICE_NONE",
-    "PAGE_TRAINING",
     "PAGE_DASHBOARD",
     "PAGE_DEVICES",
     "PAGE_DS_BUILDER",
     "PAGE_KG_RECORDER",
     "PAGE_SETTINGS",
     "PAGE_TOOLS",
-    "Training",
-    "KGRecorder",
+    "PAGE_TRAINING",
     "DsBuilder",
+    "KGRecorder",
     "PlaybackBase",
+    "Training",
     "buildBlankPage",
     "buildDevicePage",
     "buildNavigationPages",
