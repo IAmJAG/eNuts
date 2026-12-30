@@ -15,16 +15,16 @@ from ...widgets.components import ComponentBase, ObjectName
 class WindowBase(iWindowBase, ComponentBase, ObjectName, QMainWindow):
     OBJECT_NAME = "W_WINDOW_BASE"
     def __init__(self, frameless: bool = False, *args, **kwargs):
-        trace("ENTER")
+        verbose("ENTRY")
         layout: QBoxLayout = kwargs.pop("layout", None)
         super().__init__(*args, **kwargs)        
         if frameless: self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self._layout: QBoxLayout = layout
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def initializeUI(self) -> None:
-        trace("ENTER w") 
+        verbose("ENTER w") 
         layout: QBoxLayout = self._layout if hasattr(self, "_layout") else None
         if layout is None:
             layout: QBoxLayout = QBoxLayout(QBoxLayout.Direction.TopToBottom)
@@ -35,7 +35,7 @@ class WindowBase(iWindowBase, ComponentBase, ObjectName, QMainWindow):
         if central is None: central: QWidget = QWidget(self)        
         central.setLayout(layout)
         self._layout: QBoxLayout = layout        
-        trace("EXIT w") 
+        verbose("EXIT w") 
         
 
 

@@ -20,7 +20,7 @@ class ApplicationInformation(iApplicationInformation, WindowBase):
         self: WindowBase, shutdownEvent: asyncEvent,
         cfg: iApplicationConfiguration, *args, **kwargs,
     ) -> None:
-        trace("ENTER")
+        verbose("ENTER")
         super().__init__(*args, **kwargs)        
 
         logoName = cfg.logo or "logo"
@@ -33,7 +33,7 @@ class ApplicationInformation(iApplicationInformation, WindowBase):
 
         self._shutdownEvent = shutdownEvent
         self._config = cfg
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def initializeUI(self) -> None:        

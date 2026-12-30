@@ -23,33 +23,33 @@ class Shell(iShell, ApplicationInformation):
     @workflowMethod
     def initializeUI(self: iMainWindowBase | QMainWindow) -> None:
         super().initializeUI()
-        trace("ENTER")
+        verbose("ENTER")
         try:
             central: WorkSpace = WorkSpace(title=self.title, parent=self)
             self.setCentralWidget(central)
 
         finally:
-            trace("EXIT")
+            verbose("EXIT")
 
     @workflowMethod
     def initializeServices(self):
-        trace("ENTER")
+        verbose("ENTER")
         self._services: iENUTSServices = eNutsServices("eNutsRelays")
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def initializeSettings(self) -> None:
-        trace("ENTER")
+        verbose("ENTER")
         company = self.company or "jAGQt"
         appId = self.applicationId or "modernWindow"
         self._qsettings = QSettings(company, appId)
-        trace("EXIT")
+        verbose("EXIT")
 
     @workflowMethod
     def restoreWindowsState(self) -> None:
-        trace("ENTER")
+        verbose("ENTER")
         self.restoreWindowsState()
-        trace("EXIT")
+        verbose("EXIT")
 
     def saveWindowState(self) -> None:
         self.settings.setValue("geometry", self.saveGeometry())
