@@ -43,7 +43,7 @@ class Page(QWidget, ComponentBase):
         self._isCommandBarOn: bool = commandBarOn
 
     @workflowMethod
-    def InitializeUI(self) -> None:
+    def initializeUI(self) -> None:
         titleText: str = self._title
         descriptionText: str = self._description
         iconData = self._icon

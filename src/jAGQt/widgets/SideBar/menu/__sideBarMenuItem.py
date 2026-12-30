@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 # ==================================================================================
 from jAGFx.workflow import workflow, workflowMethod
 from utilities.io import getICONPath
+from utilities.types.qt import ICONTYPE
 
 # ==================================================================================
 from ....utilities import newLayout
@@ -50,12 +51,11 @@ class SideBarMenuItem(SideBarItem):
         rootFontPt: int = C_ROOT_FONT_PT, childFontPt: int = C_CHILD_FONT_PT,
         itemMargins: Tuple[int, int, int, int] = C_ITEM_MARGIN,
         childIndent: int = C_CHILD_INDENT, collapsedWidth: int = C_COLLAPSED_WIDTH,
-        *args, **kwargs,
+        key: Optional[str] = None, data: Optional[dict] = None, *args, **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self._captionText: str = caption
-        if icon is None:
-            icon = getICONPath(C_DEFAULT_ICON)
+        if icon is None: icon = getICONPath(C_DEFAULT_ICON)
         self._iconSource: Optional[Union[QIcon, QPixmap, str]] = icon
         self._role: eSideBarMenuRole = role
         self._rootIconSize: int = int(rootIconSize)
@@ -74,6 +74,8 @@ class SideBarMenuItem(SideBarItem):
         self._bodyLayout: Optional[QBoxLayout] = None
         self._iconWidget: Optional[Icon] = None
         self._titleWidget: Optional[Title] = None
+        self._key: Optional[str] = key
+        self._data: Optional[dict] = data
 
     def _isChild(self) -> bool:
         return self._parentItem is not None
@@ -100,8 +102,6 @@ class SideBarMenuItem(SideBarItem):
 
             titleWidget = Title(caption, objectName=f"{self.OBJECT_NAME}_TITLE")
 
-            # Must parent into the row layout — otherwise Icon becomes a top-level
-            # window (W_SIDEBAR_MENU_ITEM_ICONWindow) and Win32 setGeometry warns.
             self._addLeading(iconWidget)
             self._addTextWidget(titleWidget)
 
@@ -328,6 +328,9 @@ class SideBarMenuItem(SideBarItem):
             return
         parentLayout.addWidget(self._body, stretch=0)
 
+    def addItem(self, item: SideBarMenuItem):
+        self.addChild(item)
+
     @property
     def Role(self) -> eSideBarMenuRole:
         return self._role
@@ -371,3 +374,19 @@ class SideBarMenuItem(SideBarItem):
     @property
     def Children(self) -> List[SideBarMenuItem]:
         return list(self._children)
+
+    @property
+    def key(self) -> Optional[str]:
+        return self._key    
+
+    @key.setter
+    def key(self, value: Optional[str] = None):
+        self._key = value
+
+    @property
+    def data(self) -> Optional[any]:
+        return self._data
+
+    @data.setter
+    def data(self, value: Optional[any] = None):
+        self._data = value

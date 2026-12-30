@@ -1,6 +1,6 @@
 # ==================================================================================
 from .__enutsMenu import iENUTSMenu
-from .__menuDeffinition import iMenuDiffinition
+from .__menuDefinition import iMenuDefinition
 
 # ==================================================================================
-__all__ = ["iENUTSMenu", "iMenuDiffinition"]
+__all__ = ["iENUTSMenu", "iMenuDefinition"]

@@ -25,8 +25,7 @@ class ENUTSWindow(iENUTSWindow, Shell):
         self, shutdownEvent: asyncEvent,
         cfg: Optional[iApplicationConfiguration] = None, *args, **kwargs
     ) -> None:
-        cfg = eNutsConfiguration() if cfg is None else cfg
-        cfg.save()
+        cfg = eNutsConfiguration() if cfg is None else cfg                
         super().__init__(shutdownEvent, cfg, *args, **kwargs)
 
     

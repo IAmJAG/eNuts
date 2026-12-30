@@ -10,7 +10,9 @@ from jAGFx.types.interface.serializer import iSerializable
 
 # ==========================================================================================
 @runtime_checkable
-class iMenuDiffinition(iSerializable, Protocol):
+class iMenuDefinition(iSerializable, Protocol):
+    @property 
+    def menu(self) -> list[str]: ...
     @property
     def title(self) -> str: ...
     @property
@@ -21,3 +23,5 @@ class iMenuDiffinition(iSerializable, Protocol):
     def type(self) -> Type: ...
     @property
     def commandBar(self) -> bool: ...
+    @property
+    def key(self) -> str: ...

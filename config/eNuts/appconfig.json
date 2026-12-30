@@ -13,5 +13,6 @@
     "logo": "logo",
     "theme": "ironman",
     "assetFolder": "assets",
+    "menuPath": "assets/menu/enuts.json",
     "__type__": "eNuts.configuration.eNutsConfiguration"
 }

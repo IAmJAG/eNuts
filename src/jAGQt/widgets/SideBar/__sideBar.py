@@ -11,7 +11,7 @@ from PySide6.QtGui import QIcon, QPixmap, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget
 
 # ==================================================================================
-from jAGFx.serializer.__utilities import importClass
+from jAGFx.serializer import importClass
 from jAGFx.workflow import workflow, workflowMethod
 from jAGQt.animations import SizeAnimationBase
 from jAGQt.options import AnimationOptions, SideBarOptions
@@ -24,6 +24,7 @@ from jAGQt.options.__sideBarOptions import (
     C_DEFAULT_MENU_ITEM_MARGIN,
 )
 from jAGQt.types.interface.animations import iAnimation
+from utilities.types.qt import ICONTYPE
 
 # ==================================================================================
 from ...utilities import newLayout
@@ -48,14 +49,12 @@ class SideBar(ComponentBase, ObjectName, QWidget):
 
     def __init__(
         self,
-        icons: dict[eSideBarState, Optional[Union[QIcon, QPixmap, str]]],
-        title: str = "",
-        description: str = "",
+        icons: dict[eSideBarState, Optional[ICONTYPE]],
+        title: str = "", description: str = "",
         initialState: eSideBarState = eSideBarState.Expanded,
         options: Optional[SideBarOptions] = None,
         animationOptions: Optional[AnimationOptions] = None,
-        *args,
-        **kwargs,
+        *args, **kwargs,
     ) -> None:
         if icons is None or len(icons) == 0:
             raise ValueError("icons must not be None or empty")
@@ -313,6 +312,7 @@ class SideBar(ComponentBase, ObjectName, QWidget):
         className = str(className).strip()
         try:
             import jAGQt.animations
+            
         except Exception:
             pass
 

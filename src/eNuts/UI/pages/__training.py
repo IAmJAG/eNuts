@@ -30,9 +30,7 @@ from jAGQt.types.interface.widgets.commandBar import iCommandBarButton
 from jAGQt.widgets.commandBar import CommandBarButton
 from jAGQt.widgets.page import Page
 from utilities import createTask
-
-# ==================================================================================
-from ...types import ICON_TYPE
+from utilities.types.qt import ICONTYPE
 
 
 # ==================================================================================
@@ -44,7 +42,7 @@ class _ProgressBridge(QObject):
 
 class Training(Page):
     def __init__(
-        self, title: str, description: str = "", icon: ICON_TYPE | None = None,
+        self, title: str, description: str = "", icon: ICONTYPE | None = None,
         commandBarOn: bool = False, id: str | None = None, *args, **kwargs,
     ) -> None:
         super().__init__(

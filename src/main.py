@@ -9,11 +9,8 @@ import __monkeyPatch
 
 # ==================================================================================================
 from jAGFx.logging import TRACE, VERBOSE, suppressedLogger
-from utilities import (
-    THIRD_PARTY_LOG_LEVEL,
-    THIRD_PARTY_LOGGERS,
-    launchModule,
-)
+from utilities import THIRD_PARTY_LOG_LEVEL, THIRD_PARTY_LOGGERS
+from utilities.module import launchModule
 
 # ==================================================================================================
 LOG_LEVEL = TRACE

@@ -6,4 +6,4 @@ from .__commandBarButton import iCommandBarButton
 from .__commandBarGroup import iCommandBarGroup
 
 # ==================================================================================
-__all__ = ["iCommandBar", "iCommandBarGroup", "iCommandBarButton"]
+__all__ = ["iCommandBar", "iCommandBarButton", "iCommandBarGroup"]

@@ -99,11 +99,12 @@ class Serializable(iSerializable):
         raise InvalidArgumentException("path, json or dictionary", type(dct).__name__)
                 
 
-    def _decodeFile(self, path: Path):        
-        return self._decodeDict(load(path))
+    def _decodeFile(self, path: Path):   
+        with open(path) as jsonFile:
+            self._decodeDict(load(jsonFile))
 
     def _decodeJSON(self, json: str):        
-        return self._decodeDict(loads(json))
+        self._decodeDict(loads(json))
 
     def _decodeDict(self, dct: dict):
         lErrors: list[Exception] = list[Exception]()

@@ -24,30 +24,27 @@ from jAGFx.workflow import workflowMethod
 from jAGQt.widgets.commandBar import CommandBarButton
 from jAGQt.widgets.page import Page
 from utilities.page import newRow
-from utilities.types.qt import ALIGNMENT, LAYOUTDIRECTION, POLICY
+from utilities.types.qt import ALIGNMENT, ICONTYPE, LAYOUTDIRECTION, POLICY
 
 # ====================================================================================================
-from ...types import ICON_TYPE
 from .__const import (
     PTH_DATASET,
 )
 from .__dsBuilderCore import DSBuilder
+from .__eNutsPageBase import ENUTSPageBase
 
 
 # ====================================================================================================
-class DSBuilder(Page):
+class DSBuilder(ENUTSPageBase):
     _onGenClicked: Signal = Signal(QPushButton, str, str)
     def __init__(
-        self, title: str, description: str = "", icon: ICON_TYPE | None = None,
+        self, title: str, description: str = "", icon: ICONTYPE | None = None,
         commandBarOn: bool = False, id: str | None = None, *args, **kwargs,        
     ) -> None:
         super().__init__(
             title=title, description=description, icon=icon,
             commandBarOn=commandBarOn, id=id, *args, **kwargs,  
-        )
-        self._model: str = self.Parent.setTabletTracking
-
-    
+        )        
 
     def _poplulateDSCombo(self) -> QComboBox:
         cbo: QComboBox = QComboBox()
@@ -59,8 +56,8 @@ class DSBuilder(Page):
 
     # ================================================================================================
     @workflowMethod
-    def InitializeUI(self) -> None:
-        super().InitializeUI()
+    def initializeUI(self) -> None:
+        super().initializeUI()
         self.Layout.setDirection(QBoxLayout.Direction.TopToBottom)        
         self.Layout.setContentsMargins(8, 8, 8, 4)
         self.Layout.setSpacing(4)

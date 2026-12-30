@@ -1,4 +1,5 @@
 # ==================================================================================
+from .__menuBuilder import buildSideBarMenu, pageKeyOf, setPageKey
 from .__navigation import (
     C_DEFAULT_PAGE_TYPE,
     PAGE_AND_MENU,
@@ -19,7 +20,6 @@ from .__pageKeys import (
     devicePageKeyFromId,
     serialFromPageKey,
 )
-from .__sideBarMenuBuilder import buildSideBarMenu, pageKeyOf, setPageKey
 
 # ==================================================================================
 __all__ = [

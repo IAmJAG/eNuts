@@ -8,14 +8,14 @@ from typing import Protocol, runtime_checkable
 from jAGFx.types.interface.serializer import iSerializable
 
 # ==========================================================================================
-from .__menuDeffinition import iMenuDiffinition
+from .__menuDefinition import iMenuDefinition
 
 
 # ====================================================================================================
 @runtime_checkable
 class iENUTSMenu(iSerializable, Protocol):
     @property
-    def pages(self) -> dict[str, iMenuDiffinition]: ...
+    def pages(self) -> dict[str, iMenuDefinition]: ...
     @property
     def contents(self) -> list[str]: ...
     @property

@@ -4,7 +4,7 @@
             "title": "title",
             "description": "Overview and status",
             "icon": "blankPage.png",
-            "type": "jAGQt.widgets.page.Page",
+            "type": "eNuts.UI.pages.ENUTSPageBase",
             "commandBar": false,
             "menu": [],
             "__type__": "eNuts.data.MenuDefinition"
@@ -14,47 +14,57 @@
             "description": "Overview and status",
             "icon": "dashboard.png",
             "commandBar": true,
-            "type": "jAGQt.widgets.page.Page"
+            "type": "eNuts.UI.pages.ENUTSPageBase",
+            "menu": [],
+            "__type__": "eNuts.data.MenuDefinition"
         },
         "RECORDER": {
             "title": "K&G Recorder",
             "description": "Keyboard and Gesture Recorder",
             "icon": "KGRecorder.png",
             "commandBar": true,
-            "type": "eNuts.UI.pages.KGRecorder"            
+            "type": "eNuts.UI.pages.KGRecorder",
+            "menu": [],
+            "__type__": "eNuts.data.MenuDefinition"
         },
         "TRAINING": {
             "title": "Training",
             "description": "Video/Image Training",
             "icon": "annotation.png",
             "commandBar": true,
-            "type": "eNuts.UI.pages.Training"            
+            "type": "eNuts.UI.pages.Training",
+            "menu": [],
+            "__type__": "eNuts.data.MenuDefinition"      
         },
         "DS_BUILDER": {
             "title": "DS Builder",
             "description": "Dataset Builder",
             "icon": "builder.png",
             "commandBar": true,
-            "type": "eNuts.UI.pages.DSBuilder"            
+            "type": "eNuts.UI.pages.DSBuilder",
+            "menu": [],
+            "__type__": "eNuts.data.MenuDefinition"
         },
         "TOOLS": {
             "title": "Tools",
             "description": "Dataset gathering tools",
             "icon": "tools.png",
-            "type": "jAGQt.widgets.page.Page",
-            "MENU": ["DASHBOARD", "RECORDER", "TRAINING", "DS_BUILDER"]
+            "type": "eNuts.UI.pages.ENUTSPageBase",
+            "menu": ["RECORDER", "TRAINING", "DS_BUILDER"],
+            "__type__": "eNuts.data.MenuDefinition"
         },
         "SETTINGS": {
             "title": "Settings",
             "description": "System settings",
             "icon": "settings.png",
             "commandBar": false,
-            "type": "jAGQt.widgets.page.Page",
-            "MENU": []
+            "type": "eNuts.UI.pages.ENUTSPageBase",
+            "menu": [],
+            "__type__": "eNuts.data.MenuDefinition"
         }        
     },
     "contents": ["DASHBOARD", "TOOLS"],
     "footer": ["SETTINGS"],
-    "icons": ["expand", "collapse"],
+    "icons": ["expand.png", "collapse.png"],
     "__type__": "eNuts.data.ENUTSMenu"
 }

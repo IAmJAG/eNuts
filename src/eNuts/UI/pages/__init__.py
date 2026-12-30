@@ -14,8 +14,8 @@ from ..navigation.__pageKeys import (
     devicePageKeyFromId,
 )
 from .__dsBuilder import DSBuilder
+from .__eNutsPageBase import ENUTSPageBase
 from .__kgRecorder import KGRecorder
-from .__playbackBase import PlaybackBase
 from .__training import Training
 
 # ==================================================================================
@@ -31,7 +31,7 @@ __all__ = [
     "PAGE_TRAINING",
     "DSBuilder",
     "KGRecorder",
-    "PlaybackBase",
+    "ENUTSPageBase",
     "Training",
     "buildBlankPage",
     "buildDevicePage",

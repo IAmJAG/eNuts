@@ -8,16 +8,16 @@ from typing import Optional, Type
 from jAGFx.serializer import Serializable
 
 # ==========================================================================================
-from ..types.interface.data import iMenuDiffinition
+from ..types.interface.data import iMenuDefinition
 
 
 # ==========================================================================================
-class MenuDefinition(iMenuDiffinition, Serializable):
+class MenuDefinition(iMenuDefinition, Serializable):
     def __init__(
-        self,
-        title: Optional[str] = None, description: Optional[str] = None,
-        icon: Optional[str] = None, type: Optional[str] = None, 
-        commandBar: Optional[bool] = None, menu: Optional[str] = None
+        self, title: Optional[str] = None, description: Optional[str] = None,
+        icon: Optional[str] = None, type: Optional[str] = None,
+        commandBar: Optional[bool] = None, menu: Optional[str] = None,
+        key: Optional[str] = None
     ):
         super().__init__()
         self._title: str = title
@@ -26,7 +26,8 @@ class MenuDefinition(iMenuDiffinition, Serializable):
         self._type: Optional[type] = type
         self._commandBar = commandBar
         self._menu: list[str] = list[str]() if menu is None else menu
-        self.Properties.extend(["title", "description", "icons", "type", "commandBar", "menu"])
+        self._key: str = key
+        self.Properties.extend(["title", "description", "icon", "type", "commandBar", "menu", "key"])
 
     @property
     def menu(self) -> list[str]:
@@ -71,3 +72,11 @@ class MenuDefinition(iMenuDiffinition, Serializable):
     @commandBar.setter
     def commandBar(self, value: bool):
         self._commandBar = value
+
+    @property
+    def key(self) -> str:
+        return self._key
+
+    @key.setter
+    def key(self, value: str):
+        self._key = value

@@ -40,11 +40,11 @@ from jAGQt.types.interface.widgets.commandBar import iCommandBarButton, iCommand
 from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.commandBar import CommandBarButton, CommandBarGroup
 from utilities import createTask
+from utilities.types.qt import ICONTYPE
 
 # ==================================================================================
-from ...types import ICON_TYPE
 from ...types.interface.services import iDeviceManager, iStreamer
-from .__playbackBase import PlaybackBase
+from .__eNutsPageBase import ENUTSPageBase
 
 # ==================================================================================
 _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
@@ -52,11 +52,11 @@ _CFG_PERSIST_DEVICE: str = "KG_DEVICE"
 
 # ==================================================================================
 @workflow("InitializeUI")
-class KGRecorder(PlaybackBase):
+class KGRecorder(ENUTSPageBase):
     """KG Recorder page: captures device stream and user input for synchronized recording."""
     frameReady: Signal = Signal()
     def __init__(
-        self, title: str, description: str, icon: Optional[ICON_TYPE] = None,
+        self, title: str, description: str, icon: Optional[ICONTYPE] = None,
         commandBarOn: bool = True, id: str | None = None, *args, **kwargs,
     ) -> None:
         super().__init__(title, description, icon, commandBarOn, id, *args, **kwargs)
@@ -404,8 +404,8 @@ class KGRecorder(PlaybackBase):
     # endregion
 
     @workflowMethod
-    def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
-        super().InitializeUI()
+    def initializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
+        super().initializeUI()
 
         streamView: QWidget = view(bg="##1a1a1a")
         streamView.setObjectName(f"{self.OBJECT_NAME}_STREAM")

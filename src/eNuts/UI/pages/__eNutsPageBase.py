@@ -14,7 +14,7 @@ from ...types.interface.application import iShell
 
 
 # ==================================================================================
-class PlaybackBase(Page):
+class ENUTSPageBase(Page):
     def __init__(
         self, title: str, description: str,
         icon: QIcon | QPixmap | str | None = None,
@@ -25,13 +25,13 @@ class PlaybackBase(Page):
             commandBarOn=commandBarOn, id=id, *args, **kwargs,
         )
 
-    def className(self) -> str:
-        return type(self).__name__
-
     @workflowMethod
-    def InitializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
-        super().InitializeUI()
+    def initializeUI(self, view: type[CanvasBase] = GLCanvas) -> None:
+        super().initializeUI()
 
+    def deactivate(self): ...    
+
+    def activate(self): ...
         
     @property
     def settings(self):

@@ -32,8 +32,8 @@ def getFontPath(fontFilename: str = ""):
 
 # ==================================================================================
 def getICONPath(iconFilename: str = ""):
-    lPath: str = ICONDIR if iconFilename.strip() == "" else os.path.join(ICONDIR, iconFilename)
-    return os.path.join(os.getcwd(), ASSETSDIR, lPath)
+    path: str = ICONDIR if iconFilename.strip() == "" else os.path.join(ICONDIR, iconFilename)
+    return os.path.join(os.getcwd(), ASSETSDIR, path)
 
 # ==================================================================================
 def getConfigPath(relativePath: str):
