@@ -16,12 +16,21 @@ import json
 import os
 
 # ==================================================================================
-from concurrent.futures import ThreadPoolExecutor
+from asyncio import Task
 from pathlib import Path
-from typing import Any
+from typing import Any, Awaitable, Callable, Optional
 
 # ==================================================================================
 import jsonschema
+
+# ==================================================================================
+from PIL import Image
+
+# ==================================================================================
+from jAGFx.exceptions import WrongArgumentException
+
+# ==================================================================================
+from ..exceptions import DatasetBuilderError, ManifestError
 
 # ==================================================================================
 from .__const import (
@@ -30,19 +39,9 @@ from .__const import (
     MANIFEST_SCHEMA_PATH,
     SUPPORTED_IMAGE_EXTENSIONS,
 )
-from .__exceptions import DatasetBuilderError, ManifestError
 
-# createTask is provided by __monkeyPatch via builtins; this module never imports
-# it from utilities (see Phase 7).
-# ==================================================================================
 
-class DSBuilder:
-    """
-    Pure filesystem + manifest processing for dataset generation.
-
-    All path arguments are injectable so tests can use temporary directories
-    instead of the real ``D:/WS/dataLab`` or ``assets/dataset`` trees.
-    """
+class DSBuilderCore:
     def __init__(
         self, dataRoot: Path | str = DATA_ROOT,
         datasetName: str = "", manifestDir: Path | str | None = None,
@@ -87,63 +86,13 @@ class DSBuilder:
                         f"'{seen[idx]}' and '{name}'"
                     )
                 seen[idx] = name
-
-    def loadManifest(self) -> dict[str, Any]:
-        """Load the existing manifest, or return {} when it is missing."""
-        if not self._manifestPath.is_file(): return {}
-
-        try:
-            return json.loads(self._manifestPath.read_text(encoding="utf-8"))
-        
-        except (OSError, ValueError) as ex:
-            raise ManifestError(f"Failed to read manifest {self._manifestPath}: {ex}") from ex
-
-    def loadAndValidateManifest(self) -> dict[str, Any]:
-        """Load the existing manifest and validate it before any modification."""
-        manifest = self.loadManifest()
-        if manifest: self.validateManifest(manifest)
-        return manifest
-
-    # ------------------------------------------------------ source / dest roots
-    def resolveSourceRoot(self, imageSourceRel: str) -> Path:
-        """Resolve the source image directory from IMAGE_SOURCE and data root."""
-        p = Path(imageSourceRel)
-        if p.is_absolute(): return p
-        return self._dataRoot / self._datasetName / p
-
-    def resolveDestRoot(self, imageDirRel: str) -> Path:
-        """Resolve the destination directory from IMAGE_DIRECTORY."""
-        p = Path(imageDirRel)
-        if p.is_absolute(): return p
-        return self._dataRoot / self._datasetName / p
-
+    
     # ------------------------------------------------------------- classes
     @staticmethod
     def _isValidClassName(name: str) -> bool:
         return bool(name) and all(c.isalnum() or c == "_" for c in name)
-
-    def discoverClasses(self, sourceRoot: Path) -> list[str]:
-        """
-        Discover immediate subdirectories under IMAGE_SOURCE.
-
-        Returns validated class names in sorted order. Index assignment is
-        never derived from this order (see indexClasses).
-        """
-        if not sourceRoot.is_dir(): return []
-        names: list[str] = []
-        for p in sourceRoot.iterdir():
-            if p.is_dir() and self._isValidClassName(p.name):
-                names.append(p.name)
-        return sorted(names)
-
-    def indexClasses(self, existingClasses: dict[str, dict[str, Any]], discovered: list[str]) -> dict[str, dict[str, Any]]:
-        """
-        Assign permanent class indexes.
-
-        Every valid existing index is preserved. New classes receive
-        ``max(existing indexes) + 1``. Indexes belonging to removed classes are
-        never reused.
-        """
+    
+    async def indexClasses(self, existingClasses: dict[str, dict[str, Any]], discovered: list[str]) -> dict[str, dict[str, Any]]:        
         merged: dict[str, dict[str, Any]] = {}
         for name, entry in existingClasses.items():
             if not isinstance(entry, dict): entry = {}
@@ -157,8 +106,7 @@ class DSBuilder:
         for name, entry in merged.items():
             idx = entry["index"]
             if isinstance(idx, int) and not isinstance(idx, bool) and idx >= 0:
-                if idx in usedIndexes:
-                    raise DatasetBuilderError(f"Duplicate class index {idx} in existing manifest")
+                if idx in usedIndexes: raise DatasetBuilderError(f"Duplicate class index {idx} in existing manifest")
                 usedIndexes.add(idx)
 
         for name in discovered:
@@ -178,13 +126,7 @@ class DSBuilder:
 
         return merged
 
-    def discoverImages(self, sourceRoot: Path, className: str) -> list[Path]:
-        """
-        Discover supported images in a class directory.
-
-        Sorted by filesystem creation timestamp ascending, then filename as a
-        deterministic tie-breaker.
-        """
+    async def discoverImages(self, sourceRoot: Path, className: str) -> list[Path]:
         classDir = sourceRoot / className
         if not classDir.is_dir(): return []
         files: list[Path] = []
@@ -201,20 +143,12 @@ class DSBuilder:
         except OSError:
             return 0.0
 
-    def planImages(self, existingImages: dict[str, str], sourceFiles: list[Path]) -> list[dict[str, Any]]:
-        """
-        Compute the target image mapping for one class.
-
-        Returns a list of dicts with keys: key, destName, src, isNew.
-        Existing indexes are preserved; a source image already registered
-        (matching destination stem) keeps its index. New images receive the
-        lowest available seven-digit index.
-        """
+    async def planImages(self, existingImages: dict[str, str], sourceFiles: list[Path]) -> list[dict[str, Any]]:
         plan: list[dict[str, Any]] = []
         images = dict(existingImages)
 
         usedKeys: set[int] = set()
-        for key in images.keys():
+        for key in images:
             if isinstance(key, str) and len(key) == 7 and key.isdigit():
                 usedKeys.add(int(key))
 
@@ -257,32 +191,6 @@ class DSBuilder:
         # Stable ordering: existing keys first (ascending), then new keys.
         plan.sort(key=lambda p: (0 if not p["isNew"] else 1, p["key"]))
         return plan
-
-    # ----------------------------------------------------------- conversion
-    @staticmethod
-    def convertImage(src: Path, dest: Path) -> None:
-        """
-        Convert a source image to PNG and write it to ``dest``.
-
-        Blocking PIL work; callers must run this off the Qt event loop.
-        Raises if the source cannot be opened or converted.
-        """
-        from PIL import Image
-
-        with Image.open(src) as im:
-            im.convert("RGB").save(dest, "PNG")
-
-    def convertImageIfNeeded(self, src: Path, dest: Path) -> bool:
-        """
-        Convert ``src`` to PNG at ``dest`` if ``dest`` does not exist.
-
-        Returns True when a new file was written, False when ``dest`` already
-        existed (and was therefore not overwritten).
-        """
-        if dest.exists(): return False
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        self.convertImage(src, dest)
-        return True
 
     # --------------------------------------------------------- annotations
     @staticmethod
@@ -350,10 +258,7 @@ class DSBuilder:
                 merged.append(dict(r))
         return merged
 
-    def buildManifest(
-        self, dataset: str, imageSourceRel: str,
-        imageDirRel: str, classes: dict[str, dict[str, Any]],
-    ) -> dict[str, Any]:
+    def buildManifest(self, dataset: str, imageSourceRel: str, imageDirRel: str, classes: dict[str, dict[str, Any]],) -> dict[str, Any]:
         """Build the final manifest, preserving metadata and stable ordering."""
         return {
             "VERSION": 1,
@@ -364,11 +269,6 @@ class DSBuilder:
         }
 
     def writeManifestAtomically(self, manifest: dict[str, Any]) -> None:
-        """Validate then atomically replace manifest.json.
-
-        Writes to a temporary file next to the target and replaces via
-        ``os.replace``. On any failure the previous manifest is left intact.
-        """
         self.validateManifest(manifest)
         self._manifestDir.mkdir(parents=True, exist_ok=True)
         tmp = self._manifestPath.with_suffix(".json.tmp")
@@ -384,80 +284,110 @@ class DSBuilder:
                 pass
             raise
 
+    async def loadManifest(self) -> dict[str, Any]:
+        manifestPath: Path = self._manifestPath
+        if not manifestPath.is_file(): return {}
+        try:
+            manifest = json.loads(manifestPath.read_text(encoding="utf-8"))
+            return manifest
+        
+        except (OSError, ValueError) as ex:
+            error(f"Failed to read manifest {manifestPath!s}", ex) 
+            raise ManifestError("Failed to read manifest") from ex
+
+    def resolveSourceRoot(self, imageSourceRel: str) -> Path:
+        p = Path(imageSourceRel)
+        if p.is_absolute(): return p
+        return self._dataRoot / self._datasetName / p
+
+    def resolveDestRoot(self, imageDirRel: str) -> Path:
+        p = Path(imageDirRel)
+        if p.is_absolute(): return p
+        return self._dataRoot / self._datasetName / p
+
+    async def discoverClasses(self, sourceRoot: Path) -> list[str]:        
+        if not sourceRoot.is_dir(): return []
+        names: list[str] = []
+        for p in sourceRoot.iterdir():
+            if p.is_dir() and self._isValidClassName(p.name):
+                names.append(p.name)
+        return names
+
     # ---------------------------------------------------------- orchestration
-    async def generate(self, imageSourceRel: str, imageDirRel: str, onActivity=None, onProgress=None) -> dict[str, Any]:
-        """
-        Run the full generation pipeline asynchronously.
+    async def generate(
+        self, imageSourceRel: str, imageDirRel: str, onActivity: Callable[[str, int, float], Awaitable[int]]
+    ) -> dict[str, Any]:
+        async def note(message: str, msgIndx: int, progress: Optional[int]) -> int:
+            try:
+                if onActivity:
+                    return await onActivity(message, msgIndx, progress)
 
-        Uses the built-in ``createTask`` for scheduling and a thread executor
-        for blocking filesystem/image work. Any required operation failure
-        propagates and the previous manifest is never replaced.
-        """
-        loop = asyncio.get_running_loop()
-        executor = ThreadPoolExecutor(max_workers=4)
+            except Exception as ex:
+                warning("Exception occur on activity report.", err=ex)
 
-        async def runBlocker(func, *args):
-            return await loop.run_in_executor(executor, func, *args)
+        
+        msgIndx: int = note("Loading manifest...")
+        manifest = await self.loadManifest()
+        if not isinstance(manifest, dict):
+            raise WrongArgumentException(eTypeName=dict.__name__, eGotName=type(manifest).__name__)        
+        note("Loading manifest... done", msgIndx)
+        
+        imageSourceRel = manifest.get("IMAGE_SOURCE", imageSourceRel) or imageSourceRel
+        imageDirRel = manifest.get("IMAGE_DIRECTORY", imageDirRel) or imageDirRel
 
-        activity: list[str] = []
-
-        def note(msg: str) -> None:
-            activity.append(msg)
-            if onActivity is not None:
-                try:
-                    onActivity(msg)
-                    
-                except Exception:
-                    pass
-
-        note("Loading manifest...")
-        existing = await createTask(runBlocker, self.loadAndValidateManifest)
-
-        if isinstance(existing, dict):
-            imageSourceRel = existing.get("IMAGE_SOURCE", imageSourceRel) or imageSourceRel
-            imageDirRel = existing.get("IMAGE_DIRECTORY", imageDirRel) or imageDirRel
-
-        if not imageSourceRel or not imageDirRel: raise ManifestError("Manifest missing IMAGE_SOURCE or IMAGE_DIRECTORY")
+        if not imageSourceRel or not imageDirRel: 
+            raise ManifestError("Manifest missing IMAGE_SOURCE or IMAGE_DIRECTORY")
 
         sourceRoot = self.resolveSourceRoot(imageSourceRel)
         destRoot = self.resolveDestRoot(imageDirRel)
 
-        def ensureDir(path: Path) -> None:
-            path.mkdir(parents=True, exist_ok=True)
+        msgIndex = note("Discovering classes...")
+        discovered = await self.discoverClasses(sourceRoot)
+        note("Discovering classes... done", msgIndx)
 
-        note("Discovering classes...")
-        discovered = await createTask(runBlocker, self.discoverClasses, sourceRoot)
+        msgIndex = note("Indexing classes...")
+        existingClasses = manifest.get("CLASSES", {})
+        if not isinstance(existingClasses, dict): existingClasses = {}        
+        classes = await self.indexClasses(existingClasses, discovered)
+        note("Indexing classes... done", msgIndx)
 
-        note("Indexing classes...")
-        existingClasses = (
-            existing.get("CLASSES") if isinstance(existing, dict) else {}
-        )
-        if not isinstance(existingClasses, dict):
-            existingClasses = {}
-        classes = self.indexClasses(existingClasses, discovered)
-
-        # Plan images per class (deterministic, race-free).
+        msgIndex = note("Discover images...")
         plan: list[dict[str, Any]] = []  # {className, key, destName, src, isNew}
         for className in discovered:
-            note(f"Discovering images for {className}...")
-            files = await createTask(runBlocker, self.discoverImages, sourceRoot, className)
+            i: int = note(f"Discovering images for {className}...")
+            files = await self.discoverImages(sourceRoot, className)
             entry = classes[className]
             for item in self.planImages(entry["images"], files):
-                plan.append({"className": className, **item})
+                plan.append({"className": className, **item})                
+            note(f"Discovering images for {className}... done", i)
 
-        # Convert new images in parallel (blocking work off the event loop).
-        note("Converting images...")
+        note("Discover images... done", msgIndx)
+
+        msgIndx = note("Converting images...")
+        async def move(src: Path, dest: Path) -> None:        
+            with Image.open(src) as im:
+                i: int  = note(f"Moving {src!s} to {dest!s}...")
+                im.convert("RGB").save(dest, "PNG")
+                note(f"Moving {src!s} to {dest!s}... done", i)
+        note("Converting images... done", msgIndx)
+    
+        async def convertImageIfNeeded(src: Path, dest: Path) -> bool:
+            if dest.exists(): 
+                note(f"{dest!s} already exists...")
+                return False
+            
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            await move(src, dest)
+            return True    
+
         convertTasks = []
         for item in plan:
             if not item["isNew"]: continue
-
             src: Path = item["src"]
             dest = destRoot / item["destName"]
 
-            async def _convert(s=src, d=dest):
-                return await runBlocker(self.convertImageIfNeeded, s, d)
-
-            convertTasks.append(createTask(_convert))
+            task: Task = createTask(convertImageIfNeeded, src, dest)
+            convertTasks.append(task)
 
         if convertTasks:
             results = await asyncio.gather(*convertTasks, return_exceptions=True)

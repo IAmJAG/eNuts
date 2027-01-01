@@ -1,7 +1,7 @@
 {
     "VERSION": 1,
     "DATASET": "lordnine",
-    "IMAGE_DIRECTORY": "screenshots/processed",
+    "IMAGE_DIRECTORY": "processed",
     "IMAGE_SOURCE": "source",
     "CLASSES": {
         "connectScreen": {

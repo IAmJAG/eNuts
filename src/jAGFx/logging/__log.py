@@ -6,9 +6,9 @@ from typing import Optional
 
 # ==================================================================================
 from utilities import StripAnsi, formatTrace, getCallersFrame, getFrameInfo
+from utilities.types.typeCheck import isListOfT
 
 # ==================================================================================
-from ..types.typeCheck import isListOfT
 from .data import BaseSourceInformation, CallerInformation
 
 # ==================================================================================

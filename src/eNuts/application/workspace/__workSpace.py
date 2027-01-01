@@ -147,11 +147,16 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
 
         task: Task = self._showPageTask
 
-        if task is not None and not task.done():
-            task.cancel()
+        try:
+            if task is not None and not task.done():
+                task.cancel()
 
-        task = createTask(self.showPage, data)
-        self._showPageTask = task
+            task = createTask(self.showPage, data)            
+            self._showPageTask = task
+
+        except Exception as ex:
+            error("Failed menu clicked", ex)
+            raise ex
 
     async def _activatePage(self, page: ENUTSPageBase):
         page.activate()
@@ -175,18 +180,26 @@ class WorkSpace(ComponentBase, ObjectName, QWidget):
         key: str = data.key
         index = self._pageIndex.get(key, None)
         if index is None:
-            page = await instantiatePage(data)
-            index = stack.addWidget(page)      
-            self._pageIndex[key] = index
-        
-        stack.setCurrentIndex(index)      
-        page = stack.currentWidget()        
-        if isinstance(page, ENUTSPageBase): 
-            await self._activatePage(page)
+            try:
+                page = await instantiatePage(data)
+                index = stack.addWidget(page)
+                self._pageIndex[key] = index
+            except Exception as ex:
+                error("Failed initialize page", ex)
+                raise 
 
-        title = page.Title if page is not None else key
-        trace(f"Page changed key={key!r} title={title!r} index={index}")
-        return True
+        try: 
+            stack.setCurrentIndex(index)
+            page = stack.currentWidget()        
+            if isinstance(page, ENUTSPageBase): 
+                await self._activatePage(page)
+
+            title = page.Title if page is not None else key
+            trace(f"Page changed key={key!r} title={title!r} index={index}")
+            return True
+        except Exception as ex:
+            error("Failed page changed", ex)
+            raise
 
     @property
     def SideBar(self) -> SideBar:

@@ -39,7 +39,7 @@ def getEventLoop() -> AbstractEventLoop:
 def _getCoroutine(func: Callable) -> Callable[..., Any]:    
     async def _task(*args, **kwargs) -> Any:
         try:
-            return await func(*args, **kwargs)
+            return func(*args, **kwargs)
             
         except Exception as ex:
             error("failed to run coroutine...", ex)
@@ -67,7 +67,8 @@ def createTask(func: Callable[..., Any], *args, **kwargs) -> Task:
         # for stub intellisense
         def runner(*args, **kwargs) -> Awaitable: ...
         runner: Callable[..., Awaitable] = func
-        if not iscoroutinefunction(func): runner = _getCoroutine(func)
+        if not iscoroutinefunction(func):
+            runner = _getCoroutine(func)
 
         task: Task = loop.create_task(runner(*args, **kwargs))
         task.add_done_callback(logTaskException)

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiscoveredEntry",
+  "type": "object",
+  "required": ["name", "type", "path"],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["directory", "file", "unknown"]
+    },
+    "path": {
+      "type": "string"
+    },
+    "children": {
+      "type": "array",
+      "items": { "$ref": "#" }
+    }
+  },
+  "if": {
+    "properties": { "type": { "const": "directory" } }
+  },
+  "then": {
+    "required": ["children"]
+  },
+  "else": {
+    "not": { "required": ["children"] }
+  },
+  "additionalProperties": false
+}

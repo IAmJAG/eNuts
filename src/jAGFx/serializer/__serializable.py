@@ -9,9 +9,11 @@ from uuid import UUID
 from weakref import ref as wref
 
 # ==================================================================================
+from utilities.types.typeCheck import isJSON, isPathLike
+
+# ==================================================================================
 from ..exceptions import InvalidArgumentException
 from ..types.interface.serializer import iSerializable
-from ..types.typeCheck import isJSON, isPathLike
 from .__exceptions import SerializerException
 from .__utilities import jsonDecode
 

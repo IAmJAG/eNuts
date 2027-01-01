@@ -1,4 +1,5 @@
 # ==================================================================================
+from .__filesAndDirectory import discoverFiles, flattenDirectory
 from .__io import (
     LoadCFG,
     SaveCFG,
@@ -20,4 +21,6 @@ __all__ = [
     "getStyleSheet",
     "LoadCFG",
     "SaveCFG",
+    "discoverFiles",
+    "flattenDirectory",
 ]

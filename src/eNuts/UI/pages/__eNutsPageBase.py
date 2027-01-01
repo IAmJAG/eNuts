@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 # ==================================================================================
+from PySide6.QtCore import QSettings
 from PySide6.QtGui import QIcon, QPixmap
 
 # ==================================================================================
@@ -9,8 +10,10 @@ from jAGFx.workflow import workflowMethod
 from jAGQt.widgets import CanvasBase, GLCanvas
 from jAGQt.widgets.page import Page
 
-# ==================================================================================
 from ...types.interface.application import iShell
+
+# ==================================================================================
+from ...types.interface.configuration import iENUTSConfiguration
 
 
 # ==================================================================================
@@ -34,9 +37,14 @@ class ENUTSPageBase(Page):
     def activate(self): ...
         
     @property
-    def settings(self):
+    def settings(self) -> QSettings:
         mainWindow: iShell = self.mainwindow
         return mainWindow.settings
+
+    @property
+    def config(self) -> iENUTSConfiguration:
+        mainWindow: iShell = self.mainwindow
+        return mainWindow.config
 
     @property
     def mainwindow(self) -> iShell:
