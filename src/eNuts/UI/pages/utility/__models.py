@@ -41,7 +41,7 @@ from .__const import (
     SET_MODEL_KEY,
     WORKING_DIR,
 )
-from .__dsManifest import loadManifest
+from .__dsManifest import loadManifest, saveManifest
 from .__utility import discoverClassifierFiles
 
 LEVEL_COLORS = {
@@ -86,8 +86,7 @@ def _getOnBTNClicked(btn: QPushButton, models: dict, dataset: QComboBox, activit
         for rad in models.keys():
             rad.setEnabled(value)
 
-    async def _generate():        
-
+    def _generate():
         try:
             generateTask: Task = _GENERATION_TASKS[btn]
             model: QRadioButton = [rad for rad in models.keys() if rad.isChecked()][0]
@@ -113,22 +112,21 @@ def _getOnBTNClicked(btn: QPushButton, models: dict, dataset: QComboBox, activit
             # # generateTask: Task = createTask(_sleep, 5)
             generateTask: Task = createTask(models[model], model.text().strip().upper(), dataset.currentData(), _getLoggers(activity))
             generateTask.add_done_callback(_onTaskDone)            
-            _GENERATION_TASKS[btn] = generateTask
-            await generateTask
+            _GENERATION_TASKS[btn] = generateTask            
 
         except Exception:
             raise
 
     def _onButtonClicked(): 
-        createTask(_generate)
+        _generate()
 
-    return  _onButtonClicked
+    return  _generate
 
-
-def _getLoggers(activity: QPlainTextEdit) -> tuple[Callable[[str], None], ...]:        
+def _getLoggers(activity: QPlainTextEdit) -> tuple[Callable[[str], None], ...]:
+    activity.clear()
     async def log(msg: str, level: str = "info"):
-        cursor: QTextCursor = activity.textCursor()
-        cursor.movePosition(QTextCursor.End)
+        cursor: QTextCursor = activity.textCursor()        
+        cursor.movePosition(QTextCursor.MoveOperation.End)
 
         if activity.document().blockCount() > 1 or activity.toPlainText():
             cursor.insertBlock()
@@ -138,7 +136,7 @@ def _getLoggers(activity: QPlainTextEdit) -> tuple[Callable[[str], None], ...]:
 
         cursor.insertText(f"[{level.upper()}] {msg}", fmt)
         activity.setTextCursor(cursor)
-
+        
     async def _error(msg: str):
         await log(msg, "error")
 
@@ -209,7 +207,7 @@ async def _generateClassifier(model: str, dataset: str, loggers: tuple[Callable[
 
                 _file: Path = Path(_file)
 
-            _imgFile: Image = toPNG(_file, "RGBA")
+            _imgFile: Image = await toThread(toPNG, _file, "RGBA")
 
             images: dict[str, str] = manifest["CLASSES"][cls]["images"]
             imageKeys: list[str] = [key for key in images.keys()]
@@ -224,7 +222,7 @@ async def _generateClassifier(model: str, dataset: str, loggers: tuple[Callable[
 
                     clsImages[key] = toPNG(imgPath, "RGBA")
     
-                if compareImage(_imgFile, clsImages[key]) >= 100.0:
+                if await toThread(compareImage, _imgFile, clsImages[key]) >= 100.0:
                     return None
 
             fileIndexGaps = sorted(fileIndexGaps, reverse=True)
@@ -237,10 +235,11 @@ async def _generateClassifier(model: str, dataset: str, loggers: tuple[Callable[
                 fileMaxIndex = fileIndex
 
             fileName: str = f"{cls}_{fileIndex:07d}.png"
+            images[f"{fileIndex:07d}"] = fileName
             try:                
                 newFileName: str = os.path.join(DATA_DST, fileName)            
-                _imgFile.save(newFileName)
-                _file.unlink(missing_ok=True)
+                await toThread(_imgFile.save, newFileName)
+                await toThread(_file.unlink, missing_ok=True)
 
             except Exception as ex:
                 error(f"Failed to save sample {fileName}")
@@ -252,6 +251,7 @@ async def _generateClassifier(model: str, dataset: str, loggers: tuple[Callable[
                 await ninfo(f"Processing {filePath.name}")
                 await _processFile(filePath)
 
+    
     ndx: int = -1
     for cls, files in directory.items():
         if cls not in classes:
@@ -265,3 +265,5 @@ async def _generateClassifier(model: str, dataset: str, loggers: tuple[Callable[
             manifest["CLASSES"][cls] = {"index": ndx, "images": {}, "regions": []}
         await ninfo(f"Processing class: {cls}")
         await _processClass(cls, files)
+        
+    await saveManifest(manifestPath, manifest)

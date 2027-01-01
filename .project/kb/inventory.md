@@ -1052,6 +1052,8 @@ src/eNuts/UI/pages/utility:
 	__dsManifest.py
 		FUNCTION(S):
 			loadManifest -> src/eNuts/UI/pages/utility/__dsManifest.py
+			saveManifest -> src/eNuts/UI/pages/utility/__dsManifest.py
+			_writeJSON -> src/eNuts/UI/pages/utility/__dsManifest.py
 			_readJSON -> src/eNuts/UI/pages/utility/__dsManifest.py
 		CONSTANTS(S)/GLOBAL(S):
 			_SCHEMA_VERSION -> src/eNuts/UI/pages/utility/__dsManifest.py

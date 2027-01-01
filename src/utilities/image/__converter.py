@@ -50,6 +50,6 @@ def compareImage(imgA: Image.Image, imgB: Image.Image) -> float:
 
     arrA = np.asarray(imgA, dtype=np.float32)
     arrB = np.asarray(imgB, dtype=np.float32)
-    
+
     score = ssim(arrA, arrB, channel_axis=-1, data_range=255.0)
     return round(max(0.0, min(1.0, float(score))) * 100.0, 2)
