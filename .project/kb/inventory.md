@@ -13,6 +13,10 @@ eNuts/
 ├── .test/
 │   ├── README.md
 │   ├── conftest.py
+│   ├── dsBuilder/
+│   │   ├── __init__.py
+│   │   ├── conftest.py
+│   │   └── fixtures.py
 │   ├── fixtures/
 │   │   ├── __init__.py
 │   │   └── ipc/
@@ -20,27 +24,46 @@ eNuts/
 │   │       └── payloads.py
 │   ├── kg_recorder/
 │   │   └── test_kg_recorder.py
-│   └── smoke/
-│       └── policy/
-│           └── test_game_object_core_images.py
+│   ├── smoke/
+│   │   └── policy/
+│   │       ├── test_classifier_split_balance.py
+│   │       ├── test_classifier_trainer_class_weights.py
+│   │       └── test_game_object_core_images.py
+│   ├── streamer_throttle/
+│   │   └── test_streamer_throttle.py
+│   └── ui/
+│       └── pages/
+│           └── test_dsbuilder_classifier_merge.py
 ├── README.md
 ├── assets/
+│   ├── dataset/
+│   │   ├── .fff
+│   │   └── lordnine/
+│   │       └── manifest.json
 │   ├── gameInfo.json
 │   ├── icons/
 │   │   ├── KGRecorder.png
 │   │   ├── annotation.png
+│   │   ├── builder.png
 │   │   ├── collapse.png
 │   │   ├── dashboard.png
 │   │   ├── expand.png
 │   │   ├── logo.png
+│   │   ├── miniMode.png
+│   │   ├── normalMode.png
 │   │   ├── settings.png
 │   │   └── tools.png
 │   ├── logo.png
+│   ├── menu/
+│   │   └── enuts.json
+│   ├── models/
+│   │   └── classifier/
+│   │       └── lordnine.pt
 │   ├── names.json
 │   ├── names_categorized.json
-│   └── templates/
-│       ├── MiniMode.png
-│       └── NormalMode.png
+│   └── schema/
+│       ├── lordnine.manifest.schema.json
+│       └── windowsDirectory.json
 ├── config/
 │   ├── .fff
 │   ├── eNuts/
@@ -69,14 +92,25 @@ eNuts/
 │   │   │   ├── .ff
 │   │   │   ├── navigation/
 │   │   │   │   ├── __init__.py
+│   │   │   │   ├── __menuBuilder.py
 │   │   │   │   ├── __navigation.py
-│   │   │   │   ├── __pageKeys.py
-│   │   │   │   └── __sideBarMenuBuilder.py
+│   │   │   │   └── __pageKeys.py
 │   │   │   ├── pages/
-│   │   │   │   ├── __annotator.py
+│   │   │   │   ├── __dsBuilder.py
+│   │   │   │   ├── __eNutsPageBase.py
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __kgRecorder.py
-│   │   │   │   └── __playbackBase.py
+│   │   │   │   ├── __training.py
+│   │   │   │   ├── exceptions/
+│   │   │   │   │   ├── __exceptions.py
+│   │   │   │   │   └── __init__.py
+│   │   │   │   └── utility/
+│   │   │   │       ├── __const.py
+│   │   │   │       ├── __dsBuilderCore.py
+│   │   │   │       ├── __dsManifest.py
+│   │   │   │       ├── __init__.py
+│   │   │   │       ├── __models.py
+│   │   │   │       └── __utility.py
 │   │   │   ├── widgets/
 │   │   │   │   ├── __init__.py
 │   │   │   │   └── spinners/
@@ -98,6 +132,7 @@ eNuts/
 │   │   │   │   └── __theme.py
 │   │   │   └── workspace/
 │   │   │       ├── __init__.py
+│   │   │       ├── __utilities.py
 │   │   │       └── __workSpace.py
 │   │   ├── apps/
 │   │   │   ├── main.py
@@ -106,6 +141,10 @@ eNuts/
 │   │   │   ├── __eNutsConfiguration.py
 │   │   │   ├── __information.py
 │   │   │   └── __init__.py
+│   │   ├── data/
+│   │   │   ├── __eNutsMenu.py
+│   │   │   ├── __init__.py
+│   │   │   └── __menuDefinition.py
 │   │   ├── services/
 │   │   │   ├── .fff
 │   │   │   ├── recorder/
@@ -166,6 +205,10 @@ eNuts/
 │   │           ├── configuration/
 │   │           │   ├── __eNutsConfiguration.py
 │   │           │   └── __init__.py
+│   │           ├── data/
+│   │           │   ├── __enutsMenu.py
+│   │           │   ├── __init__.py
+│   │           │   └── __menuDefinition.py
 │   │           └── services/
 │   │               ├── __deviceManager.py
 │   │               ├── __init__.py
@@ -231,6 +274,13 @@ eNuts/
 │   │   │   ├── __boundingBoxes.py
 │   │   │   ├── __policyOption.py
 │   │   │   ├── __utilities.py
+│   │   │   ├── classifier/
+│   │   │   │   ├── __classifier.py
+│   │   │   │   ├── __dataset.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __model.py
+│   │   │   │   ├── __trainer.py
+│   │   │   │   └── __utilities.py
 │   │   │   ├── descreteContinues/
 │   │   │   │   ├── __dcPolicy.py
 │   │   │   │   ├── __dcPolicyCore.py
@@ -238,8 +288,12 @@ eNuts/
 │   │   │   │   ├── __policyOption.py
 │   │   │   │   └── __utilities.py
 │   │   │   ├── gameObject/
+│   │   │   │   ├── __dataset.py
 │   │   │   │   ├── __gameObjectCore.py
-│   │   │   │   └── __init__.py
+│   │   │   │   ├── __inference.py
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __trainer.py
+│   │   │   │   └── __utilities.py
 │   │   │   ├── transformers/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── __letterBox.py
@@ -407,6 +461,9 @@ eNuts/
 │   │   │       ├── __lifecyclebase.py
 │   │   │       ├── __singleton.py
 │   │   │       └── __transient.py
+│   │   ├── exceptions/
+│   │   │   ├── __init__.py
+│   │   │   └── __invalidArgumentException.py
 │   │   ├── globals/
 │   │   │   ├── ipc.py
 │   │   │   ├── message.py
@@ -437,6 +494,7 @@ eNuts/
 │   │   │   ├── __init__.py
 │   │   │   └── __names.py
 │   │   ├── serializer/
+│   │   │   ├── __exceptions.py
 │   │   │   ├── __init__.py
 │   │   │   ├── __serializable.py
 │   │   │   └── __utilities.py
@@ -454,7 +512,6 @@ eNuts/
 │   │   │   ├── __eProxyState.py
 │   │   │   ├── __init__.py
 │   │   │   ├── __sharedMemoryState.py
-│   │   │   ├── __typeChecks.py
 │   │   │   └── interface/
 │   │   │       ├── .fff
 │   │   │       ├── __init__.py
@@ -625,7 +682,6 @@ eNuts/
 │       ├── __frame.py
 │       ├── __helpers.py
 │       ├── __init__.py
-│       ├── __module.py
 │       ├── __sysArguments.py
 │       ├── __time.py
 │       ├── asyncADB/
@@ -634,12 +690,35 @@ eNuts/
 │       ├── generic/
 │       │   ├── __generic.py
 │       │   └── __init__.py
+│       ├── image/
+│       │   ├── __converter.py
+│       │   └── __init__.py
 │       ├── io/
+│       │   ├── __filesAndDirectory.py
 │       │   ├── __init__.py
 │       │   └── __io.py
-│       └── pyav/
-│           ├── __init__.py
-│           └── __pyAV.py
+│       ├── math/
+│       │   ├── __init__.py
+│       │   └── __minimum.py
+│       ├── module/
+│       │   ├── __init__.py
+│       │   └── __module.py
+│       ├── page/
+│       │   ├── __contents.py
+│       │   ├── __defsAndConsts.py
+│       │   └── __init__.py
+│       ├── pyav/
+│       │   ├── __init__.py
+│       │   └── __pyAV.py
+│       └── types/
+│           ├── .fff
+│           ├── qt/
+│           │   ├── __init__.py
+│           │   └── __qt.py
+│           └── typeCheck/
+│               ├── __init__.py
+│               └── __typeChecks.py
+├── tmp_test_out.txt
 ├── typings/
 │   └── __builtins__.pyi
 └── yolo26n.pt
@@ -728,6 +807,19 @@ eNuts/
 			eNuts_src -> .test/conftest.py
 			sibling_markers -> .test/conftest.py
 
+.test/dsBuilder:
+	__init__.py
+	conftest.py
+	fixtures.py
+		CLASSE(S):
+			DatasetFixture -> .test/dsBuilder/fixtures.py
+		FUNCTION(S):
+			runAsync -> .test/dsBuilder/fixtures.py
+			makeFixture -> .test/dsBuilder/fixtures.py
+		CONSTANTS(S)/GLOBAL(S):
+			IMAGE_EXTENSIONS -> .test/dsBuilder/fixtures.py
+			_repo_src -> .test/dsBuilder/fixtures.py
+
 .test/fixtures:
 	__init__.py
 
@@ -772,6 +864,47 @@ eNuts/
 			TestEndToEndDataset -> .test/kg_recorder/test_kg_recorder.py
 
 .test/smoke/policy:
+	test_classifier_split_balance.py
+		FUNCTION(S):
+			_build_fixture -> .test/smoke/policy/test_classifier_split_balance.py
+			_cleanup -> .test/smoke/policy/test_classifier_split_balance.py
+			test_original_train_and_validation_disjoint -> .test/smoke/policy/test_classifier_split_balance.py
+			test_balanced_train_and_validation_disjoint -> .test/smoke/policy/test_classifier_split_balance.py
+			test_every_class_has_train_and_validation -> .test/smoke/policy/test_classifier_split_balance.py
+			test_class_with_two_images_splits_one_train_one_validation -> .test/smoke/policy/test_classifier_split_balance.py
+			test_train_final_entry_and_no_validation_leakage -> .test/smoke/policy/test_classifier_split_balance.py
+		CONSTANTS(S)/GLOBAL(S):
+			DATA_LAB -> .test/smoke/policy/test_classifier_split_balance.py
+			ASSETS_CLASSIFIER -> .test/smoke/policy/test_classifier_split_balance.py
+			TEST_DATASET -> .test/smoke/policy/test_classifier_split_balance.py
+			IMAGE_SIZE -> .test/smoke/policy/test_classifier_split_balance.py
+			EPOCHS -> .test/smoke/policy/test_classifier_split_balance.py
+			VALIDATION_RATIO -> .test/smoke/policy/test_classifier_split_balance.py
+			SEED -> .test/smoke/policy/test_classifier_split_balance.py
+			CLASS_ALPHA -> .test/smoke/policy/test_classifier_split_balance.py
+			CLASS_BETA -> .test/smoke/policy/test_classifier_split_balance.py
+			CLASS_GAMMA -> .test/smoke/policy/test_classifier_split_balance.py
+	test_classifier_trainer_class_weights.py
+		CLASSE(S):
+			_CapturedCE -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+		FUNCTION(S):
+			_build_fixture -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			_cleanup -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_resolve_class_weights_none_uniform -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_resolve_class_weights_list_aligned -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_resolve_class_weights_dict_keyed_by_name -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_resolve_class_weights_validation -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			_make_trainer -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_train_wires_default_weight_none -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			test_train_wires_override_class_weights_and_smoothing -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+		CONSTANTS(S)/GLOBAL(S):
+			DATA_LAB -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			ASSETS_CLASSIFIER -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			TEST_DATASET -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			IMAGE_SIZE -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			EPOCHS -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			CLASS_ALPHA -> .test/smoke/policy/test_classifier_trainer_class_weights.py
+			CLASS_BETA -> .test/smoke/policy/test_classifier_trainer_class_weights.py
 	test_game_object_core_images.py
 		FUNCTION(S):
 			processImage -> .test/smoke/policy/test_game_object_core_images.py
@@ -784,6 +917,38 @@ eNuts/
 			TARGET_HEIGHT -> .test/smoke/policy/test_game_object_core_images.py
 			CONFIDENCE_THRESHOLD -> .test/smoke/policy/test_game_object_core_images.py
 			IOU_THRESHOLD -> .test/smoke/policy/test_game_object_core_images.py
+
+.test/streamer_throttle:
+	test_streamer_throttle.py
+		CLASSE(S):
+			TestCacheManagerCapacityFloor -> .test/streamer_throttle/test_streamer_throttle.py
+			TestStreamerProxyNonBlockingHandler -> .test/streamer_throttle/test_streamer_throttle.py
+			TestStreamerProxyProcessFrame -> .test/streamer_throttle/test_streamer_throttle.py
+			TestKGRecorderFrameOwnership -> .test/streamer_throttle/test_streamer_throttle.py
+			TestLetterBoxBatchDim -> .test/streamer_throttle/test_streamer_throttle.py
+			TestGameObjectCoreInferBatchDim -> .test/streamer_throttle/test_streamer_throttle.py
+			TestTensorClientPreSizedCapacity -> .test/streamer_throttle/test_streamer_throttle.py
+
+.test/ui/pages:
+	test_dsbuilder_classifier_merge.py
+		FUNCTION(S):
+			_merge_manifest -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			_write_ann -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_parse_single_line -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_parse_multiple_lines -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_parse_skips_blank_lines -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_parse_malformed_raises_with_file_and_line -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_parse_nonfloat_raises_with_file_and_line -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_no_annotation_still_processes_image -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_one_line_adds_one_region -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_multiple_lines_adds_every_unseen_region -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_existing_region_not_duplicated -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_equal_dimensions_different_position_kept_distinct -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_existing_survive_subsequent_run -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_schema_retained -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+			test_merge_class_id_not_included -> .test/ui/pages/test_dsbuilder_classifier_merge.py
+		CONSTANTS(S)/GLOBAL(S):
+			REPO_ROOT -> .test/ui/pages/test_dsbuilder_classifier_merge.py
 
 config/emitter:
 	sizeBitrateMap.py
@@ -800,6 +965,15 @@ src:
 
 src/eNuts/UI/navigation:
 	__init__.py
+	__menuBuilder.py
+		FUNCTION(S):
+			setPageKey -> src/eNuts/UI/navigation/__menuBuilder.py
+			pageKeyOf -> src/eNuts/UI/navigation/__menuBuilder.py
+			_iconOf -> src/eNuts/UI/navigation/__menuBuilder.py
+			_addEntry -> src/eNuts/UI/navigation/__menuBuilder.py
+			buildSideBarMenu -> src/eNuts/UI/navigation/__menuBuilder.py
+		CONSTANTS(S)/GLOBAL(S):
+			G_PAGE_KEY_PROP -> src/eNuts/UI/navigation/__menuBuilder.py
 	__navigation.py
 		Documentation: .docs/eNuts/UI/navigation/navigation.md
 		FUNCTION(S):
@@ -821,35 +995,84 @@ src/eNuts/UI/navigation:
 			PAGE_DASHBOARD -> src/eNuts/UI/navigation/__pageKeys.py
 			PAGE_DEVICES -> src/eNuts/UI/navigation/__pageKeys.py
 			PAGE_TOOLS -> src/eNuts/UI/navigation/__pageKeys.py
-			PAGE_ANNOTATOR -> src/eNuts/UI/navigation/__pageKeys.py
+			PAGE_TRAINING -> src/eNuts/UI/navigation/__pageKeys.py
+			PAGE_DS_BUILDER -> src/eNuts/UI/navigation/__pageKeys.py
 			PAGE_KG_RECORDER -> src/eNuts/UI/navigation/__pageKeys.py
 			PAGE_SETTINGS -> src/eNuts/UI/navigation/__pageKeys.py
 			G_DEVICE_KEY_PREFIX -> src/eNuts/UI/navigation/__pageKeys.py
 			G_DEVICE_NONE -> src/eNuts/UI/navigation/__pageKeys.py
-	__sideBarMenuBuilder.py
-		Documentation: .docs/eNuts/UI/navigation/sideBarMenuBuilder.md
-		FUNCTION(S):
-			setPageKey -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
-			pageKeyOf -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
-			_iconOf -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
-			_addEntry -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
-			buildSideBarMenu -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
-		CONSTANTS(S)/GLOBAL(S):
-			G_PAGE_KEY_PROP -> src/eNuts/UI/navigation/__sideBarMenuBuilder.py
 
 src/eNuts/UI/pages:
-	__annotator.py
+	__dsBuilder.py
 		CLASSE(S):
-			Annotator -> src/eNuts/UI/pages/__annotator.py
+			DSBuilder -> src/eNuts/UI/pages/__dsBuilder.py
+	__eNutsPageBase.py
+		CLASSE(S):
+			ENUTSPageBase -> src/eNuts/UI/pages/__eNutsPageBase.py
 	__init__.py
 	__kgRecorder.py
 		CLASSE(S):
 			KGRecorder -> src/eNuts/UI/pages/__kgRecorder.py
 		CONSTANTS(S)/GLOBAL(S):
 			_CFG_PERSIST_DEVICE -> src/eNuts/UI/pages/__kgRecorder.py
-	__playbackBase.py
+	__training.py
 		CLASSE(S):
-			PlaybackBase -> src/eNuts/UI/pages/__playbackBase.py
+			_ProgressBridge -> src/eNuts/UI/pages/__training.py
+			Training -> src/eNuts/UI/pages/__training.py
+
+src/eNuts/UI/pages/exceptions:
+	__exceptions.py
+		CLASSE(S):
+			DatasetBuilderError -> src/eNuts/UI/pages/exceptions/__exceptions.py
+			ManifestError -> src/eNuts/UI/pages/exceptions/__exceptions.py
+	__init__.py
+
+src/eNuts/UI/pages/utility:
+	__const.py
+		CONSTANTS(S)/GLOBAL(S):
+			WORKING_DIR -> src/eNuts/UI/pages/utility/__const.py
+			DATA_ROOT -> src/eNuts/UI/pages/utility/__const.py
+			DATA_SRC -> src/eNuts/UI/pages/utility/__const.py
+			DATA_DST -> src/eNuts/UI/pages/utility/__const.py
+			IMAGE_EXTENSIONS -> src/eNuts/UI/pages/utility/__const.py
+			MANIFEST_SCHEMA_PATH -> src/eNuts/UI/pages/utility/__const.py
+			SUPPORTED_IMAGE_EXTENSIONS -> src/eNuts/UI/pages/utility/__const.py
+			ANNOTATION_PREFIXES -> src/eNuts/UI/pages/utility/__const.py
+			IMAGE_KEY_FMT -> src/eNuts/UI/pages/utility/__const.py
+			MODEL_KEY_FMT -> src/eNuts/UI/pages/utility/__const.py
+			DEF_ROW_MARGINS -> src/eNuts/UI/pages/utility/__const.py
+			DEF_LAYOUT_SPACING -> src/eNuts/UI/pages/utility/__const.py
+			PATH_DATASET -> src/eNuts/UI/pages/utility/__const.py
+			ROW_HEIGHT -> src/eNuts/UI/pages/utility/__const.py
+			MODELS -> src/eNuts/UI/pages/utility/__const.py
+			SET_MODEL_KEY -> src/eNuts/UI/pages/utility/__const.py
+	__dsBuilderCore.py
+		CLASSE(S):
+			DSBuilderCore -> src/eNuts/UI/pages/utility/__dsBuilderCore.py
+	__dsManifest.py
+		FUNCTION(S):
+			loadManifest -> src/eNuts/UI/pages/utility/__dsManifest.py
+			_readJSON -> src/eNuts/UI/pages/utility/__dsManifest.py
+		CONSTANTS(S)/GLOBAL(S):
+			_SCHEMA_VERSION -> src/eNuts/UI/pages/utility/__dsManifest.py
+	__init__.py
+	__models.py
+		FUNCTION(S):
+			getModels -> src/eNuts/UI/pages/utility/__models.py
+			getDatasetCombo -> src/eNuts/UI/pages/utility/__models.py
+			getGenerateButton -> src/eNuts/UI/pages/utility/__models.py
+			_getOnBTNClicked -> src/eNuts/UI/pages/utility/__models.py
+			_getLoggers -> src/eNuts/UI/pages/utility/__models.py
+			_getOnRadClicked -> src/eNuts/UI/pages/utility/__models.py
+			_getModelsFunction -> src/eNuts/UI/pages/utility/__models.py
+			_generateDetector -> src/eNuts/UI/pages/utility/__models.py
+			_generateClassifier -> src/eNuts/UI/pages/utility/__models.py
+		CONSTANTS(S)/GLOBAL(S):
+			LEVEL_COLORS -> src/eNuts/UI/pages/utility/__models.py
+			_GENERATION_TASKS -> src/eNuts/UI/pages/utility/__models.py
+	__utility.py
+		FUNCTION(S):
+			discoverClassifierFiles -> src/eNuts/UI/pages/utility/__utility.py
 
 src/eNuts/UI/widgets:
 	__init__.py
@@ -913,6 +1136,10 @@ src/eNuts/application/theme:
 
 src/eNuts/application/workspace:
 	__init__.py
+	__utilities.py
+		FUNCTION(S):
+			newMenu -> src/eNuts/application/workspace/__utilities.py
+			instantiatePage -> src/eNuts/application/workspace/__utilities.py
 	__workSpace.py
 		CLASSE(S):
 			WorkSpace -> src/eNuts/application/workspace/__workSpace.py
@@ -920,8 +1147,8 @@ src/eNuts/application/workspace:
 			C_SIDEBAR_ANIMATION_TYPE -> src/eNuts/application/workspace/__workSpace.py
 			C_SIDEBAR_ANIMATION_MS -> src/eNuts/application/workspace/__workSpace.py
 			C_ON_FRAME -> src/eNuts/application/workspace/__workSpace.py
-			CURRENT_MENU_KEY -> src/eNuts/application/workspace/__workSpace.py
-			QSPolicy -> src/eNuts/application/workspace/__workSpace.py
+			ENUTS_MENU_PATH -> src/eNuts/application/workspace/__workSpace.py
+			MENU_DATA_KEY -> src/eNuts/application/workspace/__workSpace.py
 			StyleBackground -> src/eNuts/application/workspace/__workSpace.py
 
 src/eNuts/apps:
@@ -944,6 +1171,15 @@ src/eNuts/configuration:
 		CLASSE(S):
 			ApplicationInformation -> src/eNuts/configuration/__information.py
 	__init__.py
+
+src/eNuts/data:
+	__eNutsMenu.py
+		CLASSE(S):
+			ENUTSMenu -> src/eNuts/data/__eNutsMenu.py
+	__init__.py
+	__menuDefinition.py
+		CLASSE(S):
+			MenuDefinition -> src/eNuts/data/__menuDefinition.py
 
 src/eNuts/services/recorder:
 	__init__.py
@@ -1060,8 +1296,6 @@ src/eNuts/services/serviceMessasges/tensor:
 src/eNuts/types:
 	__init__.py
 	__misc.py
-		CONSTANTS(S)/GLOBAL(S):
-			ICON_TYPE -> src/eNuts/types/__misc.py
 	__recoderState.py
 		CLASSE(S):
 			eRecorderState -> src/eNuts/types/__recoderState.py
@@ -1089,6 +1323,15 @@ src/eNuts/types/interface/configuration:
 		CLASSE(S):
 			iENUTSConfiguration -> src/eNuts/types/interface/configuration/__eNutsConfiguration.py
 	__init__.py
+
+src/eNuts/types/interface/data:
+	__enutsMenu.py
+		CLASSE(S):
+			iENUTSMenu -> src/eNuts/types/interface/data/__enutsMenu.py
+	__init__.py
+	__menuDefinition.py
+		CLASSE(S):
+			iMenuDefinition -> src/eNuts/types/interface/data/__menuDefinition.py
 
 src/eNuts/types/interface/services:
 	__deviceManager.py
@@ -1275,6 +1518,42 @@ src/fluxCore/policy:
 			G_DEFAULT_STACK_SIZE -> src/fluxCore/policy/__utilities.py
 			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/__utilities.py
 
+src/fluxCore/policy/classifier:
+	__classifier.py
+		CLASSE(S):
+			Classifier -> src/fluxCore/policy/classifier/__classifier.py
+	__dataset.py
+		CLASSE(S):
+			JCDataset -> src/fluxCore/policy/classifier/__dataset.py
+		FUNCTION(S):
+			randomBrightness -> src/fluxCore/policy/classifier/__dataset.py
+			defaultTrainTransform -> src/fluxCore/policy/classifier/__dataset.py
+	__init__.py
+	__model.py
+		CLASSE(S):
+			Model -> src/fluxCore/policy/classifier/__model.py
+	__trainer.py
+		CLASSE(S):
+			Trainer -> src/fluxCore/policy/classifier/__trainer.py
+	__utilities.py
+		FUNCTION(S):
+			collateBatch -> src/fluxCore/policy/classifier/__utilities.py
+		CONSTANTS(S)/GLOBAL(S):
+			IMAGE_SIZE -> src/fluxCore/policy/classifier/__utilities.py
+			INPUT_CHANNELS -> src/fluxCore/policy/classifier/__utilities.py
+			FEATURE_DIMENSION -> src/fluxCore/policy/classifier/__utilities.py
+			BATCH_SIZE -> src/fluxCore/policy/classifier/__utilities.py
+			LEARNING_RATE -> src/fluxCore/policy/classifier/__utilities.py
+			VALIDATION_RATIO -> src/fluxCore/policy/classifier/__utilities.py
+			ID_VERSION -> src/fluxCore/policy/classifier/__utilities.py
+			ID_MODELSTATE -> src/fluxCore/policy/classifier/__utilities.py
+			ID_CLASSES -> src/fluxCore/policy/classifier/__utilities.py
+			ID_OPTIONS -> src/fluxCore/policy/classifier/__utilities.py
+			ID_IMAGE_SIZE -> src/fluxCore/policy/classifier/__utilities.py
+			ID_INPUT_CHANNELS -> src/fluxCore/policy/classifier/__utilities.py
+			ID_COLOR_SPACE -> src/fluxCore/policy/classifier/__utilities.py
+			ID_NORMALIZATION -> src/fluxCore/policy/classifier/__utilities.py
+
 src/fluxCore/policy/descreteContinues:
 	__dcPolicy.py
 		CLASSE(S):
@@ -1302,12 +1581,53 @@ src/fluxCore/policy/descreteContinues:
 			G_DEFAULT_FEATURE_DIMENSION -> src/fluxCore/policy/descreteContinues/__utilities.py
 
 src/fluxCore/policy/gameObject:
+	__dataset.py
+		CLASSE(S):
+			GameObjectDataset -> src/fluxCore/policy/gameObject/__dataset.py
 	__gameObjectCore.py
 		CLASSE(S):
 			GameObjectCore -> src/fluxCore/policy/gameObject/__gameObjectCore.py
 		CONSTANTS(S)/GLOBAL(S):
 			DEFAULT_YOLO -> src/fluxCore/policy/gameObject/__gameObjectCore.py
+	__inference.py
+		CLASSE(S):
+			Inference -> src/fluxCore/policy/gameObject/__inference.py
 	__init__.py
+	__trainer.py
+		CLASSE(S):
+			GameObjectTrainer -> src/fluxCore/policy/gameObject/__trainer.py
+		CONSTANTS(S)/GLOBAL(S):
+			TRAIN_FILENAME -> src/fluxCore/policy/gameObject/__trainer.py
+			VAL_FILENAME -> src/fluxCore/policy/gameObject/__trainer.py
+			DATA_YAML_FILENAME -> src/fluxCore/policy/gameObject/__trainer.py
+			RUNS_DIRNAME -> src/fluxCore/policy/gameObject/__trainer.py
+			DETECT_DIRNAME -> src/fluxCore/policy/gameObject/__trainer.py
+			RUN_DIRNAME -> src/fluxCore/policy/gameObject/__trainer.py
+			WEIGHTS_FILENAME -> src/fluxCore/policy/gameObject/__trainer.py
+			RESULTS_FILENAME -> src/fluxCore/policy/gameObject/__trainer.py
+	__utilities.py
+		FUNCTION(S):
+			collateBatch -> src/fluxCore/policy/gameObject/__utilities.py
+		CONSTANTS(S)/GLOBAL(S):
+			DEFAULT_IMAGE_WIDTH -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_IMAGE_HEIGHT -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_BATCH_SIZE -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_EPOCHS -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_LEARNING_RATE -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_VALIDATION_RATIO -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_SEED -> src/fluxCore/policy/gameObject/__utilities.py
+			DEFAULT_CONFIDENCE -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_VERSION -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_MODELSTATE -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_CLASSES -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_IMAGE_SIZE -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_IMAGE_WIDTH -> src/fluxCore/policy/gameObject/__utilities.py
+			ID_IMAGE_HEIGHT -> src/fluxCore/policy/gameObject/__utilities.py
+			IMAGE_EXTENSIONS -> src/fluxCore/policy/gameObject/__utilities.py
+			LABEL_EXTENSION -> src/fluxCore/policy/gameObject/__utilities.py
+			CLASSES_FILENAME -> src/fluxCore/policy/gameObject/__utilities.py
+			TRAIN_IMAGE_DIRNAME -> src/fluxCore/policy/gameObject/__utilities.py
+			TRAIN_LABEL_DIRNAME -> src/fluxCore/policy/gameObject/__utilities.py
 
 src/fluxCore/policy/transformers:
 	__init__.py
@@ -1770,7 +2090,6 @@ src/jAGFx/configuration:
 	__configuration.py
 		CLASSE(S):
 			Configuration -> src/jAGFx/configuration/__configuration.py
-			Configuration -> src/jAGFx/configuration/__configuration.py
 	__init__.py
 
 src/jAGFx/dependencyInjection:
@@ -1806,6 +2125,13 @@ src/jAGFx/dependencyInjection/lifecycle:
 	__transient.py
 		CLASSE(S):
 			Transient -> src/jAGFx/dependencyInjection/lifecycle/__transient.py
+
+src/jAGFx/exceptions:
+	__init__.py
+	__invalidArgumentException.py
+		CLASSE(S):
+			InvalidArgumentException -> src/jAGFx/exceptions/__invalidArgumentException.py
+			WrongArgumentException -> src/jAGFx/exceptions/__invalidArgumentException.py
 
 src/jAGFx/globals:
 	ipc.py
@@ -1932,6 +2258,9 @@ src/jAGFx/names:
 			_names -> src/jAGFx/names/__names.py
 
 src/jAGFx/serializer:
+	__exceptions.py
+		CLASSE(S):
+			SerializerException -> src/jAGFx/serializer/__exceptions.py
 	__init__.py
 	__serializable.py
 		CLASSE(S):
@@ -1988,16 +2317,6 @@ src/jAGFx/types:
 	__sharedMemoryState.py
 		CLASSE(S):
 			eSharedMemoryState -> src/jAGFx/types/__sharedMemoryState.py
-	__typeChecks.py
-		FUNCTION(S):
-			isNoOpMethod -> src/jAGFx/types/__typeChecks.py
-			isUnion -> src/jAGFx/types/__typeChecks.py
-			isAny -> src/jAGFx/types/__typeChecks.py
-			isNone -> src/jAGFx/types/__typeChecks.py
-			isListOfT -> src/jAGFx/types/__typeChecks.py
-			_isStandardType -> src/jAGFx/types/__typeChecks.py
-			_isGenericType -> src/jAGFx/types/__typeChecks.py
-			Is -> src/jAGFx/types/__typeChecks.py
 
 src/jAGFx/types/interface:
 	__init__.py
@@ -2523,9 +2842,6 @@ src/utilities:
 			THIRD_PARTY_LOG_LEVEL -> src/utilities/__helpers.py
 			THIRD_PARTY_LOGGERS -> src/utilities/__helpers.py
 	__init__.py
-	__module.py
-		CLASSE(S):
-			launchModule -> src/utilities/__module.py
 	__sysArguments.py
 		FUNCTION(S):
 			RebuildArguments -> src/utilities/__sysArguments.py
@@ -2552,7 +2868,26 @@ src/utilities/generic:
 			getGenericType -> src/utilities/generic/__generic.py
 	__init__.py
 
+src/utilities/image:
+	__converter.py
+		FUNCTION(S):
+			toPNG -> src/utilities/image/__converter.py
+			compareImage -> src/utilities/image/__converter.py
+		CONSTANTS(S)/GLOBAL(S):
+			PNG_MODE -> src/utilities/image/__converter.py
+	__init__.py
+
 src/utilities/io:
+	__filesAndDirectory.py
+		FUNCTION(S):
+			discoverFiles -> src/utilities/io/__filesAndDirectory.py
+			discoverFiles -> src/utilities/io/__filesAndDirectory.py
+			discoverFiles -> src/utilities/io/__filesAndDirectory.py
+			validateDirectory -> src/utilities/io/__filesAndDirectory.py
+			flattenDirectory -> src/utilities/io/__filesAndDirectory.py
+			flattenDirectory -> src/utilities/io/__filesAndDirectory.py
+			flattenDirectory -> src/utilities/io/__filesAndDirectory.py
+			flattenDirectory -> src/utilities/io/__filesAndDirectory.py
 	__init__.py
 	__io.py
 		FUNCTION(S):
@@ -2571,6 +2906,31 @@ src/utilities/io:
 			STYLEDIR -> src/utilities/io/__io.py
 			ICONDIR -> src/utilities/io/__io.py
 
+src/utilities/math:
+	__init__.py
+	__minimum.py
+		FUNCTION(S):
+			minimumFloorDivisble -> src/utilities/math/__minimum.py
+
+src/utilities/module:
+	__init__.py
+	__module.py
+		CLASSE(S):
+			launchModule -> src/utilities/module/__module.py
+		FUNCTION(S):
+			resolveClass -> src/utilities/module/__module.py
+
+src/utilities/page:
+	__contents.py
+		FUNCTION(S):
+			newRow -> src/utilities/page/__contents.py
+	__defsAndConsts.py
+		CONSTANTS(S)/GLOBAL(S):
+			DEF_ROW_MARGINS -> src/utilities/page/__defsAndConsts.py
+			DEF_LAYOUT_SPACING -> src/utilities/page/__defsAndConsts.py
+			ROW_HEIGHT -> src/utilities/page/__defsAndConsts.py
+	__init__.py
+
 src/utilities/pyav:
 	__init__.py
 	__pyAV.py
@@ -2578,5 +2938,30 @@ src/utilities/pyav:
 			getGPUDevices -> src/utilities/pyav/__pyAV.py
 			getCUDADevices -> src/utilities/pyav/__pyAV.py
 			createCodecContext -> src/utilities/pyav/__pyAV.py
+
+src/utilities/types/qt:
+	__init__.py
+	__qt.py
+		CONSTANTS(S)/GLOBAL(S):
+			ROWTYPE -> src/utilities/types/qt/__qt.py
+			LAYOUTDIRECTION -> src/utilities/types/qt/__qt.py
+			POLICY -> src/utilities/types/qt/__qt.py
+			ALIGNMENT -> src/utilities/types/qt/__qt.py
+			ICONTYPE -> src/utilities/types/qt/__qt.py
+
+src/utilities/types/typeCheck:
+	__init__.py
+	__typeChecks.py
+		FUNCTION(S):
+			isJSON -> src/utilities/types/typeCheck/__typeChecks.py
+			isPathLike -> src/utilities/types/typeCheck/__typeChecks.py
+			isNoOpMethod -> src/utilities/types/typeCheck/__typeChecks.py
+			isUnion -> src/utilities/types/typeCheck/__typeChecks.py
+			isAny -> src/utilities/types/typeCheck/__typeChecks.py
+			isNone -> src/utilities/types/typeCheck/__typeChecks.py
+			isListOfT -> src/utilities/types/typeCheck/__typeChecks.py
+			_isStandardType -> src/utilities/types/typeCheck/__typeChecks.py
+			_isGenericType -> src/utilities/types/typeCheck/__typeChecks.py
+			Is -> src/utilities/types/typeCheck/__typeChecks.py
 
 ```
